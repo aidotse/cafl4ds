@@ -1,0 +1,162 @@
+{
+  "dino": {
+    "scene": {
+      "arm_mean": 0.6734,
+      "output": {
+        "layer": "output",
+        "floor": 0.6431,
+        "delta": 0.0303,
+        "ci95": [
+          0.0148,
+          0.0462
+        ],
+        "p_one_sided": 0.0005,
+        "p_seed_level": 0.0001,
+        "seeds_above": 5
+      },
+      "selection_chosen": {
+        "layer": "block10",
+        "floor": 0.646,
+        "delta": 0.0274,
+        "ci95": [
+          0.0113,
+          0.0439
+        ],
+        "p_one_sided": 0.0015,
+        "p_seed_level": 0.0001,
+        "seeds_above": 5
+      },
+      "val_best": {
+        "layer": "block06",
+        "floor": 0.6514,
+        "delta": 0.022,
+        "ci95": [
+          0.0057,
+          0.0383
+        ],
+        "p_one_sided": 0.006,
+        "p_seed_level": 0.0002,
+        "seeds_above": 5
+      }
+    },
+    "presence_cell:traffic light": {
+      "arm_mean": 0.6377,
+      "output": {
+        "layer": "output",
+        "floor": 0.6247,
+        "delta": 0.0129,
+        "ci95": [
+          -0.0075,
+          0.0335
+        ],
+        "p_one_sided": 0.1145,
+        "p_seed_level": 0.0176,
+        "seeds_above": 4
+      },
+      "selection_chosen": {
+        "layer": "block05",
+        "floor": 0.6045,
+        "delta": 0.0332,
+        "ci95": [
+          0.0124,
+          0.0538
+        ],
+        "p_one_sided": 0.001,
+        "p_seed_level": 0.0006,
+        "seeds_above": 5
+      },
+      "val_best": {
+        "layer": "block08",
+        "floor": 0.6305,
+        "delta": 0.0072,
+        "ci95": [
+          -0.0137,
+          0.0272
+        ],
+        "p_one_sided": 0.2499,
+        "p_seed_level": 0.0787,
+        "seeds_above": 4
+      }
+    }
+  },
+  "sup": {
+    "scene": {
+      "arm_mean": 0.6734,
+      "output": {
+        "layer": "output",
+        "floor": 0.6268,
+        "delta": 0.0466,
+        "ci95": [
+          0.0303,
+          0.0638
+        ],
+        "p_one_sided": 0.0002,
+        "p_seed_level": 0.0,
+        "seeds_above": 5
+      },
+      "selection_chosen": {
+        "layer": "block08",
+        "floor": 0.6491,
+        "delta": 0.0242,
+        "ci95": [
+          0.0082,
+          0.0403
+        ],
+        "p_one_sided": 0.0022,
+        "p_seed_level": 0.0002,
+        "seeds_above": 5
+      },
+      "val_best": {
+        "layer": "block10",
+        "floor": 0.6539,
+        "delta": 0.0195,
+        "ci95": [
+          0.0036,
+          0.0358
+        ],
+        "p_one_sided": 0.008,
+        "p_seed_level": 0.0004,
+        "seeds_above": 5
+      }
+    },
+    "presence_cell:traffic light": {
+      "arm_mean": 0.6377,
+      "output": {
+        "layer": "output",
+        "floor": 0.6072,
+        "delta": 0.0305,
+        "ci95": [
+          0.0093,
+          0.0517
+        ],
+        "p_one_sided": 0.0022,
+        "p_seed_level": 0.0009,
+        "seeds_above": 5
+      },
+      "selection_chosen": {
+        "layer": "block08",
+        "floor": 0.6065,
+        "delta": 0.0312,
+        "ci95": [
+          0.0097,
+          0.0527
+        ],
+        "p_one_sided": 0.0027,
+        "p_seed_level": 0.0008,
+        "seeds_above": 5
+      },
+      "val_best": {
+        "layer": "block09",
+        "floor": 0.6183,
+        "delta": 0.0193,
+        "ci95": [
+          -0.0015,
+          0.0395
+        ],
+        "p_one_sided": 0.0372,
+        "p_seed_level": 0.0047,
+        "seeds_above": 5
+      }
+    }
+  }
+}

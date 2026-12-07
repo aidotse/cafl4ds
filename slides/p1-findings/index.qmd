@@ -141,7 +141,7 @@ Deck.chart("ch-status", (el) => {
 - P1.0: <span class="audit" data-study="P1.0"></span>
 - P1.1: <span class="audit" data-study="P1.1"></span>; P1.1 closes complete (qualified), after P1.1.4 rebuilt the readers on P1.3's setup
 - P1.2: <span class="audit" data-study="P1.2"></span>; closes complete (qualified): in-domain, pretrained starts,
-    some reads output-only
+    and the hybrid's scene gain, P1.2.4's Strong and kNN against the floor hold at the output only
 
 :::
 
@@ -193,9 +193,8 @@ P1.1: can we <i>read</i> degradation on real data? &nbsp;·&nbsp; P1.2: is adapt
 - **Readout ladder** on held-out val, per regime: kNN reads *geometry*, a linear probe *information*, short
     fine-tunes *information plus trainability*. The **referee** that judges every degradation claim (P1.1.4)
 
-**A gain** is always the adapted model against **its own start, frozen**, on the same images, with seed × image
-intervals. The gates read the frozen start at its output; a deployment that freezes can read its **best layer**, so
-P1.2 checks that floor too.
+**A gain** is the adapted model against **its own start, frozen**, and against the **best frozen off-the-shelf
+encoder**, with seed × image intervals. The gates read floors at their output; P1.2 also checks their **best layer**.
 
 :::
 
@@ -637,7 +636,7 @@ Deck.chart("ch-referee-tod", (el) => {
 - Once the stream **leaves daytime**, the walk's daytime read falls **1.8 pts** below IID (1.4 at the end): forgetting
     on a regime behind, the kind P1.3 is built to read
 - It already trailed by 0.8 at step 100, then closed. **One arm**; the others show no such loss on this read
-- **Three sizes now line up:** the gain from adapting (**3–4 scene pts** against the best frozen readout, P1.2), this loss (**1.4–1.8**), and what the referee resolves (**~2** on daytime frames, ~3 on dawn/dusk, best rung)
+- **Three sizes now line up:** the gain from adapting (**2–4 pts** over the frozen start's output, P1.2), this loss (**1.4–1.8**), and what the referee resolves (**~2** on daytime frames, ~3 on dawn/dusk, best rung)
 - One pass cannot separate them. **That is P1.3's job:** a longer horizon, dense checkpoints, held-out pools sized to
     a 2-pt target in advance
 
@@ -796,10 +795,11 @@ Deck.chart("ch-layer", (el) => {
 
 - **Why:** a deployment that freezes an encoder picks its readout layer for free; the gates read the frozen start at
     its output
-- **The claim survives:** SimSiam on DINO at <span style="white-space: nowrap;">9e-5</span> beats every frozen floor at its best layer by **3–4 scene pts**
+- **The claim survives:** SimSiam on DINO at <span style="white-space: nowrap;">9e-5</span> beats every frozen floor at its best layer by **3–4 scene pts**; its traffic-light gain holds only against the output read
 - **The hybrid's scene gain is mostly a readout effect** (+2.5 → about +1, n.s.); its **traffic-light gain holds**
 - Traffic light's layer choice is noisy: read the conservative bound (blue)
-- Post hoc: the verdicts stand as run. **P1.3 pre-registers a layer-chosen floor**
+- Post hoc, a check on what the verdicts mean: they stand as run, and a claim it does not uphold is scoped **"at the
+    output"**. **P1.3 pre-registers a layer-chosen floor**
 
 :::
 
@@ -914,9 +914,10 @@ Deck.chart("ch-curve", (el) => {
 ::: {.column width="38%" .side}
 
 - **Linear** pays by ~13k frames, peaks mid-drive and **holds** to the end
-- **Scene kNN** (what the selection filter uses, read at the output) gains **from the first checkpoint** on both
-    SimSiam-objective arms at 3e-5, ~2–3 pts, then **gives it back** in the second half; P1.2.1's drives too
-- Traffic-light kNN does not erode; the unprotected and higher-rate drives lose scene kNN **from the start**
+- **Scene kNN** (what the selection filter reads by default, at the output) gains **from the first checkpoint** on both
+    SimSiam-objective arms at 3e-5, ~2–3 pts, then **gives it back** in the second half; P1.2.1's hybrid too
+- Traffic-light kNN does not erode; the unprotected and higher-rate drives give the early gain up **sooner** and end
+    lower
 - **DINO's own objective**, against its frozen start: kNN builds all the way, linear stays flat
 - Verdicts read the end, as pre-registered, so none changes. **P1.3 reads every rung through the drive**
 
@@ -1013,7 +1014,7 @@ SimSiam on DINO gains on **1 of 4** panel tasks and **0 of 15** size tasks (at l
 size read (exploratory, uncorrected), MAE-init JE gains on **objects smaller than one patch** (pedestrian, truck, bus:
 ~+4 pts) on both of its drives; its kNN gains sit on large objects. Not shown: on **weather's kNN read** (at the
 output), SimSiam on DINO **loses 17–20 pts** (lr 3e-5 / 9e-5) while its linear read stays flat: the neighbourhoods the
-selection filter uses reorganized, the information did not.
+selection filter reads by default reorganized, the information did not.
 :::
 
 <div class="setup-note">Setup: one pass of BDD train at 224 px, a fixed domain, the handover recipes. P1.3 retunes and lengthens the horizon: one-pass results, not how adaptation behaves in general.</div>
@@ -1279,7 +1280,8 @@ Deck.chart("ch-protections", (el) => {
 - Both at lr 3e-5 (Part G): **no difference detected** in the gate tasks' linear gain, at about ±1.5 pts. Not proof
     of none: the unprotected rate sat at its grid's edge, and wider tasks do move
 - What they keep is **kNN** (+10.6 pts on DINO-init at the end, read at the output) and **fine-tuning** (+5.9)
-- A rate chosen on linear alone **spends the rest**: lr 9e-5 doubles the scene gain, and costs 5.5 pts scene kNN and
+- A rate chosen on linear alone **spends the rest**: lr 9e-5 doubles the scene gain, and costs 5.5 pts scene kNN at the
+    output (none at block 6) and
     ~3 pts on both scene fine-tunes (they hold at 40 label draws). By P1.1.4's label, **recipe costs, not degradation**
 - Without them, DINO-init gains on **3 small-object tasks** (exploratory), at a kNN loss on 6
 - So P1.3 chooses recipes **on more than one rung, and more than one seed**: quality on linear and fine-tuning, kNN as a
@@ -1329,11 +1331,11 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
     readers pass **without a specificity anchor**. P1.6 builds both
 - **Natural forgetting so far:** 1.4–1.8 pts on one arm, at the edge of what the referee resolves
 - **Breadth:** firm on the two gate tasks only, on 0–2 of 4 panel tasks, so **Qualified**; open, not ruled out
-- **Geometry:** scene kNN gains early and **erodes late**; SimSiam on DINO *loses* 17–20 pts kNN on weather; a recipe
-    chosen on linear spends it unseen
+- **Geometry** (output kNN): scene kNN gains early, **erodes late**; SimSiam on DINO *loses* 17–20 pts on weather;
+    a recipe chosen on linear spends it unseen
 - **Exit-gate tests (b) and (c):** degradation and the selection knob, not yet read
-- One pass, a fixed domain, 224 px, pretrained starts: continuing is not yet told apart from **adapting once**, and
-    every number binds its setup
+- One pass, fixed domain, 224 px, pretrained starts: continuing vs **adapting once** is open (a first read: no gap on
+    gentle recipes); every number binds its setup
 
 </div>
 
@@ -1349,7 +1351,8 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 
 1. **P1.3.0, orientation:** settle how P1.3 measures before it measures: continuous referee scores, tasks per arm, the
     fine-tune protocol, **the label frozen** with trainability beside it, input resolution, a sharper canary, the pools
-1. **From P1.2:** a frozen floor read at a **layer fixed in advance**; **tens of label draws** per fine-tune rung;
+1. **From P1.2:** a frozen floor read at a **layer fixed in advance**, with kNN at the output and at chosen layers as
+    evidence for the **selection filter's layer**; **tens of label draws** per fine-tune rung;
     fine-tunes on IID drives too; a check against the reference implementation; DINO's objective with its drift fix
 1. **P1.3.1, stability vs plasticity** on that setup: four arms over a longer horizon; forgetting on JE, plasticity on
     MAE, and **continuing vs adapting once** as a pre-registered ablation. **Gated** on bands re-fitted and pools
@@ -1366,8 +1369,8 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 <div class="card">
 <h3 style="color: #FECB00;">For discussion</h3>
 
-The loop exists to *protect what adaptation adds*. After one pass, the gain (**3–4 scene pts** against the best frozen
-readout), the first natural loss (**1.4–1.8 pts**) and what the referee resolves (**~2 pts**) are of a size, and on
+The loop exists to *protect what adaptation adds*. After one pass, the gain (**2–4 pts** over the frozen start's
+output; 3–4 on scene against the best frozen readout, on DINO's weights), the first natural loss (**1.4–1.8 pts**) and what the referee resolves (**~2 pts**) are of a size, and on
 scene the gain's kNN part does not last the pass.
 
 If P1.3's longer horizon does not pull them apart, does Phase 1 lean toward **selection for efficiency** on a strong
