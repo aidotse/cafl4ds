@@ -8,7 +8,9 @@ rate and AdamW's decoupled decay pulls every pretrained weight toward zero. Fine
   as *i* + 1, the final norm and every non-encoder parameter — the SSL heads — as depth + 1), and a
   parameter at layer *l* trains at ``lr * layer_decay ** (depth + 1 - l)``. Early blocks move least.
 * **A no-decay group** — biases, norm weights (every parameter with ≤ 1 dimension), position
-  embeddings and the ``cls`` / ``mask`` tokens get no weight decay.
+  embeddings and the ``cls`` / ``mask`` tokens get no weight decay. The MAE decoder's position embedding
+  (``decoder_pos_embed``) joins them only with ``decoder_pos_embed_no_decay`` (P1.2 audit, A5): P1.2 ran with
+  it decayed.
 
 With neither option the result is a single group equal to ``method.parameters()``, so a drive that
 does not ask for groups is unchanged.
@@ -25,6 +27,7 @@ from typing import Any
 from torch import nn
 
 _NO_DECAY_NAMES = ("pos_embed", "cls_token", "mask_token")
+_DECODER_POS_EMBED = "decoder_pos_embed"
 _BACKBONES = ("encoder.", "student.")
 _BLOCK = re.compile(r"^(?:encoder|student)\.blocks\.(\d+)\.")
 
@@ -43,8 +46,9 @@ def layer_id(name: str, depth: int) -> int:
     return depth + 1
 
 
-def _no_decay(name: str, param: nn.Parameter) -> bool:
-    return param.ndim <= 1 or name.rsplit(".", 1)[-1] in _NO_DECAY_NAMES
+def _no_decay(name: str, param: nn.Parameter, decoder_pos_embed: bool = False) -> bool:
+    leaf = name.rsplit(".", 1)[-1]
+    return param.ndim <= 1 or leaf in _NO_DECAY_NAMES or (decoder_pos_embed and leaf == _DECODER_POS_EMBED)
 
 
 def param_groups(
@@ -53,6 +57,7 @@ def param_groups(
     weight_decay: float,
     layer_decay: float | None = None,
     no_decay: bool = False,
+    decoder_pos_embed_no_decay: bool = False,
 ) -> list[dict[str, Any]]:
     """Group ``method``'s trainable parameters by lr scale and decay.
 
@@ -62,6 +67,8 @@ def param_groups(
         weight_decay: The decay of the decayed group.
         layer_decay: Per-block lr decay factor in ``(0, 1]``, or ``None`` for a flat lr.
         no_decay: Exempt biases, norms, position embeddings and tokens from weight decay.
+        decoder_pos_embed_no_decay: With ``no_decay``, exempt the MAE decoder's position embedding too
+            (``False`` = P1.2 as run).
 
     Returns:
         Optimizer parameter groups, each with its own ``lr`` and ``weight_decay`` (empty groups dropped).
@@ -77,7 +84,8 @@ def param_groups(
         if not param.requires_grad:
             continue
         layer = layer_id(name, depth) if layer_decay is not None else 0
-        groups.setdefault((layer, no_decay and _no_decay(name, param)), []).append(param)
+        exempt = no_decay and _no_decay(name, param, decoder_pos_embed_no_decay)
+        groups.setdefault((layer, exempt), []).append(param)
     return [
         {
             "params": params,

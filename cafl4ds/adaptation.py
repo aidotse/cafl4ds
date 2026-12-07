@@ -407,13 +407,24 @@ def fine_tune_predict(
     *,
     seed: int,
     device: str,
+    isolate_rng: bool = False,
 ) -> np.ndarray:
     """Fine-tune a *copy* of ``encoder`` with a fresh linear head; return its predictions on the query.
 
     Batches are drawn class-balanced with replacement (so a 10-shot set and a 1,500-per-class set run
     the same step count), each image flipped horizontally with probability ½. The copy is always fully
     trainable, even if ``encoder`` arrives frozen; the encoder passed in is never modified.
+
+    The head's init reseeds the global RNG with ``seed``, so whatever the caller draws next (P1.2's reader:
+    a random encoder's init) depends on the fine-tunes run before it. ``isolate_rng`` runs the fine-tune on a
+    forked RNG instead: the same seeded draws, so the same predictions, and the caller's CPU RNG left as it
+    was (P1.2 audit, A5; off = P1.2 as run).
     """
+    if isolate_rng:
+        with torch.random.fork_rng(devices=[]):
+            return fine_tune_predict(
+                encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device
+            )
     generator = torch.Generator().manual_seed(seed)
     torch.manual_seed(seed)  # the head's init
     num_classes = int(train_labels.max()) + 1
@@ -468,16 +479,22 @@ def fine_tune_patch_predict(
     *,
     seed: int,
     device: str,
+    isolate_rng: bool = False,
 ) -> np.ndarray:
     """The per-patch version of :func:`fine_tune_predict`: a copy of ``encoder`` plus a linear head on every patch.
 
     ``train_labels`` is ``[n, P]`` (``-1`` patches ignored). Batches are drawn uniformly (both classes share
     frames), the loss is weighted by inverse class frequency (the read is balanced accuracy), and a horizontal
-    flip mirrors the label grid with the image.
+    flip mirrors the label grid with the image. ``isolate_rng`` as :func:`fine_tune_predict`.
 
     Returns:
         Per-patch predictions on the query ``[n_query, P]``.
     """
+    if isolate_rng:
+        with torch.random.fork_rng(devices=[]):
+            return fine_tune_patch_predict(
+                encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device
+            )
     generator = torch.Generator().manual_seed(seed)
     torch.manual_seed(seed)  # the head's init
     model = _PatchClassifier(copy.deepcopy(encoder), 2).to(device)
@@ -525,11 +542,18 @@ def bootstrap_delta(
     images with replacement *within each class* (so every class keeps its size and balanced accuracy
     stays defined), and applies the same image draw to both encoders — the contrast is paired.
 
+    **The label-draw level** (P1.2 audit, A3). A fine-tune rung averages a few label draws, shared by every
+    encoder. Passed per draw (``adapted`` ``[S, D, N]``), each resample also draws the ``D`` label draws with
+    replacement, the same draws for both encoders (paired), so the interval counts the draw noise of both
+    arms — the floor's own fine-tune included — instead of conditioning on the draws read. Inputs without a
+    draws axis take the original path, bit for bit (the same RNG consumption).
+
     Args:
         adapted: Per-image correctness ``[S, N]`` (one row per seed; few-shot rows already averaged
-            over their label draws, so values may be fractional).
+            over their label draws, so values may be fractional), or ``[S, D, N]`` per label draw.
         reference: Per-image correctness ``[N]`` (a frozen, deterministic reference) or ``[S_r, N]``
-            (averaged over its rows).
+            (averaged over its rows); with a per-draw ``adapted``, ``[D, N]`` or ``[S_r, D, N]`` (averaged
+            over its rows), the same ``D`` draws.
         labels: Class label per query image ``[N]``.
         n_boot: Number of bootstrap resamples.
         seed: Bootstrap RNG seed.
@@ -537,8 +561,10 @@ def bootstrap_delta(
     Returns:
         ``delta`` (the point estimate), ``lo`` / ``hi`` (the two-sided 95% percentile interval),
         ``p_one_sided`` (the share of resamples with Δ ≤ 0, add-one corrected — small means
-        adapted > reference), ``n_seeds`` and ``n_images``.
+        adapted > reference), ``n_seeds`` and ``n_images``; per draw, also ``n_draws``.
     """
+    if np.ndim(adapted) == 3:
+        return _bootstrap_delta_draws(adapted, reference, labels, n_boot=n_boot, seed=seed)
     adapted = np.atleast_2d(np.asarray(adapted, dtype=np.float64))
     reference = np.asarray(reference, dtype=np.float64)
     reference = reference.mean(axis=0) if reference.ndim == 2 else reference
@@ -570,6 +596,78 @@ def bootstrap_delta(
     }
 
 
+def _class_weights(labels: np.ndarray, n_boot: int, rng: np.random.Generator) -> np.ndarray:
+    """Per-resample image weights ``[n_boot, N]``: multinomial counts within each class, scaled to class means.
+
+    ``weights @ correctness`` is a resample's balanced accuracy. Classes are drawn in sorted order, as the
+    draw-free paths draw them.
+    """
+    classes = np.unique(labels)
+    weights = np.zeros((n_boot, labels.shape[0]))
+    for cls in classes:
+        members = np.flatnonzero(labels == cls)
+        counts = rng.multinomial(members.size, np.full(members.size, 1.0 / members.size), size=n_boot)
+        weights[:, members] = counts / members.size / classes.size
+    return weights
+
+
+def _resample_draws(bacc: np.ndarray, draws: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Mean over resampled seeds and the shared draw resample of per-resample balanced accuracies ``[B, S, D]``."""
+    n_boot, n_seeds, n_draws = bacc.shape
+    seeds = rng.integers(0, n_seeds, size=(n_boot, n_seeds))
+    picked = np.take_along_axis(bacc, np.repeat(seeds[:, :, None], n_draws, axis=2), axis=1)
+    return np.take_along_axis(picked, np.repeat(draws[:, None, :], n_seeds, axis=1), axis=2).mean(axis=(1, 2))
+
+
+def _per_draw(arm: np.ndarray, name: str) -> np.ndarray:
+    arm = np.asarray(arm, dtype=np.float64)
+    arm = arm[None] if arm.ndim == 2 else arm
+    if arm.ndim != 3:
+        raise ValueError(f"{name} must be [draws, images] or [seeds, draws, images] beside a per-draw arm.")
+    return arm
+
+
+def _draw_result(deltas: np.ndarray, point: float, n_boot: int, labels: np.ndarray) -> dict[str, float]:
+    return {
+        "delta": point,
+        "lo": float(np.quantile(deltas, 0.025)),
+        "hi": float(np.quantile(deltas, 0.975)),
+        "p_one_sided": float((1 + np.sum(deltas <= 0)) / (1 + n_boot)),
+        "n_images": float(labels.shape[0]),
+    }
+
+
+def _bootstrap_delta_draws(
+    adapted: np.ndarray, reference: np.ndarray, labels: np.ndarray, *, n_boot: int, seed: int
+) -> dict[str, float]:
+    """:func:`bootstrap_delta` with the label-draw level: ``adapted`` ``[S, D, N]``, ``reference`` ``[(S_r,) D, N]``.
+
+    Each resample draws the images within each class (shared by both encoders), the ``D`` draws with replacement
+    (shared by both: the draws are paired) and the adapted seeds with replacement; the reference's rows are
+    averaged, as on the draw-free path.
+    """
+    arm = _per_draw(adapted, "adapted")
+    ref = _per_draw(reference, "reference").mean(axis=0)  # [D, N]
+    if arm.shape[2] != labels.shape[0] or ref.shape[1] != labels.shape[0]:
+        raise ValueError("adapted, reference and labels must share the query-image axis.")
+    if arm.shape[1] != ref.shape[0]:
+        raise ValueError(f"adapted has {arm.shape[1]} label draws but reference {ref.shape[0]}: they must pair.")
+    rng = np.random.default_rng(seed)
+    weights = _class_weights(labels, n_boot, rng)
+    draws = rng.integers(0, arm.shape[1], size=(n_boot, arm.shape[1]))
+    adapted_boot = _resample_draws(np.einsum("bn,sdn->bsd", weights, arm), draws, rng)
+    reference_boot = np.take_along_axis(weights @ ref.T, draws, axis=1).mean(axis=1)
+    point = float(
+        np.mean([balanced_accuracy(row.mean(axis=0), labels) for row in arm])
+        - balanced_accuracy(ref.mean(axis=0), labels)
+    )
+    return {
+        **_draw_result(adapted_boot - reference_boot, point, n_boot, labels),
+        "n_seeds": float(arm.shape[0]),
+        "n_draws": float(arm.shape[1]),
+    }
+
+
 def bootstrap_contrast(
     first: np.ndarray,
     second: np.ndarray,
@@ -583,11 +681,12 @@ def bootstrap_contrast(
     Δ = mean-over-seeds balanced accuracy of ``first`` minus ``second``'s (P1.2.4's adapted-vs-adapted
     contrasts, e.g. the BDD IID drive against an off-domain control). Each resample draws the query
     images within each class, shared by both arms (paired), and each arm's seeds with replacement,
-    independently (the arms' seeds are unrelated runs).
+    independently (the arms' seeds are unrelated runs). Per label draw (``[S, D, N]`` both), the draws are
+    resampled too, shared by both arms, as in :func:`bootstrap_delta`.
 
     Args:
-        first: Per-image correctness ``[S1, N]``.
-        second: Per-image correctness ``[S2, N]``.
+        first: Per-image correctness ``[S1, N]``, or ``[S1, D, N]`` per label draw.
+        second: Per-image correctness ``[S2, N]``, or ``[S2, D, N]`` (the same ``D`` draws).
         labels: Class label per query image ``[N]``.
         n_boot: Number of bootstrap resamples.
         seed: Bootstrap RNG seed.
@@ -595,6 +694,8 @@ def bootstrap_contrast(
     Returns:
         As :func:`bootstrap_delta`, with ``n_seeds`` for ``first`` and ``n_seeds_second`` for ``second``.
     """
+    if np.ndim(first) == 3 or np.ndim(second) == 3:
+        return _bootstrap_contrast_draws(first, second, labels, n_boot=n_boot, seed=seed)
     arms = [np.atleast_2d(np.asarray(a, dtype=np.float64)) for a in (first, second)]
     if any(a.shape[1] != labels.shape[0] for a in arms):
         raise ValueError("first, second and labels must share the query-image axis.")
@@ -623,6 +724,33 @@ def bootstrap_contrast(
         "n_seeds": float(arms[0].shape[0]),
         "n_seeds_second": float(arms[1].shape[0]),
         "n_images": float(labels.shape[0]),
+    }
+
+
+def _bootstrap_contrast_draws(
+    first: np.ndarray, second: np.ndarray, labels: np.ndarray, *, n_boot: int, seed: int
+) -> dict[str, float]:
+    """:func:`bootstrap_contrast` with the label-draw level (both arms ``[S, D, N]``, the same draws)."""
+    arms = [np.asarray(a, dtype=np.float64) for a in (first, second)]
+    if any(a.ndim != 3 for a in arms):
+        raise ValueError("both arms must be [seeds, draws, images] for a per-draw contrast.")
+    if any(a.shape[2] != labels.shape[0] for a in arms):
+        raise ValueError("first, second and labels must share the query-image axis.")
+    if arms[0].shape[1] != arms[1].shape[1]:
+        raise ValueError(f"the arms have {arms[0].shape[1]} and {arms[1].shape[1]} label draws: they must pair.")
+    rng = np.random.default_rng(seed)
+    weights = _class_weights(labels, n_boot, rng)
+    draws = rng.integers(0, arms[0].shape[1], size=(n_boot, arms[0].shape[1]))
+    boots = [_resample_draws(np.einsum("bn,sdn->bsd", weights, a), draws, rng) for a in arms]
+    point = float(
+        np.mean([balanced_accuracy(r.mean(axis=0), labels) for r in arms[0]])
+        - np.mean([balanced_accuracy(r.mean(axis=0), labels) for r in arms[1]])
+    )
+    return {
+        **_draw_result(boots[0] - boots[1], point, n_boot, labels),
+        "n_seeds": float(arms[0].shape[0]),
+        "n_seeds_second": float(arms[1].shape[0]),
+        "n_draws": float(arms[0].shape[1]),
     }
 
 
@@ -922,3 +1050,43 @@ def weakest_attribution(verdicts: list[str]) -> str:
     """The attribution claim over several controls: their weakest verdict (GENERIC < MIXED < STREAM-SPECIFIC)."""
     order = [GENERIC, MIXED, STREAM_SPECIFIC]
     return min(verdicts, key=order.index)
+
+
+STRONG, QUALIFIED, WEAK = "Strong", "Qualified", "Weak"
+
+
+def floor_claim(attribution: str, beats_best_floor: bool) -> str | None:
+    """P1.2.4's pre-registered claim table: the attribution claim and the floor test, combined.
+
+    * STREAM-SPECIFIC attribution (the weakest control's), beats the best floor — **Strong**;
+    * STREAM-SPECIFIC, does not beat it — **Qualified**;
+    * GENERIC or MIXED, beats it — **Qualified**;
+    * GENERIC, does not beat it — **Weak**.
+
+    Returns:
+        The claim level, or ``None`` for MIXED against a floor not beaten — the table has no row for it (a gap
+        recorded since P1.2.4's design), so no level is invented here.
+    """
+    if attribution not in (STREAM_SPECIFIC, MIXED, GENERIC):
+        raise ValueError(f"unknown attribution {attribution!r}.")
+    if beats_best_floor:
+        return STRONG if attribution == STREAM_SPECIFIC else QUALIFIED
+    return {STREAM_SPECIFIC: QUALIFIED, GENERIC: WEAK}.get(attribution)
+
+
+def breadth_claim(arms: dict[str, tuple[str, int, int]]) -> dict[str, str | None]:
+    """P1.2.5's pre-registered claim table, from each strong-start arm's gate and breadth.
+
+    ``arms`` maps an arm to ``(gate verdict, panel gains, panel size)``. If any arm PASSes, the claim uses the
+    broadest passing arm (most gains; the first on a tie): **Strong** if it gains on most (more than half) of the
+    panel, else **Qualified**. If none passes, **Weak** for strong starts.
+
+    Returns:
+        ``level`` and ``backbone`` (the arm the level rests on, ``None`` when Weak).
+    """
+    passing = [a for a, (verdict, _, _) in arms.items() if verdict == PASS]
+    if not passing:
+        return {"level": WEAK, "backbone": None}
+    broadest = max(passing, key=lambda a: arms[a][1])
+    _, gains, of = arms[broadest]
+    return {"level": STRONG if gains > of / 2 else QUALIFIED, "backbone": broadest}

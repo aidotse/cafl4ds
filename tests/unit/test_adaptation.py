@@ -302,3 +302,180 @@ def test_attribution_verdict_and_the_weakest_claim_over_controls() -> None:
     assert adaptation.weakest_attribution(["STREAM-SPECIFIC", "MIXED"]) == "MIXED"
     assert adaptation.weakest_attribution(["STREAM-SPECIFIC", "GENERIC"]) == "GENERIC"
     assert adaptation.weakest_attribution(["STREAM-SPECIFIC", "STREAM-SPECIFIC"]) == "STREAM-SPECIFIC"
+
+
+# ---- P1.2 audit remediations (docs/experiments/audits/P1.2.md: A3, A5) ----
+
+
+def _draw_arms(
+    shared: bool, spread: float = 0.15, n: int = 600, seeds: int = 4, draws: int = 5
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per-draw correctness ``[S, D, N]`` and a reference ``[D, N]``, each draw shifting accuracy by an offset.
+
+    Each image's difficulty is fixed across draws, so a draw differs only by its offset. With ``shared`` both arms
+    take the same offset per draw (paired, it cancels in Δ); otherwise the reference's offsets run the other way.
+    """
+    rng = np.random.default_rng(11)
+    labels = rng.integers(0, 2, n)
+    arm_offset = np.linspace(-spread, spread, draws)
+    ref_offset = arm_offset if shared else arm_offset[::-1]
+    adapted = (rng.random((seeds, 1, n)) < 0.65 + arm_offset[None, :, None]).astype(float)
+    reference = (rng.random((1, n)) < 0.6 + ref_offset[:, None]).astype(float)
+    return adapted, reference, labels
+
+
+def test_bootstrap_delta_without_a_draws_axis_is_unchanged() -> None:
+    """The draw-free path keeps its RNG consumption: P1.2's reports reproduce bit for bit (values pinned)."""
+    rng = np.random.default_rng(7)
+    labels = rng.integers(0, 3, 200)
+    adapted = (rng.random((4, 200)) < 0.7).astype(float)
+    reference = (rng.random(200) < 0.6).astype(float)
+    result = adaptation.bootstrap_delta(adapted, reference, labels, n_boot=500, seed=3)
+    assert result == {
+        "delta": 0.0784741759875569,
+        "lo": -0.003644346565566399,
+        "hi": 0.16557076871611878,
+        "p_one_sided": 0.031936127744510975,
+        "n_seeds": 4.0,
+        "n_images": 200.0,
+    }
+    second = (rng.random((3, 200)) < 0.65).astype(float)
+    contrast = adaptation.bootstrap_contrast(adapted, second, labels, n_boot=500, seed=3)
+    assert (contrast["lo"], contrast["hi"]) == (-0.00749071246673833, 0.13615748444612177)
+
+
+def test_bootstrap_delta_draw_level_widens_the_interval_when_draws_disagree() -> None:
+    """Per draw, the interval counts the label-draw noise the draw-averaged one conditions away."""
+    adapted, reference, labels = _draw_arms(shared=False)
+    averaged = adaptation.bootstrap_delta(adapted.mean(axis=1), reference.mean(axis=0), labels, n_boot=2000)
+    per_draw = adaptation.bootstrap_delta(adapted, reference, labels, n_boot=2000)
+    assert per_draw["delta"] == pytest.approx(averaged["delta"])  # the point estimate is the same
+    assert per_draw["n_draws"] == 5.0 and per_draw["n_seeds"] == 4.0
+    assert per_draw["hi"] - per_draw["lo"] > 1.5 * (averaged["hi"] - averaged["lo"])
+    same = adaptation.bootstrap_delta(adapted, reference[None], labels, n_boot=2000)  # [1, D, N] reads as [D, N]
+    assert same == per_draw
+
+
+def test_bootstrap_delta_pairs_the_draws_across_the_two_arms() -> None:
+    """A draw effect shared by both arms cancels in Δ: resampled paired, it barely widens the interval."""
+    adapted, reference, labels = _draw_arms(shared=True)
+    averaged = adaptation.bootstrap_delta(adapted.mean(axis=1), reference.mean(axis=0), labels, n_boot=2000)
+    per_draw = adaptation.bootstrap_delta(adapted, reference, labels, n_boot=2000)
+    assert per_draw["hi"] - per_draw["lo"] < 1.25 * (averaged["hi"] - averaged["lo"])
+    with pytest.raises(ValueError, match="pair"):
+        adaptation.bootstrap_delta(adapted, reference[:3], labels)
+
+
+def _reference_draw_aware(arm: np.ndarray, ref: np.ndarray, lab: np.ndarray, n_boot: int, seed: int) -> np.ndarray:
+    """The audit's reference scheme (docs/experiments/phase1/artifacts/P1.2.1/draws.py, ``draw_aware``), verbatim."""
+    rng = np.random.default_rng(seed)
+    d = arm.shape[1]
+    classes = np.unique(lab)
+    w = np.zeros((n_boot, lab.size))
+    for c in classes:
+        mem = np.flatnonzero(lab == c)
+        w[:, mem] = rng.multinomial(mem.size, np.full(mem.size, 1 / mem.size), size=n_boot) / mem.size / classes.size
+    draws = rng.integers(0, d, (n_boot, d))
+
+    def resampled(x: np.ndarray) -> np.ndarray:
+        s = x.shape[0]
+        rec = np.einsum("bn,sdn->bsd", w, x)
+        seeds = rng.integers(0, s, (n_boot, s))
+        r = np.take_along_axis(rec, seeds[:, :, None].repeat(d, 2), 1)
+        return np.take_along_axis(r, draws[:, None, :].repeat(s, 1), 2).mean((1, 2))
+
+    return resampled(arm) - resampled(ref)
+
+
+def test_the_draw_level_matches_the_audits_reference_scheme() -> None:
+    """Images within class (shared), seeds per arm, draws paired: the same resamples as the audit's re-scoring."""
+    adapted, reference, labels = _draw_arms(shared=False, n=300)
+    expected = _reference_draw_aware(adapted, reference[None], labels, 1000, seed=5)
+    got = adaptation.bootstrap_delta(adapted, reference, labels, n_boot=1000, seed=5)
+    assert (got["lo"], got["hi"]) == pytest.approx(tuple(np.quantile(expected, [0.025, 0.975])), abs=1e-12)
+    second = adapted[:3, :, ::-1].copy()
+    expected = _reference_draw_aware(adapted, second, labels, 1000, seed=5)
+    got = adaptation.bootstrap_contrast(adapted, second, labels, n_boot=1000, seed=5)
+    assert (got["lo"], got["hi"]) == pytest.approx(tuple(np.quantile(expected, [0.025, 0.975])), abs=1e-12)
+    assert got["n_seeds"] == 4.0 and got["n_seeds_second"] == 3.0 and got["n_draws"] == 5.0
+
+
+class _Tokens(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
+    """A per-patch encoder: 2 x 2 patches of a 4 x 4 image, each patch's mean colour projected; a zero ``cls``."""
+
+    embed_dim = 4
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.proj = nn.Linear(3, 4)
+
+    def tokens(self, imgs: torch.Tensor) -> torch.Tensor:
+        patches = imgs.unfold(2, 2, 2).unfold(3, 2, 2).mean(dim=(-1, -2)).flatten(2).transpose(1, 2)  # [B, 4, 3]
+        out = self.proj(patches)
+        return torch.cat([torch.zeros_like(out[:, :1]), out], dim=1)
+
+
+def test_patch_fine_tune_trains_an_encoder_that_arrives_frozen() -> None:
+    """A frozen encoder (DINO's teacher) is still fine-tuned in the per-patch path; the original stays frozen."""
+    torch.manual_seed(0)
+    images = torch.rand(32, 3, 4, 4)
+    labels = (images.unfold(2, 2, 2).unfold(3, 2, 2).mean(dim=(1, -1, -2)).flatten(1) > 0.5).long()  # [32, 4]
+    encoder = _Tokens().requires_grad_(False)
+    before = {k: v.clone() for k, v in encoder.state_dict().items()}
+
+    def predict(lr: float) -> np.ndarray:  # the head frozen at its seeded init: only the encoder can move
+        recipe = FineTuneRecipe(lr=lr, head_lr_mult=0.0, weight_decay=0.0, steps=20, batch_size=8)
+        return adaptation.fine_tune_patch_predict(
+            encoder, images[:16], labels[:16], images[16:], recipe, seed=0, device="cpu"
+        )
+
+    assert not np.array_equal(predict(0.5), predict(0.0))
+    assert all(torch.equal(v, encoder.state_dict()[k]) for k, v in before.items())
+    assert not any(p.requires_grad for p in encoder.parameters())
+
+
+def test_fine_tune_can_leave_the_global_rng_as_it_found_it() -> None:
+    """``isolate_rng`` gives the same predictions without reseeding the caller's RNG (as run, it reseeds it)."""
+    torch.manual_seed(0)
+    labels = torch.arange(32) % 2
+    images = torch.rand(32, 3, 4, 4) * 0.2 + labels[:, None, None, None].float() * 0.8
+    patch_labels = torch.zeros(16, 4, dtype=torch.long)
+    patch_labels[::2] = 1
+    recipe = FineTuneRecipe(lr=1e-2, steps=5, batch_size=8)
+    encoder, tokens = _Embed(), _Tokens()
+    torch.manual_seed(123)
+    state = torch.get_rng_state()
+    isolated = adaptation.fine_tune_predict(
+        encoder, images[:16], labels[:16], images[16:], recipe, seed=0, device="cpu", isolate_rng=True
+    )
+    adaptation.fine_tune_patch_predict(
+        tokens, images[:16], patch_labels, images[16:], recipe, seed=0, device="cpu", isolate_rng=True
+    )
+    assert torch.equal(torch.get_rng_state(), state)
+    as_run = adaptation.fine_tune_predict(encoder, images[:16], labels[:16], images[16:], recipe, seed=0, device="cpu")
+    assert not torch.equal(torch.get_rng_state(), state)
+    np.testing.assert_array_equal(isolated, as_run)
+
+
+def test_the_claim_tables_reproduce_the_recorded_claims() -> None:
+    """P1.2.4's table (attribution x floor test) and P1.2.5's (gate x breadth), on the reads their docs record."""
+    claim = adaptation.floor_claim
+    assert claim("STREAM-SPECIFIC", True) == "Strong"  # P1.2.4; and P1.2.1's recipe floor-tested post hoc
+    assert claim("MIXED", True) == "Qualified"  # P1.2.4: a seed-only Places365 read would drop it to Qualified
+    assert claim("GENERIC", True) == "Qualified"
+    assert claim("STREAM-SPECIFIC", False) == "Qualified"
+    assert claim("GENERIC", False) == "Weak"
+    assert claim("MIXED", False) is None  # the table has no row for it (recorded in P1.2.4's design)
+    with pytest.raises(ValueError):
+        claim("PASS", True)
+    # P1.2.5, Part A: DINO-init DINO INCONCLUSIVE, DINO-init SimSiam PASS with 1 of 4 panel gains
+    part_a = {"dino_dino": ("INCONCLUSIVE", 0, 4), "dino_simsiam": ("PASS", 1, 4)}
+    assert adaptation.breadth_claim(part_a) == {"level": "Qualified", "backbone": "dino_simsiam"}
+    # Part G at 9e-5: PASS, 0 of 4 by the bootstrap -> Qualified; the seed-level 3 of 4 alone would read Strong
+    assert adaptation.breadth_claim({"dino_simsiam": ("PASS", 0, 4)})["level"] == "Qualified"
+    assert adaptation.breadth_claim({"dino_simsiam": ("PASS", 3, 4)})["level"] == "Strong"
+    assert adaptation.breadth_claim({"a": ("PASS", 2, 4)})["level"] == "Qualified"  # half is not most
+    assert adaptation.breadth_claim({"a": ("FAIL", 4, 4), "b": ("INCONCLUSIVE", 4, 4)}) == {
+        "level": "Weak",
+        "backbone": None,
+    }

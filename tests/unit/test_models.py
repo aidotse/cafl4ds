@@ -6,8 +6,10 @@ patchify/unpatchify round-trip, and that MAE masking produces a consistent mask 
 
 import torch
 
+from cafl4ds import adaptation
 from cafl4ds.models.heads import MAEDecoder, MLPHead
 from cafl4ds.models.vit import TinyViTEncoder, patchify, unpatchify
+from cafl4ds.models.vit_torchvision import TorchvisionViTEncoder
 
 
 def _gen(seed: int = 0) -> torch.Generator:
@@ -106,3 +108,20 @@ def test_reset_parameters_from_scratch_preserves_buffers() -> None:
     enc.register_buffer("_norm_const", torch.tensor([1.0, 2.0, 3.0]))
     enc.reset_parameters_from_scratch()
     assert torch.equal(enc._norm_const, torch.tensor([1.0, 2.0, 3.0]))
+
+
+def test_torchvision_vit_exposes_its_blocks_for_the_per_block_probes() -> None:
+    """``blocks`` are the 12 encoder layers; the last one's output, final-normed, is the readout's tokens."""
+    torch.manual_seed(0)
+    encoder = TorchvisionViTEncoder(weights=None).eval()
+    images = torch.rand(2, 3, 32, 32)
+    assert len(encoder.blocks) == 12
+    out = adaptation.encode_blocks(encoder, images, "cpu", [1, 12])
+    assert out[1].shape == out[12].shape == (2, 768)
+    captured: list[torch.Tensor] = []
+    handle = encoder.blocks[11].register_forward_hook(lambda _m, _i, o: captured.append(o))
+    with torch.no_grad():
+        tokens = encoder.tokens(images)
+    handle.remove()
+    torch.testing.assert_close(encoder.vit.encoder.ln(captured[0]), tokens)
+    torch.testing.assert_close(torch.from_numpy(out[12]), captured[0][:, 1:].mean(dim=1))

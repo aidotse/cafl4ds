@@ -6,6 +6,9 @@ bdd_root: ${bdd_root}
 split: train
 img_size: ${img_size}
 max_images: ${max_images}
+# P1.2 audit, A5: true caps max_images after the scene filters (the first N frames that pass them); false = P1.2 as
+# run, the first N attribute-valid frames before them (P1.2.0's "first 14,000" kept 13,912). P1.3: true.
+cap_after_filter: false
 # Drop scenes (the canary axis) with fewer than this many valid images — BDD's rare scenes (tunnel,
 # gas stations, …) cannot support a balanced held-out probe. 0 keeps every scene. Override per run,
 # e.g. `data.min_canary_count=50` keeps the well-populated scenes (city street / highway / residential).

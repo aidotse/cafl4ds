@@ -196,7 +196,11 @@ def _run_live(
     fed, branched = _branch_stream(config, stream, method, monitor, out_dir)
     if config.get("ema"):  # P1.2.4: a weight average beside the drive, saved as checkpoints/s<seed>/ema_final.pt
         fed = AveragingStream(
-            fed, method, float(config.ema), out_dir / "checkpoints" / f"s{config.seed}" / "ema_final.pt"
+            fed,
+            method,
+            float(config.ema),
+            out_dir / "checkpoints" / f"s{config.seed}" / "ema_final.pt",
+            bias_correction=bool(config.get("ema_bias_correction", False)),
         )
     optimizer = _optimizer(config, method)
     schedule = config.get("schedule")
@@ -227,6 +231,7 @@ def _optimizer(config: DictConfig, method: SSLMethod) -> torch.optim.Optimizer:
         weight_decay=float(config.optim.weight_decay),
         layer_decay=groups.get("layer_decay"),
         no_decay=bool(groups.get("no_decay")),
+        decoder_pos_embed_no_decay=bool(groups.get("decoder_pos_embed_no_decay", False)),
     )
     return instantiate(config.optim, _partial_=True)(params)  # plain dicts: instantiate would wrap them in DictConfig
 

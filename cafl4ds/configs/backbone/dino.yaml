@@ -1,7 +1,8 @@
 # @package _global_
-# backbone = DINO's own objective (P1.2.5; cafl4ds/ssl/dino.py), resumed intact from the official full training
-# checkpoint — student, teacher and both heads — so no heads are settled; the centre, absent from the released
-# checkpoint, is estimated before step 0 (DINO.prime). Pair with
+# backbone = DINO's own objective (P1.2.5; cafl4ds/ssl/dino.py), resumed from the official full training
+# checkpoint — the teacher and its head, so no heads are settled; the student (backbone and head) starts as a copy of
+# the teacher (P1.2 audit, A2); the centre, absent from the released checkpoint, is estimated before step 0
+# (DINO.prime). Pair with
 # encoder=vit_b16_dino: the read encoder is the teacher, and the checkpoint's teacher must equal it bit for bit.
 # A joint-embedding method, so the monitor reads the JE vector, with the teacher head's bottleneck as `_proj`.
 # The collapse switches (Part E): ssl.centering=false | ssl.sharpening=false.
@@ -29,6 +30,11 @@ ssl:
   teacher_momentum: 0.996 # ramped to 1 over the drive (DINO's cosine schedule)
   centering: true
   sharpening: true
+  # P1.2 audit, A2: the student starts as the teacher's copy, and the teacher moves by an exact lerp, so a zero-lr
+  # drive leaves the read encoder bit for bit. P1.2.5's DINO-objective drives ran with the released student and the
+  # mul/add update: reproduce them with ssl.student_from_teacher=false ssl.lerp_ema=false.
+  student_from_teacher: true
+  lerp_ema: true
 monitor:
   _target_: cafl4ds.monitor.HealthMonitor
   knn_k: 20

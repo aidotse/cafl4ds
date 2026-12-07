@@ -68,3 +68,26 @@ def test_frozen_parameters_are_left_out_and_bad_decay_raises() -> None:
     assert all(p is not method.encoder.pos_embed for g in groups for p in g["params"])
     with pytest.raises(ValueError):
         param_groups(method, lr=1.0, weight_decay=0.0, layer_decay=0.0)
+
+
+class _MAEMethod(_Method):
+    """The method shape plus an MAE-style decoder with its own position embedding."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.decoder = nn.Module()
+        self.decoder.decoder_pos_embed = nn.Parameter(torch.zeros(1, 5, 8))
+        self.decoder.proj = nn.Linear(8, 8)
+
+
+def test_the_decoder_position_embedding_joins_the_no_decay_group_only_when_asked() -> None:
+    """P1.2 audit A5: as run, the MAE decoder's position embedding decayed; the flag exempts it like the encoder's."""
+    method = _MAEMethod()
+    pos, proj = method.decoder.decoder_pos_embed, method.decoder.proj.weight
+    as_run = param_groups(method, lr=1.0, weight_decay=0.05, no_decay=True)
+    assert _lr_of(as_run, pos) == (1.0, 0.05)
+    fixed = param_groups(method, lr=1.0, weight_decay=0.05, no_decay=True, decoder_pos_embed_no_decay=True)
+    assert _lr_of(fixed, pos) == (1.0, 0.0) and _lr_of(fixed, proj) == (1.0, 0.05)
+    assert _lr_of(fixed, method.encoder.pos_embed) == (1.0, 0.0)
+    flat = param_groups(method, lr=1.0, weight_decay=0.05, decoder_pos_embed_no_decay=True)  # needs no_decay
+    assert len(flat) == 1 and flat[0]["weight_decay"] == 0.05

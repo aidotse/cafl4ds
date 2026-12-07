@@ -104,3 +104,26 @@ def test_averaging_stream_folds_each_trained_state_and_saves_the_average(tmp_pat
     assert module.bias.item() == len(stream)  # the live module is never touched
     with pytest.raises(ValueError):
         AveragingStream(stream, module, decay=1.0, out_path=tmp_path / "x.pt")
+
+
+def test_bias_corrected_average_gives_the_start_no_weight(tmp_path: Path) -> None:
+    """P1.2 audit A5: corrected, the average is the live weights' alone; uncorrected, decay^t of the start stays."""
+    stream = _stream()
+    decay = 0.9
+    for start in (0.0, 100.0):  # the corrected average does not depend on where the shadow started
+        module = torch.nn.Linear(1, 1)
+        with torch.no_grad():
+            module.bias.fill_(start)
+        out = tmp_path / f"ema_{start}.pt"
+        _drive(AveragingStream(stream, module, decay=decay, out_path=out, bias_correction=True), module)
+        steps = len(stream)
+        weights = [(1 - decay) * decay ** (steps - t) for t in range(1, steps + 1)]  # the live bias after t is t
+        expected = sum(w * t for w, t in zip(weights, range(1, steps + 1), strict=True)) / sum(weights)
+        assert torch.load(out)["bias"].item() == pytest.approx(expected, rel=1e-5)
+    module = torch.nn.Linear(1, 1)
+    with torch.no_grad():
+        module.bias.fill_(100.0)
+    _drive(AveragingStream(stream, module, decay=decay, out_path=tmp_path / "as_run.pt"), module)
+    share = decay ** len(stream)  # as run: the start keeps this share of the average
+    as_run = torch.load(tmp_path / "as_run.pt")["bias"].item()
+    assert as_run == pytest.approx((1 - share) * expected + share * 100.0, rel=1e-5)
