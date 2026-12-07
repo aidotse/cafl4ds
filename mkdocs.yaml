@@ -158,6 +158,10 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      # GitHub-style anchors (an em dash keeps both hyphens), so in-doc links work on GitHub and the site alike
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.betterem

@@ -2,7 +2,7 @@
 
 This is the landing page for Phase 0: it tracks the sub-studies, their motivation, and quick conclusions.
 
-## Goal (from the [project plan](../../project-plan/index.md#strategic-ordering--instrument--demonstrate-first))
+## Goal (from the [project plan](../../project-plan/index.md#plan))
 
 Build the streaming loop + the measurement apparatus (e.g. RankMe/effective rank, VICReg variance/covariance,
 alignment/uniformity, representation drift, per-era probe, frozen-backbone baseline **B5**) and — the real work —

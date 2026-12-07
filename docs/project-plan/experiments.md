@@ -3,7 +3,8 @@
 # Experiments — baselines, phased plan, ablations (factor matrix)
 
 *Tags: `[STD]` re-implement · `[EXT]` extend to our setting · `[NEW]` genuine contribution (see
-[index](index.md#novelty-at-a-glance)). The `N-x` novelty claims are stated in full in [novelty.md](novelty.md).*
+[index](index.md#proposed-novelty-at-a-glance)). The `N-x` novelty claims are stated in full in
+[novelty.md](novelty.md).*
 
 The building blocks (experimental basis like models, datasets, methods, etc.) to consider are listed in
 [building-blocks.md](building-blocks.md)

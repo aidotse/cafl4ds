@@ -1,0 +1,352 @@
+{
+  "mae_init_je_p121": {
+    "n_iid": 3,
+    "fine_tune_valid": true,
+    "scene": {
+      "rungs": {
+        "linear": {
+          "delta": -0.0028,
+          "ci95": [
+            -0.0187,
+            0.0116
+          ]
+        },
+        "knn": {
+          "delta": -0.0304,
+          "ci95": [
+            -0.0533,
+            -0.0094
+          ]
+        },
+        "ft10": {
+          "delta": -0.0339,
+          "ci95": [
+            -0.0692,
+            -0.0025
+          ]
+        },
+        "ft100": {
+          "delta": -0.0026,
+          "ci95": [
+            -0.0217,
+            0.0195
+          ]
+        }
+      },
+      "reads": "degradation (kNN with a fine-tune rung)"
+    },
+    "presence_cell:traffic light": {
+      "rungs": {
+        "linear": {
+          "delta": 0.0009,
+          "ci95": [
+            -0.0177,
+            0.0196
+          ]
+        },
+        "knn": {
+          "delta": -0.0091,
+          "ci95": [
+            -0.0288,
+            0.0112
+          ]
+        },
+        "ft10": {
+          "delta": -0.0041,
+          "ci95": [
+            -0.0306,
+            0.0247
+          ]
+        },
+        "ft100": {
+          "delta": -0.0029,
+          "ci95": [
+            -0.0197,
+            0.0169
+          ]
+        }
+      },
+      "reads": "quiet"
+    }
+  },
+  "mae_p121": {
+    "n_iid": 3,
+    "fine_tune_valid": true,
+    "scene": {
+      "rungs": {
+        "linear": {
+          "delta": 0.0106,
+          "ci95": [
+            -0.0033,
+            0.0253
+          ]
+        },
+        "knn": {
+          "delta": -0.0045,
+          "ci95": [
+            -0.0145,
+            0.0054
+          ]
+        },
+        "ft10": {
+          "delta": -0.0021,
+          "ci95": [
+            -0.0198,
+            0.0127
+          ]
+        },
+        "ft100": {
+          "delta": -0.0105,
+          "ci95": [
+            -0.031,
+            0.0043
+          ]
+        }
+      },
+      "reads": "quiet"
+    },
+    "presence_cell:traffic light": {
+      "rungs": {
+        "linear": {
+          "delta": 0.013,
+          "ci95": [
+            -0.0013,
+            0.0275
+          ]
+        },
+        "knn": {
+          "delta": 0.0031,
+          "ci95": [
+            -0.0085,
+            0.0145
+          ]
+        },
+        "ft10": {
+          "delta": -0.0083,
+          "ci95": [
+            -0.0315,
+            0.0131
+          ]
+        },
+        "ft100": {
+          "delta": -0.0002,
+          "ci95": [
+            -0.0141,
+            0.0126
+          ]
+        }
+      },
+      "reads": "quiet"
+    }
+  },
+  "dino_init_dino": {
+    "n_iid": 3,
+    "fine_tune_valid": false,
+    "scene": {
+      "rungs": {
+        "linear": {
+          "delta": 0.0073,
+          "ci95": [
+            -0.0035,
+            0.0181
+          ]
+        },
+        "knn": {
+          "delta": -0.0033,
+          "ci95": [
+            -0.0125,
+            0.0052
+          ]
+        }
+      },
+      "reads": "quiet"
+    },
+    "presence_cell:traffic light": {
+      "rungs": {
+        "linear": {
+          "delta": -0.0006,
+          "ci95": [
+            -0.0119,
+            0.0111
+          ]
+        },
+        "knn": {
+          "delta": -0.0027,
+          "ci95": [
+            -0.0122,
+            0.0074
+          ]
+        }
+      },
+      "reads": "quiet"
+    }
+  },
+  "dino_init_simsiam_3e-5": {
+    "n_iid": 5,
+    "fine_tune_valid": false,
+    "scene": {
+      "rungs": {
+        "linear": {
+          "delta": 0.0061,
+          "ci95": [
+            -0.0059,
+            0.0184
+          ]
+        },
+        "knn": {
+          "delta": -0.0023,
+          "ci95": [
+            -0.0205,
+            0.0164
+          ]
+        }
+      },
+      "reads": "quiet"
+    },
+    "presence_cell:traffic light": {
+      "rungs": {
+        "linear": {
+          "delta": -0.0014,
+          "ci95": [
+            -0.0171,
+            0.0143
+          ]
+        },
+        "knn": {
+          "delta": -0.0081,
+          "ci95": [
+            -0.025,
+            0.0086
+          ]
+        }
+      },
+      "reads": "quiet"
+    }
+  },
+  "dino_init_simsiam_9e-5": {
+    "n_iid": 5,
+    "fine_tune_valid": false,
+    "scene": {
+      "rungs": {
+        "linear": {
+          "delta": 0.0091,
+          "ci95": [
+            -0.0045,
+            0.0243
+          ]
+        },
+        "knn": {
+          "delta": -0.0377,
+          "ci95": [
+            -0.07,
+            -0.0101
+          ]
+        }
+      },
+      "reads": "geometry, or the second route (fine-tune not read against IID)"
+    },
+    "presence_cell:traffic light": {
+      "rungs": {
+        "linear": {
+          "delta": 0.0028,
+          "ci95": [
+            -0.01,
+            0.0158
+          ]
+        },
+        "knn": {
+          "delta": -0.0154,
+          "ci95": [
+            -0.0389,
+            0.0094
+          ]
+        }
+      },
+      "reads": "quiet"
+    }
+  },
+  "mae_init_je_protected": {
+    "n_iid": 5,
+    "fine_tune_valid": false,
+    "scene": {
+      "rungs": {
+        "linear": {
+          "delta": -0.0039,
+          "ci95": [
+            -0.0159,
+            0.0081
+          ]
+        },
+        "knn": {
+          "delta": -0.0194,
+          "ci95": [
+            -0.0347,
+            -0.0047
+          ]
+        }
+      },
+      "reads": "geometry, or the second route (fine-tune not read against IID)"
+    },
+    "presence_cell:traffic light": {
+      "rungs": {
+        "linear": {
+          "delta": -0.0072,
+          "ci95": [
+            -0.0218,
+            0.0077
+          ]
+        },
+        "knn": {
+          "delta": -0.0039,
+          "ci95": [
+            -0.0201,
+            0.0131
+          ]
+        }
+      },
+      "reads": "quiet"
+    }
+  },
+  "mae_init_je_unprotected": {
+    "n_iid": 5,
+    "fine_tune_valid": false,
+    "scene": {
+      "rungs": {
+        "linear": {
+          "delta": -0.0118,
+          "ci95": [
+            -0.0261,
+            0.0031
+          ]
+        },
+        "knn": {
+          "delta": -0.0294,
+          "ci95": [
+            -0.0527,
+            -0.0074
+          ]
+        }
+      },
+      "reads": "geometry, or the second route (fine-tune not read against IID)"
+    },
+    "presence_cell:traffic light": {
+      "rungs": {
+        "linear": {
+          "delta": 0.0044,
+          "ci95": [
+            -0.0122,
+            0.0208
+          ]
+        },
+        "knn": {
+          "delta": -0.018,
+          "ci95": [
+            -0.0345,
+            -0.0024
+          ]
+        }
+      },
+      "reads": "geometry, or the second route (fine-tune not read against IID)"
+    }
+  }
+}

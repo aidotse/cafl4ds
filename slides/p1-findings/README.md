@@ -51,8 +51,10 @@ only, so it runs on any checkout, and it names the source of every table.
 - The P1.1 audit chart parses the audit's findings and their `[tag]` remediation types; the reader-coverage matrix is
     transcribed from P1.1.4's findings and the audit's section G. The per-time-of-day referee chart reads P1.1.4's
     promoted `bands_1b.json`.
-- P1.1.1, P1.2.1, P1.2.2 and P1.2.4 numbers are transcribed from their docs' tables; P1.1.3 and P1.2.5 are read from the
-    promoted artifacts in `docs/experiments/phase1/artifacts/`.
+- P1.1.1 numbers and the P1.2.1, P1.2.2 and P1.2.4 linear gates are transcribed from their docs' tables; P1.1.3 and
+    P1.2.5 are read from the promoted artifacts in `docs/experiments/phase1/artifacts/`. So are the P1.2 audit's
+    re-reads: the layer-chosen floors (`P1.2.5/layer_floors.json`), DINO's student floor (`P1.2.5/student_floor.json`)
+    and the 40-label-draw fine-tunes (`P1.2.1/draws.json`, `P1.2.2/draws.json`, `P1.2.5/draws_9e-5.json`).
 
 ## Adding a study
 

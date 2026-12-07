@@ -6,8 +6,9 @@ The deck itself never runs Python: its ECharts charts read `window.DeckData` fro
 numbers change, and whenever the phase index or an audit changes: the status slide parses both.
 
 Each table cites its source. Everything is read from tracked files: the phase index and audits, the promoted run
-artifacts under docs/experiments/phase1/artifacts/, and, where a substudy doc's table is the record (P1.1.1, P1.2.1,
-P1.2.2, P1.2.4), numbers transcribed from that doc.
+artifacts under docs/experiments/phase1/artifacts/ (including the P1.2 audit's re-reads: the layer-chosen floors, the
+student floor and the 40-label-draw fine-tunes), and, where a substudy doc's table is the record (P1.1.1, P1.2.1,
+P1.2.2, P1.2.4 linear gates), numbers transcribed from that doc.
 """
 
 from __future__ import annotations
@@ -542,49 +543,135 @@ def attribution() -> None:
     write("attribution", rows)
 
 
-def dino_lr() -> None:
-    """P1.2.5 Part E: DINO's own objective, unswitched, seed 0, first 600 steps at three lrs.
+def student_floor() -> None:
+    """P1.2.5 Part E (P1.2 audit, A2): DINO-init DINO's walk end against two frozen floors.
 
-    Source: P1.2.5/partE_health_early.json.
+    The released teacher is its frozen start (the gate's floor); DINO's released student, toward which the read encoder
+    drifts over the drive, stands in for a floor without that drift. Source: P1.2.5/student_floor.json.
     """
+    r = load("P1.2.5/student_floor.json")
+    tasks = (
+        ("scene|linear", "scene · linear"),
+        ("scene|knn", "scene · kNN"),
+        ("scene|ft10", "scene · 10-shot"),
+        ("scene|ft100", "scene · 100-shot"),
+        ("presence_cell:traffic light|linear", "traffic light · linear"),
+        ("presence_cell:traffic light|ft100", "traffic light · 100-shot"),
+        ("large_cell:car,bus,truck:0.02|linear", "large vehicle · linear"),
+    )
     rows = []
-    for lr, trace in load("P1.2.5/partE_health_early.json")["runs"].items():
-        for r in trace:
-            rows.append(
-                {
-                    "lr": lr,
-                    "step": r["step"],
-                    "projector_rank": r["rankme_proj"],
-                    "backbone_rank": r["rankme"],
-                    "canary_knn": r["knn_acc"],
-                    "canary_linear": r["linear_acc"],
-                }
-            )
-    write("dino_lr", rows)
+    for key, label in tasks:
+        for floor, name in (("walk_minus_teacher", "frozen start"), ("walk_minus_student", "released student")):
+            c = r[key][floor]
+            rows.append({"read": label, "floor": name, "delta": c["delta"], "lo": c["lo"], "hi": c["hi"]})
+    write("student_floor", rows)
+
+
+LAYER_ARMS = (
+    ("dino_init_simsiam_9e-5_claim", "SimSiam (DINO-init), lr 9e-5"),
+    ("dino_init_simsiam_3e-5", "SimSiam (DINO-init), lr 3e-5"),
+    ("mae_init_je_p121", "JE (MAE-init), P1.2.1 recipe"),
+    ("mae_init_je_protected_p125", "JE (MAE-init), protections"),
+)
+
+
+def layer_gain() -> None:
+    """P1.2.5 (P1.2 audit, B1): linear gain of each gain-carrying arm against its frozen start, read three ways.
+
+    The arm is read at its output; its frozen start at the output, at the layer chosen on the selection set, and at its
+    val-best layer (a conservative bound).
+
+    Source: P1.2.5/layer_floors.json `arms`.
+    """
+    arms = load("P1.2.5/layer_floors.json")["arms"]
+    floors = (
+        ("output_vs_start_output", "floor at its output (as gated)"),
+        ("output_vs_start_selection_layer", "floor at its layer chosen on the selection set"),
+        ("output_vs_start_val_best_layer", "floor at its best layer on val (conservative)"),
+    )
+    rows = []
+    for key, label in LAYER_ARMS:
+        for task, tkey in (("scene", "scene|linear"), ("traffic light", "traffic_light|linear")):
+            e = arms[key][tkey]
+            for fkey, fname in floors:
+                c = e[fkey]
+                rows.append(
+                    {"arm": label, "task": task, "floor": fname, "delta": c["delta"], "lo": c["lo"], "hi": c["hi"]}
+                )
+    write("layer_gain", rows)
+
+
+def draws() -> None:
+    """Fine-tune rungs re-read with 40 label draws (P1.2 audit, A3), beside the same contrasts at 3 draws.
+
+    Both are scored draw-aware: 95% intervals that count which labelled frames were picked.
+
+    Source: P1.2.2/draws.json (`draw_aware`), P1.2.1/draws.json and P1.2.5/draws_9e-5.json (`ci95`).
+    """
+    tl = "presence_cell:traffic light"
+    picks = (
+        ("P1.2.2/draws.json", None, "scene|ft100", "MAE, repaired (P1.2.2) · scene · 100-shot"),
+        ("P1.2.2/draws.json", None, f"{tl}|ft10", "MAE, repaired (P1.2.2) · traffic light · 10-shot"),
+        ("P1.2.1/draws.json", "mae_minus_b5", "scene|ft100", "MAE (P1.2.1) · scene · 100-shot"),
+        ("P1.2.1/draws.json", "mae_minus_b5", f"{tl}|ft100", "MAE (P1.2.1) · traffic light · 100-shot"),
+        ("P1.2.1/draws.json", "je_minus_b5", "scene|ft100", "JE (P1.2.1) · scene · 100-shot"),
+        ("P1.2.1/draws.json", "je_minus_b5", f"{tl}|ft100", "JE (P1.2.1) · traffic light · 100-shot"),
+        ("P1.2.1/draws.json", "je_walk_minus_iid", "scene|ft10", "JE (P1.2.1), walk − IID · scene · 10-shot"),
+        ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft10", "SimSiam (DINO-init), 9e-5 · scene · 10-shot"),
+        ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft100", "SimSiam (DINO-init), 9e-5 · scene · 100-shot"),
+        (
+            "P1.2.5/draws_9e-5.json",
+            "walk_minus_floor",
+            f"{tl}|ft100",
+            "SimSiam (DINO-init), 9e-5 · traffic light · 100-shot",
+        ),
+    )
+    rows = []
+    for rel, contrast, key, label in picks:
+        src = load(rel)
+        by_n = (src[contrast] if contrast else src)[key]
+        for n in ("3", "40"):
+            c = by_n[n]
+            lo, hi = c["draw_aware"] if "draw_aware" in c else c["ci95"]
+            rows.append({"read": label, "draws": int(n), "delta": c["delta"], "lo": lo, "hi": hi})
+    write("draws", rows)
 
 
 def floors() -> None:
-    """P1.2.5: pooled val reads (scene, linear and kNN) of the frozen starts and the adapted walk ends (5-seed mean).
+    """P1.2.5: pooled val reads (scene, linear and kNN) of the frozen floors and the adapted walk ends (5-seed mean).
 
-    Source: P1.2.5/floors/{dino,sup}/summary.json and P1.2.5/ladder/<arm>/summary.json.
+    Frozen floors at their output and at the layer chosen on the selection set (P1.2 audit, B1 and E1); the adapted
+    arms at their output, as the gates read them. Source: P1.2.5/layer_floors.json `floors` and
+    P1.2.5/ladder/<arm>/summary.json.
     """
-
-    def bacc(path: str, name: str) -> dict[str, float]:
-        b: dict[str, float] = load(f"P1.2.5/{path}/summary.json")["encoders"][name]["bacc"]
-        return b
-
+    fl = load("P1.2.5/layer_floors.json")["floors"]
     rows = []
-    for label, path, name in (
-        ("DINO", "floors/dino", "dino"),
-        ("Supervised ViT-B", "floors/sup", "sup"),
-        ("MAE", "ladder/mae_je", "floor"),
+    for label, key in (
+        ("B5 (MAE)", "b5"),
+        ("DINO", "dino"),
+        ("DINO's student", "student"),
+        ("Supervised ViT-B", "sup"),
     ):
-        b = bacc(path, name)
+        lin, knn = fl["scene|linear"][key], fl["scene|knn"][key]
         rows.append(
-            {"encoder": label, "kind": "frozen", "scene_linear": b["scene|linear"], "scene_knn": b["scene|knn"]}
+            {
+                "encoder": label,
+                "kind": "frozen",
+                "scene_linear": lin["val_by_layer"]["output"],
+                "scene_knn": knn["val_by_layer"]["output"],
+                "scene_linear_best": lin["val_at_chosen"],
+                "scene_knn_best": knn["val_at_chosen"],
+                "layer_linear": lin["chosen_layer"],
+                "layer_knn": knn["chosen_layer"],
+            }
         )
-    for arm, label in (("mae_je", "JE (MAE-init)"), ("dino_simsiam", "SimSiam (DINO-init)")):
-        ends = [bacc(f"ladder/{arm}", f"walk_s{i}_end") for i in range(5)]
+    for arm, label in (
+        ("mae_je", "JE (MAE-init)"),
+        ("dino_simsiam", "SimSiam (DINO-init), 3e-5"),
+        ("dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
+    ):
+        enc = load(f"P1.2.5/ladder/{arm}/summary.json")["encoders"]
+        ends = [enc[f"walk_s{i}_end"]["bacc"] for i in range(5)]
         rows.append(
             {
                 "encoder": label,
@@ -612,7 +699,9 @@ if __name__ == "__main__":
         regime_curve,
         breadth,
         attribution,
-        dino_lr,
+        student_floor,
+        layer_gain,
+        draws,
         floors,
         protections,
     ):
