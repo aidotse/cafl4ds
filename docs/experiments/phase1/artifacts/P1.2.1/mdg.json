@@ -1,0 +1,98 @@
+{
+  "je|scene|knn": {
+    "delta": -0.0133,
+    "lo": -0.0324,
+    "hi": 0.0056,
+    "se": 0.0098,
+    "mdg": 0.0275
+  },
+  "je|scene|linear": {
+    "delta": 0.0252,
+    "lo": 0.0084,
+    "hi": 0.0412,
+    "se": 0.0084,
+    "mdg": 0.0235
+  },
+  "je|traffic_light|knn": {
+    "delta": 0.0059,
+    "lo": -0.0148,
+    "hi": 0.0266,
+    "se": 0.0106,
+    "mdg": 0.0296
+  },
+  "je|traffic_light|linear": {
+    "delta": 0.0404,
+    "lo": 0.0218,
+    "hi": 0.061,
+    "se": 0.01,
+    "mdg": 0.028
+  },
+  "mae|scene|knn": {
+    "delta": -0.0565,
+    "lo": -0.0716,
+    "hi": -0.0414,
+    "se": 0.0076,
+    "mdg": 0.0214
+  },
+  "mae|scene|linear": {
+    "delta": -0.0431,
+    "lo": -0.06,
+    "hi": -0.0263,
+    "se": 0.0087,
+    "mdg": 0.0243
+  },
+  "mae|traffic_light|knn": {
+    "delta": -0.0083,
+    "lo": -0.0223,
+    "hi": 0.0053,
+    "se": 0.0071,
+    "mdg": 0.0199
+  },
+  "mae|traffic_light|linear": {
+    "delta": -0.0115,
+    "lo": -0.0297,
+    "hi": 0.007,
+    "se": 0.0094,
+    "mdg": 0.0263
+  },
+  "je|scene|ft10@40draws": {
+    "delta": -0.0002,
+    "se_from_ci": 0.0061,
+    "mdg": 0.0172
+  },
+  "je|scene|ft100@40draws": {
+    "delta": -0.012,
+    "se_from_ci": 0.0043,
+    "mdg": 0.0121
+  },
+  "je|traffic_light|ft10@40draws": {
+    "delta": 0.0029,
+    "se_from_ci": 0.0051,
+    "mdg": 0.0142
+  },
+  "je|traffic_light|ft100@40draws": {
+    "delta": 0.0122,
+    "se_from_ci": 0.0044,
+    "mdg": 0.0124
+  },
+  "mae|scene|ft10@40draws": {
+    "delta": -0.0514,
+    "se_from_ci": 0.0065,
+    "mdg": 0.0183
+  },
+  "mae|scene|ft100@40draws": {
+    "delta": -0.0437,
+    "se_from_ci": 0.0066,
+    "mdg": 0.0184
+  },
+  "mae|traffic_light|ft10@40draws": {
+    "delta": -0.0108,
+    "se_from_ci": 0.0041,
+    "mdg": 0.0116
+  },
+  "mae|traffic_light|ft100@40draws": {
+    "delta": -0.0244,
+    "se_from_ci": 0.0043,
+    "mdg": 0.0119
+  }
+}

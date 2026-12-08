@@ -1,0 +1,262 @@
+{
+  "checks": {
+    "scene|knn": {
+      "b5_identical_every_layer": true
+    },
+    "scene|linear": {
+      "b5_identical_every_layer": true
+    },
+    "presence_cell:traffic light|knn": {
+      "b5_identical_every_layer": true
+    },
+    "presence_cell:traffic light|linear": {
+      "b5_identical_every_layer": true
+    }
+  },
+  "contrasts": {
+    "scene|knn": {
+      "walk_layer": "block08",
+      "iid_layer": "block09",
+      "output": {
+        "delta": -0.0304,
+        "lo": -0.0529,
+        "hi": -0.0088
+      },
+      "each_at_chosen_layer": {
+        "delta": -0.0113,
+        "lo": -0.0264,
+        "hi": 0.0034
+      },
+      "same_layer": {
+        "block04": {
+          "delta": 0.0036,
+          "lo": -0.0072,
+          "hi": 0.0146
+        },
+        "block05": {
+          "delta": 0.0029,
+          "lo": -0.0076,
+          "hi": 0.0136
+        },
+        "block06": {
+          "delta": -0.009,
+          "lo": -0.0191,
+          "hi": 0.0014
+        },
+        "block07": {
+          "delta": -0.0097,
+          "lo": -0.0196,
+          "hi": -0.0
+        },
+        "block08": {
+          "delta": -0.0139,
+          "lo": -0.0257,
+          "hi": -0.0024
+        },
+        "block09": {
+          "delta": -0.014,
+          "lo": -0.029,
+          "hi": 0.001
+        },
+        "block10": {
+          "delta": -0.0178,
+          "lo": -0.0388,
+          "hi": 0.0013
+        },
+        "block11": {
+          "delta": -0.0328,
+          "lo": -0.0543,
+          "hi": -0.0129
+        },
+        "block12": {
+          "delta": -0.0454,
+          "lo": -0.0722,
+          "hi": -0.0216
+        }
+      }
+    },
+    "scene|linear": {
+      "walk_layer": "block08",
+      "iid_layer": "block11",
+      "output": {
+        "delta": -0.0028,
+        "lo": -0.0187,
+        "hi": 0.0116
+      },
+      "each_at_chosen_layer": {
+        "delta": -0.0034,
+        "lo": -0.0196,
+        "hi": 0.0122
+      },
+      "same_layer": {
+        "block04": {
+          "delta": 0.0029,
+          "lo": -0.0103,
+          "hi": 0.0157
+        },
+        "block05": {
+          "delta": -0.0005,
+          "lo": -0.0133,
+          "hi": 0.012
+        },
+        "block06": {
+          "delta": 0.0094,
+          "lo": -0.0059,
+          "hi": 0.0247
+        },
+        "block07": {
+          "delta": 0.0088,
+          "lo": -0.0062,
+          "hi": 0.0235
+        },
+        "block08": {
+          "delta": 0.0061,
+          "lo": -0.0079,
+          "hi": 0.0202
+        },
+        "block09": {
+          "delta": -0.0006,
+          "lo": -0.0134,
+          "hi": 0.0121
+        },
+        "block10": {
+          "delta": -0.0029,
+          "lo": -0.0182,
+          "hi": 0.012
+        },
+        "block11": {
+          "delta": 0.0077,
+          "lo": -0.0061,
+          "hi": 0.0211
+        },
+        "block12": {
+          "delta": -0.0015,
+          "lo": -0.0162,
+          "hi": 0.0128
+        }
+      }
+    },
+    "traffic_light|knn": {
+      "walk_layer": "block09",
+      "iid_layer": "block11",
+      "output": {
+        "delta": -0.0091,
+        "lo": -0.0291,
+        "hi": 0.0113
+      },
+      "each_at_chosen_layer": {
+        "delta": -0.0087,
+        "lo": -0.0314,
+        "hi": 0.014
+      },
+      "same_layer": {
+        "block04": {
+          "delta": -0.0021,
+          "lo": -0.0121,
+          "hi": 0.0074
+        },
+        "block05": {
+          "delta": -0.0021,
+          "lo": -0.012,
+          "hi": 0.0076
+        },
+        "block06": {
+          "delta": 0.0055,
+          "lo": -0.0051,
+          "hi": 0.016
+        },
+        "block07": {
+          "delta": 0.0058,
+          "lo": -0.0053,
+          "hi": 0.0169
+        },
+        "block08": {
+          "delta": 0.0002,
+          "lo": -0.0114,
+          "hi": 0.0123
+        },
+        "block09": {
+          "delta": -0.0103,
+          "lo": -0.0242,
+          "hi": 0.0033
+        },
+        "block10": {
+          "delta": -0.0025,
+          "lo": -0.0203,
+          "hi": 0.0155
+        },
+        "block11": {
+          "delta": -0.0152,
+          "lo": -0.0401,
+          "hi": 0.0097
+        },
+        "block12": {
+          "delta": -0.0128,
+          "lo": -0.0365,
+          "hi": 0.0116
+        }
+      }
+    },
+    "traffic_light|linear": {
+      "walk_layer": "block12",
+      "iid_layer": "output",
+      "output": {
+        "delta": 0.0009,
+        "lo": -0.0183,
+        "hi": 0.0206
+      },
+      "each_at_chosen_layer": {
+        "delta": 0.001,
+        "lo": -0.0189,
+        "hi": 0.0211
+      },
+      "same_layer": {
+        "block04": {
+          "delta": -0.0081,
+          "lo": -0.0243,
+          "hi": 0.0075
+        },
+        "block05": {
+          "delta": -0.0052,
+          "lo": -0.0175,
+          "hi": 0.0073
+        },
+        "block06": {
+          "delta": 0.0034,
+          "lo": -0.0127,
+          "hi": 0.0199
+        },
+        "block07": {
+          "delta": -0.0133,
+          "lo": -0.028,
+          "hi": 0.0025
+        },
+        "block08": {
+          "delta": -0.0075,
+          "lo": -0.0222,
+          "hi": 0.0085
+        },
+        "block09": {
+          "delta": -0.0037,
+          "lo": -0.0203,
+          "hi": 0.0126
+        },
+        "block10": {
+          "delta": -0.0065,
+          "lo": -0.0284,
+          "hi": 0.0153
+        },
+        "block11": {
+          "delta": 0.008,
+          "lo": -0.0105,
+          "hi": 0.0266
+        },
+        "block12": {
+          "delta": 0.001,
+          "lo": -0.0177,
+          "hi": 0.0209
+        }
+      }
+    }
+  }
+}

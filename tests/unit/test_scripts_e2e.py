@@ -732,6 +732,7 @@ def test_analyze_adaptation_reads_p120_contrasts_and_the_p121_gate(tmp_path: Pat
     assert set(p121["je"]["trajectory"]) == {"end", "t00100"}
     secondary = p121["je"]["secondary"]
     assert secondary["walk_vs_iid"]["scene|linear"]["delta"] > 0.05  # the walk ends 0.12 up, the IID seeds flat
+    assert secondary["walk_vs_iid"]["scene|linear"]["n_seeds_second"] == 2  # the IID arm's seeds are resampled too
     by_regime = secondary["by_regime"]["scene|linear"]
     assert by_regime["t00100"]["era"] == 0 and by_regime["t00100"]["left"] is None  # nothing left yet at step 100
     assert (

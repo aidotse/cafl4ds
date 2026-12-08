@@ -794,7 +794,7 @@ def _p121_secondary(config: DictConfig, root: Path, bb: str, ladder: Ladder) -> 
     """P1.2.1's pre-registered secondary reads (not gating).
 
     * ``iid_vs_b5`` / ``walk_vs_iid`` — the IID control's end against B5, and the walk's end against it
-      (5 vs ``n_iid_seeds`` seeds, descriptive).
+      (5 vs ``n_iid_seeds`` seeds, descriptive; walk − IID resamples both arms' seeds).
     * ``by_stratum`` — the walk's end against B5 within each time-of-day stratum.
     * ``by_regime`` — at every saved walk checkpoint, Δ against B5 on the query frames whose regime the
       walk has already **left**, is **in**, or has **not reached**: does it adapt to what it sees, forget
@@ -820,7 +820,10 @@ def _p121_secondary(config: DictConfig, root: Path, bb: str, ladder: Ladder) -> 
                 continue
             if iid_end and iid is not None:
                 out["iid_vs_b5"][key] = _contrast(iid, ref, labels, config)
-                out["walk_vs_iid"][key] = _contrast(walk, iid, labels, config)
+                # Both arms are adapted, so both carry seed spread: resample each arm's seeds (two-sample).
+                out["walk_vs_iid"][key] = adaptation.bootstrap_contrast(
+                    walk, iid, labels, n_boot=int(config.n_boot), seed=int(config.seed)
+                )
             out["by_stratum"][key] = _strata(walk, ref, ladder, task, config)
         for rung in ("knn", "linear") if segments else ():  # every checkpoint carries the frozen rungs
             key = f"{task}|{rung}"
