@@ -1,0 +1,27 @@
+{
+  "drive": "DINO-init DINO, walk, seed 0, optim.lr=0, 300 steps, run_p125_third.sh's diet and protections",
+  "cert": {
+    "build": "student_from_teacher=true, lerp_ema=true",
+    "teacher_vs_b5_dino": {
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    },
+    "student_vs_teacher": {
+      "max_abs": 0.0,
+      "rel_l2": 0.0
+    },
+    "pass": true
+  },
+  "control": {
+    "build": "student_from_teacher=false, lerp_ema=false (P1.2.5 as run)",
+    "teacher_vs_b5_dino": {
+      "max_abs": 0.1404,
+      "rel_l2": 0.02589
+    },
+    "student_vs_teacher": {
+      "max_abs": 0.06304,
+      "rel_l2": 0.01162
+    },
+    "pass": false
+  }
+}

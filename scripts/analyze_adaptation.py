@@ -2,7 +2,7 @@
 
 Reads the directories ``scripts/read_adaptation.py`` wrote (``pool.npz`` + one ``<encoder>.npz`` each)
 and bootstraps every contrast over seeds and query images (:func:`cafl4ds.adaptation.bootstrap_delta`).
-Few-shot rows are averaged over their paired label draws first.
+Few-shot rows are averaged over their paired label draws first, unless ``per_draw=true`` (below).
 
 * ``mode=p120`` — P1.2.0's descriptive contrasts on P1.1's artifacts, per pool (``heldout`` = the
   BDD-train pool, ``canary`` = P1.1.0's val probes) and backbone: the pretraining framing (well − B5,
@@ -21,7 +21,10 @@ Few-shot rows are averaged over their paired label draws first.
 * ``mode=p125g`` — P1.2.5's Part G: each unprotected arm read as ``p125`` reads its arms, the recipe contrast
   (protected − unprotected) at every checkpoint, and the every-rung curve of the re-read confirmation drives.
 
-Writes ``<root>/adaptation_report.json`` and prints the tables. CPU only; cap ``threads`` beside HPU jobs.
+Writes ``<root>/adaptation_report.json`` (or ``<root>/<report>``) and prints the tables. An existing report is never
+replaced unless ``overwrite=true``: the run root is often the promoted directory whose report a command reproduces.
+With ``per_draw=true`` the fine-tune rungs enter the bootstrap per label draw (P1.2 audit, A3); off, as P1.2 ran,
+their draws are averaged first. CPU only; cap ``threads`` beside HPU jobs.
 
 Example::
 
@@ -71,8 +74,12 @@ class Ladder:
         """Whether encoder ``name`` was read here."""
         return (self.path / f"{name.replace('/', '__')}.npz").is_file()
 
-    def rows(self, names: list[str], key: str) -> np.ndarray | None:
-        """``[S, N]`` correctness of ``names`` for ``task|rung`` (draws averaged), or ``None`` if any lacks it."""
+    def rows(self, names: list[str], key: str, per_draw: bool = False) -> np.ndarray | None:
+        """``[S, N]`` correctness of ``names`` for ``task|rung`` (draws averaged), or ``None`` if any lacks it.
+
+        With ``per_draw``, a key read over several label draws (the fine-tune rungs) keeps its draws axis,
+        ``[S, D, N]``, for the bootstrap's draw level; single-draw keys are averaged as before.
+        """
         if not names:
             return None
         out = []
@@ -82,8 +89,26 @@ class Ladder:
             arrays = self._cache[name]
             if key not in arrays.files:
                 return None
-            out.append(arrays[key].mean(axis=0))
+            array = arrays[key]
+            out.append(array if per_draw and array.ndim == 2 and array.shape[0] > 1 else array.mean(axis=0))
         return np.stack(out)
+
+
+def _boot_rows(ladder: Ladder, names: list[str], key: str, config: DictConfig) -> np.ndarray | None:
+    """The rows a bootstrap reads: per label draw under ``per_draw=true`` (P1.2 audit, A3), else draws averaged."""
+    return ladder.rows(names, key, per_draw=bool(config.get("per_draw", False)))
+
+
+def _require_tasks(ladder: Ladder, tasks: list[str], what: str) -> None:
+    """Refuse a ladder that did not read every task of ``what``: dropping one would shrink a count silently."""
+    missing = [t for t in tasks if t not in ladder.labels]
+    if missing:
+        raise ValueError(f"{ladder.path} did not read the {what} tasks {missing}; re-read it with every task.")
+
+
+def _present(ladder: Ladder, names: list[str]) -> tuple[list[str], list[str]]:
+    """``names`` split into those read in ``ladder`` and those missing."""
+    return [n for n in names if ladder.has(n)], [n for n in names if not ladder.has(n)]
 
 
 def _contrast(
@@ -186,7 +211,10 @@ def p121(config: DictConfig, root: Path) -> dict[str, Any]:
             contrasts[task] = {}
             for rung in config.rungs:
                 result = _contrast(
-                    ladder.rows(ends, f"{task}|{rung}"), ladder.rows([b5_name], f"{task}|{rung}"), labels, config
+                    _boot_rows(ladder, ends, f"{task}|{rung}", config),
+                    _boot_rows(ladder, [b5_name], f"{task}|{rung}", config),
+                    labels,
+                    config,
                 )
                 if result is not None:
                     contrasts[task][rung] = result
@@ -205,8 +233,8 @@ def p121(config: DictConfig, root: Path) -> dict[str, Any]:
             names = [f"walk_s{s}_{suffix}" for s in range(int(config.n_seeds)) if ladder.has(f"walk_s{s}_{suffix}")]
             trajectory[suffix] = {
                 f"{task}|{rung}": _contrast(
-                    ladder.rows(names, f"{task}|{rung}"),
-                    ladder.rows([b5_name], f"{task}|{rung}"),
+                    _boot_rows(ladder, names, f"{task}|{rung}", config),
+                    _boot_rows(ladder, [b5_name], f"{task}|{rung}", config),
                     ladder.labels[task],
                     config,
                 )
@@ -292,6 +320,8 @@ def p124(config: DictConfig, root: Path) -> dict[str, Any]:
             }
         beats = adaptation.holm({t: c["p_one_sided"] for t, c in vs_floor.items()}, float(config.alpha))
         report["vs_best_floor"] = {"beats": any(beats.values()), "holm": beats, "tasks": vs_floor}
+        # the pre-registered claim table (P1.2.4.md, "The claim P1.2 can make"); None = the table's MIXED gap
+        report["claim"] = adaptation.floor_claim(report["attribution_claim"], report["vs_best_floor"]["beats"])
     return report
 
 
@@ -315,7 +345,11 @@ def _versus_floor(
         )
     else:
         boot = adaptation.bootstrap_delta(
-            rows, ref, ladder.labels[task], n_boot=int(config.n_boot), seed=int(config.seed)
+            _boot_rows(ladder, adapted, key, config),
+            _boot_rows(ladder, [floor], key, config),
+            ladder.labels[task],
+            n_boot=int(config.n_boot),
+            seed=int(config.seed),
         )
     out: dict[str, Any] = {**boot}
     if rows.shape[0] > 1:
@@ -333,7 +367,11 @@ def _between_arms(
     if a is None or b is None or adaptation.is_patch_task(task):
         return None
     out: dict[str, Any] = adaptation.bootstrap_contrast(
-        a, b, first[0].labels[task], n_boot=int(config.n_boot), seed=int(config.seed)
+        _boot_rows(first[0], first[1], key, config),
+        _boot_rows(second[0], second[1], key, config),
+        first[0].labels[task],
+        n_boot=int(config.n_boot),
+        seed=int(config.seed),
     )
     if a.shape[0] > 1 and b.shape[0] > 1:
         out["seed_level"] = adaptation.seed_welch(_bacc_rows(first[0], a, task), _bacc_rows(second[0], b, task))
@@ -389,18 +427,27 @@ def _walk_vs_iid(config: DictConfig, ladder: Ladder, ends: list[str], iid: list[
 def _curve(config: DictConfig, ladder: Ladder, tasks: list[str]) -> dict[str, Any]:
     """Δ against the floor at each walk checkpoint, per task: kNN and linear, and every other rung read there.
 
-    Time to payoff is the first checkpoint whose linear Δ has its lower bound above zero.
+    Time to payoff is the first checkpoint whose linear Δ has its lower bound above zero. A checkpoint missing
+    for some seeds is read on the seeds present (each read's ``n_seeds``), and the missing ones are listed per
+    task under ``missing_seeds``.
     """
     floor, seeds = str(config.p125.floor_name), range(int(config.n_seeds))
+    _require_tasks(ladder, tasks, "curve")
     curve: dict[str, Any] = {}
     for task in tasks:
         points: dict[str, Any] = {}
+        missing: dict[str, list[str]] = {}
         for suffix in _checkpoint_order(ladder):
-            names = [f"walk_s{s}_{suffix}" for s in seeds if ladder.has(f"walk_s{s}_{suffix}")]
+            names, absent = _present(ladder, [f"walk_s{s}_{suffix}" for s in seeds])
+            if absent:
+                missing[suffix] = absent
             reads = {r: _versus_floor(ladder, names, floor, task, f"{task}|{r}", config) for r in config.curve_rungs}
             points[suffix] = {r: c for r, c in reads.items() if c is not None or r in ("knn", "linear")}
         payoff = next((s for s, pt in points.items() if pt["linear"] is not None and pt["linear"]["lo"] > 0), None)
         curve[task] = {"points": points, "time_to_payoff": payoff}
+        if missing:
+            logger.warning(f"{ladder.path}, {task}: checkpoints missing for some seeds: {missing}")
+            curve[task]["missing_seeds"] = missing
     return curve
 
 
@@ -436,7 +483,8 @@ def _p125_arm(config: DictConfig, ladder: Ladder, arm: str) -> dict[str, Any]:
     }
     out["gate"], out["gate_contrasts"] = gate, gate_contrasts
 
-    panel = [t for t in p.panel if t in ladder.labels]
+    panel = [str(t) for t in p.panel]
+    _require_tasks(ladder, panel, "panel")  # a dropped task would shrink breadth's "of n"
     breadth: dict[str, dict[str, dict[str, Any]]] = {}
     for t in panel:
         reads = {r: _versus_floor(ladder, ends, floor, t, f"{t}|{r}", config) for r in ("linear", "knn")}
@@ -522,13 +570,9 @@ def p125(config: DictConfig, root: Path) -> dict[str, Any]:
             arms[arm]["attribution"] = _p125_attribution(config, ladders[arm], dict(controls))
     carry = _carry_forward(config, ladders, arms)
     dino_arms = [a for a in (str(p.dino_arm), str(p.simsiam_arm)) if a in arms]
-    passing = [a for a in dino_arms if arms[a]["gate"]["verdict"] == adaptation.PASS]
-    if passing:
-        broadest = max(passing, key=lambda a: arms[a]["breadth"]["gains"])
-        level = "Strong" if arms[broadest]["breadth"]["most"] else "Qualified"
-        claim: dict[str, str | None] = {"level": level, "backbone": broadest}
-    else:
-        claim = {"level": "Weak", "backbone": None}
+    claim = adaptation.breadth_claim(
+        {a: (arms[a]["gate"]["verdict"], arms[a]["breadth"]["gains"], arms[a]["breadth"]["of"]) for a in dino_arms}
+    )
     floors = {}
     for name, path in (p.get("reference_floors") or {}).items():
         ref = Ladder(Path(to_absolute_path(str(path))))
@@ -540,23 +584,37 @@ def p125(config: DictConfig, root: Path) -> dict[str, Any]:
 def _recipe_contrast(config: DictConfig, first: Ladder, second: Ladder) -> dict[str, Any]:
     """First − second (two adapted arms, same start) at every checkpoint both read, per task and rung.
 
-    At the end, the primary rung over the gate tasks is tested with Holm; everything else is descriptive.
+    At the end, the primary rung over the gate tasks is tested with Holm; everything else is descriptive. A
+    checkpoint missing for some seeds of an arm is read on that arm's seeds present (each read's ``n_seeds`` /
+    ``n_seeds_second``), and the missing ones are listed under ``missing_seeds``.
     """
     _check_aligned(first, second)
     seeds = range(int(config.n_seeds))
-    tasks = [t for t in [*config.gate_tasks, *config.p125.panel] if t in first.labels]
+    tasks = [str(t) for t in [*config.gate_tasks, *config.p125.panel]]
+    _require_tasks(first, tasks, "gate and panel")
     rungs = [f"{r}{at}" for r in config.curve_rungs for at in ("", "@cls")]
     points: dict[str, Any] = {}
+    missing: dict[str, list[str]] = {}
     shared = set(_checkpoint_order(second))
     for suffix in [s for s in _checkpoint_order(first) if s in shared]:
         names = [f"walk_s{s}_{suffix}" for s in seeds]
+        (in_first, absent_first), (in_second, absent_second) = _present(first, names), _present(second, names)
+        absent = [f"{first.path.name}/{n}" for n in absent_first] + [f"{second.path.name}/{n}" for n in absent_second]
+        if absent:
+            missing[suffix] = absent
         points[suffix] = {}
         for task in tasks:
-            reads = {r: _between_arms((first, names), (second, names), task, f"{task}|{r}", config) for r in rungs}
+            reads = {
+                r: _between_arms((first, in_first), (second, in_second), task, f"{task}|{r}", config) for r in rungs
+            }
             points[suffix][task] = {r: c for r, c in reads.items() if c is not None}
     primary = str(config.p125.primary_rung)
     end = {t: points["end"][t][primary] for t in config.gate_tasks if primary in points.get("end", {}).get(t, {})}
-    return {"points": points, "tests": _holm_both(end, float(config.alpha)) if end else None}
+    out = {"points": points, "tests": _holm_both(end, float(config.alpha)) if end else None}
+    if missing:
+        logger.warning(f"recipe contrast {first.path.name} − {second.path.name}: checkpoints missing: {missing}")
+        out["missing_seeds"] = missing
+    return out
 
 
 def p125g(config: DictConfig, root: Path) -> dict[str, Any]:
@@ -583,7 +641,7 @@ def p125g(config: DictConfig, root: Path) -> dict[str, Any]:
         }
     for arm in g.ft_arms:
         ladder = Ladder(root / str(g.ft_dir) / str(arm))
-        out["curve"][str(arm)] = _curve(config, ladder, [t for t in config.gate_tasks if t in ladder.labels])
+        out["curve"][str(arm)] = _curve(config, ladder, [str(t) for t in config.gate_tasks])
     return out
 
 
@@ -736,7 +794,7 @@ def _p121_secondary(config: DictConfig, root: Path, bb: str, ladder: Ladder) -> 
     """P1.2.1's pre-registered secondary reads (not gating).
 
     * ``iid_vs_b5`` / ``walk_vs_iid`` — the IID control's end against B5, and the walk's end against it
-      (5 vs ``n_iid_seeds`` seeds, descriptive).
+      (5 vs ``n_iid_seeds`` seeds, descriptive; walk − IID resamples both arms' seeds).
     * ``by_stratum`` — the walk's end against B5 within each time-of-day stratum.
     * ``by_regime`` — at every saved walk checkpoint, Δ against B5 on the query frames whose regime the
       walk has already **left**, is **in**, or has **not reached**: does it adapt to what it sees, forget
@@ -762,7 +820,10 @@ def _p121_secondary(config: DictConfig, root: Path, bb: str, ladder: Ladder) -> 
                 continue
             if iid_end and iid is not None:
                 out["iid_vs_b5"][key] = _contrast(iid, ref, labels, config)
-                out["walk_vs_iid"][key] = _contrast(walk, iid, labels, config)
+                # Both arms are adapted, so both carry seed spread: resample each arm's seeds (two-sample).
+                out["walk_vs_iid"][key] = adaptation.bootstrap_contrast(
+                    walk, iid, labels, n_boot=int(config.n_boot), seed=int(config.seed)
+                )
             out["by_stratum"][key] = _strata(walk, ref, ladder, task, config)
         for rung in ("knn", "linear") if segments else ():  # every checkpoint carries the frozen rungs
             key = f"{task}|{rung}"
@@ -831,9 +892,14 @@ def run(config: DictConfig) -> dict[str, Any]:
     modes = {"p120": p120, "p121": p121, "p124": p124, "p125": p125, "p125f": p125f, "p125g": p125g}
     if str(config.mode) not in modes:
         raise ValueError(f"mode must be one of {sorted(modes)}; got {config.mode!r}.")
+    out = root / str(config.get("report") or "adaptation_report.json")
+    if out.exists() and not config.get("overwrite", False):  # the run root often holds the promoted report itself
+        raise FileExistsError(
+            f"{out} exists and may be a promoted report: pass report=<another file name> to write beside it, "
+            "or overwrite=true to replace it."
+        )
     with threadpool_limits(int(config.threads)):
         report = modes[str(config.mode)](config, root)
-    out = root / str(config.get("report") or "adaptation_report.json")
     out.write_text(
         json.dumps({"mode": str(config.mode), "n_boot": int(config.n_boot), **report}, indent=2), encoding="utf-8"
     )

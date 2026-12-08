@@ -732,6 +732,7 @@ def test_analyze_adaptation_reads_p120_contrasts_and_the_p121_gate(tmp_path: Pat
     assert set(p121["je"]["trajectory"]) == {"end", "t00100"}
     secondary = p121["je"]["secondary"]
     assert secondary["walk_vs_iid"]["scene|linear"]["delta"] > 0.05  # the walk ends 0.12 up, the IID seeds flat
+    assert secondary["walk_vs_iid"]["scene|linear"]["n_seeds_second"] == 2  # the IID arm's seeds are resampled too
     by_regime = secondary["by_regime"]["scene|linear"]
     assert by_regime["t00100"]["era"] == 0 and by_regime["t00100"]["left"] is None  # nothing left yet at step 100
     assert (
@@ -863,3 +864,69 @@ def test_analyze_adaptation_reads_p124_attribution_and_the_best_floor(tmp_path: 
     assert report["attribution_claim"] == "GENERIC"
     floor = report["vs_best_floor"]["tasks"]["scene"]
     assert floor["floor"] == "dino" and floor["delta"] == pytest.approx(0.05, abs=0.03)
+    assert report["vs_best_floor"]["beats"] and report["claim"] == "Qualified"  # GENERIC, beats it: the coded table
+
+
+def test_analyze_adaptation_can_feed_the_fine_tune_rungs_per_label_draw(tmp_path: Path) -> None:
+    """P1.2 audit A3: per_draw=true bootstraps the fine-tune rungs over their draws; frozen rungs, the default stay."""
+    script = _load_script("analyze_adaptation")
+    names = ["b5", *[f"walk_s{s}_end" for s in range(3)]]
+    _fake_ladder(tmp_path / "ladder" / "je", names, {f"walk_s{s}_end": 0.05 for s in range(3)}, n=600)
+    config = {
+        "mode": "p121",
+        "root": str(tmp_path),
+        "n_boot": 300,
+        "seed": 0,
+        "threads": 1,
+        "n_seeds": 3,
+        "backbones": ["je"],
+        "tasks": ["scene"],
+        "gate_tasks": ["scene"],
+        "alpha": 0.05,
+        "rungs": ["linear", "ft10"],
+        "primary": {"je": "linear"},
+        "delta_floor": 0.02,
+        "b5_name": "b5",
+    }
+    as_run = script.run(OmegaConf.create({**config, "report": "as_run.json"}))["je"]["contrasts"]["scene"]
+    per_draw = script.run(OmegaConf.create({**config, "report": "draws.json", "per_draw": True}))["je"]["contrasts"]
+    assert per_draw["scene"]["linear"] == as_run["linear"]  # one draw: the original path, bit for bit
+    assert "n_draws" not in as_run["ft10"] and per_draw["scene"]["ft10"]["n_draws"] == 3.0
+    assert per_draw["scene"]["ft10"]["delta"] == pytest.approx(as_run["ft10"]["delta"])
+    assert per_draw["scene"]["ft10"]["lo"] != as_run["ft10"]["lo"]
+
+
+def test_selection_read_refuses_a_well_reserved_with_another_split(tmp_path: Path) -> None:
+    """P1.2 audit A5: the selection set is rebuilt from the reader's stream config: it must match the well's split."""
+    heads = tmp_path / "heads.pt"
+    select = ["stream.select_support_per_canary=3", "stream.select_query_per_canary=3"]
+    _load_script("warm_well").warm(
+        _compose("warm_well", [*_P11_DIET, *select, "warmup.max_steps=2", f"well_out={heads}"])
+    )
+    read = [*_P11_DIET, "pool.kind=selection", "probe_per_class=3", "threads=1", "~encoders"]
+    encoders = f"+encoders=[{{name:b5,kind:well,path:'{heads}'}}]"
+    script = _load_script("read_adaptation")
+    other = ["stream.select_support_per_canary=4", "stream.select_query_per_canary=4"]
+    with pytest.raises(ValueError, match="different split"):
+        script.run(_compose("read_adaptation", [*read, *other, encoders]), tmp_path / "other")
+    interp = f"+encoders=[{{name:mid,kind:interp,alpha:0.5,a:{{kind:pretrained}},b:{{kind:well,path:'{heads}'}}}}]"
+    with pytest.raises(ValueError, match="different split"):
+        script.run(_compose("read_adaptation", [*read, *other, interp]), tmp_path / "interp")
+    summary = script.run(_compose("read_adaptation", [*read, *select, encoders]), tmp_path / "same")
+    assert set(summary["encoders"]) == {"b5"}
+
+
+def test_isolated_rng_seeds_a_random_encoder_by_its_own_seed(tmp_path: Path) -> None:
+    """P1.2 audit A5: as run, a random encoder's init follows the global RNG (its place in the list); isolated, not."""
+    script = _load_script("read_adaptation")
+    spec = {"name": "random", "kind": "random"}
+
+    def init(isolate: bool, global_seed: int) -> dict[str, torch.Tensor]:
+        config = _compose("read_adaptation", [*_P11_DIET, f"isolate_rng={str(isolate).lower()}"])
+        torch.manual_seed(global_seed)
+        return {k: v.clone() for k, v in script.load_encoder(config, spec).state_dict().items()}
+
+    isolated = [init(True, s) for s in (0, 1)]
+    assert all(torch.equal(v, isolated[1][k]) for k, v in isolated[0].items())
+    as_run = [init(False, s) for s in (0, 1)]
+    assert not all(torch.equal(v, as_run[1][k]) for k, v in as_run[0].items())

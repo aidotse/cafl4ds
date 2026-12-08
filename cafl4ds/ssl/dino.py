@@ -166,6 +166,7 @@ class DINO(SSLMethod):
         centering: bool = True,
         sharpening: bool = True,
         center: torch.Tensor | None = None,
+        lerp_ema: bool = True,
     ) -> None:
         """Assemble the method.
 
@@ -182,6 +183,9 @@ class DINO(SSLMethod):
             centering: Subtract the running centre from the teacher's logits (off: collapse switch).
             sharpening: Use ``teacher_temp`` (off: the teacher at ``student_temp`` — collapse switch).
             center: The starting centre ``[1, out_dim]`` (the checkpoint's), or ``None``: zeros until :meth:`prime`.
+            lerp_ema: Move the teacher as ``teacher.lerp_(student, 1 - m)``, exact wherever the two agree, so a
+                teacher whose student has not moved stays bit for bit (the zero-lr certificate; P1.2 audit, A2).
+                ``False`` is P1.2.5 as run, ``teacher * m + student * (1 - m)``, which drifts by rounding.
         """
         super().__init__(encoder)
         self.student = student
@@ -197,6 +201,7 @@ class DINO(SSLMethod):
         out_dim = int(teacher_head.last_layer.weight_v.shape[0])
         self.register_buffer("center", center.clone() if center is not None else torch.zeros(1, out_dim))
         self._center_known = center is not None
+        self.lerp_ema = lerp_ema
         self._step = 0
         self._total = 0
         for param in [*self.encoder.parameters(), *self.teacher_head.parameters()]:
@@ -290,7 +295,10 @@ class DINO(SSLMethod):
         for teacher, student in pairs:
             live = dict(student.named_parameters())
             for name, param in teacher.named_parameters():
-                param.mul_(m).add_(live[name].detach(), alpha=1.0 - m)
+                if self.lerp_ema:
+                    param.lerp_(live[name].detach(), 1.0 - m)
+                else:
+                    param.mul_(m).add_(live[name].detach(), alpha=1.0 - m)
 
     def embedding_surfaces(self, imgs: torch.Tensor) -> dict[str, torch.Tensor]:
         """The read backbone (the teacher's pooled embedding) and ``proj``, the teacher head's bottleneck on ``cls``."""
@@ -363,20 +371,28 @@ def build_dino(
     teacher_momentum: float = 0.996,
     centering: bool = True,
     sharpening: bool = True,
+    student_from_teacher: bool = True,
+    lerp_ema: bool = True,
 ) -> DINO:
     """Build :class:`DINO` around ``encoder`` (the teacher backbone), resumed from the full checkpoint if given.
 
-    With ``checkpoint`` the student backbone and both heads come from it, and the centre and the head's shape too
-    when it holds them (``dino_loss.center``; ``args``, overriding ``out_dim`` / ``use_bn`` / ``norm_last_layer``).
-    A centre it lacks is estimated before step 0 (:meth:`DINO.prime`). The checkpoint's teacher backbone
-    must equal ``encoder``'s weights bit for bit: the drive starts from the frozen floor itself. Without one
-    (the synthetic tests) the student is a copy of the encoder and the heads are fresh.
+    With ``checkpoint`` the teacher head comes from it, and the centre and the head's shape too when it holds them
+    (``dino_loss.center``; ``args``, overriding ``out_dim`` / ``use_bn`` / ``norm_last_layer``). A centre it lacks
+    is estimated before step 0 (:meth:`DINO.prime`). The checkpoint's teacher backbone must equal ``encoder``'s
+    weights bit for bit: the drive starts from the frozen floor itself. Without one (the synthetic tests) the heads
+    are fresh, the teacher head a copy of the student's.
+
+    **The student starts as a copy of the teacher** (``student_from_teacher``, backbone and head; P1.2 audit, A2).
+    The released checkpoint's own student differs from its teacher (~3.8% relative L2 on the backbone), and the
+    teacher follows the student by a moving average whose momentum ramps to 1 over the drive. Started from the
+    released student, the read teacher drifts most of the way to it at any learning rate, even zero. ``False``
+    loads the released student, as P1.2.5's DINO-objective drives ran. ``lerp_ema`` as :class:`DINO`.
 
     Raises:
         ValueError: If the checkpoint does not load cleanly, or its teacher differs from ``encoder``.
     """
     center = None
-    student = copy.deepcopy(encoder)
+    student = copy.deepcopy(encoder)  # the teacher's copy; replaced by the released student unless student_from_teacher
     if checkpoint is not None:
         ckpt = load_full_checkpoint(checkpoint)
         args: argparse.Namespace | None = ckpt.get("args")  # type: ignore[assignment]
@@ -389,7 +405,8 @@ def build_dino(
         differ = [k for k, v in teacher_state.items() if not torch.equal(own[k], v)]
         if differ:
             raise ValueError(f"the checkpoint's teacher differs from the configured encoder in {differ[:5]}.")
-        _load_backbone(student, _strip(ckpt["student"], "backbone."), "student")  # type: ignore[arg-type]
+        if not student_from_teacher:
+            _load_backbone(student, _strip(ckpt["student"], "backbone."), "student")  # type: ignore[arg-type]
         if "dino_loss" in ckpt:
             center = ckpt["dino_loss"]["center"]  # type: ignore[index]
         else:
@@ -401,9 +418,13 @@ def build_dino(
         for _ in range(2)
     )
     if checkpoint is not None:
-        student_head.load_state_dict(_head_state(_strip(ckpt["student"], "head.")))  # type: ignore[arg-type]
         teacher_head.load_state_dict(_head_state(_strip(ckpt["teacher"], "head.")))  # type: ignore[arg-type]
-        logger.info(f"resumed DINO from {checkpoint} (student, teacher, heads; out_dim {out_dim})")
+        if student_from_teacher:
+            student_head.load_state_dict(teacher_head.state_dict())
+        else:
+            student_head.load_state_dict(_head_state(_strip(ckpt["student"], "head.")))  # type: ignore[arg-type]
+        origin = "a copy of the teacher" if student_from_teacher else "the released student"
+        logger.info(f"resumed DINO from {checkpoint} (teacher and its head; student: {origin}; out_dim {out_dim})")
     else:
         teacher_head.load_state_dict(student_head.state_dict())
     return DINO(
@@ -425,4 +446,5 @@ def build_dino(
         centering=centering,
         sharpening=sharpening,
         center=center,
+        lerp_ema=lerp_ema,
     )

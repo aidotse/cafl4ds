@@ -242,6 +242,7 @@ class BDD100KSource(AttributeSource):
         boxes: bool = False,
         drivable_dir: str | None = None,
         drivable_grid: int = 14,
+        cap_after_filter: bool = False,
     ) -> None:
         """Configure the BDD100K source.
 
@@ -249,7 +250,9 @@ class BDD100KSource(AttributeSource):
             bdd_root: Root of the downloaded BDD100K distribution.
             split: Which split to load (``"train"`` or ``"val"``).
             img_size: Side length to resize the native 1280x720 frames to.
-            max_images: If set, keep at most this many (attribute-valid) images.
+            max_images: If set, keep at most this many (attribute-valid) images: by default the first this many
+                attribute-valid frames *before* the scene filters, so fewer survive them (P1.2.0's "first 14,000"
+                kept 13,912); with ``cap_after_filter``, the first this many that pass them.
             images_dir: Override for the image directory (default ``<root>/images/100k/<split>``).
             labels_file: Override for the attributes JSON (default
                 ``<root>/labels/bdd100k_labels_images_<split>.json``).
@@ -282,6 +285,8 @@ class BDD100KSource(AttributeSource):
                 alternative) is pooled to a ``drivable_grid`` square grid, cropped as the frame is
                 (:attr:`AttributedImages.drivable`). ``None`` (default) reads none.
             drivable_grid: The drivable grid's side — the encoder's patch grid (14 for ViT-B/16 at 224 px).
+            cap_after_filter: Apply ``max_images`` after ``scenes`` and ``min_canary_count`` (P1.2 audit, A5;
+                ``False`` = P1.2 as run). Joins the cache key only when set.
 
         Raises:
             ValueError: If ``pixel_dtype`` is neither ``"float32"`` nor ``"uint8"``, or ``resize_mode``
@@ -305,6 +310,7 @@ class BDD100KSource(AttributeSource):
         self.boxes = boxes
         self.drivable_dir = drivable_dir
         self.drivable_grid = drivable_grid
+        self.cap_after_filter = cap_after_filter
         self._num_canary = 0  # set on load (number of observed scenes)
         self._cache: AttributedImages | None = None
 
@@ -365,6 +371,10 @@ class BDD100KSource(AttributeSource):
             parts.append("boxes")
         if self.drivable_dir:
             parts.append(["drivable", str(Path(self.drivable_dir).resolve()), self.drivable_grid])
+        if self.boxes and self.resize_mode == "center_crop":  # box shares clipped to the crop (P1.2 audit, A5)
+            parts.append("boxes_clipped")
+        if self.cap_after_filter and self.max_images is not None:
+            parts.append("cap_after_filter")
         key = json.dumps(parts)
         digest = hashlib.sha256(key.encode()).hexdigest()[:16]
         return Path(self.cache_dir) / f"bdd_{self.split}_{self.img_size}px_{self.pixel_dtype}_{digest}.pt"
@@ -420,7 +430,7 @@ class BDD100KSource(AttributeSource):
         records = json.loads(labels_file.read_text(encoding="utf-8"))
         # Collect (path, regime-tuple, scene, category-counts) for every attribute-valid, present image.
         valid: list[tuple[Path, tuple[str, str], str, dict[str, int]]] = []
-        box_pixels: dict[Path, list[tuple[str, float]]] = {}
+        box_pixels: dict[Path, list[tuple[str, tuple[float, float, float, float]]]] = {}
         for rec in records:
             attrs = rec.get("attributes", {})
             timeofday, weather, scene = attrs.get("timeofday"), attrs.get("weather"), attrs.get("scene")
@@ -430,13 +440,15 @@ class BDD100KSource(AttributeSource):
             if not path.is_file():
                 continue
             valid.append((path, (timeofday, weather), scene, _count_categories(rec)))
-            box_pixels[path] = _box_pixel_areas(rec) if self.boxes else []
-            if self.max_images is not None and len(valid) >= self.max_images:
+            box_pixels[path] = _box_corners(rec) if self.boxes else []
+            if self.max_images is not None and not self.cap_after_filter and len(valid) >= self.max_images:
                 break
         if not valid:
             raise ValueError(f"no attribute-valid BDD100K images found under {images_dir}")
 
         valid = self._filter_scenes(valid)
+        if self.max_images is not None and self.cap_after_filter:
+            valid = valid[: self.max_images]
 
         regime_order, regime_id, regime_names = _rank_regimes({r for _, r, _, _ in valid})
         scene_id, canary_names = _index_scenes({s for _, _, s, _ in valid})
@@ -450,16 +462,16 @@ class BDD100KSource(AttributeSource):
         resize = self._resize_transform()
         frames = torch.empty((len(valid), 3, self.img_size, self.img_size), dtype=torch.uint8)
         era_key, canary, stratum, categories = [], [], [], []
-        frame_areas: list[float] = []
+        frame_sizes: list[tuple[int, int]] = []
         for i, (path, regime, scene, cats) in enumerate(valid):
             with Image.open(path) as im:
                 frames[i] = resize(im.convert("RGB"))
-                frame_areas.append(float(im.width * im.height))
+                frame_sizes.append((im.width, im.height))
             era_key.append(regime_id[regime])
             canary.append(scene_id[scene])
             stratum.append(stratum_id[regime[0]])
             categories.append(cats)
-        boxes, drivable = self._geometry([v[0] for v in valid], box_pixels, frame_areas)
+        boxes, drivable = self._geometry([v[0] for v in valid], box_pixels, frame_sizes)
         logger.info(
             f"BDD100KSource: loaded {len(valid)} images ({self.split}) at {self.img_size}px ({self.pixel_dtype}) "
             f"over {len(regime_order)} regimes, {len(scene_id)} scenes"
@@ -479,9 +491,15 @@ class BDD100KSource(AttributeSource):
         )
 
     def _geometry(
-        self, paths: list[Path], box_pixels: dict[Path, list[tuple[str, float]]], frame_areas: list[float]
+        self,
+        paths: list[Path],
+        box_pixels: dict[Path, list[tuple[str, tuple[float, float, float, float]]]],
+        frame_sizes: list[tuple[int, int]],
     ) -> tuple[list[list[tuple[str, float]]] | None, torch.Tensor | None]:
         """The asked-for geometry per frame: box frame shares, and the pooled drivable grid (``NaN`` = no map).
+
+        Under ``center_crop`` a box's share is of the crop: the box clipped to the frame's centre square, over the
+        square's area (P1.2 audit, A5). Squashed, it is the box's share of the whole frame.
 
         Raises:
             ValueError: If boxes are asked of a labels file with no ``box2d`` geometry (BDD val's legacy file).
@@ -489,7 +507,7 @@ class BDD100KSource(AttributeSource):
         if self.boxes and not any(box_pixels.values()):
             raise ValueError(f"boxes=True, but {self._paths()[1]} carries no box2d geometry.")
         boxes = (
-            [[(c, a / area) for c, a in box_pixels[p]] for p, area in zip(paths, frame_areas, strict=True)]
+            [self._box_shares(box_pixels[p], size) for p, size in zip(paths, frame_sizes, strict=True)]
             if self.boxes
             else None
         )
@@ -501,6 +519,22 @@ class BDD100KSource(AttributeSource):
             if path.stem in maps:
                 drivable[i] = self._drivable_share(maps[path.stem])
         return boxes, drivable
+
+    def _box_shares(
+        self, boxes: list[tuple[str, tuple[float, float, float, float]]], size: tuple[int, int]
+    ) -> list[tuple[str, float]]:
+        """``(category, share)`` per box: of the whole frame (squash), or clipped to the centre square (centre crop)."""
+        width, height = size
+        if self.resize_mode != "center_crop":
+            return [(c, max(0.0, x2 - x1) * max(0.0, y2 - y1) / float(width * height)) for c, (x1, y1, x2, y2) in boxes]
+        side = min(width, height)  # the frame's centre square, as _drivable_share crops the map
+        left, top = (width - side) // 2, (height - side) // 2
+        out = []
+        for c, (x1, y1, x2, y2) in boxes:
+            w = max(0.0, min(x2, left + side) - max(x1, left))
+            h = max(0.0, min(y2, top + side) - max(y1, top))
+            out.append((c, w * h / float(side * side)))
+        return out
 
     def _drivable_share(self, path: Path) -> torch.Tensor:
         """A label-id map's drivable share (direct or alternative, ids ≥ 1) per grid cell, cropped as the frame is."""
@@ -522,16 +556,15 @@ def _drivable_maps(root: Path) -> dict[str, Path]:
     return {p.name.removesuffix("_drivable_id.png"): p for p in root.rglob("*_drivable_id.png")}
 
 
-def _box_pixel_areas(record: dict[str, object]) -> list[tuple[str, float]]:
-    """``(category, area in pixels)`` for every box with ``box2d`` geometry in a BDD label record."""
+def _box_corners(record: dict[str, object]) -> list[tuple[str, tuple[float, float, float, float]]]:
+    """``(category, (x1, y1, x2, y2))`` in pixels for every box with ``box2d`` geometry in a BDD label record."""
     out = []
     labels = record.get("labels")
     for box in labels if isinstance(labels, list) else []:
         geometry = box.get("box2d") if isinstance(box, dict) else None
         if isinstance(geometry, dict):
-            width = max(0.0, float(geometry["x2"]) - float(geometry["x1"]))
-            height = max(0.0, float(geometry["y2"]) - float(geometry["y1"]))
-            out.append((str(box.get("category")), width * height))
+            x1, y1, x2, y2 = (float(geometry[k]) for k in ("x1", "y1", "x2", "y2"))
+            out.append((str(box.get("category")), (x1, y1, x2, y2)))
     return out
 
 

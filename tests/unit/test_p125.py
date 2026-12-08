@@ -77,6 +77,41 @@ def test_bdd_source_reads_box_areas_and_pools_the_drivable_map_to_the_patch_grid
     assert plain.load().object_boxes is None and plain.load().drivable is None
 
 
+def test_bdd_source_clips_box_shares_to_the_centre_crop(tmp_path: Path) -> None:
+    """P1.2 audit A5: under the centre crop a box's share is of the crop, so a box in a dropped side counts 0."""
+    root = _bdd_with_geometry(tmp_path)  # 32 x 24 frames: the crop keeps x in [4, 28)
+    squash = BDD100KSource(str(root), img_size=16, boxes=True, cache_dir=str(tmp_path / "cache"))
+    crop = BDD100KSource(
+        str(root), img_size=16, boxes=True, resize_mode="center_crop", cache_dir=str(tmp_path / "cache")
+    )
+    plain_crop = BDD100KSource(str(root), img_size=16, resize_mode="center_crop", cache_dir=str(tmp_path / "cache"))
+    assert crop._cache_path() != squash._cache_path() and plain_crop._cache_path() != crop._cache_path()
+    assert squash.load().object_boxes == [[("car", 0.25), ("traffic light", 4 / 768)], []]
+    # car: x [4, 16) x y [0, 12) of the 24 x 24 crop; the traffic light (x < 2) lies wholly in the dropped side
+    assert crop.load().object_boxes == [[("car", 144 / 576), ("traffic light", 0.0)], []]
+
+
+def test_bdd_source_can_cap_max_images_after_the_scene_filter(tmp_path: Path) -> None:
+    """P1.2 audit A5: as run, ``max_images`` counts frames the scene filter then drops; the option caps after it."""
+    images = tmp_path / "images" / "100k" / "train"
+    images.mkdir(parents=True)
+    (tmp_path / "labels").mkdir()
+    scenes = ["highway", "tunnel", "highway", "highway"]
+    for i in range(len(scenes)):
+        Image.new("RGB", (8, 8)).save(images / f"{i}.jpg")
+    records = [{"name": f"{i}.jpg", "attributes": {**_ATTRS, "scene": s}} for i, s in enumerate(scenes)]
+    (tmp_path / "labels" / "bdd100k_labels_images_train.json").write_text(json.dumps(records))
+    as_run = BDD100KSource(str(tmp_path), img_size=8, max_images=2, scenes=["highway"])
+    after = BDD100KSource(str(tmp_path), img_size=8, max_images=2, scenes=["highway"], cap_after_filter=True)
+    assert as_run.load().canary.numel() == 1  # frames 0 and 1 counted, the tunnel frame then dropped
+    assert after.load().canary.numel() == 2  # frames 0 and 2
+    cached = [
+        BDD100KSource(str(tmp_path), img_size=8, max_images=2, cache_dir=str(tmp_path / "c"), cap_after_filter=f)
+        for f in (False, True)
+    ]
+    assert cached[0]._cache_path() != cached[1]._cache_path()
+
+
 def test_bdd_source_refuses_boxes_from_a_file_without_geometry(tmp_path: Path) -> None:
     """``boxes=True`` on the category-only val file fails loudly rather than reading every frame as box-free."""
     root = _bdd_with_geometry(tmp_path)
@@ -387,10 +422,10 @@ def _full_checkpoint(path: Path, encoder: TinyViTEncoder) -> dict[str, torch.Ten
 
 
 def test_dino_resumes_the_full_checkpoint_and_refuses_a_teacher_that_is_not_the_encoder(tmp_path: Path) -> None:
-    """Student, heads and centre come from the checkpoint; the teacher must be the configured encoder bit for bit."""
+    """Heads and centre come from the checkpoint (as run: its student too); the teacher must be the encoder exactly."""
     encoder = _tiny_vit()
     student = _full_checkpoint(tmp_path / "full.pth", encoder)
-    method = build_dino(encoder, checkpoint=str(tmp_path / "full.pth"), **_DINO_SMALL)
+    method = build_dino(encoder, checkpoint=str(tmp_path / "full.pth"), student_from_teacher=False, **_DINO_SMALL)
     assert torch.equal(method.student.blocks[0].attn.qkv.weight, student["blocks.0.attn.qkv.weight"])
     assert torch.equal(method.center, torch.full((1, 32), 0.25)) and method.name == "dino"
     assert not torch.equal(method.student_head.mlp[0].weight, method.teacher_head.mlp[0].weight)
@@ -398,6 +433,68 @@ def test_dino_resumes_the_full_checkpoint_and_refuses_a_teacher_that_is_not_the_
     assert not method.student_head.last_layer.weight_g.requires_grad  # norm_last_layer: the gain stays 1
     with pytest.raises(ValueError, match="teacher differs"):
         build_dino(_perturbed(), checkpoint=str(tmp_path / "full.pth"), **_DINO_SMALL)
+
+
+def _zero_lr_dino_drive(
+    checkpoint: Path, steps: int, student_from_teacher: bool = True, lerp_ema: bool = True
+) -> tuple[Any, dict[str, torch.Tensor]]:
+    """A DINO-init DINO drive at lr 0 (AdamW, weight decay on): the method after ``steps`` steps, and the start."""
+    encoder = _tiny_vit()
+    start = {k: v.clone() for k, v in encoder.state_dict().items()}
+    method = build_dino(
+        encoder,
+        checkpoint=str(checkpoint),
+        student_from_teacher=student_from_teacher,
+        lerp_ema=lerp_ema,
+        **_DINO_SMALL,
+    )
+    optimizer = torch.optim.AdamW([p for p in method.parameters() if p.requires_grad], lr=0.0, weight_decay=0.04)
+    method.set_horizon(steps)
+    torch.manual_seed(1)
+    for _ in range(steps):
+        loss = method.training_step(torch.rand(4, 3, 16, 16))
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        method.after_step()
+    return method, start
+
+
+def test_dino_student_starts_as_the_teacher_so_a_zero_lr_drive_leaves_the_read_encoder_bit_for_bit(
+    tmp_path: Path,
+) -> None:
+    """P1.2 audit A2's certificate: at lr 0 the teacher (the encoder read) stays exactly at the floor.
+
+    By default the student (backbone and head) starts as the teacher's copy, so the moving average has nothing to
+    move toward. As P1.2.5 ran (the released student, the mul/add update), the teacher drifts toward that student
+    at any learning rate.
+    """
+    _full_checkpoint(tmp_path / "full.pth", _tiny_vit())
+    fresh = build_dino(_tiny_vit(), checkpoint=str(tmp_path / "full.pth"), **_DINO_SMALL)
+    for a, b in ((fresh.student, fresh.encoder), (fresh.student_head, fresh.teacher_head)):
+        assert all(torch.equal(x, y) for x, y in zip(a.state_dict().values(), b.state_dict().values(), strict=True))
+    assert all(p.requires_grad for p in fresh.student.parameters())
+
+    method, start = _zero_lr_dino_drive(tmp_path / "full.pth", steps=6)
+    assert all(torch.equal(v, start[k]) for k, v in method.encoder.state_dict().items())
+    as_run, start = _zero_lr_dino_drive(tmp_path / "full.pth", steps=6, student_from_teacher=False, lerp_ema=False)
+    drift = max(float((v - start[k]).abs().max()) for k, v in as_run.encoder.state_dict().items())
+    assert drift > 1e-4  # most of six steps' momentum (1 - m ~ 0.004 at most) times the 0.5 offset
+
+
+def test_dino_lerp_update_is_exact_where_the_student_has_not_moved() -> None:
+    """The teacher update in lerp form leaves agreeing weights exact; the as-run mul/add form rounds them away."""
+    method = build_dino(_tiny_vit(), **_DINO_SMALL)  # synthetic: the student is the teacher's copy
+    as_run = build_dino(_tiny_vit(), lerp_ema=False, **_DINO_SMALL)
+    for m in (method, as_run):
+        with torch.no_grad():
+            m.encoder.norm.weight.copy_(torch.linspace(-3.0, 3.0, 12))
+            m.student.norm.weight.copy_(m.encoder.norm.weight)
+        m.set_horizon(1000)
+        for _ in range(200):
+            m.after_step()
+    assert torch.equal(method.encoder.norm.weight, torch.linspace(-3.0, 3.0, 12))
+    assert not torch.equal(as_run.encoder.norm.weight, torch.linspace(-3.0, 3.0, 12))
 
 
 def _perturbed() -> TinyViTEncoder:
@@ -630,6 +727,51 @@ def test_p125g_reads_the_unprotected_arm_its_recipe_contrast_and_the_every_rung_
     assert "linear@cls" in recipe["points"]["end"]["scene"] and "ft10" not in recipe["points"]["end"]["scene"]
     curve = report["curve"]["mae_je"]["scene"]["points"]
     assert curve["end"]["ft10"]["lo"] > 0 and curve["t00100"]["ft10"]["lo"] < 0 and "ft100" not in curve["end"]
+
+
+def test_missing_seeds_are_recorded_and_a_missing_panel_task_is_refused(tmp_path: Path) -> None:
+    """P1.2 audit A5: a missing checkpoint is listed (not dropped silently, not a crash); a dropped task is an error."""
+    _write_ladder(tmp_path / "ladder" / "mae_je", _arm(0.15))
+    _write_ladder(tmp_path / "ladder" / "mae_je_np", _arm(0.0, controls={"coco": 0.6}))
+    (tmp_path / "ladder" / "mae_je" / "walk_s4_t00500.npz").unlink()
+    (tmp_path / "ladder" / "mae_je_np" / "walk_s3_t00500.npz").unlink()
+    overrides = [
+        "mode=p125g",
+        f"root={tmp_path}",
+        "n_boot=200",
+        "rungs=[knn,linear]",
+        "p125.panel=[drivable]",
+        "p125g.arms=[mae_je_np]",
+        "+p125g.pairs={mae_je_np:mae_je}",
+    ]
+    report: dict[str, Any] = _load_script("analyze_adaptation").run(_compose("analyze_adaptation", overrides))
+    curve = report["arms"]["mae_je_np"]["curve"]["scene"]
+    assert curve["missing_seeds"] == {"t00500": ["walk_s3_t00500"]}
+    assert curve["points"]["t00500"]["linear"]["n_seeds"] == 4.0 and curve["points"]["end"]["linear"]["n_seeds"] == 5.0
+    recipe = report["recipe"]["mae_je_np"]
+    assert recipe["missing_seeds"] == {"t00500": ["mae_je/walk_s4_t00500", "mae_je_np/walk_s3_t00500"]}
+    read = recipe["points"]["t00500"]["scene"]["linear"]
+    assert (read["n_seeds"], read["n_seeds_second"]) == (4.0, 4.0)
+    assert "missing_seeds" not in recipe["points"]["end"]  # a complete read carries no extra field
+    with pytest.raises(ValueError, match="panel"):
+        _analyze(
+            tmp_path,
+            ["p125.arms=[mae_je]", "p125.attribution={}", 'p125.panel=[drivable,"presence_cell:bus"]', "report=x.json"],
+        )
+
+
+def test_the_analysis_refuses_to_overwrite_a_report(tmp_path: Path) -> None:
+    """P1.2 audit A6: a second run into the same root names report= and overwrite= instead of replacing the file."""
+    _write_ladder(tmp_path / "ladder" / "mae_je", _arm(0.15, controls={"coco": 0.6}))
+    extra = ["p125.arms=[mae_je]"]
+    _analyze(tmp_path, extra)
+    first = (tmp_path / "adaptation_report.json").read_bytes()
+    with pytest.raises(FileExistsError, match=r"report=.*overwrite=true"):
+        _analyze(tmp_path, extra)
+    assert (tmp_path / "adaptation_report.json").read_bytes() == first
+    _analyze(tmp_path, [*extra, "report=rerun.json"])
+    assert json.loads((tmp_path / "rerun.json").read_text()) == json.loads(first)  # it reproduces
+    _analyze(tmp_path, [*extra, "overwrite=true"])
 
 
 def _released(tmp_path: Path, encoder: TinyViTEncoder) -> dict[str, Any]:

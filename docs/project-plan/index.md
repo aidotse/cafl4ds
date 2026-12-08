@@ -91,7 +91,8 @@ demonstrated.
 
 The building blocks (possible implementations of the individual elements of the figure in the [Scope](#scope) section)
 to consider are listed in [building-blocks.md](building-blocks.md). Using these, we design a **sequential scientific
-spine** that underpins our [experiment plan](experiments.md#phased-plan) and implementation roadmap.
+spine** that underpins our [experiment plan](experiments.md#phased-plan---scientific-spine-sequential) and
+implementation roadmap.
 
 - **Phase 0 — Instrument calibration `[STD]`.** Each failure mode's instruments (metrics) calibrated — its PC fires, a
     healthy baseline stays quiet.

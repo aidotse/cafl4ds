@@ -46,9 +46,15 @@ anchor: ${well}
 param_groups:
   layer_decay: null
   no_decay: false
+  # P1.2 audit, A5: with no_decay, also exempt the MAE decoder's position embedding (decoder_pos_embed) from weight
+  # decay, as the encoder's. false = P1.2 as run (it decayed). P1.3: true.
+  decoder_pos_embed_no_decay: false
 # An exponential moving average of the live weights (decay per batch; null = off), saved at the end as
 # checkpoints/s<seed>/ema_final.pt (P1.2.4).
 ema: null
+# P1.2 audit, A5: drop the start's share from the EMA (bias correction; without it 0.999^t of the well stays in the
+# average). false = P1.2.4 as run. P1.3: true.
+ema_bias_correction: false
 # Refuse a well whose split fingerprint differs from the drive's. false only for P1.2.4's off-domain
 # controls, which resume a BDD well on another source by design.
 resume_check_split: true

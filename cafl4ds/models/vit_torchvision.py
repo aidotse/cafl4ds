@@ -82,6 +82,11 @@ class TorchvisionViTEncoder(nn.Module):  # type: ignore[misc]  # nn.Module is An
         self.register_buffer("_mean", torch.tensor(_IMAGENET_MEAN).view(1, 3, 1, 1))
         self.register_buffer("_std", torch.tensor(_IMAGENET_STD).view(1, 3, 1, 1))
 
+    @property
+    def blocks(self) -> nn.Module:
+        """The transformer blocks, in order (the per-block probes hook them; outputs ``[B, 1 + 196, 768]``)."""
+        return self.vit.encoder.layers
+
     def _prep(self, imgs: torch.Tensor) -> torch.Tensor:
         """Resize ``[0, 1]`` images to 224 and ImageNet-normalize (the ViT's input contract)."""
         x = F.interpolate(imgs, size=_VIT_INPUT, mode="bilinear", align_corners=False)

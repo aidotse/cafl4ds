@@ -1,0 +1,96 @@
+{
+  "dino": {
+    "scene": {
+      "floor": 0.6433,
+      "delta": 0.0173,
+      "ci95": [
+        -0.0,
+        0.0343
+      ],
+      "p_one_sided": 0.0257,
+      "p_seed_level": 0.0074,
+      "p_holm": 0.0257,
+      "beats": false
+    },
+    "presence_cell:traffic light": {
+      "floor": 0.6244,
+      "delta": 0.0224,
+      "ci95": [
+        0.0031,
+        0.043
+      ],
+      "p_one_sided": 0.0112,
+      "p_seed_level": 0.0033,
+      "p_holm": 0.0224,
+      "beats": true
+    }
+  },
+  "sup": {
+    "scene": {
+      "floor": 0.6197,
+      "delta": 0.0409,
+      "ci95": [
+        0.0223,
+        0.059
+      ],
+      "p_one_sided": 0.0002,
+      "p_seed_level": 0.0003,
+      "p_holm": 0.0004,
+      "beats": true
+    },
+    "presence_cell:traffic light": {
+      "floor": 0.6231,
+      "delta": 0.0238,
+      "ci95": [
+        0.0037,
+        0.0457
+      ],
+      "p_one_sided": 0.011,
+      "p_seed_level": 0.0027,
+      "p_holm": 0.011,
+      "beats": true
+    }
+  },
+  "dino_layer_chosen": {
+    "scene": {
+      "selection_chosen": {
+        "layer": "block10",
+        "delta": 0.0146,
+        "ci95": [
+          -0.0032,
+          0.0326
+        ],
+        "p_one_sided": 0.0502
+      },
+      "val_best": {
+        "layer": "block06",
+        "delta": 0.0093,
+        "ci95": [
+          -0.0083,
+          0.0257
+        ],
+        "p_one_sided": 0.1465
+      }
+    },
+    "presence_cell:traffic light": {
+      "selection_chosen": {
+        "layer": "block05",
+        "delta": 0.0424,
+        "ci95": [
+          0.0228,
+          0.0627
+        ],
+        "p_one_sided": 0.0002
+      },
+      "val_best": {
+        "layer": "block08",
+        "delta": 0.0164,
+        "ci95": [
+          -0.0029,
+          0.0371
+        ],
+        "p_one_sided": 0.0502
+      }
+    }
+  }
+}

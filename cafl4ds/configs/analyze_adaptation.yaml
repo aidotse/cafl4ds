@@ -7,6 +7,13 @@ root: outputs/p120
 n_boot: 4000
 seed: 0
 threads: 4 # BLAS threads — keep low beside HPU jobs
+# P1.2 audit, A3: true feeds the fine-tune rungs to the bootstrap per label draw ([seeds, draws, images]), so their
+# intervals count the label-draw noise (draws resampled, paired across arms) — on the gate contrasts, P1.2.1's
+# trajectory, and P1.2.5's floor and between-arm reads. false = P1.2 as run (draws averaged first). P1.3: true.
+per_draw: false
+# P1.2 audit, A6: an existing <root>/<report> is refused (the root is often the promoted report's own directory);
+# pass report=<another name> to write beside it, or overwrite=true to replace it.
+overwrite: false
 n_seeds: 5
 n_iid_seeds: 3 # p121: the IID control's seeds (secondary reads); p125: at most this many, as present
 backbones: [je, mae]
@@ -63,7 +70,7 @@ p125g:
 
 # p125f — P1.2.5's Part F (docs/experiments/phase1/P1.2.5.md; exploratory, no pass bar). root holds <ladder_dir>/<arm>.
 # Writes <root>/<report> (set report=partF_<ladder_dir>.json so adaptation_report.json is kept).
-report: null # the report's file name under root; null -> adaptation_report.json
+report: null # the report's file name under root; null -> adaptation_report.json (never replaced unless overwrite=true)
 p125f:
   ladder_dir: ladder # ladder (gate + panel tasks) | ladderF (F1's size-binned tasks)
   arms: [dino_dino, dino_simsiam, mae_je]

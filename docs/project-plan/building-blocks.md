@@ -3,7 +3,7 @@
 # Building blocks
 
 *Tags: `[STD]` re-implement · `[EXT]` extend to our setting · `[NEW]` genuine contribution (see
-[index](index.md#novelty-at-a-glance)).*
+[index](index.md#proposed-novelty-at-a-glance)).*
 
 **SSL backbone `[STD]`:** default **MAE** for the pipeline (stable; reconstruction error is a free per-frame
 informativeness signal). **MAE is collapse-resistant** (a constant code can't reconstruct diverse pixels), so the

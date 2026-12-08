@@ -3,8 +3,8 @@
 # Novelty & positioning
 
 *Tags: `[STD]` re-implement · `[EXT]` extend to our setting · `[NEW]` genuine contribution. The one-line version of the
-claims below lives in the [index](index.md#novelty-at-a-glance); this file is the full statement + the closest prior
-work each `[NEW]` claim stands against.*
+claims below lives in the [index](index.md#proposed-novelty-at-a-glance); this file is the full statement + the closest
+prior work each `[NEW]` claim stands against.*
 
 ## ★ What is `[NEW]`, and the prior work each claim stands against
 

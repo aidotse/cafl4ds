@@ -3,8 +3,8 @@
 # Metrics — signal analytics, health, control, evaluation
 
 *Tags: `[STD]` re-implement · `[EXT]` extend to our setting · `[NEW]` genuine contribution (see
-[index](index.md#novelty-at-a-glance)). The `N-x` novelty claims are stated in full in [novelty.md](novelty.md);
-baselines (B5, B-open, …) in [experiments.md](experiments.md#baselines).*
+[index](index.md#proposed-novelty-at-a-glance)). The `N-x` novelty claims are stated in full in
+[novelty.md](novelty.md); baselines (B5, B-open, …) in [experiments.md](experiments.md#baselines).*
 
 ## System / project context
 

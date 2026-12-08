@@ -16,6 +16,10 @@ batch_size: 32
 seed: 0
 device: cpu
 threads: 8 # torch + BLAS threads (cap them beside HPU jobs)
+# P1.2 audit, A5: true runs each fine-tune on a forked RNG (same predictions, the global RNG left as it was) and seeds
+# a `random` encoder's init by its own `seed` (default: seed above), so neither depends on its place in the encoder
+# list. false = P1.2 as run (each fine-tune reseeds the global RNG). P1.3: true.
+isolate_rng: false
 
 bdd_root: /mnt/pr_2018_scaleout_workdir/cafl4ds/data/bdd100k
 max_images: null
@@ -25,7 +29,8 @@ mode: read # read | select_lr | screen
 
 pool:
   kind: heldout # heldout (frames no encoder trained on, split into fit / query) | canary (the stream's probes) |
-  # selection (the stream's train-side selection set — P1.2.2 / P1.2.4 choose recipes here, never on val)
+  # selection (the stream's train-side selection set — P1.2.2 / P1.2.4 choose recipes here, never on val; every well,
+  # and each checkpoint's drive well, must carry this stream's split fingerprint)
   split: null # heldout: the BDD split to read (null = the data config's)
   max_images: null # heldout: the first N attribute-valid frames
   fit_fraction: 0.4

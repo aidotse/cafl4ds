@@ -100,9 +100,23 @@ class AveragingStream:
     the batch it yielded. Float parameters and buffers are averaged; integer buffers are copied. Once the
     wrapped stream is exhausted, the shadow is saved as a full method at ``out_path`` (the drive's
     ``ema_final.pt``), readable like any checkpoint.
+
+    **The start's share.** Started at the well with no correction, after ``t`` batches the shadow still holds
+    ``decay ** t`` of the start (0.999 ** 1,748 ≈ 17% for P1.2.4's EMA arm), so the "average" is partly an
+    interpolation back toward the start. ``bias_correction`` removes it: the average is that of a shadow started
+    at zero and divided by ``1 - decay ** t`` (Adam's correction), folded in recursively as a lerp toward the live
+    weights by ``(1 - decay) / (1 - decay ** t)`` — the start's weight is zero from the first batch (P1.2 audit,
+    A5; off = P1.2.4 as run).
     """
 
-    def __init__(self, stream: Iterable[StreamBatch], method: SSLMethod, decay: float, out_path: str | Path) -> None:
+    def __init__(
+        self,
+        stream: Iterable[StreamBatch],
+        method: SSLMethod,
+        decay: float,
+        out_path: str | Path,
+        bias_correction: bool = False,
+    ) -> None:
         """Wrap ``stream``.
 
         Args:
@@ -110,6 +124,7 @@ class AveragingStream:
             method: The method the loop trains (read after every batch, never modified).
             decay: The EMA decay per batch, in ``[0, 1)``.
             out_path: Where the averaged method is saved at the end.
+            bias_correction: Drop the start's share from the average (see the class docstring).
 
         Raises:
             ValueError: If ``decay`` is outside ``[0, 1)``.
@@ -120,7 +135,9 @@ class AveragingStream:
         self.method = method
         self.decay = decay
         self.out_path = Path(out_path)
+        self.bias_correction = bias_correction
         self.shadow: SSLMethod | None = None
+        self._folds = 0
 
     def __len__(self) -> int:
         """The wrapped stream's batch count."""
@@ -129,17 +146,25 @@ class AveragingStream:
     def __iter__(self) -> Iterator[StreamBatch]:
         """Yield the wrapped stream's batches, averaging after each and saving the average at the end."""
         self.shadow = shadow = copy.deepcopy(self.method)
+        self._folds = 0
         for batch in self.stream:
             yield batch
             self._fold(shadow)
         save_well(shadow, self.out_path)
 
     def _fold(self, shadow: SSLMethod) -> None:
-        """Fold the live weights into ``shadow``: ``shadow = decay * shadow + (1 - decay) * live``."""
+        """Fold the live weights into ``shadow``: ``shadow = decay * shadow + (1 - decay) * live``.
+
+        With ``bias_correction`` the weight on ``live`` is ``(1 - decay) / (1 - decay ** t)`` at fold ``t``.
+        """
+        self._folds += 1
+        weight = 1.0 - self.decay
+        if self.bias_correction:
+            weight /= 1.0 - self.decay**self._folds
         live = self.method.state_dict()
         with torch.no_grad():
             for name, value in shadow.state_dict().items():
                 if value.is_floating_point():
-                    value.lerp_(live[name], 1.0 - self.decay)
+                    value.lerp_(live[name], weight)
                 else:
                     value.copy_(live[name])

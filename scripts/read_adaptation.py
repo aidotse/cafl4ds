@@ -84,9 +84,11 @@ def build_pool(config: DictConfig) -> tuple[HeldOutPool, np.ndarray, np.ndarray]
         return pool, fit, query
     if kind == "selection":  # rebuilt from the source, so every task it labels can be read (P1.2.5)
         source = instantiate(config.data)
-        indices = instantiate(config.stream, source=source).selection_indices
+        stream = instantiate(config.stream, source=source)
+        indices = stream.selection_indices
         if indices is None:
             raise ValueError("pool.kind=selection needs the drive's stream.select_*_per_canary reservation.")
+        _check_selection_split(config, stream.split_fingerprint())
         support, probe = indices
         pool = _attributed_pool(source.load(), torch.cat([support, probe]))
         return pool, np.arange(support.numel()), np.arange(support.numel(), len(pool))
@@ -104,6 +106,40 @@ def build_pool(config: DictConfig) -> tuple[HeldOutPool, np.ndarray, np.ndarray]
         n_fit = support.labels.numel()
         return pool, np.arange(n_fit), np.arange(n_fit, len(pool))
     raise ValueError(f"pool.kind must be 'heldout', 'canary' or 'selection'; got {kind!r}.")
+
+
+def _split_owners(spec: dict[str, Any]) -> list[Path]:
+    """The wells whose split fingerprint describes ``spec``'s training: a well itself; a drive checkpoint's well.
+
+    A checkpoint (``<run>/checkpoints/s<k>/<file>.pt``) names its drive's well in ``<run>/.hydra/config.yaml``
+    (the drive refused a well reserved otherwise). An interpolation answers for both its ends.
+    """
+    kind = str(spec["kind"])
+    if kind == "interp":
+        return [*_split_owners(dict(spec["a"])), *_split_owners(dict(spec["b"]))]
+    path = Path(to_absolute_path(str(spec.get("path", ""))))
+    if kind == "well":
+        return [path]
+    if kind == "checkpoint":
+        drive_config = path.parents[2] / ".hydra" / "config.yaml" if len(path.parents) > 2 else None
+        if drive_config is not None and drive_config.is_file():
+            drive = OmegaConf.load(drive_config)
+            if drive.get("well") and drive.get("resume_check_split", True):
+                return [Path(to_absolute_path(str(drive.well)))]
+        logger.warning(f"no recorded well for checkpoint {path}: its split cannot be checked against the selection set")
+    return []
+
+
+def _check_selection_split(config: DictConfig, fingerprint: dict[str, Any]) -> None:
+    """Refuse a selection set reserved unlike the drives read on it (P1.2 audit, A5).
+
+    The selection set is rebuilt from this reader's own stream config; were it reserved otherwise than the drive's
+    (e.g. other ``stream.select_*`` overrides), it could overlap frames the drive trained on. Each well and each
+    checkpoint's drive well is held to this stream's split fingerprint, as a drive holds its well
+    (:func:`cafl4ds.warmup.check_split`; a well saved without a fingerprint is only warned about).
+    """
+    for well in dict.fromkeys(w for spec in _encoder_specs(config) for w in _split_owners(spec)):
+        warmup.check_split(well, fingerprint)
 
 
 def _encoder_specs(config: DictConfig) -> list[dict[str, Any]]:
@@ -138,14 +174,17 @@ def load_encoder(config: DictConfig, spec: dict[str, Any]) -> torch.nn.Module:
     if kind == "pretrained":
         return encoder
     if kind == "random":
-        fresh = TinyViTEncoder(
-            img_size=int(config.img_size),
-            patch_size=int(encoder.patch_size),
-            embed_dim=int(encoder.embed_dim),
-            depth=len(encoder.blocks),
-            num_heads=int(config.encoder.num_heads),
-            mlp_ratio=float(config.encoder.mlp_ratio),
-        )
+        with torch.random.fork_rng(devices=[], enabled=_isolate_rng(config)):
+            if _isolate_rng(config):  # its own seed, wherever it sits in the list (P1.2 audit, A5)
+                torch.manual_seed(int(spec.get("seed", config.seed)))
+            fresh = TinyViTEncoder(
+                img_size=int(config.img_size),
+                patch_size=int(encoder.patch_size),
+                embed_dim=int(encoder.embed_dim),
+                depth=len(encoder.blocks),
+                num_heads=int(config.encoder.num_heads),
+                mlp_ratio=float(config.encoder.mlp_ratio),
+            )
         missing, unexpected = encoder.load_state_dict(fresh.state_dict(), strict=False)
         if unexpected or any(not k.startswith("_") for k in missing):
             raise ValueError(f"random re-init mismatch: missing={missing} unexpected={unexpected}")
@@ -155,6 +194,11 @@ def load_encoder(config: DictConfig, spec: dict[str, Any]) -> torch.nn.Module:
         warmup.load_well(method, to_absolute_path(str(spec["path"])))
         return method.encoder
     raise ValueError(f"encoder kind must be pretrained | random | well | checkpoint | interp; got {kind!r}.")
+
+
+def _isolate_rng(config: DictConfig) -> bool:
+    """Whether fine-tunes and random inits run on their own RNG (``isolate_rng``; off = P1.2 as run)."""
+    return bool(config.get("isolate_rng", False))
 
 
 def _recipe(config: DictConfig, lr: float | None = None) -> FineTuneRecipe:
@@ -333,6 +377,7 @@ def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
                         recipe,
                         seed=draw,
                         device=str(config.device),
+                        isolate_rng=_isolate_rng(config),
                     )
                     rows.append((pred == labels[task][t_query[task]]).astype(np.float32))
                 arrays[f"{task}|ft{k}"] = np.stack(rows)
@@ -384,6 +429,7 @@ def select_lr(config: DictConfig, out_dir: Path) -> dict[str, Any]:
                 _recipe(config, float(lr)),
                 seed=draw,
                 device=str(config.device),
+                isolate_rng=_isolate_rng(config),
             )
             scores[str(lr)].append(adaptation.balanced_accuracy((pred == labels[val]).astype(float), labels[val]))
         logger.info(f"lr {lr}: val bacc {scores[str(lr)]}")
@@ -421,6 +467,7 @@ def _tuned_bacc(
         recipe,
         seed=draw,
         device=str(config.device),
+        isolate_rng=_isolate_rng(config),
     )
     truth = labels[query]
     return adaptation.balanced_accuracy((pred == truth).astype(float), truth)
@@ -470,6 +517,7 @@ def _screen_patch_task(
         recipe,
         seed=0,
         device=str(config.device),
+        isolate_rng=_isolate_rng(config),
     )
     truth = labels[p_query]
     correct = np.stack([((pred == truth) & (truth == c)).sum(axis=1) for c in (0, 1)], axis=1).astype(np.float32)

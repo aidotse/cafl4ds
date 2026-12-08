@@ -1,0 +1,478 @@
+{
+  "scene|knn": {
+    "student_minus_teacher": {
+      "delta": -0.0032,
+      "lo": -0.014,
+      "hi": 0.0075
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0347,
+      "lo": 0.0216,
+      "hi": 0.0477
+    },
+    "walk_minus_student": {
+      "delta": 0.0379,
+      "lo": 0.0253,
+      "hi": 0.0499
+    }
+  },
+  "scene|linear": {
+    "student_minus_teacher": {
+      "delta": -0.0166,
+      "lo": -0.0305,
+      "hi": -0.0024
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0092,
+      "lo": -0.0051,
+      "hi": 0.0234
+    },
+    "walk_minus_student": {
+      "delta": 0.0259,
+      "lo": 0.0123,
+      "hi": 0.0394
+    }
+  },
+  "scene|knn@cls": {
+    "student_minus_teacher": {
+      "delta": 0.0038,
+      "lo": -0.0067,
+      "hi": 0.0143
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0292,
+      "lo": 0.0165,
+      "hi": 0.042
+    },
+    "walk_minus_student": {
+      "delta": 0.0255,
+      "lo": 0.0125,
+      "hi": 0.0383
+    }
+  },
+  "scene|linear@cls": {
+    "student_minus_teacher": {
+      "delta": -0.0017,
+      "lo": -0.0173,
+      "hi": 0.0142
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0028,
+      "lo": -0.0129,
+      "hi": 0.0187
+    },
+    "walk_minus_student": {
+      "delta": 0.0045,
+      "lo": -0.0096,
+      "hi": 0.0182
+    }
+  },
+  "scene|ft10": {
+    "student_minus_teacher": {
+      "delta": -0.0025,
+      "lo": -0.008,
+      "hi": 0.0029
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0494,
+      "lo": 0.0419,
+      "hi": 0.0567
+    },
+    "walk_minus_student": {
+      "delta": 0.0519,
+      "lo": 0.0451,
+      "hi": 0.059
+    }
+  },
+  "scene|ft100": {
+    "student_minus_teacher": {
+      "delta": -0.0073,
+      "lo": -0.013,
+      "hi": -0.0014
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0143,
+      "lo": 0.0081,
+      "hi": 0.0205
+    },
+    "walk_minus_student": {
+      "delta": 0.0215,
+      "lo": 0.0153,
+      "hi": 0.0276
+    }
+  },
+  "presence_cell:traffic light|knn": {
+    "student_minus_teacher": {
+      "delta": -0.0057,
+      "lo": -0.0193,
+      "hi": 0.0074
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0095,
+      "lo": -0.0054,
+      "hi": 0.0245
+    },
+    "walk_minus_student": {
+      "delta": 0.0152,
+      "lo": 0.0016,
+      "hi": 0.03
+    }
+  },
+  "presence_cell:traffic light|linear": {
+    "student_minus_teacher": {
+      "delta": -0.0024,
+      "lo": -0.0193,
+      "hi": 0.0145
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0076,
+      "lo": -0.0093,
+      "hi": 0.0245
+    },
+    "walk_minus_student": {
+      "delta": 0.01,
+      "lo": -0.006,
+      "hi": 0.026
+    }
+  },
+  "presence_cell:traffic light|knn@cls": {
+    "student_minus_teacher": {
+      "delta": 0.0014,
+      "lo": -0.0108,
+      "hi": 0.0142
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0219,
+      "lo": 0.0055,
+      "hi": 0.0379
+    },
+    "walk_minus_student": {
+      "delta": 0.0206,
+      "lo": 0.0034,
+      "hi": 0.0366
+    }
+  },
+  "presence_cell:traffic light|linear@cls": {
+    "student_minus_teacher": {
+      "delta": 0.0017,
+      "lo": -0.0149,
+      "hi": 0.0183
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0005,
+      "lo": -0.0185,
+      "hi": 0.0164
+    },
+    "walk_minus_student": {
+      "delta": -0.0022,
+      "lo": -0.0181,
+      "hi": 0.0139
+    }
+  },
+  "presence_cell:traffic light|ft10": {
+    "student_minus_teacher": {
+      "delta": 0.0009,
+      "lo": -0.0054,
+      "hi": 0.0072
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0005,
+      "lo": -0.0068,
+      "hi": 0.0059
+    },
+    "walk_minus_student": {
+      "delta": -0.0014,
+      "lo": -0.0074,
+      "hi": 0.0048
+    }
+  },
+  "presence_cell:traffic light|ft100": {
+    "student_minus_teacher": {
+      "delta": -0.0007,
+      "lo": -0.0073,
+      "hi": 0.0059
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0164,
+      "lo": 0.0087,
+      "hi": 0.0245
+    },
+    "walk_minus_student": {
+      "delta": 0.0171,
+      "lo": 0.0098,
+      "hi": 0.0243
+    }
+  },
+  "weather|knn": {
+    "student_minus_teacher": {
+      "delta": 0.0104,
+      "lo": -0.0035,
+      "hi": 0.0243
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0237,
+      "lo": -0.0404,
+      "hi": -0.0077
+    },
+    "walk_minus_student": {
+      "delta": -0.0341,
+      "lo": -0.0497,
+      "hi": -0.0185
+    }
+  },
+  "weather|linear": {
+    "student_minus_teacher": {
+      "delta": -0.0118,
+      "lo": -0.0277,
+      "hi": 0.0039
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0004,
+      "lo": -0.0151,
+      "hi": 0.0154
+    },
+    "walk_minus_student": {
+      "delta": 0.0123,
+      "lo": -0.0012,
+      "hi": 0.0264
+    }
+  },
+  "weather|knn@cls": {
+    "student_minus_teacher": {
+      "delta": 0.008,
+      "lo": -0.0065,
+      "hi": 0.0229
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0391,
+      "lo": -0.0593,
+      "hi": -0.0188
+    },
+    "walk_minus_student": {
+      "delta": -0.0471,
+      "lo": -0.0674,
+      "hi": -0.027
+    }
+  },
+  "weather|linear@cls": {
+    "student_minus_teacher": {
+      "delta": -0.0111,
+      "lo": -0.026,
+      "hi": 0.0041
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0199,
+      "lo": -0.0355,
+      "hi": -0.0038
+    },
+    "walk_minus_student": {
+      "delta": -0.0088,
+      "lo": -0.0242,
+      "hi": 0.0071
+    }
+  },
+  "large_cell:car,bus,truck:0.02|knn": {
+    "student_minus_teacher": {
+      "delta": 0.0,
+      "lo": -0.0122,
+      "hi": 0.0119
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0296,
+      "lo": 0.0181,
+      "hi": 0.0413
+    },
+    "walk_minus_student": {
+      "delta": 0.0296,
+      "lo": 0.0171,
+      "hi": 0.0421
+    }
+  },
+  "large_cell:car,bus,truck:0.02|linear": {
+    "student_minus_teacher": {
+      "delta": -0.0198,
+      "lo": -0.0312,
+      "hi": -0.0087
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0086,
+      "lo": -0.0019,
+      "hi": 0.0193
+    },
+    "walk_minus_student": {
+      "delta": 0.0284,
+      "lo": 0.0178,
+      "hi": 0.0395
+    }
+  },
+  "large_cell:car,bus,truck:0.02|knn@cls": {
+    "student_minus_teacher": {
+      "delta": 0.0003,
+      "lo": -0.0087,
+      "hi": 0.0093
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0027,
+      "lo": -0.0075,
+      "hi": 0.0135
+    },
+    "walk_minus_student": {
+      "delta": 0.0024,
+      "lo": -0.0076,
+      "hi": 0.0129
+    }
+  },
+  "large_cell:car,bus,truck:0.02|linear@cls": {
+    "student_minus_teacher": {
+      "delta": -0.0017,
+      "lo": -0.0125,
+      "hi": 0.0087
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0006,
+      "lo": -0.0109,
+      "hi": 0.0103
+    },
+    "walk_minus_student": {
+      "delta": 0.0012,
+      "lo": -0.0096,
+      "hi": 0.0124
+    }
+  },
+  "presence_cell:bus|knn": {
+    "student_minus_teacher": {
+      "delta": -0.0289,
+      "lo": -0.0548,
+      "hi": -0.0038
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0342,
+      "lo": 0.0091,
+      "hi": 0.0597
+    },
+    "walk_minus_student": {
+      "delta": 0.0632,
+      "lo": 0.0391,
+      "hi": 0.0868
+    }
+  },
+  "presence_cell:bus|linear": {
+    "student_minus_teacher": {
+      "delta": -0.0099,
+      "lo": -0.0381,
+      "hi": 0.0205
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0026,
+      "lo": -0.0265,
+      "hi": 0.0315
+    },
+    "walk_minus_student": {
+      "delta": 0.0125,
+      "lo": -0.0134,
+      "hi": 0.0371
+    }
+  },
+  "presence_cell:bus|knn@cls": {
+    "student_minus_teacher": {
+      "delta": -0.0129,
+      "lo": -0.0365,
+      "hi": 0.0099
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0323,
+      "lo": 0.0026,
+      "hi": 0.0615
+    },
+    "walk_minus_student": {
+      "delta": 0.0452,
+      "lo": 0.0166,
+      "hi": 0.0755
+    }
+  },
+  "presence_cell:bus|linear@cls": {
+    "student_minus_teacher": {
+      "delta": -0.0046,
+      "lo": -0.0327,
+      "hi": 0.0228
+    },
+    "walk_minus_teacher": {
+      "delta": 0.018,
+      "lo": -0.0105,
+      "hi": 0.0455
+    },
+    "walk_minus_student": {
+      "delta": 0.0225,
+      "lo": -0.0046,
+      "hi": 0.0495
+    }
+  },
+  "presence_cell:pedestrian|knn": {
+    "student_minus_teacher": {
+      "delta": -0.002,
+      "lo": -0.014,
+      "hi": 0.0097
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0047,
+      "lo": -0.0087,
+      "hi": 0.0182
+    },
+    "walk_minus_student": {
+      "delta": 0.0067,
+      "lo": -0.0055,
+      "hi": 0.0197
+    }
+  },
+  "presence_cell:pedestrian|linear": {
+    "student_minus_teacher": {
+      "delta": -0.007,
+      "lo": -0.024,
+      "hi": 0.0103
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0029,
+      "lo": -0.0196,
+      "hi": 0.0144
+    },
+    "walk_minus_student": {
+      "delta": 0.0041,
+      "lo": -0.0114,
+      "hi": 0.0197
+    }
+  },
+  "presence_cell:pedestrian|knn@cls": {
+    "student_minus_teacher": {
+      "delta": -0.004,
+      "lo": -0.017,
+      "hi": 0.009
+    },
+    "walk_minus_teacher": {
+      "delta": 0.0234,
+      "lo": 0.0089,
+      "hi": 0.0378
+    },
+    "walk_minus_student": {
+      "delta": 0.0274,
+      "lo": 0.0123,
+      "hi": 0.0421
+    }
+  },
+  "presence_cell:pedestrian|linear@cls": {
+    "student_minus_teacher": {
+      "delta": -0.0154,
+      "lo": -0.0324,
+      "hi": 0.001
+    },
+    "walk_minus_teacher": {
+      "delta": -0.0138,
+      "lo": -0.0305,
+      "hi": 0.0029
+    },
+    "walk_minus_student": {
+      "delta": 0.0016,
+      "lo": -0.0148,
+      "hi": 0.0174
+    }
+  }
+}
