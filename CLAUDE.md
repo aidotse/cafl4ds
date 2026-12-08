@@ -125,10 +125,15 @@ corresponds to the following docs hierarchy:
 When we say something like "update the docs", this means going through each of these levels for the relevant study /
 substudy and checking them for completeness, consistency, and accuracy against the latest results, as well as making
 sure that all other sections that depend on these (like the other sections in the index) are also synced and up to date.
-Use plain language throughout the entire docs hierarchy. While all docs target human readers and reviewers, the detailed
-docs at `docs/experiments/phase<ID>/` also include the high resolution details necessary for agents to understand and
-reproduce the work. The distillates in `docs/experiments/latest-results` is the target for human readers and reviewers,
-that wish to understand the problems, the methods, and the takeaways of the respective (sub)study with minimal effort.
+Use plain language throughout the entire docs hierarchy. When making edits to existing docs (for example as remediations
+for an audit, see below, or as consequence of user feedback), avoid language or phrasing that tracks the history
+("Changed <date>:...", "Updated:...", etc.), but rather simply make the edits in place: docs should not track their
+change history explicitly.
+
+While all docs target human readers and reviewers, the detailed docs at `docs/experiments/phase<ID>/` also include the
+high resolution details necessary for agents to understand and reproduce the work. The distillates in
+`docs/experiments/latest-results` is the target for human readers and reviewers, that wish to understand the problems,
+the methods, and the takeaways of the respective (sub)study with minimal effort.
 
 ### Writing audits
 
