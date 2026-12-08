@@ -142,6 +142,7 @@ Deck.chart("ch-status", (el) => {
 - P1.1: <span class="audit" data-study="P1.1"></span>; P1.1 closes complete (qualified), after P1.1.4 rebuilt the readers on P1.3's setup
 - P1.2: <span class="audit" data-study="P1.2"></span>; closes complete (qualified): in-domain, pretrained starts,
     and the hybrid's scene gain, P1.2.4's Strong and kNN against the floor hold at the output only
+    (repaired MAE's small kNN shortfall excepted: it holds at every layer)
 
 :::
 
