@@ -1209,18 +1209,50 @@ plan before Phase 2 designs it.
     baselines for its own, so one set of runs serves both. Its carried checks (what the loss gate selects, dedup's
     layer, whether a geometry cost changes what a filter picks) are in the
     [Phase 1 handover](../index.md#handover-to-phase-2).
+
 - *The selection filter's layer* belongs to the filter's design, in Phase 2. P1.3 supplies the evidence (Question 6),
     and Phase 2's coupling test the direct test.
+
 - *A contrast-corrected informativeness score* is filter design, in Phase 2. The coupling test first checks what the
     stock loss gate selects.
+
 - *The learning controller* belongs to Phases 2 and 3 ([above](#beyond-p13-the-filter-as-a-learning-controller)).
+
 - *Collapse.* P1.4 reads it, partly off P1.3's runs, with the collapse knobs as branches from P1.3's saved JE drives and
     the VICReg variant as a contrast. P1.3 keeps DINO-init DINO's collapse watch and the canary's collapse check.
+
 - *The JE label-free reader, specificity anchors and lead time* belong to P1.6.
+
 - *Lightly pretrained starts and the init dial* belong to P1.5.
+
 - *Whether the canary is good enough as the closed loop's live monitor* is Phase 3's question.
-- *Datasets beyond BDD100K.* Phase 1 runs on BDD100K only. ZOD joins in a later phase, on its next release.
+
+- *Datasets beyond BDD100K.* Phase 1 runs on BDD100K only. ZOD joins in a later phase, on its next release. It is shared
+    by Zenseact, the project's primary partner, and a full copy of its current release sits on a share the project can
+    read:
+
+    - *single frames:* 100,000 labelled front-camera images (objects, lane markings, road condition; traffic signs and the
+        ego road on most), each with rich condition metadata: time of day, weather, road type and condition, and country
+        (14 of them). No video surrounds them;
+    - *sequences:* 1,459 clips of about 20 s at 10 Hz, about 293,000 frames, with dense GPS and vehicle data. Only their
+        keyframe is labelled, and they carry no time-of-day or weather metadata;
+    - *drives:* 29 continuous drives of 1–5 minutes at 10 Hz, about 1.6 hours and 58,000 frames in all, with dense GPS and
+        no annotations. Fifteen come from one car on one morning;
+    - *the camera:* one front fisheye, 3848 × 2168, anonymised by blurring.
+
+    It does not replace BDD100K here, for three reasons. Its video holds about 0.35M frames, against about 14M at 5 fps in
+    BDD's train clips. The video carries no condition labels: time of day could be computed from GPS and the sun's
+    elevation, weather could not. And its fisheye camera would add a camera shift to the condition shifts P1.3 reads.
+    Where it could help later:
+
+    - *a held-out stream from another camera and region,* to test whether a result travels beyond BDD's camera: L1's
+        held-out stream, taken a step further;
+    - *a second labelled referee pool,* from its single frames, with richer condition labels than BDD's and tasks BDD
+        lacks (lane markings, road condition);
+    - *its continuous drives,* for camera correlation longer than BDD's 40-s clips.
+
 - *Federated learning.* Phase 1 is centralised. A stream's drive or vehicle key could later serve as a client key.
+
 - *Dense tasks* (detection, full segmentation). They run into the 224 px limit and would change the recipe for every
     downstream study. Revisit only if Question 4 adopts a much higher resolution.
 
