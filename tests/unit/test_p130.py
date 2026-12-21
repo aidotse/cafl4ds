@@ -283,3 +283,39 @@ def test_the_reader_saves_probabilities_resampled_fits_and_both_block_readouts(t
     score = summary["encoders"]["b5"]["score"]["scene|linear"]
     assert score["nll"] > 0.0 and 0.0 <= score["brier"] <= 2.0
     assert "score" not in base["encoders"]["b5"] and not (tmp_path / "base" / "b5.proba.npz").exists()
+
+
+def test_the_canary_logs_continuous_scores_and_reads_at_candidate_blocks(tmp_path: Path) -> None:
+    """Live, in the drive: the same accuracies as before, plus log-loss, Brier and per-block reads."""
+    drive = [*_DIET, "backbone=je", "max_steps=8", "seeds=[0]"]
+    script = _load_script("run_deploy_harness")
+    script.run_deploy(_compose("deploy", drive), tmp_path / "base")
+    script.run_deploy(_compose("deploy", [*drive, "monitor.continuous=true", "monitor.blocks=[1,2]"]), tmp_path / "new")
+
+    def health(run: str) -> list[dict[str, float]]:
+        (log,) = (tmp_path / run).glob("*_live.jsonl")
+        return [r for r in map(json.loads, log.read_text().splitlines()) if r["series"] == "health"]
+
+    base, new = health("base"), health("new")
+    assert [r["step"] for r in base] == [r["step"] for r in new]
+    for old, upgraded in zip(base, new, strict=True):
+        for key in ("knn_acc", "linear_acc", *[k for k in old if k.startswith(("knn_acc_", "linear_acc_"))]):
+            assert upgraded[key] == pytest.approx(old[key]), key  # the same probes, the same accuracies
+    last = new[-1]
+    for key in (
+        "knn_nll",
+        "knn_brier",
+        "linear_nll",
+        "linear_brier",
+        "blk01_knn_acc",
+        "blk02_linear_acc",
+        "blk02_linear_nll",
+        "blk01_knn_brier",
+    ):
+        assert key in last and np.isfinite(last[key]), key
+    assert any(k.startswith("linear_nll_") for k in last)  # per stratum too
+    assert "knn_nll" not in base[-1]
+
+    from cafl4ds import reading_protocol  # noqa: PLC0415
+
+    assert reading_protocol.direction("blk06_linear_acc") == -1 and reading_protocol.direction("linear_nll_night") == 1
