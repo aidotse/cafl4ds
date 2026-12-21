@@ -142,6 +142,10 @@ def _branch_stream(
         if resume.get("checkpoint") and not recovery and resume.get("save_start"):
             # P1.1.4: the branch's own start state, after the damage and before its first step, for the ladder
             steps = sorted({*steps, start})
+        if config.get("checkpoint_start") and not recovery:
+            # P1.3.0: the drive's own start state, before its first step (step00000.pt for a drive), so a zero-lr drive
+            # can be certified against it on every arm, DINO's included (its start is built, not loaded from a well)
+            steps = sorted({*steps, start})
         fed = CheckpointingStream(fed, method, steps, out_dir / "checkpoints" / f"s{config.seed}")
     return fed, record
 
