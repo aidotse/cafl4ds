@@ -111,6 +111,7 @@ nav = [
     ] },
     { "P1.3 Stability-plasticity" = [
       { "Design notes" = "experiments/phase1/P1.3/design.md" },
+      { "P1.3.0 The testbed" = "experiments/phase1/P1.3/P1.3.0.md" },
     ] },
     { "P1.6 Health-monitor track" = [
       { "Design notes" = "experiments/phase1/P1.6/design.md" },

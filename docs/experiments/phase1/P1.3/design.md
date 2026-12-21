@@ -144,15 +144,17 @@ each video's metadata (place and time); later it can serve as a weaker dose of c
 **Slow change, not abrupt jumps.** P1.2's walk moved between regimes in blocks, ordered by attribute. P1.3's streams
 order clips along a slow path through the conditions a fleet meets: the clock time of day, the weather, the place. So
 neighbouring clips look alike, and transitions are gradual. Regimes still exist, as ranges along the path, so a regime
-the stream has left is still well defined. Slow change is the realistic case for deployment. It is also the case where
-adaptation gets the least help from sudden novelty, so a gain there is worth more.
+the stream has left is still well defined. Clock time and place come from the videos' GPS. If that is too patchy, clips
+are ordered by their keyframe's time-of-day label instead: blocks, with sharper transitions, as a fallback. Slow change
+is the realistic case for deployment. It is also the case where adaptation gets the least help from sudden novelty, so a
+gain there is worth more.
 
 **A set of streams, not one.** P1.3 runs a small set of streams that differ in meaning: in the regimes they cover, in
 the order they visit them, or both. The usual seeds run inside each stream. Candidates:
 
 - *a fleet day:* one city, clips ordered by clock time, from day through dusk to night;
 - *the same day in another order:* starting at night, so a different regime is left behind;
-- *a weather path:* clear, then rain, then snow or fog;
+- *a weather path:* clear, then rain, then snow (fog is too rare to be a regime: 130 of the 70,000 train keyframes);
 - *a place path:* one city, then another.
 
 What a set buys:
@@ -233,7 +235,9 @@ steps at batch 32.
 
 **Every prefix is a shorter drive.** If no schedule depends on the drive's length, the first T steps of a long drive are
 exactly a drive of length T on the same stream. So one set of long drives answers "how long" at every length, without a
-grid of lengths. That needs every schedule to be open-ended.
+grid of lengths. It also needs a stream paced by its dwells, not by its total length: a stream lengthens by adding
+cycles of fresh clips, so a prefix covers whole cycles ([P1.3.0](P1.3.0.md#the-streams)). And it needs every schedule to
+be open-ended.
 
 - *Learning rate.* Re-warming manufactures forgetting, independently of the diet
     ([Phase 0 handover](../../phase0/index.md#handover-to-phase-1)). Decay to zero ends plasticity. And a cosine
@@ -332,57 +336,26 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
 `[engineering]` *Needs nothing. Hands everything on.*
 
 The engineering every later substudy runs on. It runs no science, but it certifies that the new stack reproduces the old
-one where they overlap.
+one where they overlap, and it measures what everything costs. Its detail doc, [P1.3.0](P1.3.0.md), holds the work list.
+In outline:
 
-- **The video stream** ([L1](#l1--a-set-of-camera-like-streams)). Acquire BDD100K's videos, check their size, format,
-    metadata and terms, and plan their storage on the project share. Build the streaming loader with clip, time and
-    place keys; the candidate streams; the reservations by clip; and both IID controls. Three specifics:
-    - *Frames are extracted ahead, into shards.* The global-shuffle IID control needs random access to every frame of the
-        stream, which decoding videos on the fly cannot serve cheaply.
-    - *The frame rate is configurable,* since P1.3.2 chooses it ([L1](#l1--a-set-of-camera-like-streams)).
-    - *A network-free synthetic clip source* exercises the loader, the reservations by clip and the controls in unit
-        tests, as [P1.0.2](../P1.0/P1.0.2.md)'s synthetic source does for keyframes.
-- **Long-horizon drives** ([L2](#l2--a-horizon-long-enough-to-differentiate)). Full-state resume, open-ended schedules
-    and DINO's momentum options. Checkpoints at a set cadence, with per-block features and optimizer state. Batch
-    diversity logged at every step.
-- **VICReg, both ways,** for P1.3.2's ablation: its terms as a regulariser on every arm's objective, acting before the
-    projector's terminal normalisation, with statistics from the batch, from recently selected frames, or from a
-    re-encoded keyframe set; and VICReg as the whole objective, with views that can come from different weights (the
-    frozen start, an averaged copy) or from neighbouring frames of a clip.
-- **Reader upgrades,** so that P1.3.1 can compare options:
-    - per-image probabilities on every rung;
-    - per-block reads at every checkpoint, with the layer cross-fit, and both token readouts (mean-pooled patches and
-        `cls`);
-    - fine-tunes with tens of label draws, scored draw-aware, plus the two-stage option;
-    - a probe-fit subsample shared by arm and floor, and resampled;
-    - more bootstrap resamples, and the walk − IID bootstrap paired by seed;
-    - a canary that logs a continuous score at the output and at candidate layers, live.
-- **The audit's fixes, switched on.** Each sits behind a flag whose default keeps P1.2 reproducible as run:
-    `per_draw=true` (analysis), `ema_bias_correction=true` and `param_groups.decoder_pos_embed_no_decay=true` (drives),
-    `isolate_rng=true` (reads), `data.cap_after_filter=true` (data) (P1.2 audit, A3 and A5). DINO's student starting as
-    a copy of the teacher, with an exact teacher update, is already the default (A2).
-- **Certification on the new image.** A zero-lr drive must return its start bit for bit, and read the frozen floor
-    exactly ([P1.2.2](../P1.2/P1.2.2.md)). The frozen floors and one one-pass drive per JE start are re-run, as
-    reference numbers. The run-to-run floor is measured ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
-- **A cost model.** Seconds per step, with video decoding, and per ladder read, at each candidate resolution and draw
-    count, and storage per drive. It also finds the largest batch that fits on one card at each candidate resolution,
-    with and without memory savers such as mixed precision and activation checkpointing (Question 8). These figures set
-    the compute budget ([Decisions](#decisions-this-design-needs)).
-- **Run hygiene.** Commit before launch (`git_dirty` false), launchers append to their logs, and a running launcher is
-    never edited ([P1.1.4](../P1.1/P1.1.4.md)). Every drive anchors drift at its released checkpoint, so branch drift
-    stays readable.
+- **The video stream** ([L1](#l1--a-set-of-camera-like-streams)): BDD100K's videos, fetched and extracted ahead into
+    shards at a configurable frame rate; the candidate streams, the reservations by clip and both IID controls; a
+    network-free synthetic clip source for unit tests.
+- **Long-horizon drives** ([L2](#l2--a-horizon-long-enough-to-differentiate)): full-state resume, open-ended schedules,
+    checkpoints at a set cadence, batch diversity logged at every step.
+- **VICReg, both ways,** for P1.3.2's ablation; the **reader upgrades** P1.3.1 compares; and **the audit's fixes**
+    switched on (P1.2 audit, A3 and A5).
+- **Certification on the new image:** a zero-lr drive returns its start bit for bit and reads the frozen floor exactly
+    ([P1.2.2](../P1.2/P1.2.2.md)); the frozen floors and the JE reference drives re-run; the run-to-run floor measured
+    ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
+- **A cost model:** time per step and per ladder read, storage per drive, and the largest batch per card at each
+    candidate resolution (Question 8). Its figures set the compute budget ([Decisions](#decisions-this-design-needs)).
 
-**Order of work.** Two tracks, so that P1.3.1 can start before the stream exists.
-
-1. *The videos first, since they take longest.* Access needs registration and acceptance of BDD100K's terms. The share
-    has about 1.1 TB free, and the full video release may not fit: its size is checked before anything is fetched. If
-    it is too large, frames are extracted at the candidate rates as each archive part arrives, and the raw videos are
-    not kept. BDD100K's tracking subset, consecutive frames already extracted from a smaller set of videos, is a
-    possible quick start, to be checked for size, rate and regime coverage.
-1. *Track A, which unblocks P1.3.1:* certification on the new image, the cost model with its batch limits, and the
-    reader upgrades. P1.3.1 needs these, not the stream. Its Questions 4 and 8 start as soon as the cost model exists.
-1. *Track B, which unblocks P1.3.2:* the video loader and the candidate streams, long-horizon drive support, and VICReg
-    both ways.
+**Order of work.** Two tracks, so that P1.3.1 can start before the stream exists. *Track A, which unblocks P1.3.1:*
+certification, the cost model's compute half and the reader upgrades. P1.3.1's Questions 4 and 8 start as soon as the
+cost model exists. *Track B, which unblocks P1.3.2:* the video source and the streams, long-horizon drive support, and
+VICReg both ways.
 
 *Exit.* Track A's exit can come first: the reference numbers re-run on the new image, the run-to-run floor measured, the
 cost table, and the reader upgrades tested. Track B's exit: a smoke drive at the target horizon runs end to end on a
