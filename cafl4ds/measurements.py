@@ -683,6 +683,39 @@ def knn_predict(
     return clf.predict(xq), yq
 
 
+def _full_proba(proba: np.ndarray, classes: np.ndarray, num_classes: int) -> np.ndarray:
+    """Probabilities over the fitted ``classes`` placed in a ``[N, num_classes]`` array (absent classes get 0)."""
+    full = np.zeros((proba.shape[0], num_classes), dtype=np.float64)
+    full[:, classes.astype(int)] = proba
+    return full
+
+
+def knn_predict_proba(
+    encoder: Encoder,
+    support: Dataset,
+    query: Dataset,
+    num_classes: int,
+    k: int = 20,
+    *,
+    metric: str = "cosine",
+    weights: str = "distance",
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """:func:`knn_predict` with the probe's class probabilities (P1.3.0: a continuous score per image).
+
+    The predictions come from the same fitted classifier as :func:`knn_predict`'s, so they are identical to it. The
+    probabilities are the neighbours' (distance-weighted) vote shares.
+
+    Returns:
+        ``(predictions, query_labels, probabilities [N, num_classes])``.
+    """
+    xs, ys = _encode(encoder, support[0]), _labels(support[1])
+    xq, yq = _encode(encoder, query[0]), _labels(query[1])
+    n_neighbors = max(1, min(k, xs.shape[0]))
+    clf = KNeighborsClassifier(n_neighbors=n_neighbors, metric=metric, weights=weights)
+    clf.fit(xs, ys)
+    return clf.predict(xq), yq, _full_proba(clf.predict_proba(xq), clf.classes_, num_classes)
+
+
 def linear_probe(
     encoder: Encoder,
     support: Dataset,
@@ -747,6 +780,36 @@ def linear_predict(
     clf = LogisticRegression(max_iter=max_iter, C=C)
     clf.fit(xs, ys)
     return clf.predict(xq), yq
+
+
+def linear_predict_proba(
+    encoder: Encoder,
+    support: Dataset,
+    query: Dataset,
+    num_classes: int,
+    *,
+    max_iter: int = 1000,
+    C: float = 1.0,
+    standardize: bool = True,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """:func:`linear_predict` with the head's class probabilities (P1.3.0: a continuous score per image).
+
+    The same fit as :func:`linear_predict`, so the predictions are identical to it.
+
+    Returns:
+        ``(predictions, query_labels, probabilities [N, num_classes])``.
+    """
+    xs, ys = _encode(encoder, support[0]), _labels(support[1])
+    xq, yq = _encode(encoder, query[0]), _labels(query[1])
+    if standardize:
+        mean = xs.mean(axis=0, keepdims=True)
+        std = xs.std(axis=0, keepdims=True)
+        std[std == 0] = 1.0
+        xs = (xs - mean) / std
+        xq = (xq - mean) / std
+    clf = LogisticRegression(max_iter=max_iter, C=C)
+    clf.fit(xs, ys)
+    return clf.predict(xq), yq, _full_proba(clf.predict_proba(xq), clf.classes_, num_classes)
 
 
 def frozen_baseline(
