@@ -186,11 +186,12 @@ What it costs, and how to contain it:
 
 **What every stream must provide.**
 
-- *Reservations by clip, not by frame.* Every split so far is disjoint frame by frame. That works only because BDD keeps
+- *Reservations by ride, not by frame.* Every split so far is disjoint frame by frame. That works only because BDD keeps
     one keyframe per video ([P1.2 audit](../P1.2/audit.md)). With consecutive frames, a near-duplicate of a stream frame
-    could sit in the canary, a held-out pool or the selection set. So every reservation is drawn by clip, or by drive.
-    That covers the canary, the breadth pool, the selection set and the head-settle slice. Each is drawn from a fixed
-    seed, independent of the drive seed ([P1.0.2](../P1.0/P1.0.2.md)'s canary rule).
+    could sit in the canary, a held-out pool or the selection set. So every reservation is drawn by ride: one car's
+    recording session, whose clips share a car, a day and often a place ([P1.3.0](P1.3.0.md#the-video-source)). That
+    covers the canary, the breadth pool, the selection set and the head-settle slice. Each is drawn from a fixed seed,
+    independent of the drive seed ([P1.0.2](../P1.0/P1.0.2.md)'s canary rule).
 - *A labelled pool that no longer competes with the stream.* Reserving a clip costs the stream one clip and yields one
     labelled keyframe. So train-side labelled pools can grow by tens of thousands of frames while the stream keeps most
     of its volume. This is the most direct route to breadth's pools and to the larger selection set.
@@ -340,7 +341,7 @@ one where they overlap, and it measures what everything costs. Its detail doc, [
 In outline:
 
 - **The video stream** ([L1](#l1--a-set-of-camera-like-streams)): BDD100K's videos, fetched and extracted ahead into
-    shards at a configurable frame rate; the candidate streams, the reservations by clip and both IID controls; a
+    shards at a configurable frame rate; the candidate streams, the reservations by ride and both IID controls; a
     network-free synthetic clip source for unit tests.
 - **Long-horizon drives** ([L2](#l2--a-horizon-long-enough-to-differentiate)): full-state resume, open-ended schedules,
     checkpoints at a set cadence, batch diversity logged at every step.
@@ -583,7 +584,7 @@ Question 2's sensitivity read on drive branches needs new branches at the new re
 **Why and what.** Agreed in [P1.1.4](../P1.1/P1.1.4.md)'s handover: sharpen the in-drive canary modestly, since the
 referee judges. Score each query image continuously beside its accuracy, and add the traffic-light task, or the tasks
 Question 2 selects that the canary can afford. Split by weather once the power allows. The canary's reservation is fixed
-before P1.3's stream starts, and drawn by clip ([L1](#l1--a-set-of-camera-like-streams)). Its size has a lower bound:
+before P1.3's stream starts, and drawn by ride ([L1](#l1--a-set-of-camera-like-streams)). Its size has a lower bound:
 CKA drift needs more probe rows than features (768), or the debiased estimator ([P1.1.3](../P1.1/P1.1.3.md)).
 
 **First: why the canary and the referee disagree in sign.** On a regime the stream has left, the canary can read the
@@ -755,7 +756,7 @@ The carried recipes are the starting points:
     below the selection set's resolution count as ties, broken by a default stated in advance.
 - *The selection set.* About 1,800 query frames per class, four times P1.2.5's, with five seeds per cell. That resolves
     about 1 point against P1.2.5's 2.3, which its choice needed partly by luck
-    ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). It is drawn by clip, and it carries labels
+    ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). It is drawn by ride, and it carries labels
     for every rung the rule reads.
 - *The grid.* Both chosen cells sat at the top of their grids, so the grids extend upward. Weight averaging enters the
     grid. Every schedule is open-ended ([L2](#l2--a-horizon-long-enough-to-differentiate)).
@@ -1005,7 +1006,7 @@ settled referee: per slice, rung and task (or composite), the minimum detectable
 - *The reading cadence.* The test takes the maximum over checkpoints, so more read checkpoints raise the bar a loss must
     clear. Denser checkpoints also multiply the ladder's cost. The simulation is run at the cadence P1.3 will read.
 - *The reservations, sized together.* The canary, the breadth pool, the selection set and the head-settle slice all come
-    out of the stream. Each is disjoint from the others and from all SSL training, drawn by clip from a fixed seed. A
+    out of the stream. Each is disjoint from the others and from all SSL training, drawn by ride from a fixed seed. A
     reserved clip costs the stream few frames ([L1](#l1--a-set-of-camera-like-streams)), but a pool's power grows only
     with the square root of its size. So all four are sized jointly.
 - *A per-drive false-alarm budget.* The rule holds α = 0.05 per panel, yet a healthy drive alarmed on about 20% over two
