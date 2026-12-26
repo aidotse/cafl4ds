@@ -27,6 +27,7 @@ from cafl4ds.data.streams import StreamBatch
 from cafl4ds.filters.accept_all import AcceptAll
 from cafl4ds.filters.base import FilterContext
 from cafl4ds.loop import StreamingLoop, UpdateStats
+from cafl4ds.models.vit import TinyViTEncoder
 from cafl4ds.ssl.dino import DINO, build_dino, momentum_at
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -326,6 +327,65 @@ def test_the_other_global_generators_are_carried_too(
     assert _differs(wanted, _judged(_outcome(_continue_from(state, tmp_path / "dropped", command)))) != []
 
 
+class _Card:
+    """A stand-in for an accelerator's own random generator: MAE's masks come from it, and ``manual_seed`` resets it."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.generator = torch.Generator()
+        real_seed, real_mask = torch.manual_seed, TinyViTEncoder.random_masking
+
+        def seed_both(seed: int) -> torch.Generator:
+            self.generator.manual_seed(seed)
+            return real_seed(seed)
+
+        def mask_from_the_card(x: torch.Tensor, ratio: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+            cpu = torch.get_rng_state()
+            torch.set_rng_state(self.generator.get_state())
+            masked = real_mask(x, ratio)
+            self.generator.set_state(torch.get_rng_state())
+            torch.set_rng_state(cpu)
+            return masked
+
+        monkeypatch.setattr(torch, "manual_seed", seed_both)
+        monkeypatch.setattr(TinyViTEncoder, "random_masking", staticmethod(mask_from_the_card))
+        monkeypatch.setattr(drive_state, "_device_random", lambda device: self)
+
+    def get_rng_state(self) -> torch.Tensor:
+        return self.generator.get_state()
+
+    def set_rng_state(self, state: torch.Tensor) -> None:
+        self.generator.set_state(state)
+
+
+def test_the_accelerators_own_generator_is_carried(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """On a card MAE's masks are drawn from the card's generator, which the CPU cannot show without a stand-in.
+
+    The monitor's first reading seeds every generator to draw its fixed view pair, and puts back the CPU's alone. So
+    the card's restarts there. A resumed drive must not restart it again at its own first reading (step 6 here).
+    """
+    _Card(monkeypatch)
+    command = _command("mae", "video")
+    reference = _drive(tmp_path / "whole", command)
+    wanted = _outcome(reference)
+
+    with monkeypatch.context() as patch:
+        _kill_at(patch, 8)
+        with pytest.raises(_KilledError):
+            _drive(tmp_path / "killed", command)
+    assert _differs(wanted, _outcome(_drive(tmp_path / "killed", command))) == []
+
+    for step in (0, _STOP):  # as a branch, whose readings before its first step are extra ones
+        point = _states(reference) / f"state{step:05d}.pt"
+        branch = _outcome(_drive(tmp_path / f"branch{step}", [*command, f"resume.state={point}"]))
+        for key in ("model", "optimizer", "health", "diversity"):
+            assert _differs(_judged(wanted)[key], _judged(branch)[key]) == [], (step, key)
+
+    state, start = (drive_state.load_state(_states(reference) / f"state{s:05d}.pt") for s in (_STOP, 0))
+    _zeroth(state, start, "rng", "device")
+    dropped = _outcome(_continue_from(state, tmp_path / "dropped", command))
+    assert _differs(_judged(wanted), _judged(dropped)) != []
+
+
 @pytest.mark.parametrize("arm", ["simsiam", "mae", "dino"])
 def test_a_drive_draws_only_from_torchs_generator(arm: str, whole: Callable[..., Path]) -> None:
     """What the module says of the random draws: torch's generator moves, Python's and NumPy's do not."""
@@ -487,8 +547,6 @@ def test_dinos_momentum_ramps_over_its_own_steps_and_stops_below_one() -> None:
     assert momentum_at(3, 10, 0.996) == 1.0 - (1.0 - 0.996) * (np.cos(np.pi * 0.3) + 1.0) / 2.0
     assert [momentum_at(s, 10, 0.9, 0.99) for s in (10, 11, 5000)] == [0.99] * 3
     assert {momentum_at(s, t, 0.996, 0.996) for s in (0, 3, 50) for t in (7, 1000)} == {0.996}
-
-    from cafl4ds.models.vit import TinyViTEncoder  # noqa: PLC0415
 
     def dino(end: float = 1.0, ramp: int | None = None) -> DINO:
         encoder = TinyViTEncoder(img_size=16, patch_size=4, embed_dim=16, depth=1, num_heads=2)

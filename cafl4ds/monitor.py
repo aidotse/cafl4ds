@@ -200,16 +200,33 @@ class HealthMonitor:
         self._anchored = True
 
     def state_dict(self) -> dict[str, Any]:
-        """What the monitor keeps between readings: the drift reference, and whether it is an anchor.
+        """What the monitor keeps between readings: the drift reference, and which of its fixed view pairs are drawn.
 
-        The fixed view pairs are not state: they are redrawn alike from ``align_seed`` and the probe set.
+        The pairs themselves are drawn again alike, from ``align_seed`` and the probe set (:meth:`redraw_views`).
         """
-        return {"reference": dict(self._z_ref0), "anchored": self._anchored}
+        return {
+            "reference": dict(self._z_ref0),
+            "anchored": self._anchored,
+            "views": self._views_cached,
+            "views_strong": self._views_strong_cached,
+        }
 
     def load_state_dict(self, state: dict[str, Any]) -> None:
-        """Restore :meth:`state_dict`, in place of any reference held."""
+        """Restore :meth:`state_dict`, in place of any reference and view pairs held."""
         self._z_ref0 = dict(state["reference"])
         self._anchored = bool(state["anchored"])
+        self._views_cached = self._views_strong_cached = False
+
+    def redraw_views(self, method: SSLMethod, state: dict[str, Any]) -> None:
+        """Draw the view pairs that ``state``'s monitor had already drawn. Restore the random generators after this.
+
+        A draw seeds every generator and puts back only the CPU's, so on an accelerator the drive's own generator (MAE's
+        masks) restarts at the reading that first draws a pair. A resumed drive must not restart it a second time.
+        """
+        if state["views"]:
+            self._view_pair(method)
+        if state["views_strong"]:
+            self._view_pair_strong(method)
 
     def _probes(self, method: SSLMethod) -> dict[str, float]:
         """The canary probes at the output and at ``blocks``, with continuous scores if asked (P1.3.0).

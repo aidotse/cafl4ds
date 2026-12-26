@@ -14,7 +14,8 @@ either: it restarts the optimizer, the schedules and the random draws, and that 
                (MAE's masks are drawn there), Python's and NumPy's (no current arm uses either)
 ``averaging``  the optional weight average, and the batches folded into it
 ``filter``     the selection filter's memory (a reservoir's frames, count and generator)
-``monitor``    the drift reference, be it the anchor or the drive's own first reading
+``monitor``    the drift reference (the anchor, or the drive's own first reading), and whether the fixed view pairs are
+               drawn yet: the reading that draws them restarts the accelerator's generator
 ``run_log``    every line logged so far, so the finished drive's corpus and report cover the whole drive
 ``progress``   the last step trained and its era, for the closing health reading
 ``index``      the model checkpoints saved so far
@@ -22,8 +23,8 @@ either: it restarts the optimizer, the schedules and the random draws, and that 
 =============  =========================================================================================================
 
 Not saved, because a relaunch rebuilds it alike: the stream (from its seed; its digest is saved and checked), the canary
-and the monitor's fixed view pairs. The stream's own generator is not saved either: a drive draws nothing from it once
-the stream is built.
+and the monitor's fixed view pairs themselves. The stream's own generator is not saved either: a drive draws nothing
+from it once the stream is built.
 
 **When.** :class:`StateSaver` wraps the stream, as the checkpointing wrapper does. It saves before the batch at a chosen
 step is requested, when the previous step is complete, its health reading included. A save goes to a temporary file that
@@ -287,6 +288,7 @@ def restore_rest(loop: StreamingLoop, state: Mapping[str, Any], averaging: Avera
     loop.last_step = int(state["progress"]["last_step"])
     loop.last_era = int(state["progress"]["last_era"])
     loop.prev_era = state["progress"]["prev_era"]
+    loop.monitor.redraw_views(loop.method, state["monitor"])  # it moves the generators, so they come last
     set_rng_state(state["rng"], loop.device)
 
 
