@@ -11,3 +11,4 @@ embed_dim: 768
 depth: 12
 num_heads: 12
 mlp_ratio: 4.0
+input_size: null # the resolution it runs at, a side or [height, width] (null = img_size); P1.3.0, positions interpolated

@@ -15,7 +15,7 @@ from torchvision.transforms import v2
 
 from cafl4ds.models.heads import MLPHead
 from cafl4ds.models.vit import TinyViTEncoder
-from cafl4ds.ssl.augment import TwoView, make_ssl_augment
+from cafl4ds.ssl.augment import TwoView, make_ssl_augment, view_size
 from cafl4ds.ssl.base import SSLMethod
 
 
@@ -115,8 +115,7 @@ class SimSiam(SSLMethod):
         self.anti_collapse = anti_collapse
         self.collapse_alpha = collapse_alpha
         self.stopgrad_beta = stopgrad_beta
-        img_size = int(round(encoder.num_patches**0.5)) * encoder.patch_size
-        base_augment = augment if augment is not None else make_ssl_augment(img_size)
+        base_augment = augment if augment is not None else make_ssl_augment(view_size(encoder))
         self.two_view = TwoView(base_augment)
 
     @property

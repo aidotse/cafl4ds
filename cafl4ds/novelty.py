@@ -163,12 +163,12 @@ def _novelty_scores(
     enc, dec = model.encoder.to(device), model.decoder.to(device)
     mean = torch.tensor(_IMAGENET_MEAN, device=device).view(1, 3, 1, 1)
     std = torch.tensor(_IMAGENET_STD, device=device).view(1, 3, 1, 1)
-    size = enc._input_size
+    size = enc.input_size
     out = {k: np.zeros((n_masks, images.shape[0])) for k in ("nre", "mse", "trivial")}
     for i, start in enumerate(range(0, images.shape[0], batch_size)):
         x = images[start : start + batch_size].to(device)
         x = x.float().div(255) if x.dtype == torch.uint8 else x.float()
-        if x.shape[-1] != size or x.shape[-2] != size:
+        if (x.shape[-2], x.shape[-1]) != size:
             x = torch.nn.functional.interpolate(x, size=size, mode="bilinear", align_corners=False)
         target = patchify((x - mean) / std, enc.patch_size)
         for k in range(n_masks):
