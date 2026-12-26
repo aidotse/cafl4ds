@@ -455,13 +455,12 @@ re-read from saved checkpoints with probabilities. Fine-tune rungs must be re-ru
 fit on one fixed subsample, which no interval resamples (P1.2 audit, A4). Resampling it is a second lever on the same
 rungs.
 
-**How it is decided.** Re-read the frozen rungs on P1.2.5's saved walk and IID checkpoints, with probabilities and with
-the probe fit resampled. Run P1.1.4 Part 4's power simulation on both scores, same slices, same test (max over
-checkpoints, Holm over slices). Compare the minimum detectable difference. Then decide whether to extend continuous
-scores to the fine-tune rungs.
-
-**A caveat to carry.** A continuous score changes the unit of the target. "2 points of accuracy" has no direct log-loss
-equivalent, so the target must be re-stated on the new score, or both read side by side.
+**How it is decided.** Re-read the frozen rungs on P1.2.5's and P1.1.4's saved checkpoints, with probabilities and with
+the probe fit resampled. No drive is needed. A continuous score has another unit than accuracy, so the two detectable
+effects cannot be compared directly. The yardstick is P1.1.4's injected damage: the better score is the one that detects
+the smaller dose, against the noise of healthy drives. The dose also restates the 2-point target on a score that has no
+points. The rule, fixed before the data, is in [P1.3.1](P1.3.1.md#question-1--score-each-image-continuously). Whether
+the fine-tune rungs follow is decided on the frozen rungs' result.
 
 ### Question 2 — which tasks the referee reads, per arm
 
