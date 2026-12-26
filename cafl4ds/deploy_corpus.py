@@ -242,6 +242,20 @@ def _write_csv(path: Path, columns: list[str], rows: list[dict[str, Any]]) -> Pa
     return path
 
 
+# The batch-diversity table's columns (cafl4ds.batch_diversity), one row per seed and step.
+_DIVERSITY_COLUMNS = [
+    "seed",
+    "step",
+    "era",
+    "era_name",
+    "n_images",
+    "n_clips",
+    "n_sessions",
+    "n_regimes",
+    "effective_images",
+]
+
+
 def _maybe_write_parquet(path: Path, columns: list[str], rows: list[dict[str, Any]]) -> Path | None:
     """Write the wide table as parquet if ``pyarrow`` is importable, else skip it.
 
@@ -271,6 +285,7 @@ def write_corpus(
     era_names: dict[int, str] | None = None,
     composition: dict[int, dict[str, Any]] | None = None,
     manifest: dict[str, Any] | None = None,
+    diversity: list[dict[str, Any]] | None = None,
 ) -> dict[str, Path]:
     """Write the full hand-off corpus for an ensemble of seed reports into ``out_dir``.
 
@@ -286,6 +301,8 @@ def write_corpus(
         era_names: Optional era (walk position) to human-name map.
         composition: Optional per-era label composition to tag each leg in ``segments.json``.
         manifest: Optional extra provenance to merge into ``manifest.json`` (git sha, image count, …).
+        diversity: Optional batch-diversity rows (P1.3.0), written to ``batch_diversity.csv`` when there are any: one
+            per seed and *step*, where ``health.csv`` has one per checkpoint.
 
     Returns:
         A map of artifact name to written path.
@@ -339,4 +356,6 @@ def write_corpus(
     parquet = _maybe_write_parquet(directory / "health.parquet", columns, rows)
     if parquet is not None:
         paths["health_parquet"] = parquet
+    if diversity:
+        paths["batch_diversity"] = _write_csv(directory / "batch_diversity.csv", _DIVERSITY_COLUMNS, diversity)
     return paths

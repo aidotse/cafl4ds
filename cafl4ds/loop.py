@@ -25,6 +25,7 @@ from loguru import logger
 from torch import optim
 from torch.optim.lr_scheduler import LRScheduler
 
+from cafl4ds.batch_diversity import batch_diversity
 from cafl4ds.data.streams import StreamBatch
 from cafl4ds.eval import PerEraProbe
 from cafl4ds.filters.base import Filter, FilterContext
@@ -68,6 +69,7 @@ class StreamingLoop:
         grad_clip: float | None = 1.0,
         device: str = "cpu",
         era_evaluator: PerEraProbe | None = None,
+        log_diversity: bool = False,
     ) -> None:
         """Build the loop.
 
@@ -90,6 +92,7 @@ class StreamingLoop:
                 the current encoder is probed over all seen eras at each era boundary and at the
                 end, building the accuracy matrix behind Backward Transfer / Forgetting. ``None``
                 (default) runs no downstream probing — the loop is unchanged.
+            log_diversity: Log how varied each step's batch is (:mod:`cafl4ds.batch_diversity`; P1.3.0).
         """
         self.stream = stream
         self.method = method
@@ -103,6 +106,12 @@ class StreamingLoop:
         self.grad_clip = grad_clip
         self.device = torch.device(device)
         self.era_evaluator = era_evaluator
+        self.log_diversity = log_diversity
+        # Where the drive stands: the last step trained and its era, and the era of the last batch delivered. A resumed
+        # drive starts from the saved values (cafl4ds.drive_state).
+        self.last_step = -1
+        self.last_era = 0
+        self.prev_era: int | None = None
 
     def run(self) -> RunLogger:
         """Run the stream (``epochs`` passes), logging loss and health over global steps.
@@ -117,19 +126,17 @@ class StreamingLoop:
         if self.epochs > 1 and not isinstance(self.stream, Sized):
             raise TypeError("multi-epoch loop (epochs > 1) requires a stream with a known length.")
         batches_per_epoch = len(self.stream) if isinstance(self.stream, Sized) else 0
-        last_step, last_era = -1, 0
-        prev_era: int | None = None
         diverged = False
         for epoch in range(self.epochs):
             for batch in self.stream:
                 step = epoch * batches_per_epoch + batch.step
-                if prev_era is not None and batch.era != prev_era:
-                    self._probe_past(prev_era)  # the era just ended — record its probe-on-past row
-                prev_era, last_era = batch.era, batch.era
+                if self.prev_era is not None and batch.era != self.prev_era:
+                    self._probe_past(self.prev_era)  # the era just ended — record its probe-on-past row
+                self.prev_era, self.last_era = batch.era, batch.era
                 stats = self._step_on_batch(batch, step)
                 if stats is None:  # sub-minimum batch after selection — skipped
                     continue
-                last_step = step
+                self.last_step = step
                 if not stats.finite:  # divergence (P0.4.0): stop on the first non-finite step
                     diverged = True
                     break
@@ -137,7 +144,7 @@ class StreamingLoop:
                     self.run_logger.log_health(step, batch.era, self.monitor.measure(self.method, step))
             if diverged:
                 break
-        self._finalize(diverged=diverged, last_step=last_step, last_era=last_era)
+        self._finalize(diverged=diverged, last_step=self.last_step, last_era=self.last_era)
         logger.info("streaming loop complete\n" + self.run_logger.tabulate())
         self.run_logger.close()
         return self.run_logger
@@ -160,6 +167,9 @@ class StreamingLoop:
             return None
         stats = self._update(accepted)
         self.run_logger.log_loss(step, batch.era, stats.loss, grad_norm=stats.grad_norm, finite=stats.finite)
+        if self.log_diversity:  # read off the batch's own CPU copy unless a filter changed it
+            trained = batch.images if accepted is moved.images else accepted
+            self.run_logger.log_diversity(step, batch.era, batch_diversity(trained, getattr(batch, "keys", None)))
         if not stats.finite:
             # The loss or the gradient went non-finite. The per-step trace up to here is the
             # divergence fingerprint — the caller stops rather than keep stepping on NaN params.
