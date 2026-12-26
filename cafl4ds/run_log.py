@@ -85,6 +85,10 @@ class RunLogger:
         )
         logger.info(f"[{self.run_name}] health {shown}")
 
+    def log_terms(self, step: int, era: int, terms: dict[str, float]) -> None:
+        """Record one point of the ``terms`` series: what the method logs beside its loss (P1.3.0, VICReg's terms)."""
+        self._write({"series": "terms", "step": step, "era": era, **terms})
+
     def close(self) -> None:
         """Close the underlying file."""
         self._file.close()

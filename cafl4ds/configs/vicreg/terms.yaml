@@ -1,0 +1,25 @@
+# @package ssl.regulariser
+# P1.3.0: VICReg's variance and covariance terms, added to an arm's own objective (cafl4ds/ssl/vicreg_terms.py). Off
+# unless asked for:  run_deploy_harness.py backbone=je +vicreg=terms ssl.regulariser.<key>=...
+# They work on backbone=je, mae and dino. backbone=vicreg carries its own (VICReg as the whole objective).
+_target_: cafl4ds.ssl.vicreg_terms.VICRegTerms
+# The weights; 0 turns a term off. The paper added 1 and 0.01 to SimSiam and BYOL, and the variance term alone did better.
+variance: 1.0
+covariance: 0.0
+# The hinge's threshold per dimension: a constant (the paper's 1), or a fraction of the start's own spread, which stays
+# quiet until a dimension loses the rest of its spread. The share of dimensions with an active hinge is logged per step.
+gamma: 1.0
+gamma_from_start: null
+# Where the terms act. null: before SimSiam's last BatchNorm, at DINO's bottleneck, on MAE's pooled encoder embedding.
+# encoder: on the features the head reads, on every arm.
+surface: null
+# Where the statistics come from: batch | recent (the last `size` frames trained on) | keyframes (`size` reserved ones:
+# stream/reservations=p125_sizes_statistics). The current model re-encodes the set every `refresh_every` steps.
+source: batch
+size: 128
+refresh_every: 1
+# batch: statistics over the batch and the set together, gradient through the batch only. set: over the set alone, with
+# gradient, at every refresh.
+grad: batch
+eps: 1.0e-4
+seed: ${seed} # the set's own augmentation draws

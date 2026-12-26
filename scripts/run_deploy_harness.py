@@ -46,6 +46,7 @@ from cafl4ds.health_trust import CANARY_SIGNALS, DEFAULT_LABEL_FREE_SIGNALS, Bac
 from cafl4ds.leg_checkpoints import AveragingStream, CheckpointingStream
 from cafl4ds.monitor import HealthMonitor, group_key
 from cafl4ds.ssl.base import SSLMethod, apply_encoder_init
+from cafl4ds.ssl.vicreg import NeighbourFeed, VICReg, begin_drive
 
 logger.remove()
 logger.add(sys.stdout, level="INFO")
@@ -189,6 +190,8 @@ def _run_live(
         str(p) for p in (config.get("well"), config.get("anchor")) if p and config.get("resume_check_split", True)
     }:
         warmup.check_split(to_absolute_path(path), stream.split_fingerprint())
+    if not config.get("resume", {}).get("checkpoint"):  # P1.3.0, VICReg: a resumed state is in its checkpoint
+        begin_drive(method, stream, str(config.device))
     logger.info(
         f"deploy '{name}': backbone={method.name}, order={stream.order}, {stream.num_eras} eras, "
         f"{len(stream)} batches, dev={config.device}"
@@ -208,6 +211,8 @@ def _run_live(
         )
     optimizer = _optimizer(config, method)
     schedule = config.get("schedule")
+    if isinstance(method, VICReg) and method.wants_neighbours:  # P1.3.0: hand it each batch's neighbours
+        fed = NeighbourFeed(fed, method)
     arm = harness.run_stream_arm(
         name=f"{name}_live",
         role="live",

@@ -1,0 +1,50 @@
+# @package _global_
+# backbone = VICReg as the whole objective (P1.3.0; cafl4ds/ssl/vicreg.py), on the DINO or the MAE start:
+#   encoder=vit_b16_dino backbone=vicreg well=wells/<settled>.pt
+# A trained projector is settled on the frozen encoder first (scripts/warm_well.py warmup.freeze_encoder=true).
+# The loss optimises the variance and covariance readers, and on `_proj` it pins them: compare them against the arm
+# without VICReg, never against absolute bands.
+family: je
+ssl:
+  _target_: cafl4ds.ssl.factory.build_vicreg
+  invariance: 25.0
+  regulariser: # the variance and covariance terms; every key as in configs/vicreg/terms.yaml
+    _target_: cafl4ds.ssl.vicreg_terms.VICRegTerms
+    variance: 25.0
+    covariance: 1.0
+    gamma: 1.0
+    gamma_from_start: null
+    surface: null # fixed: they act on the embeddings the invariance term compares
+    source: batch
+    size: 128
+    refresh_every: 1
+    grad: batch
+    eps: 1.0e-4
+    seed: ${seed}
+  # The paper's projector is 8192 x 3 (140M weights; ViT-B has 86M). 2048 cost it 3.5 points, 4096 1.3.
+  proj_hidden: 2048
+  proj_dim: 2048
+  proj_layers: 3
+  # The two views: augment (two augmentations, shared weights) | neighbour (a frame and its neighbour in the clip; needs
+  # stream.neighbour >= 1) | frozen (the live encoder against a frozen copy of the drive's start) | average (against a
+  # slow average of itself).
+  views: augment
+  # For frozen and average. The map between the live features and the copy's: none (the features themselves) | fixed (the
+  # projector as settled, frozen) | predictor (a trained one, as in CaSSLe; it can absorb drift, so compare the logged
+  # `anchor` with `anchor_direct`).
+  anchor_map: none
+  anchor_view: other # the copy sees the other augmentation, or the same view as the live encoder
+  anchor_momentum: 0.999 # average only
+  pred_hidden: 2048 # predictor only
+  aug_min_scale: 0.4 # the augmentation is SimSiam's, not the paper's
+  aug_jitter_strength: 1.0
+monitor:
+  _target_: cafl4ds.monitor.HealthMonitor
+  knn_k: 20
+  run_knn: true
+  run_linear: true
+  run_alignment: true
+  align_seed: 0
+  continuous: false # P1.3.0: also log the probes' log-loss and Brier score (P1.3: true)
+  blocks: null # P1.3.0: also read the probes after these encoder blocks (1-based), e.g. [4, 6, 8, 10]
+  drift_surfaces: true

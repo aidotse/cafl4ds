@@ -46,6 +46,7 @@ from torchvision.transforms import v2
 
 from cafl4ds.models.vit import TinyViTEncoder
 from cafl4ds.ssl.base import SSLMethod
+from cafl4ds.ssl.vicreg_terms import VICRegTerms, draw_views
 
 
 class _WeightNormLinear(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
@@ -99,7 +100,11 @@ class DINOHead(nn.Module):  # type: ignore[misc]  # nn.Module is Any without tor
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Prototype logits ``[B, out_dim]``."""
-        return self.last_layer(F.normalize(self.mlp(x), dim=-1))
+        return self.prototypes(self.mlp(x))
+
+    def prototypes(self, bottleneck: torch.Tensor) -> torch.Tensor:
+        """Prototype logits from the bottleneck: it is L2-normalized first, so its scale does not matter."""
+        return self.last_layer(F.normalize(bottleneck, dim=-1))
 
 
 def _crop_augment(size: int, scale: tuple[float, float], blur: float, solarize: float) -> v2.Transform:
@@ -165,6 +170,7 @@ class DINO(SSLMethod):
         teacher_momentum: float = 0.996,
         centering: bool = True,
         sharpening: bool = True,
+        regulariser: VICRegTerms | None = None,
         center: torch.Tensor | None = None,
         lerp_ema: bool = True,
     ) -> None:
@@ -182,6 +188,8 @@ class DINO(SSLMethod):
             teacher_momentum: The teacher's starting momentum (ramped to 1 over :meth:`set_horizon`'s steps).
             centering: Subtract the running centre from the teacher's logits (off: collapse switch).
             sharpening: Use ``teacher_temp`` (off: the teacher at ``student_temp`` — collapse switch).
+            regulariser: VICReg's terms (P1.3.0), on the *student's* two global crops at the head's bottleneck, before
+                its L2 normalization (or at the student's ``cls`` with ``surface="encoder"``).
             center: The starting centre ``[1, out_dim]`` (the checkpoint's), or ``None``: zeros until :meth:`prime`.
             lerp_ema: Move the teacher as ``teacher.lerp_(student, 1 - m)``, exact wherever the two agree, so a
                 teacher whose student has not moved stays bit for bit (the zero-lr certificate; P1.2 audit, A2).
@@ -192,6 +200,7 @@ class DINO(SSLMethod):
         self.student_head = student_head
         self.teacher_head = teacher_head
         self.crops = crops
+        self.regulariser = regulariser
         self.student_temp = student_temp
         self.teacher_temp = teacher_temp if sharpening else student_temp
         self.center_momentum = center_momentum
@@ -251,13 +260,30 @@ class DINO(SSLMethod):
         tokens, _, _ = backbone.forward_encoder(view, resize=False)
         return tokens[:, 0]
 
-    def _student_logits(self, views: list[torch.Tensor]) -> list[torch.Tensor]:
-        """Student logits per crop; consecutive crops of one size share a forward, as DINO's MultiCropWrapper."""
+    def _student_logits(self, views: list[torch.Tensor]) -> tuple[list[torch.Tensor], list[torch.Tensor]]:
+        """Student logits per crop, and each crop's embedding where VICReg's terms act.
+
+        Consecutive crops of one size share a forward, as DINO's MultiCropWrapper.
+        """
         out: list[torch.Tensor] = []
+        surfaces: list[torch.Tensor] = []
         for _, group in itertools.groupby(views, key=lambda v: v.shape[-1]):
             crops = list(group)
-            out += list(self.student_head(self._cls(self.student, torch.cat(crops))).chunk(len(crops)))
-        return out
+            logits, surface = self._student_pass(torch.cat(crops))
+            out += list(logits.chunk(len(crops)))
+            surfaces += list(surface.chunk(len(crops)))
+        return out, surfaces
+
+    def _student_pass(self, crops: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """The student's logits, and its embedding where VICReg's terms act."""
+        cls = self._cls(self.student, crops)
+        bottleneck = self.student_head.bottleneck(cls)
+        return self.student_head.prototypes(bottleneck), cls if self._terms_at_encoder() else bottleneck
+
+    def statistics_surface(self, frames: torch.Tensor) -> torch.Tensor:
+        """The student's embedding of a global crop of ``frames``, half under each global crop's augmentation."""
+        cls = self._cls(self.student, draw_views(frames, self.crops.globals))
+        return cls if self._terms_at_encoder() else self.student_head.bottleneck(cls)
 
     def training_step(self, imgs: torch.Tensor) -> torch.Tensor:
         """DINO's loss: each student crop against the teacher's distribution on every *other* global crop.
@@ -269,7 +295,7 @@ class DINO(SSLMethod):
             teacher_logits = self.teacher_head(self._cls(self.encoder, torch.cat(views[:2])))
         shifted = teacher_logits - self.center if self.centering else teacher_logits
         targets = F.softmax(shifted / self.teacher_temp, dim=-1).chunk(2)
-        student = self._student_logits(views)
+        student, surfaces = self._student_logits(views)
         total, terms = torch.zeros((), device=teacher_logits.device), 0
         for iq, q in enumerate(targets):
             for v, logits in enumerate(student):
@@ -281,7 +307,7 @@ class DINO(SSLMethod):
             with torch.no_grad():
                 batch_center = teacher_logits.mean(dim=0, keepdim=True)
                 self.center.mul_(self.center_momentum).add_(batch_center, alpha=1.0 - self.center_momentum)
-        return total / terms
+        return self._regularised(total / terms, surfaces[:2], imgs)
 
     @torch.no_grad()  # type: ignore[misc]  # untyped decorator without torch stubs (mypy hook env)
     def after_step(self) -> None:
@@ -371,6 +397,7 @@ def build_dino(
     teacher_momentum: float = 0.996,
     centering: bool = True,
     sharpening: bool = True,
+    regulariser: VICRegTerms | None = None,
     student_from_teacher: bool = True,
     lerp_ema: bool = True,
 ) -> DINO:
@@ -380,7 +407,7 @@ def build_dino(
     (``dino_loss.center``; ``args``, overriding ``out_dim`` / ``use_bn`` / ``norm_last_layer``). A centre it lacks
     is estimated before step 0 (:meth:`DINO.prime`). The checkpoint's teacher backbone must equal ``encoder``'s
     weights bit for bit: the drive starts from the frozen floor itself. Without one (the synthetic tests) the heads
-    are fresh, the teacher head a copy of the student's.
+    are fresh, the teacher head a copy of the student's. ``regulariser`` adds VICReg's terms (:class:`DINO`).
 
     **The student starts as a copy of the teacher** (``student_from_teacher``, backbone and head; P1.2 audit, A2).
     The released checkpoint's own student differs from its teacher (~3.8% relative L2 on the backbone), and the
@@ -445,6 +472,7 @@ def build_dino(
         teacher_momentum=teacher_momentum,
         centering=centering,
         sharpening=sharpening,
+        regulariser=regulariser,
         center=center,
         lerp_ema=lerp_ema,
     )

@@ -159,6 +159,8 @@ class StreamingLoop:
             logger.debug(f"step {step}: skipping batch of {accepted.shape[0]} (< {_MIN_BATCH}).")
             return None
         stats = self._update(accepted)
+        if terms := self.method.step_log():  # VICReg's terms; empty for a method without them
+            self.run_logger.log_terms(step, batch.era, terms)
         self.run_logger.log_loss(step, batch.era, stats.loss, grad_norm=stats.grad_norm, finite=stats.finite)
         if not stats.finite:
             # The loss or the gradient went non-finite. The per-step trace up to here is the
