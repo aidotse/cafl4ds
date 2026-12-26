@@ -567,6 +567,12 @@ def fit_noise(first: np.ndarray, second: np.ndarray, labels: np.ndarray, *, gain
     )
 
 
+def _quantiles(n: int) -> np.ndarray:
+    """``n`` standard-normal values at even quantiles, scaled to variance 1."""
+    values = ndtri((np.arange(n) + 0.5) / n)
+    return np.asarray(values / values.std())
+
+
 @dataclass(frozen=True)
 class Simulated:
     """Simulated drives on one task, whose relative sensitivity is known (:func:`true_sensitivity`).
@@ -598,11 +604,17 @@ class Simulated:
     damage_sd: float = 0.15
     score_noise: float = 0.5
 
-    def score(self, rng: np.random.Generator, margin: np.ndarray, eps: float = 1e-6) -> np.ndarray:
-        """The three scores ``[3, ..., N]`` of ``[..., N]`` margins."""
+    def score(
+        self, rng: np.random.Generator, margin: np.ndarray, *, even: bool = False, eps: float = 1e-6
+    ) -> np.ndarray:
+        """The three scores ``[3, ..., N]`` of ``[..., N]`` margins. ``even``: sharpness at even quantiles, shuffled."""
         right = (margin > 0).astype(np.float64)
         if self.kind == "confidence":
-            sharpness = 1.5 * np.exp(self.sharpness_sd * rng.normal(size=(*margin.shape[:-1], 1)))
+            draws = rng.normal(size=(*margin.shape[:-1], 1))
+            if even and margin.ndim > 1:
+                n = margin.shape[-2]
+                draws = rng.permuted(np.broadcast_to(_quantiles(n)[:, None], draws.shape), axis=-2)
+            sharpness = 1.5 * np.exp(self.sharpness_sd * draws)
             p = expit(sharpness * margin)
             return np.stack([right, -2 * (1 - p) ** 2, np.log(np.clip(p, eps, 1.0))])
         noise = self.score_noise * rng.normal(size=(3, *margin.shape))
@@ -623,13 +635,14 @@ def simulate_reads(
 ) -> Reads:
     """One arm's :class:`Reads` on ``task``, with ``(damaged seeds, walks, IID drives)``.
 
-    ``even`` puts the drives at even quantiles instead of drawing them, and gives each dose its mean size.
+    ``even`` puts the drives, and their confidence, at even quantiles instead of drawing them, gives the floor the mean
+    confidence, and gives each dose its mean size.
     """
     labels = np.repeat(np.arange(len(task.per_class)), task.per_class)
     difficulty = task.margin + rng.normal(size=labels.size)
 
     def encoders(n: int) -> np.ndarray:
-        shift = ndtri((np.arange(n) + 0.5) / n) if even else rng.normal(size=n)
+        shift = _quantiles(n) if even else rng.normal(size=n)
         return np.asarray(
             difficulty + task.drive_sd * shift[:, None] + rng.normal(0, task.flip_sd, size=(n, labels.size))
         )
@@ -639,18 +652,22 @@ def simulate_reads(
     lost = np.asarray(task.doses)[:, None, None] * size
     damaged = twin - lost + rng.normal(0, 0.7 * task.flip_sd, size=(len(task.doses), *twin.shape))
     floor = difficulty - 0.1 + rng.normal(0, task.flip_sd, size=labels.size)
+
+    def score(margin: np.ndarray) -> np.ndarray:
+        return task.score(rng, margin, even=even)
+
     return Reads(
         labels=labels,
         frames=np.arange(labels.size) if frames is None else frames,
-        floor=task.score(rng, floor),
-        walk=task.score(rng, encoders(drives[1])),
-        iid=task.score(rng, encoders(drives[2])),
-        twin=task.score(rng, twin),
-        damaged=task.score(rng, damaged),
+        floor=replace(task, sharpness_sd=0.0 if even else task.sharpness_sd).score(rng, floor),
+        walk=score(encoders(drives[1])),
+        iid=score(encoders(drives[2])),
+        twin=score(twin),
+        damaged=score(damaged),
     )
 
 
-def true_sensitivity(task: Simulated, n_seeds: int, *, scale: int = 40, drives: int = 24, seed: int = 0) -> np.ndarray:
+def true_sensitivity(task: Simulated, n_seeds: int, *, scale: int = 12, drives: int = 120, seed: int = 0) -> np.ndarray:
     """The sensitivities ``[K, contrast × dose]`` :func:`simulate_reads` has in truth.
 
     Read off ``scale`` times the images, on drives at even quantiles; the frames' noise is then put back to

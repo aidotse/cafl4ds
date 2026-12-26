@@ -507,13 +507,14 @@ def simulate_case(job: tuple[int, dict[str, Any], dict[str, Any], int, float]) -
     ]
     n_images = max(sum(t.per_class) for t in tasks)
     with threadpool_limits(1):
-        truth = np.concatenate([ss.true_sensitivity(t, n_seeds) for t in tasks], axis=1)
-        true = {
-            "brier": truth[1] / truth[0],
-            "log_loss": truth[2] / truth[0],
-            "log_loss_over_brier": truth[2] / truth[1],
+        pairs = {"brier": (1, 0), "log_loss": (2, 0), "log_loss_over_brier": (2, 1)}
+        truths = [
+            np.log(np.concatenate([ss.true_sensitivity(t, n_seeds, seed=k) for t in tasks], axis=1)) for k in range(8)
+        ]  # one is good to about 2%
+        true_log = {
+            s: 0.0 if case["kind"] == "equal" else float(np.mean([(x[a] - x[b]).mean() for x in truths]))
+            for s, (a, b) in pairs.items()
         }
-        true_log = {s: 0.0 if case["kind"] == "equal" else float(np.log(r).mean()) for s, r in true.items()}
         runs: list[dict[str, Any]] = []
         for _ in range(int(v["n_sims"])):
             images, parts = ss.draw_images(rng, int(v["n_boot"]), n_images), []
@@ -523,7 +524,6 @@ def simulate_case(job: tuple[int, dict[str, Any], dict[str, Any], int, float]) -
                     frames = np.sort(rng.permutation(n_images)[: sum(t.per_class)])
                     parts.append(ss.sensitivity_cells(ss.simulate_reads(rng, t, frames), redraw, n_seeds))
             cells = ss.Cells.join(parts)
-            pairs = {"brier": (1, 0), "log_loss": (2, 0), "log_loss_over_brier": (2, 1)}
             runs.append(
                 {
                     "joint": ss.compare_scores(cells),
