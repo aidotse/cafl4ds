@@ -389,16 +389,24 @@ def _build(
 
 
 def _head_commit(git_dir: Path) -> str | None:
-    """The commit ``git_dir``'s HEAD points at, read from the files (no subprocess; ``None`` if unreadable)."""
+    """The commit ``git_dir``'s HEAD points at, read from the files (no subprocess; ``None`` if unreadable).
+
+    In a linked worktree ``.git`` is a file naming the worktree's own directory, which holds its HEAD, and the
+    branches live in the main checkout's.
+    """
     try:
+        if git_dir.is_file():
+            git_dir = git_dir.parent / git_dir.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")
         head = (git_dir / "HEAD").read_text(encoding="utf-8").strip()
         if not head.startswith("ref: "):
             return head or None
         ref = head[len("ref: ") :]
-        loose = git_dir / ref
+        common = git_dir / "commondir"
+        shared = git_dir / common.read_text(encoding="utf-8").strip() if common.is_file() else git_dir
+        loose = shared / ref
         if loose.is_file():
             return loose.read_text(encoding="utf-8").strip() or None
-        packed = git_dir / "packed-refs"
+        packed = shared / "packed-refs"
         if packed.is_file():
             for line in packed.read_text(encoding="utf-8").splitlines():
                 if line.endswith(f" {ref}") and not line.startswith(("#", "^")):

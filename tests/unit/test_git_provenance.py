@@ -74,6 +74,23 @@ def test_git_changes_reads_a_clean_tree_then_edits_and_untracked_files(tmp_path:
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="needs the git binary")
+def test_a_linked_worktree_records_its_own_commit(tmp_path: Path) -> None:
+    """There ``.git`` is a file; its HEAD is its own, and the branch it names lives in the main checkout."""
+    repo, tree = _repo(tmp_path / "main"), tmp_path / "tree"
+
+    def run(where: Path, *args: str) -> str:
+        command = ["git", "-C", str(where), "-c", "user.name=t", "-c", "user.email=t@t", *args]
+        return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+    run(repo, "worktree", "add", "-q", "-b", "feat/x", str(tree))
+    run(tree, "commit", "-q", "--allow-empty", "-m", "second")
+    head = run(tree, "rev-parse", "HEAD")
+    assert (tree / ".git").is_file() and head != run(repo, "rev-parse", "HEAD")
+    assert harness._git_sha(tree) == head
+    run(repo, "pack-refs", "--all")
+    assert harness._git_sha(tree) == head
+
+
 def test_provenance_records_the_commit_and_the_dirty_state(tmp_path: Path) -> None:
     """The manifest fields: the HEAD commit, the dirty flag, and the changed paths (capped)."""
     repo = _repo(tmp_path / "repo")
