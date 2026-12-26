@@ -201,8 +201,6 @@ def _run_live(
         with torch.random.fork_rng():  # building the anchor must not shift the arm's RNG draws
             monitor.anchor_drift(_anchor_method(config))
     fed, branched = _branch_stream(config, stream, method, monitor, out_dir)
-    if isinstance(method, VICReg) and method.wants_neighbours:
-        fed = NeighbourFeed(fed, method)
     if config.get("ema"):  # P1.2.4: a weight average beside the drive, saved as checkpoints/s<seed>/ema_final.pt
         fed = AveragingStream(
             fed,
@@ -213,6 +211,8 @@ def _run_live(
         )
     optimizer = _optimizer(config, method)
     schedule = config.get("schedule")
+    if isinstance(method, VICReg) and method.wants_neighbours:  # P1.3.0: hand it each batch's neighbours
+        fed = NeighbourFeed(fed, method)
     arm = harness.run_stream_arm(
         name=f"{name}_live",
         role="live",

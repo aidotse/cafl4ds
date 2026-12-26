@@ -170,9 +170,9 @@ class DINO(SSLMethod):
         teacher_momentum: float = 0.996,
         centering: bool = True,
         sharpening: bool = True,
+        regulariser: VICRegTerms | None = None,
         center: torch.Tensor | None = None,
         lerp_ema: bool = True,
-        regulariser: VICRegTerms | None = None,
     ) -> None:
         """Assemble the method.
 
@@ -188,18 +188,19 @@ class DINO(SSLMethod):
             teacher_momentum: The teacher's starting momentum (ramped to 1 over :meth:`set_horizon`'s steps).
             centering: Subtract the running centre from the teacher's logits (off: collapse switch).
             sharpening: Use ``teacher_temp`` (off: the teacher at ``student_temp`` — collapse switch).
+            regulariser: VICReg's terms (P1.3.0), on the *student's* two global crops at the head's bottleneck, before
+                its L2 normalization (or at the student's ``cls`` with ``surface="encoder"``).
             center: The starting centre ``[1, out_dim]`` (the checkpoint's), or ``None``: zeros until :meth:`prime`.
             lerp_ema: Move the teacher as ``teacher.lerp_(student, 1 - m)``, exact wherever the two agree, so a
                 teacher whose student has not moved stays bit for bit (the zero-lr certificate; P1.2 audit, A2).
                 ``False`` is P1.2.5 as run, ``teacher * m + student * (1 - m)``, which drifts by rounding.
-            regulariser: VICReg's terms (P1.3.0), on the *student's* two global crops at the head's bottleneck, before
-                its L2 normalization (or at the student's ``cls`` with ``surface="encoder"``).
         """
-        super().__init__(encoder, regulariser)
+        super().__init__(encoder)
         self.student = student
         self.student_head = student_head
         self.teacher_head = teacher_head
         self.crops = crops
+        self.regulariser = regulariser
         self.student_temp = student_temp
         self.teacher_temp = teacher_temp if sharpening else student_temp
         self.center_momentum = center_momentum
@@ -396,9 +397,9 @@ def build_dino(
     teacher_momentum: float = 0.996,
     centering: bool = True,
     sharpening: bool = True,
+    regulariser: VICRegTerms | None = None,
     student_from_teacher: bool = True,
     lerp_ema: bool = True,
-    regulariser: VICRegTerms | None = None,
 ) -> DINO:
     """Build :class:`DINO` around ``encoder`` (the teacher backbone), resumed from the full checkpoint if given.
 
@@ -406,14 +407,13 @@ def build_dino(
     (``dino_loss.center``; ``args``, overriding ``out_dim`` / ``use_bn`` / ``norm_last_layer``). A centre it lacks
     is estimated before step 0 (:meth:`DINO.prime`). The checkpoint's teacher backbone must equal ``encoder``'s
     weights bit for bit: the drive starts from the frozen floor itself. Without one (the synthetic tests) the heads
-    are fresh, the teacher head a copy of the student's.
+    are fresh, the teacher head a copy of the student's. ``regulariser`` adds VICReg's terms (:class:`DINO`).
 
     **The student starts as a copy of the teacher** (``student_from_teacher``, backbone and head; P1.2 audit, A2).
     The released checkpoint's own student differs from its teacher (~3.8% relative L2 on the backbone), and the
     teacher follows the student by a moving average whose momentum ramps to 1 over the drive. Started from the
     released student, the read teacher drifts most of the way to it at any learning rate, even zero. ``False``
-    loads the released student, as P1.2.5's DINO-objective drives ran. ``lerp_ema`` and ``regulariser`` as
-    :class:`DINO`.
+    loads the released student, as P1.2.5's DINO-objective drives ran. ``lerp_ema`` as :class:`DINO`.
 
     Raises:
         ValueError: If the checkpoint does not load cleanly, or its teacher differs from ``encoder``.
@@ -472,7 +472,7 @@ def build_dino(
         teacher_momentum=teacher_momentum,
         centering=centering,
         sharpening=sharpening,
+        regulariser=regulariser,
         center=center,
         lerp_ema=lerp_ema,
-        regulariser=regulariser,
     )
