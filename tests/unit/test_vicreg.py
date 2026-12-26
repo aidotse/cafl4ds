@@ -431,6 +431,27 @@ def test_a_threshold_taken_from_the_start_is_quiet_until_a_dimension_loses_its_s
     assert log["active"] == pytest.approx(8 / 32) and log["variance"] > 0.0
 
 
+@pytest.mark.parametrize("arm", ARMS)
+@pytest.mark.parametrize(("source", "grad"), SETS)
+def test_a_quiet_guard_leaves_the_drive_alone(arm: str, source: str, grad: str) -> None:
+    """At a real learning rate: while no dimension is active, the arm trains to the plain arm's weights, bit for bit."""
+    steps, active = 12, []
+
+    class Watched(VICRegTerms):
+        def forward(self, *args: Any) -> torch.Tensor:  # noqa: ANN401 - the terms' own arguments
+            loss = super().forward(*args)
+            active.append(self.last().get("active", 0.0))
+            return loss
+
+    states = []
+    guard = Watched(1.0, gamma_from_start=0.02, source=source, grad=grad, size=32, refresh_every=2)
+    for terms in (None, guard):
+        torch.manual_seed(0)
+        method = _train(_begin(ARMS[arm](regulariser=terms)), steps)
+        states.append({k: v for k, v in _state(method).items() if not k.startswith("regulariser.")})
+    assert active == [0.0] * steps and _same(*states)
+
+
 def test_terms_that_need_a_start_refuse_to_run_without_one() -> None:
     """A threshold from the start, or a keyframe set, cannot be guessed; and the set must be full."""
     for terms in (VICRegTerms(gamma_from_start=0.5), VICRegTerms(source="keyframes")):
