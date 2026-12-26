@@ -337,10 +337,10 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     that does not make them alike by the end. On P1.2.5's drives they disagree on as many frames as drives with
     different seeds, and pairing them does not tighten the contrast
     ([P1.3.0](P1.3.0.md#what-changes-when-a-drive-is-repeated)). Pairing by seed gained nothing across recipes either
-    ([P1.2.5](../P1.2/P1.2.5.md)). So the bootstrap resamples the two orders' seeds independently, and a tighter walk −
-    IID contrast is bought with more seeds. This departs from P1.2's docs, which expected pairing to tighten the
-    contrast; P1.2's numbers were run unpaired, so they stand. The check is repeated on P1.3.3's drives, where the seed
-    also draws the stream's frames.
+    ([P1.2.5](../P1.2/P1.2.5.md)). So the test treats the two orders' seeds as independent, and a tighter walk − IID
+    contrast is bought with more seeds. This departs from P1.2's docs, which expected pairing to tighten the contrast;
+    P1.2's numbers were run unpaired, so they stand. The check is repeated on P1.3.3's drives, where the seed also draws
+    the stream's frames.
 
 - *A few pre-registered primary contrasts.* A *family* is the set of tests whose combined false-alarm rate a correction
     controls. The larger the family, the stricter the bar each test must clear. P1.2.5 corrected over all its reads at
@@ -351,18 +351,19 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     as description, not as a claim. A bootstrap reported beside a corrected test draws enough resamples to reach that
     level.
 
-- *A variance check.* The seed × image bootstrap counts frame-by-frame disagreement twice, and ran about 1.4× wider than
-    a variance split ([P1.2.5](../P1.2/P1.2.5.md)). So a variance-components check runs beside it.
+- *The deciding test: the count-once test.* It asks whether an effect is larger than chance alone would produce with
+    only a few drives. It measures three sources of chance separately: which frames we score on, drives getting
+    different borderline frames right, and a whole drive being better or worse. It adds each one once to get a margin of
+    error, and widens the margin because a few drives show their own spread poorly.
 
-- *The deciding test: the noise split.* A read's noise has three parts: what every drive shares on a frame, two drives
-    getting different borderline frames right, and a whole drive being better or worse. The test estimates each from the
-    saved per-frame results and adds each once. It then compares the effect with that total by a *t*-test, whose
-    interval is wider the fewer seeds there are (`cafl4ds/resolution.py`, `split_test`). The image-and-seed bootstrap,
-    which decided in P1.2, answers the same question by redrawing seeds and images thousands of times. It counts the
-    second part twice, and does not allow for how poorly five seeds show their own spread. So at five seeds it raises
-    1–3% false alarms where frames cause the noise, and 8–11% where whole drives do; the split stays at 3.5–5.6%
-    ([P1.3.0](P1.3.0.md#what-todays-instruments-can-detect)). The bootstrap is reported beside it. The difference is
-    small on a gain, P1.2's main read, and matters on walk − IID. P1.2's verdicts stand as run.
+    The bootstrap, which decided in P1.2, asks the same question by redrawing the drives and the frames thousands of
+    times. The catch is how that counts. At five drives it counts the borderline frames 2.6 times and only 80% of the
+    whole drives' part, and it makes no allowance for having few drives. So it is too cautious where frames cause the
+    noise (1–3% false alarms at a nominal 5%) and too eager where whole drives do (8–11%). The count-once test stays at
+    3.5–5.6%. [P1.3.0](P1.3.0.md#the-count-once-test) sets the two side by side.
+
+    The bootstrap's interval is reported beside it. The choice matters little on a gain, P1.2's main read, and more on
+    walk − IID. P1.2's verdicts stand as run.
 
 - *Seeds or images, per rung.* The 10-shot rung is dominated by seed noise, up to 3.5× its image part, so more seeds
     help it. Breadth on the linear rung is dominated by image noise, 1.7–12× the seed part, so a larger pool helps it

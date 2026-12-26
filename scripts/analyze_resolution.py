@@ -8,13 +8,14 @@ parts are in :mod:`cafl4ds.resolution`.
 ``mode=baseline`` writes, per arm, ``referee`` and ``canary``, each ``<contrast>|<task>|<rung>|<slice>`` (the gain
 also at every saved checkpoint, ``gain@<checkpoint>``), in balanced accuracy (0–1):
 
-* ``observed`` — the contrast, its split standard error, p and interval, and the image-and-seed bootstrap's interval;
+* ``observed`` — the contrast, its count-once standard error, p and interval, and the image-and-seed bootstrap's
+  interval;
 * ``noise`` — one drive's three noise SDs: ``frame`` (shared by every drive), ``flip`` and ``drive``, per arm;
-* ``at`` — per seed count: ``mdd`` (the headline: the ``split`` test at two-sided α = 0.05, 80% power) with its
+* ``at`` — per seed count: ``mdd`` (the headline: the ``count_once`` test at two-sided α = 0.05, 80% power) with its
   interval, ``mdd_holm`` (the same at Holm's strictest step over the time-of-day slices), ``sd_frames`` and
-  ``sd_seeds`` (what more frames shrink, and what only more seeds shrink), ``mdd_standing`` (P1.3's standing rule:
-  the bootstrap, and below 5 seeds the seed-level t-test too) with its true false-alarm rate, and ``mdd_double``
-  (P1.1.4's noise, which counts the flips twice, at normal quantiles);
+  ``sd_seeds`` (what more frames shrink, and what only more seeds shrink), ``mdd_standing`` (the rule P1.3
+  started from: the bootstrap, and below 5 seeds the seed-level t-test too) with its true false-alarm rate, and
+  ``mdd_double`` (P1.1.4's noise, which counts the flips twice, at normal quantiles);
 * ``mdd_frames_fixed`` — the same frames every time: the canary's only possible read, given for the referee as well;
 * ``draws`` — fine-tune rungs: the noise of the three label draws, which neither frames nor seeds shrink.
 
@@ -169,7 +170,7 @@ def read_referee(ladders: LadderSet, arm: DictConfig, config: DictConfig) -> dic
                         "seeds": {"walk": walk_seeds} | ({} if gain else {"iid": iid_seeds}),
                         "n_frames": int(keep.sum()),
                         "min_class": int(np.unique(y, return_counts=True)[1].min()),
-                        "observed": rs.split_test(noise, alpha=float(config.alpha)),
+                        "observed": rs.count_once_test(noise, alpha=float(config.alpha)),
                         "noise": _noise_entry(noise),
                         "at": at_seeds(noise, config, in_family=name in config.family),
                     }
@@ -235,7 +236,7 @@ def read_canary(root: Path, arm: DictConfig, config: DictConfig) -> dict[str, An
             kept = ("mdd", "mdd_interval", "mdd_holm", "mdd_holm_interval")
             out[f"{contrast}|scene|{rung}|{name}|{window_name}"] = {
                 "seeds": {"walk": seeds["walk"]} | ({} if gain else {"iid": seeds["iid"]}),
-                "observed": rs.split_test(noise, alpha=float(config.alpha)),
+                "observed": rs.count_once_test(noise, alpha=float(config.alpha)),
                 "sd_scores": [math.sqrt(v) for v in noise.spread],
                 "scores": {"walk": walk.tolist()} | ({"floor": float(frozen[0, 0])} if gain else {"iid": iid.tolist()}),
                 "at": {k: {m: e[m] for m in kept} for k, e in cells.items()},
@@ -320,7 +321,7 @@ def read_checks(root: Path, ladders: LadderSet, arm: DictConfig, config: DictCon
         batch = {"p125": first, "p114": [s for s in arm.iid_seeds if s not in first]}
         old, new = (reads(ladders, "iid", batch[k])[0] for k in ("p125", "p114"))
         shared = sorted(set(old) & set(new))
-        tests = {k: rs.split_test(rs.scores_noise(old[k], second=new[k])) for k in shared}
+        tests = {k: rs.count_once_test(rs.scores_noise(old[k], second=new[k])) for k in shared}
         out["iid_batches"] = batch | {
             "gap": {k: t["delta"] for k, t in tests.items()},
             "p_welch": {k: t["p"] for k, t in tests.items()},
@@ -362,7 +363,7 @@ def baseline_arm(name: str, config_yaml: str, root: Path) -> dict[str, Any]:
 def _rates(noises: list[rs.Noise], rejected_by_bootstrap: list[bool], alpha: float) -> dict[str, float]:
     """The share of simulated contrasts each rule rejects."""
     out = {}
-    for rule in ("split", "seed_t"):
+    for rule in ("count_once", "seed_t"):
         hits = [
             abs(x.delta) > float(rs.rule_threshold(x, np.asarray(x.spread), x.n_seeds, alpha, rule)) for x in noises
         ]
@@ -377,7 +378,7 @@ def simulate_cell(job: tuple[int, float, int, dict[str, Any]]) -> dict[str, Any]
     labels = np.repeat(np.arange(len(v["frames_per_class"])), v["frames_per_class"])
     truth = rs.simulated_noise(labels, arms=arms, drive_sd=drive_sd)
     n = (k,) * arms
-    mdds = {rule: rs.rule_mdd(truth, n, rule=rule) for rule in ("split", "bootstrap")}
+    mdds = {rule: rs.rule_mdd(truth, n, rule=rule) for rule in ("count_once", "bootstrap")}
     rng = np.random.default_rng([v["seed"], arms, k, int(1e4 * drive_sd)])
 
     def contrasts(delta: float, count: int, booted: int) -> tuple[list[rs.Noise], list[bool]]:
@@ -397,7 +398,7 @@ def simulate_cell(job: tuple[int, float, int, dict[str, Any]]) -> dict[str, Any]
 
     with threadpool_limits(1):
         null, null_boot = contrasts(0.0, v["n_sims"], v["n_boot_sims"])
-        at_split, _ = contrasts(mdds["split"], v["n_sims"], 0)
+        at_count_once, _ = contrasts(mdds["count_once"], v["n_sims"], 0)
         _, at_boot = contrasts(mdds["bootstrap"], v["n_boot_sims"], v["n_boot_sims"])
         intervals = [rs.mdd_interval(x, n, seed=i) for i, x in enumerate(null[: v["n_interval_sims"]])]
     frames, seeds = truth.frames_part(n), truth.seeds_part(n)
@@ -407,11 +408,16 @@ def simulate_cell(job: tuple[int, float, int, dict[str, Any]]) -> dict[str, Any]
         "drive_sd": drive_sd,
         "seeds_share_of_variance": seeds / (frames + seeds),
         "false_alarms": _rates(null, null_boot, 0.05),
-        "false_alarms_expected": {r: rs.rule_power(truth, 0.0, n, rule=r) for r in ("split", "bootstrap", "seed_t")},
+        "false_alarms_expected": {
+            r: rs.rule_power(truth, 0.0, n, rule=r) for r in ("count_once", "bootstrap", "seed_t")
+        },
         "mdd": mdds,
-        "power_at_mdd": {"split": _rates(at_split, [False], 0.05)["split"], "bootstrap": float(np.mean(at_boot))},
-        "mdd_interval_covers": float(np.mean([lo <= mdds["split"] <= hi for lo, hi in intervals])),
-        "mdd_interval_upper_covers": float(np.mean([mdds["split"] <= hi for _, hi in intervals])),
+        "power_at_mdd": {
+            "count_once": _rates(at_count_once, [False], 0.05)["count_once"],
+            "bootstrap": float(np.mean(at_boot)),
+        },
+        "mdd_interval_covers": float(np.mean([lo <= mdds["count_once"] <= hi for lo, hi in intervals])),
+        "mdd_interval_upper_covers": float(np.mean([mdds["count_once"] <= hi for _, hi in intervals])),
         "recovered": {
             "sd_frame": [math.sqrt(truth.shared), math.sqrt(np.mean([x.shared for x in null]))],
             "sd_flip": [math.sqrt(truth.flips[0]), math.sqrt(np.mean([x.flips[0] for x in null]))],
@@ -425,7 +431,7 @@ def simulate_cell(job: tuple[int, float, int, dict[str, Any]]) -> dict[str, Any]
 def healthy_iid(name: str, config_yaml: str, root: Path) -> list[dict[str, Any]]:
     """Real healthy IID drives of one arm, split into two groups at random: no true difference between them.
 
-    The share of splits the ``split`` rule calls (false alarms), and the share it calls once the first group is
+    The share of splits the ``count_once`` rule calls (false alarms), and the share it calls once the first group is
     lowered by the MDD the arm's own IID spread gives (power).
     """
     config = OmegaConf.create(config_yaml)
@@ -450,7 +456,7 @@ def healthy_iid(name: str, config_yaml: str, root: Path) -> list[dict[str, Any]]
                 for _ in range(int(v.n_splits)):
                     drawn = rng.permutation(len(rows))[: 2 * k]
                     noise = rs.split_noise(rows[drawn[:k]], y, second=rows[drawn[k:]])
-                    limit = float(rs.rule_threshold(noise, np.asarray(noise.spread), n, 0.05, "split"))
+                    limit = float(rs.rule_threshold(noise, np.asarray(noise.spread), n, 0.05, "count_once"))
                     false.append(abs(noise.delta) > limit)
                     power.append(abs(noise.delta - mdd) > limit)
                 out.append(

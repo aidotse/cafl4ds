@@ -15,10 +15,12 @@ separates the three, so that each enters once.
 
 A detectable effect belongs to a test, so three decision rules are compared (:func:`rule_threshold`):
 
-* ``split`` — Δ over its split standard error, against Student's t with Satterthwaite's degrees of freedom. It
-  pays for the spread being estimated from a few seeds. The headline.
-* ``bootstrap`` — the project's standing rule: the 95% percentile interval of the seed × image bootstrap
-  (:func:`cafl4ds.adaptation.bootstrap_delta`, :func:`~cafl4ds.adaptation.bootstrap_contrast`) excludes zero.
+* ``count_once`` — the count-once test, which decides in P1.3 (design L3): Δ over a standard error that holds each
+  noise part once, against Student's t with Satterthwaite's degrees of freedom. It pays for the spread being
+  estimated from a few seeds.
+* ``bootstrap`` — P1.2's rule, reported beside it: the 95% percentile interval of the seed × image bootstrap
+  (:func:`cafl4ds.adaptation.bootstrap_delta`, :func:`~cafl4ds.adaptation.bootstrap_contrast`) excludes zero. At
+  ``S`` seeds it counts ``flip`` ``(3S − 2) / S`` times (2.6 at five) and ``drive`` ``(S − 1) / S`` times (0.8).
 * ``seed_t`` — a *t*-test on the seeds' scores alone. It holds the frames fixed, so it says nothing about new ones.
 
 :func:`rule_power` integrates a rule's rejection rate over the sampling distribution of the seeds' spread, so it
@@ -36,7 +38,7 @@ from scipy.special import ndtr, ndtri
 from scipy.stats import chi2
 from scipy.stats import t as student_t
 
-RULES = ("split", "bootstrap", "seed_t", "standing")
+RULES = ("count_once", "bootstrap", "seed_t", "standing")
 _NODES = {1: 2000, 2: 96}  # quadrature nodes per arm
 
 
@@ -182,12 +184,12 @@ def rule_threshold(noise: Noise, spread: np.ndarray, n: tuple[int, ...], alpha: 
 
     ``bootstrap`` is the percentile interval's normal limit. Its variance follows from the resampling itself: a
     seed drawn ``c`` times weighs ``c / S``, so the flips enter the frame resample at ``(2S − 1) / S²`` rather than
-    ``1 / S``, and the seed resample adds ``(S − 1) / S²`` of the spread. ``standing`` is P1.3's rule (design L3):
+    ``1 / S``, and the seed resample adds ``(S − 1) / S²`` of the spread. ``standing`` is the rule P1.3 started from:
     the bootstrap, and below five seeds the seed-level *t*-test as well.
     """
     size = np.asarray(n, dtype=float)
     spread = np.asarray(spread, dtype=float)
-    if rule == "split":
+    if rule == "count_once":
         var, df = _satterthwaite(noise, spread, size)
         return np.asarray(student_t.ppf(1 - alpha / 2, df) * np.sqrt(var))
     if rule == "bootstrap":
@@ -218,14 +220,16 @@ def _rejection(noise: Noise, n: tuple[int, ...], alpha: float, rule: str) -> tup
     return rule_threshold(noise, spread, n, alpha, rule), se
 
 
-def rule_power(noise: Noise, delta: float, n: tuple[int, ...], *, alpha: float = 0.05, rule: str = "split") -> float:
+def rule_power(
+    noise: Noise, delta: float, n: tuple[int, ...], *, alpha: float = 0.05, rule: str = "count_once"
+) -> float:
     """How often ``rule`` rejects (two-sided) at ``n`` seeds per arm when the true effect is ``delta``."""
     threshold, se = _rejection(noise, n, alpha, rule)
     return float(np.mean(ndtr((delta - threshold) / se) + ndtr((-delta - threshold) / se)))
 
 
 def rule_mdd(
-    noise: Noise, n: tuple[int, ...], *, alpha: float = 0.05, power: float = 0.8, rule: str = "split"
+    noise: Noise, n: tuple[int, ...], *, alpha: float = 0.05, power: float = 0.8, rule: str = "count_once"
 ) -> float:
     """The smallest true effect ``rule`` detects with ``power`` at ``n`` seeds per arm (two-sided ``alpha``)."""
     threshold, se = _rejection(noise, n, alpha, rule)
@@ -256,7 +260,7 @@ def mdd_interval(  # noqa: PLR0913
     n_draws: int = 4000,
     seed: int = 0,
 ) -> tuple[float, float]:
-    """How well the ``split`` MDD is itself known: its ``level`` interval.
+    """How well the ``count_once`` MDD is itself known: its ``level`` interval.
 
     The noise is redrawn as its estimates allow: each arm's spread by chi-square on its seeds, never below the
     flips it must contain, and the frames' two variances by their standard errors. The draws are ranked by a
@@ -284,8 +288,8 @@ def mdd_interval(  # noqa: PLR0913
     return lo, hi
 
 
-def split_test(noise: Noise, *, alpha: float = 0.05) -> dict[str, float]:
-    """The ``split`` rule on the observed contrast: standard error, df, two-sided p and the ``1 − alpha`` interval."""
+def count_once_test(noise: Noise, *, alpha: float = 0.05) -> dict[str, float]:
+    """The count-once test on the observed contrast: standard error, df, two-sided p and the ``1 − alpha`` interval."""
     var, df = _satterthwaite(noise, np.asarray(noise.spread), np.asarray(noise.n_seeds, dtype=float))
     se, dof = float(np.sqrt(var)), float(df)
     half = float(student_t.ppf(1 - alpha / 2, dof)) * se
@@ -323,7 +327,7 @@ def draw_variance(first: np.ndarray, second: np.ndarray, labels: np.ndarray) -> 
 def mdd_with_draws(
     noise: Noise, draws: float, n_draws: int, n: tuple[int, ...], *, alpha: float = 0.05, power: float = 0.8
 ) -> float:
-    """The ``split`` MDD with the label draws' variance added, at its own ``n_draws − 1`` degrees of freedom."""
+    """The ``count_once`` MDD with the label draws' variance added, at its own ``n_draws − 1`` degrees of freedom."""
     size = np.asarray(n, dtype=float)
     per_arm = noise.truth / size
     var = noise.shared + per_arm.sum() + draws

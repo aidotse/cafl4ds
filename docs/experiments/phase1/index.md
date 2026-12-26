@@ -171,6 +171,10 @@ scale both need a pretrained ViT-B start, chosen in stages.
     each question names its few primary contrasts before the data, as a clinical trial names its primary endpoints, and
     is corrected on its own. Every other read is reported as description, with its interval. The bootstrap draws enough
     resamples to reach each family's corrected level.
+- **From P1.3 on, the count-once test decides whether an effect is real.** It measures each source of chance and adds it
+    once, then widens the margin of error for having few drives. The bootstrap, which decided in P1.2, counts some
+    sources more than once and others less, so it can be too cautious or too eager. It is still reported beside the test
+    ([P1.3.0](P1.3/P1.3.0.md#the-count-once-test)).
 - **Judge degradation on the referee, not the canary.** The referee is the readout ladder, read per regime on held-out
     frames at every checkpoint. The in-drive canary is a cheap live alarm, too coarse to judge: on a past regime it can
     read a gain where the referee reads a loss (P1.1.4).

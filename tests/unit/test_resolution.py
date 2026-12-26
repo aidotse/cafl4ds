@@ -56,7 +56,7 @@ def test_more_frames_and_more_seeds_shrink_their_own_parts() -> None:
 
 @pytest.mark.parametrize(("k", "alpha"), [(3, 0.05), (5, 0.05), (10, 0.05 / 3)])
 def test_mdd_is_the_noncentral_t_when_only_seeds_are_noise(k: int, alpha: float) -> None:
-    """With no frame noise the split rule is Student's t: its MDD has the textbook 80% power."""
+    """With no frame noise the count-once test is Student's t: its MDD has the textbook 80% power."""
     noise = rs.Noise(0.0, 0.0, (0.0,), (0.02**2,), (k,))
     shift = rs.rule_mdd(noise, (k,), alpha=alpha) / (0.02 / math.sqrt(k))
     critical = student_t.ppf(1 - alpha / 2, k - 1)
@@ -67,14 +67,14 @@ def test_mdd_is_the_noncentral_t_when_only_seeds_are_noise(k: int, alpha: float)
 def test_mdd_is_the_normal_formula_when_only_frames_are_noise() -> None:
     """With no seed noise there is no spread to estimate, and every rule falls to 2.80 standard errors."""
     noise = rs.Noise(0.0, 0.01**2, (0.0,), (0.0,), (5,))
-    for rule in ("split", "bootstrap"):
+    for rule in ("count_once", "bootstrap"):
         assert rs.rule_mdd(noise, (5,), rule=rule) == pytest.approx(0.02802, abs=2e-5)
     assert rs.known_noise_mdd(0.01**2) == pytest.approx(0.02802, abs=2e-5)
 
 
 @pytest.mark.parametrize(("arms", "k", "drive_sd"), [(1, 3, 0.03), (1, 5, 0.0), (2, 3, 0.03), (2, 5, 0.03)])
 def test_simulated_false_alarms_and_power(arms: int, k: int, drive_sd: float) -> None:
-    """The split test on simulated reads: at most ~5% false alarms, and ~80% power at the MDD."""
+    """The count-once test on simulated reads: at most ~5% false alarms, and ~80% power at the MDD."""
     n, rng = (k,) * arms, np.random.default_rng(k)
     truth = rs.simulated_noise(LABELS, arms=arms, drive_sd=drive_sd)
 
@@ -84,7 +84,7 @@ def test_simulated_false_alarms_and_power(arms: int, k: int, drive_sd: float) ->
             drives, floor = rs.simulate_drives(rng, LABELS, seeds=n, drive_sd=drive_sd, delta=delta)
             second = drives[1] if arms == 2 else None
             hits.append(
-                rs.split_test(
+                rs.count_once_test(
                     rs.split_noise(drives[0], LABELS, floor=None if second is not None else floor, second=second)
                 )["p"]
                 < 0.05
@@ -111,12 +111,25 @@ def test_bootstrap_threshold_matches_the_bootstrap() -> None:
         assert boot["delta"] == pytest.approx(noise.delta)
 
 
+@pytest.mark.parametrize(("seeds", "flips", "drives"), [(3, 7 / 3, 2 / 3), (5, 2.6, 0.8), (10, 2.8, 0.9)])
+def test_bootstrap_over_counts_flips_and_under_counts_drives(seeds: int, flips: float, drives: float) -> None:
+    """How often the bootstrap counts each noise part: the figures the docs explain the count-once test with."""
+
+    def counted(noise: rs.Noise) -> float:
+        half = float(rs.rule_threshold(noise, np.asarray(noise.spread), (seeds,), 0.05, "bootstrap"))
+        return (half / 1.959964) ** 2 / (noise.frames_part((seeds,)) + noise.seeds_part((seeds,)))
+
+    assert counted(rs.Noise(0.0, 0.0, (0.01**2,), (0.01**2,), (seeds,))) == pytest.approx(flips)
+    assert counted(rs.Noise(0.0, 0.0, (0.0,), (0.02**2,), (seeds,))) == pytest.approx(drives)
+    assert counted(rs.Noise(0.0, 0.01**2, (0.0,), (0.0,), (seeds,))) == pytest.approx(1.0)
+
+
 def test_bootstrap_under_covers_at_three_seed_led_seeds_and_the_standing_rule_repairs_it() -> None:
     """Seed-led noise at 3 seeds: the bootstrap alone calls far too much; with the seed-level t-test it does not."""
     noise = _known(drive=0.05, flip=0.001, frame=0.001)
     assert rs.rule_power(noise, 0.0, (3,), rule="bootstrap") > 0.15
     assert rs.rule_power(noise, 0.0, (3,), rule="standing") <= 0.051
-    assert rs.rule_power(noise, 0.0, (3,), rule="split") == pytest.approx(0.05, abs=0.01)
+    assert rs.rule_power(noise, 0.0, (3,), rule="count_once") == pytest.approx(0.05, abs=0.01)
 
 
 @pytest.mark.parametrize(("arms", "drive_sd", "level"), [(1, 0.05, 0.9), (2, 0.0, 0.5)])
@@ -159,7 +172,7 @@ def test_draw_variance_finds_the_draws_and_only_them() -> None:
 
 
 def test_draws_widen_the_mdd_by_their_own_uncertainty() -> None:
-    """No draw noise leaves the split MDD; draw noise adds more than its variance, at two degrees of freedom."""
+    """No draw noise leaves the count-once MDD; draw noise adds more than its variance, at two degrees of freedom."""
     noise = _known()
     plain = rs.rule_mdd(noise, (5,))
     assert rs.mdd_with_draws(noise, 0.0, 3, (5,)) == pytest.approx(plain, rel=0.03)
