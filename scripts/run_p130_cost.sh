@@ -13,15 +13,16 @@
 # starts in between pauses the run. Every result also records how many cores the rest of the machine used meanwhile.
 #
 # For a trial: GROUPS_ONLY='regex' runs the groups whose names match; SKIP_WAIT=1 starts at once; DRY_RUN=1 prints the
-# grid; OUT=... writes elsewhere; NOTE=... is kept in every result; EXTRA='...' adds overrides to every group.
+# grid; OUT=... writes elsewhere; NOTE=... is kept in every result; EXTRA='...' adds overrides to every group;
+# PREFIX='nice -n 15' puts a command before python in the container. The real run sets none of these.
 set -uf  # -f: the Hydra list overrides below hold brackets; no globbing
 CODE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); cd "$CODE" || exit 1
 MAIN=/home/mauricio/projects/cafl4ds
 SHARE=/mnt/pr_2018_scaleout_workdir/cafl4ds; BDD=$SHARE/data/bdd100k; GEO=$BDD/geometry
 OUT=${OUT:-outputs/p130/cost}; NOTE=${NOTE:-}; CARD=${CARD:-0}; SKIP_WAIT=${SKIP_WAIT:-}; DRY_RUN=${DRY_RUN:-}
-GROUPS_ONLY=${GROUPS_ONLY:-.}; MAX_BUSY=${MAX_BUSY:-8}; EXTRA=${EXTRA:-}; LOG=$MAIN/$OUT/cost.log
+GROUPS_ONLY=${GROUPS_ONLY:-.}; MAX_BUSY=${MAX_BUSY:-8}; EXTRA=${EXTRA:-}; PREFIX=${PREFIX:-}; LOG=$MAIN/$OUT/cost.log
 EXTRACT_LOG=${EXTRACT_LOG:-$MAIN/outputs/p130/extract/extract.log}; READS_LOG=${READS_LOG:-$MAIN/outputs/p131/q1/reads.log}
-mkdir -p "$MAIN/$OUT/cells" outputs wells
+[ -n "$DRY_RUN" ] || mkdir -p "$MAIN/$OUT/cells" outputs wells  # the last two: where the container mounts the shared ones
 
 run() {  # card, command...
   local card=$1; shift
@@ -44,7 +45,9 @@ why_not_quiet() {  # seconds to watch the CPUs: the first reason found, or nothi
     docker inspect -f '{{range .HostConfig.Devices}}{{.PathOnHost}} {{end}}' "$id" 2>/dev/null | grep -q /dev/accel &&
       { echo "container $id holds a card"; return; }
   done
-  smi=$(HABANA_LOGS=/tmp/hllog_$USER hl-smi 2>&1) || { echo "hl-smi fails"; return; }
+  mkdir -p "/tmp/hllog_$(id -u)"  # hl-smi needs a log folder it can write
+  smi=$(HABANA_LOGS=/tmp/hllog_$(id -u) hl-smi 2>&1) || { echo "hl-smi fails"; return; }
+  echo "$smi" | grep -q 'Compute Processes' || { echo "hl-smi lists no processes"; return; }
   echo "$smi" | sed -n '/Compute Processes/,$p' | grep -Eq '^\| +[0-9]+ +[0-9]+ ' && { echo "a process runs on a card"; return; }
   busy=$(busy_percent "$1")
   [ "$busy" -le "$MAX_BUSY" ] || echo "the host is $busy% busy"
@@ -89,7 +92,7 @@ group() {  # card, name, command arguments...: one group in a container of its o
   [ -n "$TOGETHER" ] || wait_quiet 1 5
   echo "== $name card $card $(date -u +%FT%TZ) load $(cut -d' ' -f1-3 /proc/loadavg)"
   # shellcheck disable=SC2086
-  run "$card" python scripts/measure_cost.py "$@" $EXTRA device=hpu cost.out=$OUT/cells "cost.note='$NOTE'" \
+  run "$card" $PREFIX python scripts/measure_cost.py "$@" $EXTRA device=hpu cost.out=$OUT/cells "cost.note='$NOTE'" \
     hydra.run.dir=$OUT/hydra/$name \
     > "$MAIN/$OUT/log_$name.txt" 2>&1
   echo "== $name exit $? $(date -u +%FT%TZ)"

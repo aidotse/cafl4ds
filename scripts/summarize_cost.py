@@ -68,13 +68,11 @@ def steps(results: Results) -> list[dict[str, Any]]:
                 "batches": {
                     str(r["batch"]): {
                         "step_s": r["step_s"],
-                        "warmup_s": sum(r["warmup_steps_s"]),
+                        "first_step_s": r["warmup_steps_s"][0] if r["warmup_steps_s"] else None,
                         "free_running_step_s": r.get("free_running_step_s"),
                         "frames_per_s": r["frames_per_s"],
                         "peak_gb": r["memory"]["peak"] / GB if r.get("memory") else None,
                         "phases_s": r.get("phases_s"),
-                        "compiles_per_step": r["compiles_per_step"],
-                        "compile_s_per_step": r["compile_s_per_step"],
                         "cpu_fallbacks": r.get("cpu_fallbacks"),
                         "other_cores": r["host"]["other_cores"],
                     }
@@ -158,7 +156,7 @@ def feeds(results: Results) -> list[dict[str, Any]]:
 def read_cost(result: dict[str, Any]) -> dict[str, Any]:
     """One encoder's ladder: the fixed part as timed, and the fine-tunes scaled to the draw counts.
 
-    The first fine-tune of a process also compiles, so it is left out of the seconds per fine-tune and reported beside.
+    The first fine-tune of a process may also warm the device up, so it is left out of the average and reported beside.
     """
     calls = result["calls"]
     tunes = [c for c in calls if c["call"].startswith("fine_tune")]
@@ -206,16 +204,27 @@ def linear_check(result: dict[str, Any]) -> dict[str, Any]:
 
 
 def both_cards(results: Results, cell: str = "compute_simsiam_dino_224_none") -> dict[str, Any]:
-    """The same cell alone, beside a busy second card, and alone again: may both cards measure at once?"""
-    step = {
-        tag: results.get(f"{cell}_{tag}_b32", {}).get("step_s", {}).get("mean")
-        for tag in ("alone1", "beside", "alone2")
-    }
+    """The same cell alone, beside a busy second card, and alone again: may both cards measure at once?
+
+    Only if the second card was measuring for as long as the cell beside it ran, the two runs alone agree (or nothing
+    can be said about a difference of a few percent), and the run beside is no slower than the faster of them allows.
+    """
+    runs = {tag: results.get(f"{cell}_{tag}_b32", {}) for tag in ("alone1", "beside", "alone2")}
+    step = {tag: r.get("step_s", {}).get("mean") for tag, r in runs.items()}
     if any(v is None for v in step.values()):
-        return {"step_s": step, "slowdown": None, "cards": 1}
-    slowdown = step["beside"] / max(step["alone1"], step["alone2"])
-    alone = abs(step["alone1"] / step["alone2"] - 1)
-    return {"step_s": step, "slowdown": slowdown, "alone_differ_by": alone, "cards": 2 if slowdown <= SLOWDOWN else 1}
+        return {"step_s": step, "cards": 1, "why": "a run is missing"}
+    beside = runs["beside"]
+    others = [r for n, r in results.items() if n.startswith(f"{cell}_other_card") and r["status"] == "ok"]
+    busy = any(r["started"] <= beside["started"] and r["finished"] >= beside["finished"] for r in others)
+    fastest, slowest = sorted((step["alone1"], step["alone2"]))
+    out = {"step_s": step, "slowdown": step["beside"] / fastest, "alone_differ_by": slowest / fastest - 1}
+    if not busy:
+        return {**out, "cards": 1, "why": "the second card was not busy throughout"}
+    if slowest > SLOWDOWN * fastest:
+        return {**out, "cards": 1, "why": "the two runs alone disagree"}
+    if out["slowdown"] > SLOWDOWN:
+        return {**out, "cards": 1, "why": "a busy second card slows the step"}
+    return {**out, "cards": 2, "why": "a busy second card does not slow the step"}
 
 
 def summarize(results: Results) -> dict[str, Any]:
@@ -287,13 +296,26 @@ def table(summary: dict[str, Any]) -> str:
     out += ["", "WHERE A STEP GOES (seconds per phase, the device waited for between phases)"]
     phases = [
         [r["arm"], r["size"], r["saver"], b, *(_n(v, ".3f") for v in c["phases_s"].values())]
-        + [_n(c["compiles_per_step"], ".0f"), _n(c["compile_s_per_step"], ".2f")]
+        + [_n(c["first_step_s"], ".2f"), _n(c["step_s"]["mean"], ".2f"), _n(c["free_running_step_s"], ".2f")]
         for r in summary["steps"]
         for b, c in r["batches"].items()
         if c["phases_s"]
     ]
     out += _columns(
-        ["arm", "input", "saver", "batch", "load", "augment", "forward", "backward", "update", "compiles", "compile s"],
+        [
+            "arm",
+            "input",
+            "saver",
+            "batch",
+            "load",
+            "augment",
+            "forward",
+            "backward",
+            "update",
+            "first step",
+            "later steps",
+            "no waiting",
+        ],
         phases,
     )
 

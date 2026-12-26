@@ -18,6 +18,7 @@ here, not adopted.
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import json
 import os
@@ -46,7 +47,11 @@ from cafl4ds.ssl.dino import DINO
 
 
 class Device:
-    """The device a measurement runs on: its queue, its memory, and what its compiler did."""
+    """The device a measurement runs on: its queue, its memory, and the operations it could not run.
+
+    Gaudi's counter of graph compilations stays at zero in PyTorch's eager mode, which the drives use, so compilation is
+    not reported. Its cost shows in the first steps against the later ones.
+    """
 
     def __init__(self, name: str) -> None:
         """Use the torch device ``name`` (``cpu`` or ``hpu``). On the CPU nothing is queued and no memory is counted."""
@@ -71,13 +76,6 @@ class Device:
         stats = torch.hpu.memory_stats()
         return {"in_use": int(stats["InUse"]), "peak": int(stats["MaxInUse"]), "capacity": int(stats["Limit"])}
 
-    def compiles(self) -> tuple[int, int]:
-        """Graph compilations so far: their number and the time they took, summed over the compile threads (us)."""
-        if self._metrics is None:
-            return 0, 0
-        stats = dict(self._metrics.metric_global("graph_compilation").stats())
-        return int(stats["TotalNumber"]), int(stats["TotalTime"])
-
     def cpu_fallbacks(self) -> dict[str, int]:
         """Operations the device could not run, so the host did: name to count."""
         if self._metrics is None:
@@ -85,9 +83,12 @@ class Device:
         return dict(dict(self._metrics.metric_global("cpu_fallback").stats())["FallbackOps"])
 
 
+# The messages of Gaudi's PyTorch backend (its libraries' own strings) and PyTorch's. Running out of *host* memory is no
+# answer to how much fits on a card, so its messages are not listed.
 _OUT_OF_MEMORY = re.compile(
-    r"out of memory|OUT_OF_(?:DEVICE_|HOST_)?MEMORY|DEVMEM|failed to allocate|allocation failed|"
-    r"insufficient (?:device )?memory|no free space|memory allocation|synNoDeviceMemory|synOutOfDeviceMemory",
+    r"PT_DEVMEM|(?<!host )out of memory|OutOfDeviceMemory|FailedToAllocateDeviceMemory|synDeviceMalloc failed|"
+    r"pooling allocator failed|(?<!host memory )allocation fail(?:ed|ure)|allocation of size|"
+    r"not enough (?:free |movable )?memory",
     re.IGNORECASE,
 )
 
@@ -146,13 +147,11 @@ class HostLoad(AbstractContextManager["HostLoad"]):
 
 @dataclass
 class StepRecord:
-    """One training step: the wait for its batch, the step itself, the health read after it, and what was compiled."""
+    """One training step: the wait for its batch, the step itself, and the health read after it (seconds)."""
 
     wait: float
     step: float
     read: float
-    compiles: int
-    compile_us: int
 
 
 class TimedStream:
@@ -216,16 +215,12 @@ class TimedStream:
             if batch is None:
                 break
             got = time.perf_counter()
-            compiles = self._device.compiles()
             reads = self._monitor.total if self._monitor is not None else 0.0
             yield batch
             last = index + 1 == self._max_steps
             done = self._now(sync=self._sync or index + 1 == self._warmup or last)
             read = (self._monitor.total if self._monitor is not None else 0.0) - reads
-            after = self._device.compiles()
-            self.records.append(
-                StepRecord(got - asked, done - got - read, read, after[0] - compiles[0], after[1] - compiles[1])
-            )
+            self.records.append(StepRecord(got - asked, done - got - read, read))
             asked = time.perf_counter()
             if index + 1 == self._warmup:
                 began = asked
@@ -450,21 +445,26 @@ def resize_crops(method: DINO, size: tuple[int, int], local: tuple[int, int], co
 class BatchSearch:
     """Finds the largest batch that fits, from the peaks of those that did and the sizes of those that did not.
 
-    Peak memory grows linearly with the batch, so the two largest batches measured predict where the device is full. The
-    search then narrows the gap between the largest batch that ran and the smallest that did not.
+    Far from the limit, peak memory grows linearly with the batch, so two batches there predict where the device is
+    full. Close to it the line no longer holds: the allocator waits for queued work to free its memory, and a batch well
+    above the prediction can still run. So the search starts at the prediction, goes on upwards in steps until a batch
+    fails, and then halves the gap.
     """
 
     capacity: int
-    grain: int = 16  # batches are multiples of this
+    grain: int = 8  # batches are multiples of this
     tolerance: float = 0.06  # stop once the gap is within this share of the largest batch that fits
+    growth: float = 1.25  # above the prediction, each try is this much larger
+    linear_below: float = 0.8  # the share of the capacity up to which peaks are taken to grow linearly
     fits: dict[int, int] = field(default_factory=dict)  # batch to peak bytes
     fails: set[int] = field(default_factory=set)
 
     def predicted(self) -> float | None:
-        """The batch at which the peak would reach the capacity, by the line through the two largest that fit."""
-        if len(self.fits) < 2:
+        """The batch at which the peak would reach the capacity, by the line through the peaks far from it."""
+        far = sorted((b, m) for b, m in self.fits.items() if m <= self.linear_below * self.capacity)
+        if len(far) < 2:
             return None
-        (b0, m0), (b1, m1) = sorted(self.fits.items())[-2:]
+        (b0, m0), (b1, m1) = far[0], far[-1]
         slope = (m1 - m0) / (b1 - b0)
         return b1 + (self.capacity - m1) / slope if slope > 0 else None
 
@@ -473,15 +473,13 @@ class BatchSearch:
         low = max(self.fits, default=0)
         high = min((b for b in self.fails if b > low), default=None)
         step = max(self.grain, self._floor(self.tolerance * low))
-        if high is not None and high - low <= step:
-            return None
-        guess = self.predicted()
+        guess = self._floor(self.predicted() or 0)
         if high is None:
-            target = self._floor(0.98 * guess) if guess is not None else 2 * max(low, self.grain)
-            return target if target >= low + step else low + step
-        target = self._floor(min(0.98 * guess, 0.92 * high) if guess is not None else (low + high) / 2)
-        if not low + self.grain <= target <= high - self.grain:
-            target = self._floor((low + high) / 2)
+            return guess if guess >= low + step else max(low + step, self._floor(self.growth * low))
+        if high - low <= step:
+            return None
+        middle = self._floor((low + high) / 2)
+        target = guess if low + step <= guess <= high - step else middle
         return target if low < target < high else None
 
     def _floor(self, value: float) -> int:
@@ -564,9 +562,11 @@ def checkpoint_sizes(method: SSLMethod, optimizer: torch.optim.Optimizer, folder
     }
     out = {}
     for name, state in contents.items():
-        path = folder / f"{name}.tmp.pt"
+        path = folder / f"{name}.{os.getpid()}.tmp.pt"  # both cards may be saving at once
         start = time.perf_counter()
         torch.save(state(), path)
+        with path.open("rb+") as written:  # until it has reached the disk, or the share
+            os.fsync(written.fileno())
         out[name] = {"bytes": path.stat().st_size, "seconds": time.perf_counter() - start}
         path.unlink()
     return out
@@ -609,8 +609,11 @@ class Cells:
 
     def running(self) -> dict[str, dict[str, Any]]:
         """The cells in progress, with what they were to measure."""
-        found = sorted(self.folder.glob("*.running"))
-        return {p.name.removesuffix(".running"): json.loads(p.read_text(encoding="utf-8")) for p in found}
+        out = {}
+        for path in sorted(self.folder.glob("*.running")):
+            with contextlib.suppress(FileNotFoundError):  # another card's cell may finish just now
+                out[path.name.removesuffix(".running")] = json.loads(path.read_text(encoding="utf-8"))
+        return out
 
     def results(self) -> dict[str, dict[str, Any]]:
         """Every result by cell name, failed ones left out."""

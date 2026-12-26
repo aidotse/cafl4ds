@@ -18,7 +18,7 @@ cost:
   tag: "" # tells two runs of one cell apart
   supervise: true # run the group in a child process, so that a crash is recorded and the rest still runs
   timeout_s: 1500 # a child that takes longer is killed, and its cell recorded as failed
-  max_starts: 8
+  max_starts: 10
   # compute
   arm: tiny # the arm's name in the results; encoder= and backbone= build it
   saver: none # none | checkpoint (activations recomputed) | bf16 | checkpoint_bf16
@@ -33,7 +33,7 @@ cost:
   storage: false # also write a model-only and a full-state checkpoint, and record their size
   find_max: false # also look for the largest batch that fits
   fit_steps: 3
-  max_tries: 5
+  max_tries: 8
   # data and feed
   rules: [walk1, walk4, iid] # one clip a batch, four clips a batch, frames shuffled within a cycle
   sizes: [[224, 224], [384, 384], [224, 400]]

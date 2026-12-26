@@ -80,12 +80,13 @@ def supervise(command: Sequence[str], cells: cost.Cells, group: str, *, timeout_
         0 once a child finished the group, else 1.
     """
     for start in range(max_starts):
-        tail: collections.deque[str] = collections.deque(maxlen=60)
+        tail: collections.deque[str] = collections.deque(maxlen=400)
         with subprocess.Popen(  # noqa: S603 — this script again, with its own arguments
             list(command),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            errors="replace",  # a crash may print anything
             env={**os.environ, _CHILD: group},
         ) as child:
             deadline = time.monotonic() + timeout_s
@@ -146,6 +147,7 @@ class Group:
         """Run one cell and save its result. Exits the process if the device ran out of memory."""
         self.cells.begin(name, {**spec, "group": self.name})
         logger.info(f"measuring {name}")
+        started = _now()
         with cost.HostLoad() as load:
             try:
                 result = {"status": "ok", **run()}
@@ -153,14 +155,18 @@ class Group:
                 if not cost.is_out_of_memory(f"{type(error).__name__}: {error}"):
                     raise
                 result = {"status": "out_of_memory", "output": str(error)[-2000:]}
-        stamp = datetime.now(UTC).isoformat(timespec="seconds")
-        result = {**spec, **result, "host": load.read(), "about": self.about, "finished": stamp}
+        times = {"started": started, "finished": _now()}
+        result = {**spec, **result, "host": load.read(), "about": self.about, **times}
         self.cells.finish(name, result)
         logger.info(f"{name}: {result['status']} in {result['host']['seconds']:.0f} s, {result['host']}")
         if result["status"] != "ok":
             sys.stdout.flush()
             os._exit(_START_AGAIN)  # not sys.exit: tearing a full device down can hang
         return result
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _code() -> dict[str, Any]:
@@ -245,8 +251,6 @@ def _steps(stream: cost.TimedStream, batch: int) -> dict[str, Any]:
         "steps_s": [round(r.step, 4) for r in steady],
         "step_s": step,
         "frames_per_s": batch / step["mean"],
-        "compiles_per_step": cost.spread([r.compiles for r in steady])["mean"],
-        "compile_s_per_step": cost.spread([r.compile_us / 1e6 for r in steady])["mean"],
     }
 
 
@@ -461,7 +465,7 @@ def _fed_steps(group: Group, arm: Arm, stream: VideoStream) -> dict[str, Any]:
         "waits_s": [round(w, 4) for w in waits],
         "wait_s": cost.spread(waits),
         "health_reads_s": [round(s, 3) for s in monitor.seconds],
-        "health_read_s": cost.spread(monitor.seconds[1:]),  # the first also compiles and draws the fixed views
+        "health_read_s": cost.spread(monitor.seconds[1:]),  # the first also draws the fixed views
         "canary_frames": int(canary.probe_support.labels.shape[0] + canary.probe_query.labels.shape[0]),
     }
 

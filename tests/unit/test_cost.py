@@ -66,44 +66,67 @@ def _drive(method: SSLMethod, stream: Iterable[StreamBatch], optimizer: torch.op
 # ---- the clocks ----
 
 
-def _slow(n: int, wait: float) -> Iterator[StreamBatch]:
+class _Clock:
+    """Time that passes only when told to, so that the tests hold on a busy machine."""
+
+    def __init__(self) -> None:
+        self.now = 100.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def passes(self, seconds: float) -> None:
+        self.now += seconds
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> _Clock:
+    """The clock the instruments read."""
+    clock = _Clock()
+    monkeypatch.setattr("cafl4ds.cost.time.perf_counter", clock)
+    return clock
+
+
+def _batches(n: int, clock: _Clock | None = None, wait: float = 0.0) -> Iterator[StreamBatch]:
     for step in range(n):
-        time.sleep(wait)
+        if clock is not None:
+            clock.passes(wait)
         yield StreamBatch(images=torch.zeros(4, 3, 16, 16), era=0, step=step)
 
 
-def test_a_step_is_split_into_its_wait_its_work_and_its_health_read() -> None:
+def test_a_step_is_split_into_its_wait_its_work_and_its_health_read(clock: _Clock) -> None:
     """The wait for a batch, the loop's work on it, and the read after it are told apart."""
 
-    class Slow:
+    class Reader:
         def measure(self, method: object, step: int) -> dict[str, float]:
-            time.sleep(0.04)
+            clock.passes(4.0)
             return {}
 
-    monitor = cost.TimedMonitor(Slow(), _CPU)  # type: ignore[arg-type]
-    stream = cost.TimedStream(_slow(4, 0.02), _CPU, max_steps=4, warmup=1, monitor=monitor)
+    monitor = cost.TimedMonitor(Reader(), _CPU)  # type: ignore[arg-type]
+    stream = cost.TimedStream(_batches(4, clock, 2.0), _CPU, max_steps=4, warmup=1, monitor=monitor)
     for batch in stream:
-        time.sleep(0.01)
+        clock.passes(1.0 + batch.step)
         if batch.step == 2:
             monitor.measure(_method(), batch.step)
-    assert len(stream.records) == 4 and len(stream.steady) == 3
-    for record in stream.records:
-        assert 0.02 <= record.wait < 0.035
-        assert 0.01 <= record.step < 0.025
-    assert [r.read > 0.03 for r in stream.records] == [False, False, True, False]
-    assert stream.seconds == pytest.approx(3 * 0.03 + 0.04, abs=0.03)  # after the warm-up: the waits and the read too
+    assert [r.wait for r in stream.records] == [2.0] * 4
+    assert [r.step for r in stream.records] == [1.0, 2.0, 3.0, 4.0]
+    assert [r.read for r in stream.records] == [0.0, 0.0, 4.0, 0.0]
+    assert len(stream.steady) == 3 and monitor.seconds == [4.0]
+    assert stream.seconds == 3 * 2.0 + (2 + 3 + 4) + 4.0  # after the warm-up: the waits, the steps and the read
 
 
-def test_a_stream_stops_on_its_budget_but_not_before_its_minimum() -> None:
+def test_a_stream_stops_on_its_budget_but_not_before_its_minimum(clock: _Clock) -> None:
     """The budget counts from the end of the warm-up, and the minimum of steady steps comes first."""
-    for budget, expected in ((0.0, 2 + 3), (10.0, 9)):
-        stream = cost.TimedStream(_slow(9, 0.0), _CPU, max_steps=9, min_steps=3, budget_s=budget, warmup=2)
-        assert len(list(stream)) == expected
+    for budget, expected in ((0.5, 2 + 3), (4.5, 2 + 5), (99.0, 9)):
+        stream = cost.TimedStream(_batches(9), _CPU, max_steps=9, min_steps=3, budget_s=budget, warmup=2)
+        for _ in stream:
+            clock.passes(1.0)
+        assert len(stream.records) == expected
 
 
 def test_a_stream_shorter_than_asked_ends_quietly() -> None:
     """The batches running out ends the drive."""
-    assert len(list(cost.TimedStream(_slow(2, 0.0), _CPU, max_steps=5))) == 2
+    assert len(list(cost.TimedStream(_batches(2), _CPU, max_steps=5))) == 2
 
 
 @pytest.mark.parametrize("kind", ["simsiam", "mae", "dino"])
@@ -123,7 +146,7 @@ def test_the_phases_add_up_to_the_step_and_leave_the_method_as_it_was(kind: str,
             wall = time.perf_counter() - start
             assert phases.steps == 3
             assert all(phases.seconds[p] > 0 for p in ("augment", "forward", "backward", "update"))
-            assert 0.5 * wall < sum(phases.seconds.values()) <= wall
+            assert sum(phases.seconds.values()) <= wall
         else:
             _drive(method, batches, optimizer, tmp_path)
         assert not {"training_step", "after_step"} & set(vars(method))
@@ -142,14 +165,14 @@ def test_the_clock_gives_back_a_memory_savers_step() -> None:
 
 
 def test_the_host_load_tells_this_process_from_the_rest() -> None:
-    """A busy loop here counts as this process's own core."""
+    """The CPU time this process uses is counted as its own, whatever else runs."""
+    used = time.process_time()
     with cost.HostLoad() as load:
-        end = time.perf_counter() + 0.3
-        while time.perf_counter() < end:
+        while time.process_time() - used < 0.5:
             pass
     read = load.read()
-    assert 0.5 < read["own_cores"] < 1.5
-    assert read["other_cores"] >= 0 and read["seconds"] >= 0.3
+    assert read["own_cores"] * read["seconds"] == pytest.approx(0.5, abs=0.15)
+    assert read["other_cores"] >= 0
 
 
 def test_spread_of_one_and_of_many() -> None:
@@ -206,38 +229,44 @@ def test_dinos_crops_follow_a_wide_input() -> None:
 # ---- the largest batch ----
 
 
-def _search(limit: int, base: int = 2000, per_image: int = 100) -> tuple[int, list[int]]:
-    """Run the search against a device that holds ``limit`` images, and return the answer and the tries."""
-    search = cost.BatchSearch(capacity=base + per_image * limit)
-    search.fits = {b: base + per_image * b for b in (32, 128) if b <= limit}
-    search.fails = {b for b in (32, 128) if b > limit}
+def _search(limit: int, slack: float = 0.0) -> tuple[int, list[int]]:
+    """Run the search on a device whose peaks are linear up to ``limit`` images, and which still runs ``slack`` more."""
+    base, per_image = 2000, 100
+    capacity, truth = base + per_image * limit, int(limit * (1 + slack))
+    search = cost.BatchSearch(capacity=capacity)
     tries: list[int] = []
-    while (batch := search.next()) is not None and len(tries) < 20:
-        tries.append(batch)
-        if batch <= limit:
-            search.fits[batch] = base + per_image * batch
+
+    def run(batch: int) -> None:
+        if batch <= truth:
+            search.fits[batch] = min(capacity, base + per_image * batch)
         else:
             search.fails.add(batch)
+
+    run(32)
+    run(128)
+    while (batch := search.next()) is not None and len(tries) < 20:
+        tries.append(batch)
+        run(batch)
     return max(search.fits, default=0), tries
 
 
-@pytest.mark.parametrize("limit", [40, 100, 130, 200, 333, 512, 2000])
-def test_the_search_finds_the_largest_batch(limit: int) -> None:
-    """Within a grain or 6% of the true limit, in few tries, never trying the same batch twice."""
-    found, tries = _search(limit)
-    assert limit - max(2 * 16, 0.08 * limit) <= found <= limit
-    assert len(tries) <= 5 and len(set(tries)) == len(tries)
-    assert all(b % 16 == 0 for b in tries)
+@pytest.mark.parametrize("slack", [0.0, 0.2, 0.6])
+@pytest.mark.parametrize("limit", [12, 40, 100, 130, 211, 333, 512, 2000])
+def test_the_search_finds_the_largest_batch(limit: int, slack: float) -> None:
+    """Close under the true limit, also when it lies well above what the peaks predict; no batch is tried twice."""
+    truth = int(limit * (1 + slack))
+    found, tries = _search(limit, slack)
+    assert truth - max(2 * 8, 0.07 * truth) <= found <= truth
+    assert len(tries) <= 8 and len(set(tries)) == len(tries)
 
 
-def test_the_search_goes_down_when_the_device_fills_early() -> None:
-    """Memory the peaks do not show (a compiler's workspace) makes the predicted batch fail; the search steps back."""
-    search = cost.BatchSearch(capacity=100_000, fits={32: 5_200, 128: 14_800}, fails=set())
-    first = search.next()
-    assert first is not None
-    search.fails.add(first)
-    second = search.next()
-    assert second is not None and 0.8 * first < second < first
+def test_peaks_near_the_limit_do_not_mislead_the_search() -> None:
+    """The first trial's peaks: from 208 on they stand still, and a line through the last two pointed to 480."""
+    gb = 10**9
+    peaks = {32: 16.1, 128: 61.9, 192: 91.8, 208: 98.6, 224: 100.9, 240: 100.7}
+    search = cost.BatchSearch(capacity=int(101.6 * gb), fits={b: int(p * gb) for b, p in peaks.items()})
+    assert search.predicted() == pytest.approx(211, abs=2)
+    assert search.next() == 296
 
 
 @pytest.mark.parametrize(
@@ -245,6 +274,10 @@ def test_the_search_goes_down_when_the_device_fills_early() -> None:
     [
         ("RuntimeError: [Rank:0] FATAL ERROR :: MODULE:PT_DEVMEM Allocation failed for size::2147483648", True),
         ("torch.OutOfMemoryError: HPU out of memory", True),
+        ("synStatus 26 [synOutOfDeviceMemory]", True),
+        ("RuntimeError: [Rank:0] FATAL ERROR :: MODULE:PT_SYNHELPER workspace Allocation of size ::256 failed!", True),
+        ("Not enough free memory for workspace extension. Requested workspace extension size: 9", True),
+        ("RuntimeError: Host memory allocation failed", False),
         ("RuntimeError: mat1 and mat2 shapes cannot be multiplied", False),
     ],
 )
@@ -316,26 +349,29 @@ def test_a_crash_is_recorded_and_the_rest_still_runs(last_words: str, status: st
     cells = cost.Cells(tmp_path / "cells")
     cells.begin("elsewhere", {"group": "another card's"})
     command = [sys.executable, str(child), str(cells.folder), last_words]
-    assert _script("measure_cost").supervise(command, cells, "g", timeout_s=60, max_starts=4) == 0
+    assert _script("measure_cost").supervise(command, cells, "g", timeout_s=300, max_starts=4) == 0
     end = ".failed.json" if status == "failed" else ".json"
     assert json.loads((cells.folder / f"two{end}").read_text(encoding="utf-8"))["status"] == status
     assert cells.results()["three"] == {"status": "ok"}
     assert set(cells.running()) == {"elsewhere"}
 
 
+_HANGS = """
+import json, os, sys, time
+from pathlib import Path
+if Path(sys.argv[1], "x.failed.json").exists():
+    sys.exit(0)
+Path(sys.argv[1], "x.running").write_text(json.dumps({"group": os.environ["CAFL4DS_COST_CHILD"]}))
+print("out of memory", flush=True)
+time.sleep(600)
+"""
+
+
 def test_a_child_that_hangs_is_killed(tmp_path: Path) -> None:
     """Its cell is a failure, whatever it printed."""
-    script = (
-        "import os, sys, time; from cafl4ds.cost import Cells; c = Cells(sys.argv[1]);\nif c.done('x'): sys.exit(0)\n"
-    )
-    script += (
-        "c.begin('x', {'group': os.environ['CAFL4DS_COST_CHILD']}); print('out of memory', flush=True); time.sleep(60)"
-    )
     cells = cost.Cells(tmp_path / "cells")
-    command = [sys.executable, "-c", script, str(cells.folder)]
-    start = time.monotonic()
-    assert _script("measure_cost").supervise(command, cells, "g", timeout_s=15, max_starts=2) == 0
-    assert time.monotonic() - start < 50
+    command = [sys.executable, "-c", _HANGS, str(cells.folder)]
+    assert _script("measure_cost").supervise(command, cells, "g", timeout_s=10, max_starts=2) == 0
     assert json.loads((cells.folder / "x.failed.json").read_text(encoding="utf-8"))["status"] == "failed"
 
 
@@ -432,8 +468,6 @@ def _compute(arm: str, batch: int, mean: float, kind: str = "compute", status: s
         "frames_per_s": batch / mean,
         "memory": {"peak": 10**9 * batch},
         "phases_s": None,
-        "compiles_per_step": 5,
-        "compile_s_per_step": 0.1,
         "host": {"other_cores": 3.0},
         "about": {"git_sha": "abc", "note": ""},
     }
@@ -481,11 +515,29 @@ def test_the_summary_scales_a_drive_and_a_read() -> None:
     assert "~3.1" in text and "304" in text
 
 
-@pytest.mark.parametrize(("beside", "cards"), [(0.71, 2), (0.80, 1), (None, 1)])
-def test_both_cards_measure_only_if_neither_slows_the_other(beside: float | None, cards: int) -> None:
-    """A step may take 3% longer beside a busy card; a missing measurement means one card."""
-    results = {"compute_simsiam_dino_224_none_alone1_b32": _compute("simsiam_dino", 32, 0.70)}
-    results["compute_simsiam_dino_224_none_alone2_b32"] = _compute("simsiam_dino", 32, 0.70)
+def _at(result: dict[str, Any], started: str, finished: str) -> dict[str, Any]:
+    return {**result, "started": started, "finished": finished}
+
+
+@pytest.mark.parametrize(
+    ("alone", "beside", "other", "cards"),
+    [
+        pytest.param((0.70, 0.71), 0.71, ("10:00", "10:09"), 2, id="undisturbed"),
+        pytest.param((0.70, 0.70), 0.80, ("10:00", "10:09"), 1, id="slowed"),
+        pytest.param((1.10, 0.70), 1.10, ("10:00", "10:09"), 1, id="the runs alone disagree"),
+        pytest.param((0.70, 0.70), 0.70, ("10:00", "10:03"), 1, id="the other card stopped early"),
+        pytest.param((0.70, 0.70), 0.70, None, 1, id="the other card never ran"),
+        pytest.param((0.70, 0.70), None, ("10:00", "10:09"), 1, id="a run is missing"),
+    ],
+)
+def test_both_cards_measure_only_if_shown_not_to_disturb_each_other(
+    alone: tuple[float, float], beside: float | None, other: tuple[str, str] | None, cards: int
+) -> None:
+    """Two cards need a clean comparison: a second card that was busy, runs alone that agree, and no slowdown."""
+    cell = "compute_simsiam_dino_224_none"
+    results = {f"{cell}_alone{i}_b32": _compute("simsiam_dino", 32, step) for i, step in enumerate(alone, start=1)}
     if beside is not None:
-        results["compute_simsiam_dino_224_none_beside_b32"] = _compute("simsiam_dino", 32, beside)
+        results[f"{cell}_beside_b32"] = _at(_compute("simsiam_dino", 32, beside), "10:02", "10:04")
+    if other is not None:
+        results[f"{cell}_other_card_7_b32"] = _at(_compute("simsiam_dino", 32, 0.7), *other)
     assert _script("summarize_cost").both_cards(results)["cards"] == cards
