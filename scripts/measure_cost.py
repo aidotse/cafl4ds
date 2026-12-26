@@ -356,6 +356,7 @@ def _find_largest(
             capacity=memory["capacity"],
             fits={b: r["memory"]["peak"] for b, r in results.items() if r["status"] == "ok"},
             fails={b for b, r in results.items() if r["status"] == "out_of_memory"},
+            largest=int(group.config.cost.max_batch),
         )
         batch = search.next()
         if batch is None or group.cells.done(f"fit_{prefix}_b{batch}"):

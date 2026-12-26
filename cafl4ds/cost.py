@@ -70,7 +70,11 @@ class Device:
             torch.hpu.reset_peak_memory_stats()
 
     def memory(self) -> dict[str, int] | None:
-        """Bytes in use, the peak since :meth:`reset_peak`, and the most the device can hold."""
+        """Bytes in use, the peak since :meth:`reset_peak`, and the most the device can hold.
+
+        The peak is what the allocator held, memory that queued work had yet to free included. So it is an upper bound
+        on what the work needs, and a device can run a batch whose peak would not fit (:class:`BatchSearch`).
+        """
         if not self._hpu:
             return None
         stats = torch.hpu.memory_stats()
@@ -446,15 +450,16 @@ class BatchSearch:
     """Finds the largest batch that fits, from the peaks of those that did and the sizes of those that did not.
 
     Far from the limit, peak memory grows linearly with the batch, so two batches there predict where the device is
-    full. Close to it the line no longer holds: the allocator waits for queued work to free its memory, and a batch well
-    above the prediction can still run. So the search starts at the prediction, goes on upwards in steps until a batch
-    fails, and then halves the gap.
+    full. That is only where to start. The peak also holds memory that queued work has yet to free, and near the limit
+    the allocator waits for it: the first trial ran batches of 1.5 to over 4 times the prediction. So the search goes on
+    upwards in steps until a batch fails, or ``largest`` runs, and then halves the gap.
     """
 
     capacity: int
     grain: int = 8  # batches are multiples of this
-    tolerance: float = 0.06  # stop once the gap is within this share of the largest batch that fits
-    growth: float = 1.25  # above the prediction, each try is this much larger
+    tolerance: float = 0.1  # stop once the gap is within this share of the largest batch that fits
+    growth: float = 1.5  # above the prediction, each try is this much larger
+    largest: int = 1024  # no larger batch is tried
     linear_below: float = 0.8  # the share of the capacity up to which peaks are taken to grow linearly
     fits: dict[int, int] = field(default_factory=dict)  # batch to peak bytes
     fails: set[int] = field(default_factory=set)
@@ -475,7 +480,8 @@ class BatchSearch:
         step = max(self.grain, self._floor(self.tolerance * low))
         guess = self._floor(self.predicted() or 0)
         if high is None:
-            return guess if guess >= low + step else max(low + step, self._floor(self.growth * low))
+            target = guess if guess >= low + step else max(low + step, self._floor(self.growth * low))
+            return min(target, self.largest) if low < self.largest else None
         if high - low <= step:
             return None
         middle = self._floor((low + high) / 2)

@@ -250,14 +250,14 @@ def _search(limit: int, slack: float = 0.0) -> tuple[int, list[int]]:
     return max(search.fits, default=0), tries
 
 
-@pytest.mark.parametrize("slack", [0.0, 0.2, 0.6])
-@pytest.mark.parametrize("limit", [12, 40, 100, 130, 211, 333, 512, 2000])
+@pytest.mark.parametrize("slack", [0.0, 0.2, 0.6, 3.0])
+@pytest.mark.parametrize("limit", [12, 40, 100, 130, 211, 248, 333, 512, 2000])
 def test_the_search_finds_the_largest_batch(limit: int, slack: float) -> None:
     """Close under the true limit, also when it lies well above what the peaks predict; no batch is tried twice."""
-    truth = int(limit * (1 + slack))
+    truth = min(1024, int(limit * (1 + slack)))
     found, tries = _search(limit, slack)
-    assert truth - max(2 * 8, 0.07 * truth) <= found <= truth
-    assert len(tries) <= 8 and len(set(tries)) == len(tries)
+    assert truth - max(2 * 8, 0.11 * truth) <= found <= truth
+    assert len(tries) <= 9 and len(set(tries)) == len(tries)
 
 
 def test_peaks_near_the_limit_do_not_mislead_the_search() -> None:
@@ -266,7 +266,7 @@ def test_peaks_near_the_limit_do_not_mislead_the_search() -> None:
     peaks = {32: 16.1, 128: 61.9, 192: 91.8, 208: 98.6, 224: 100.9, 240: 100.7}
     search = cost.BatchSearch(capacity=int(101.6 * gb), fits={b: int(p * gb) for b, p in peaks.items()})
     assert search.predicted() == pytest.approx(211, abs=2)
-    assert search.next() == 296
+    assert search.next() == 360
 
 
 @pytest.mark.parametrize(

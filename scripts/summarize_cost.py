@@ -84,6 +84,7 @@ def steps(results: Results) -> list[dict[str, Any]]:
                     }
                     for r in timed
                 },
+                "searched": any(r["kind"] == "fit" for r in cells),
                 "largest_batch_that_ran": max(rates, default=None),
                 "frames_per_s_there": rates[max(rates)] if rates else None,
                 "largest_batch_at_full_speed": max(fast, default=None),
@@ -283,7 +284,7 @@ def table(summary: dict[str, Any]) -> str:
     batches = sorted({int(b) for r in summary["steps"] for b in r["batches"]})
     header = ["arm", "input", "saver"]
     for b in batches:
-        header += [f"step b{b}", f"frames/s b{b}", f"GB b{b}"]
+        header += [f"step b{b}", f"frames/s b{b}", f"peak GB b{b}"]
     rows = []
     for r in summary["steps"]:
         line = [r["arm"], r["size"], r["saver"]]
@@ -295,7 +296,8 @@ def table(summary: dict[str, Any]) -> str:
                 if c
                 else ["-"] * 3
             )
-        line += [_n(r["largest_batch_at_full_speed"], "d"), _n(r["largest_batch_that_ran"], "d")]
+        open_end = ">=" if r["searched"] and r["smallest_batch_that_did_not_fit"] is None else ""  # nothing failed
+        line += [_n(r["largest_batch_at_full_speed"], "d"), open_end + _n(r["largest_batch_that_ran"], "d")]
         rows.append([*line, _n(r["frames_per_s_there"], ".0f"), _n(r["smallest_batch_that_did_not_fit"], "d")])
     out += _columns(
         [*header, "largest at full speed", "largest that ran", "frames/s there", "smallest too large"], rows

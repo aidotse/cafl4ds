@@ -158,8 +158,9 @@ main() {
     done
     group $CARD feed_mae_b128 $CLIPS ${ARM[mae]} cost.kind=feed cost.arm=mae 'cost.rules=[walk1,iid]' batch_size=128 cost.steps=40 \
       monitor.continuous=true
-    for s in 224 384 224x400; do
-      group $CARD read_$s --config-name cost_read $GATE "$SCENES" "$GATETASKS" encoder.input_size=${SIZE[$s]} fewshot.draws=2
+    for s in 224 384 224x400; do  # two label draws at 224 px, one at the larger inputs: eight and four fine-tunes
+      group $CARD read_$s --config-name cost_read $GATE "$SCENES" "$GATETASKS" encoder.input_size=${SIZE[$s]} \
+        fewshot.draws=$([ $s = 224 ] && echo 2 || echo 1)
     done
     group $CARD read_linear --config-name cost_read $GATE "$SCENES" 'tasks=[scene]' encoder.input_size=[224,224] fewshot.ks=[10] \
       fewshot.draws=10 cost.tag=linear

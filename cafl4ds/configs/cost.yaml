@@ -25,15 +25,16 @@ cost:
   local_size: null # DINO's local crops, [height, width] (null = 96 px at 224, scaled with the input)
   batches: [32, 128]
   warmup: 5 # steps before the steady state; kept in the result, left out of the averages
-  steps: 25 # at most this many steady steps ...
-  min_steps: 10 # ... at least this many ...
-  budget_s: 25 # ... and none started after this long
-  free_steps: 15 # at the first batch size, also this many steps without waiting for the device between them
+  steps: 20 # at most this many steady steps ...
+  min_steps: 8 # ... at least this many ...
+  budget_s: 15 # ... and none started after this long
+  free_steps: 10 # at the first batch size, also this many steps without waiting for the device between them
   phase_steps: 5 # steps timed phase by phase
   storage: false # also write a model-only and a full-state checkpoint, and record their size
   find_max: false # also look for the largest batch that fits
   fit_steps: 3
-  max_tries: 8
+  max_tries: 9
+  max_batch: 1024 # the search ends here, if this batch runs
   # data and feed
   rules: [walk1, walk4, iid] # one clip a batch, four clips a batch, frames shuffled within a cycle
   sizes: [[224, 224], [384, 384], [224, 400]]
