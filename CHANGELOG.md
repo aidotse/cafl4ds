@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.37.0 (2026-12-26)
+
+### Feat
+
+- **P1.3.0**: the video stream, its controls and its loader
+- **P1.3.0**: the clip catalogue and the reservations by session
+- **P1.3.0**: the resolution baseline — the smallest effect the referee and the canary detect
+- **P1.3.0**: the canary logs continuous scores and reads at candidate blocks, live
+- **P1.3.0**: reader upgrades — probabilities, resampled probe fits, both block readouts, two-stage fine-tune, cross-fit layers, paired walk-IID bootstrap
+- **P1.3.0**: extract BDD100K's clips by byte range into random-access clip files
+- **P1.3.0**: zero-lr certificate on every arm; drives can save their start state
+
 ## v0.36.0 (2026-12-16)
 
 ### Feat
