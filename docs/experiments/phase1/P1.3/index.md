@@ -1,0 +1,37 @@
+# P1.3 — stability and plasticity on longer, more realistic streams
+
+Study-level summary of the P1.3 group. [P1.3.0](P1.3.0-summary.md) builds the testbed, and [P1.3.1](P1.3.1.md) sharpens
+the measurements. Recipes, the horizon, the gate, adaptation and forgetting follow (P1.3.2 to P1.3.6). The plan for all
+of them is in the [design notes](design.md).
+
+## The value proposition
+
+A camera that keeps learning faces a trade-off. It should gain from what it sees now, without losing what it learned
+before. P1.3 measures both sides on the same drives.
+
+P1.2 showed that learning online can beat a frozen model, but the gains were small and the stream was short. Forgetting
+showed only faintly. So P1.3 changes the setup before it asks again:
+
+- **Streams that look like a camera.** Real driving video replaces shuffled-together still images. Several streams visit
+    different conditions in different orders.
+- **Drives long enough to differentiate.** About ten times as many frames as in P1.2, with none repeated.
+- **Instruments that can see the effect.** Before any claim, we measure the smallest effect each instrument detects.
+
+Why it matters: if a camera's stream costs the model nothing, there is nothing for a monitor to guard. If it costs
+something, P1.3 says where, how much, and after how long.
+
+## Results
+
+- **The testbed stands on certified ground.** The new software image reproduces P1.2's findings, and a drive that does
+    not learn returns its starting model exactly.
+- **The limits of our instruments are known.** Gains are limited by the number of labelled test images. The cost of a
+    correlated stream is limited by the number of seeds. At P1.2's size, five seeds were too few to see that cost.
+- **The video streams are built.** They cover gradual and abrupt change, with matched shuffled controls and labelled
+    images kept apart from the training footage.
+
+No result on gains or forgetting exists yet: those come with the long drives.
+
+## The one-line takeaway
+
+P1.3 first makes sure it can see the effects it is looking for; the streams and the yardstick are ready, and the long
+drives come next.
