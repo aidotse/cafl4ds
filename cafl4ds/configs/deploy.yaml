@@ -69,14 +69,40 @@ checkpoint_steps: [] # with checkpoint_legs=steps (P1.2.1): save before these st
 # certificate (scripts/check_zero_lr.py) on every arm
 checkpoint_start: false
 
+# P1.3.0: also save the model at a steady cadence, before every step that is a multiple of this, and at the end; beside
+# whatever checkpoint_legs saves, or alone. null = off.
+checkpoint_every: null
+
+# P1.3.0, the drive's full state (cafl4ds/drive_state.py): the model, optimizer, schedules, random draws, weight average,
+# drift reference and log, so that a stopped drive continues as the drive that was never stopped. About three times the
+# model checkpoint's size. All off by default.
+full_state:
+  # Branch points, kept as checkpoints/s<seed>/state<NNNNN>.pt: before these steps (a value in (0, 1) = that fraction of
+  # the drive's batches). resume.state starts from one.
+  steps: []
+  # The latest state, checkpoints/s<seed>/state_latest.pt, replaced every this many steps. A killed drive relaunched with
+  # the same command and the same hydra.run.dir goes on from it, and skips the seeds it had finished. It is deleted once
+  # the seed's report is written.
+  every: null
+  final: false # also keep the state at the end (state_final.pt), from which a longer drive can go on
+
+# P1.3.0: log at every step how varied the batch is (cafl4ds/batch_diversity.py: distinct clips, sessions and regimes,
+# and the effective number of different images), in the run log and corpus/batch_diversity.csv. P1.3: true.
+batch_diversity: false
+
 # P1.1.1 branches (cafl4ds/branch.py) — start from a saved checkpoint instead of the well. `checkpoint`
 # is a full-method file ("{seed}" is filled with the drive seed); `step` is the drive step it was saved
 # before (step<NNNNN>.pt), and the drive resumes there (fresh optimizer — compare against a dose-0
 # branch, not the original drive). `checkpoint_legs` also accepts `final` (save only the end state) and
 # `steps` (save before each `checkpoint_steps` step and at the end — P1.2.1's long drive).
+# `state` (P1.3.0, instead of `checkpoint`) is a full-state file ("{seed}" too): the optimizer, schedules, random draws and
+# log go on with the model, so an unchanged branch is the saved drive itself. A branch may change what the state does not
+# carry (a collapse switch, `damage`, the stream after that point); what it changed goes into the report. max_steps then
+# counts from the drive's step 0.
 resume:
   checkpoint: null
   step: 0
+  state: null
   save_start: false # P1.1.4: with checkpoint_legs, also save the branch's start state (after any damage)
 # The surgical positive control, applied to the resumed state: `reinit` | `noise` the top `k` encoder
 # blocks (`scale` = noise SD as a multiple of each weight tensor's SD). `none` / k=0 is the dose-0 twin.

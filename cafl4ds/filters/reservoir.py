@@ -16,6 +16,8 @@ else consumes the global RNG.
 
 from __future__ import annotations
 
+from typing import Any
+
 import torch
 
 from cafl4ds.filters.base import FilterContext, ReplayBuffer
@@ -61,13 +63,23 @@ class ReservoirReplay(ReplayBuffer):
             replayed frames (``R = min(replay_batch, buffer size before this step)``).
         """
         del ctx  # reservoir selection is model-agnostic
-        replay = self._sample_replay()
+        replay = self._sample_replay(images.device)
         for i in range(images.shape[0]):
             self._ingest(images[i])
         return images if replay is None else torch.cat([images, replay], dim=0)
 
-    def _sample_replay(self) -> torch.Tensor | None:
-        """Draw a uniform replay batch from the current buffer (without replacement).
+    def state_dict(self) -> dict[str, Any]:
+        """The stored frames, the running count and the private generator."""
+        return {"buffer": list(self._buffer), "seen": self._seen, "generator": self._gen.get_state()}
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        """Restore :meth:`state_dict`; a frame saved on the CPU moves to the drive's device when it is replayed."""
+        self._buffer = list(state["buffer"])
+        self._seen = int(state["seen"])
+        self._gen.set_state(state["generator"])
+
+    def _sample_replay(self, device: torch.device) -> torch.Tensor | None:
+        """Draw a uniform replay batch from the current buffer (without replacement), on ``device``.
 
         Returns:
             A ``[R, C, H, W]`` stack of replayed frames, or ``None`` if the buffer is empty.
@@ -76,7 +88,7 @@ class ReservoirReplay(ReplayBuffer):
             return None
         r = min(self.replay_batch, len(self._buffer))
         idx = torch.randperm(len(self._buffer), generator=self._gen)[:r].tolist()
-        return torch.stack([self._buffer[i] for i in idx], dim=0)
+        return torch.stack([self._buffer[i].to(device) for i in idx], dim=0)
 
     def _ingest(self, image: torch.Tensor) -> None:
         """Update the reservoir with one frame via Vitter's Algorithm R.

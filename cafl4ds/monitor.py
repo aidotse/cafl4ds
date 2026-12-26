@@ -43,6 +43,7 @@ checkpoint, the first included, reads drift against that anchor.
 from __future__ import annotations
 
 import re
+from typing import Any
 
 import torch
 from loguru import logger
@@ -197,6 +198,18 @@ class HealthMonitor:
         names = surfaces if self.drift_surfaces else {"backbone": surfaces["backbone"]}
         self._z_ref0 = {name: z.detach().cpu().clone() for name, z in names.items()}
         self._anchored = True
+
+    def state_dict(self) -> dict[str, Any]:
+        """What the monitor keeps between readings: the drift reference, and whether it is an anchor.
+
+        The fixed view pairs are not state: they are redrawn alike from ``align_seed`` and the probe set.
+        """
+        return {"reference": dict(self._z_ref0), "anchored": self._anchored}
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        """Restore :meth:`state_dict`, in place of any reference held."""
+        self._z_ref0 = dict(state["reference"])
+        self._anchored = bool(state["anchored"])
 
     def _probes(self, method: SSLMethod) -> dict[str, float]:
         """The canary probes at the output and at ``blocks``, with continuous scores if asked (P1.3.0).

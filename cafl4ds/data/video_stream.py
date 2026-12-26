@@ -317,17 +317,22 @@ class VideoStream:
 
     def describe(self) -> dict[str, Any]:
         """The stream's settings and two digests, for the run's record: what was held out, and what was streamed."""
-        digest = hashlib.sha256()
-        names = np.array([c.name for c in self._clips])
-        for part in (names[self.plan.clip].tobytes(), self.plan.frame.tobytes()):
-            digest.update(part)
         return {
             **self._settings,
             "clips": len(np.unique(self.plan.clip)),
             "dwells": len(self.walk.dwells),
             "reservations": self.reservations.digest(),
-            "digest": digest.hexdigest(),
+            "digest": self.frames_digest(len(self)),
         }
+
+    def frames_digest(self, steps: int) -> str:
+        """A digest of the first ``steps`` batches' frames, in order. A longer stream has its opening's."""
+        digest = hashlib.sha256()
+        names = np.array([c.name for c in self._clips])
+        rows = slice(0, steps * self.batch_size)
+        for part in (names[self.plan.clip[rows]].tobytes(), self.plan.frame[rows].tobytes()):
+            digest.update(part)
+        return digest.hexdigest()
 
     def split_fingerprint(self) -> dict[str, Any]:
         """What a start's own split must match (:func:`cafl4ds.warmup.check_split`): the reservations."""
