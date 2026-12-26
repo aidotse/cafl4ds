@@ -27,7 +27,13 @@ ssl:
   student_temp: 0.1
   teacher_temp: 0.07 # where the run's 0.04 -> 0.07 warmup ended
   center_momentum: 0.9
-  teacher_momentum: 0.996 # ramped to 1 over the drive (DINO's cosine schedule)
+  teacher_momentum: 0.996 # ramped to teacher_momentum_end over the drive (DINO's cosine schedule)
+  # P1.3.0: where the ramp ends, and the momentum then stays. 1 (DINO's, P1.2 as run) stops the teacher there; below 1 it
+  # keeps following the student; equal to teacher_momentum, the momentum is constant.
+  teacher_momentum_end: 1.0
+  # P1.3.0: the ramp's length in steps (null = the drive's length, P1.2 as run). With it, or with a constant momentum,
+  # nothing depends on the drive's length, so a long drive's opening is a short drive.
+  momentum_ramp_steps: null
   centering: true
   sharpening: true
   # P1.2 audit, A2: the student starts as the teacher's copy, and the teacher moves by an exact lerp, so a zero-lr

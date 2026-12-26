@@ -74,3 +74,24 @@ def test_warmup_constant_ramps_then_holds_the_base_lr() -> None:
     assert all(lr == pytest.approx(_BASE_LR) for lr in seen[9:])
     with pytest.raises(ValueError):
         warmup_constant_schedule(opt, 10, warmup_frac=1.0)
+
+
+def _opening(total_steps: int, warmup_steps: int | None, steps: int = 12) -> list[float]:
+    """The LR at each of the first ``steps`` steps of a run of ``total_steps``."""
+    opt = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=_BASE_LR)
+    sched = warmup_constant_schedule(opt, total_steps, warmup_steps=warmup_steps)
+    seen = []
+    for _ in range(steps):
+        seen.append(opt.param_groups[0]["lr"])
+        opt.step()
+        sched.step()
+    return seen
+
+
+def test_a_warmup_in_steps_does_not_depend_on_the_runs_length() -> None:
+    """P1.3.0: the ramp takes the steps it is given, whatever the length; as a fraction it stretches with the run."""
+    assert _opening(20, 5) == _opening(20_000, 5) == pytest.approx([0.02, 0.04, 0.06, 0.08] + [0.1] * 8)
+    assert _opening(20, None) != _opening(100, None)
+    assert _opening(20, 0) == [_BASE_LR] * 12
+    with pytest.raises(ValueError, match="warmup_steps"):
+        _opening(20, -1)

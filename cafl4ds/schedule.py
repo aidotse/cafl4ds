@@ -57,27 +57,38 @@ def warmup_cosine_schedule(
     return LambdaLR(optimizer, lr_lambda)
 
 
-def warmup_constant_schedule(optimizer: optim.Optimizer, total_steps: int, warmup_frac: float = 0.1) -> LambdaLR:
+def warmup_constant_schedule(
+    optimizer: optim.Optimizer, total_steps: int, warmup_frac: float = 0.1, warmup_steps: int | None = None
+) -> LambdaLR:
     """Linear warmup, then a flat base LR (P1.2.2's warmup arm).
 
     A fresh AdamW's first steps move every parameter by about the full learning rate whatever its
     gradient; on a pretrained encoder that is a jolt. The ramp spreads it over the first ``warmup_frac``
     of the run and leaves the rest of the drive at the pinned constant rate.
 
+    A ramp given as a fraction ties every early step to the run's length. Given in steps (``warmup_steps``,
+    P1.3.0), nothing depends on the length: a long drive's opening is a short drive.
+
     Args:
         optimizer: The optimizer whose base LR(s) are scaled.
-        total_steps: Total number of optimizer steps over the run.
+        total_steps: Total number of optimizer steps over the run (unused with ``warmup_steps``).
         warmup_frac: Fraction of ``total_steps`` spent warming up, in ``[0, 1)``.
+        warmup_steps: The ramp's length in steps, in place of ``warmup_frac`` (``0``: no ramp).
 
     Returns:
         A :class:`~torch.optim.lr_scheduler.LambdaLR` implementing the schedule.
 
     Raises:
-        ValueError: If ``total_steps`` is not positive or ``warmup_frac`` is out of range.
+        ValueError: If ``total_steps`` is not positive, ``warmup_frac`` is out of range or ``warmup_steps`` is negative.
     """
+    if warmup_steps is not None:
+        if warmup_steps < 0:
+            raise ValueError(f"warmup_steps must be >= 0, got {warmup_steps}.")
+        ramp = max(1, int(warmup_steps))
+        return LambdaLR(optimizer, lambda step: min(1.0, (step + 1) / ramp))
     if total_steps <= 0:
         raise ValueError(f"total_steps must be positive, got {total_steps}.")
     if not 0.0 <= warmup_frac < 1.0:
         raise ValueError(f"warmup_frac must be in [0, 1), got {warmup_frac}.")
-    warmup_steps = max(1, int(round(warmup_frac * total_steps)))
-    return LambdaLR(optimizer, lambda step: min(1.0, (step + 1) / warmup_steps))
+    from_frac = max(1, int(round(warmup_frac * total_steps)))
+    return LambdaLR(optimizer, lambda step: min(1.0, (step + 1) / from_frac))

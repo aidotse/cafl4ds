@@ -20,6 +20,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 import torch
 from loguru import logger
@@ -68,6 +69,21 @@ class SSLMethod(nn.Module, ABC):  # type: ignore[misc]  # nn.Module is Any witho
         DINO ramps its teacher momentum over the drive (0.996 → 1, its own schedule). ``start`` is the
         step a resumed branch continues from, so the schedule picks up where the drive left it.
         """
+
+    @property
+    def length_free(self) -> bool:
+        """Whether no schedule of the method's own depends on the drive's length (:meth:`set_horizon`)."""
+        return True
+
+    def drive_state(self) -> dict[str, Any]:
+        """What the method carries between steps beside its ``state_dict`` (:mod:`cafl4ds.drive_state`).
+
+        Kept out of ``state_dict`` so saved wells and checkpoints keep their keys. Plain values and tensors only.
+        """
+        return {}
+
+    def load_drive_state(self, state: dict[str, Any]) -> None:
+        """Restore :meth:`drive_state`, after ``load_state_dict`` and :meth:`set_horizon`."""
 
     def prime(self, batches: Iterable[torch.Tensor]) -> None:
         """Set state the start lacks from unlabelled frames, with no gradient, before step 0 — a no-op by default.

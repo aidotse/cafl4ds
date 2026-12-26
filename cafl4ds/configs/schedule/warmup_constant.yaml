@@ -3,3 +3,6 @@
 # first steps on a pretrained encoder, leaving the drive's pinned constant rate after the ramp.
 _target_: cafl4ds.schedule.warmup_constant_schedule
 warmup_frac: 0.1
+# P1.3.0: the ramp's length in steps, in place of warmup_frac (null = the fraction, as P1.2 ran). With it nothing depends
+# on the drive's length, so a long drive's opening is a short drive.
+warmup_steps: null
