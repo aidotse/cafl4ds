@@ -1,0 +1,1992 @@
+{
+  "units": "accuracy 0-1; Brier and log-loss negated, so higher is better on every score",
+  "verdict": {
+    "knn": {
+      "averages": {
+        "joint": {
+          "brier": {
+            "average": null,
+            "lo": 0.0,
+            "hi": null,
+            "median_redraw": 0.0,
+            "cells": 16,
+            "cells_undefined": 4,
+            "redraws_undefined": 0.97
+          },
+          "log_loss": {
+            "average": null,
+            "lo": 0.0,
+            "hi": null,
+            "median_redraw": 0.0,
+            "cells": 16,
+            "cells_undefined": 6,
+            "redraws_undefined": 0.98
+          },
+          "log_loss_over_brier": {
+            "average": null,
+            "lo": 0.0,
+            "hi": null,
+            "median_redraw": 0.72512,
+            "cells": 16,
+            "cells_undefined": 6,
+            "redraws_undefined": 0.973
+          }
+        },
+        "count_once": {
+          "brier": {
+            "average": null,
+            "lo": null,
+            "hi": null,
+            "se": null,
+            "df": null
+          },
+          "log_loss": {
+            "average": null,
+            "lo": null,
+            "hi": null,
+            "se": null,
+            "df": null
+          },
+          "log_loss_over_brier": {
+            "average": null,
+            "lo": null,
+            "hi": null,
+            "se": null,
+            "df": null
+          }
+        },
+        "pooled": {
+          "brier": {
+            "average": 0.98223,
+            "lo": 0.57016,
+            "hi": 1.976,
+            "redraws_undefined": 0.004
+          },
+          "log_loss": {
+            "average": 0.63587,
+            "lo": 0.0055742,
+            "hi": 1.5053,
+            "redraws_undefined": 0.0265
+          },
+          "log_loss_over_brier": {
+            "average": 0.64737,
+            "lo": 0.0033754,
+            "hi": 1.1658,
+            "redraws_undefined": 0.024
+          }
+        }
+      },
+      "by_arm_and_task": {
+        "dino_simsiam|scene": {
+          "joint": {
+            "brier": {
+              "average": 0.99304,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 1.0155,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.116
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.626
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.616
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 0.99304,
+              "lo": 0.32096,
+              "hi": 3.0725,
+              "se": 0.26251,
+              "df": 2.0
+            },
+            "log_loss": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 0.97183,
+              "lo": 0.28721,
+              "hi": 1.794,
+              "redraws_undefined": 0.007
+            },
+            "log_loss": {
+              "average": 0.29377,
+              "lo": 0.0,
+              "hi": 1.1584,
+              "redraws_undefined": 0.319
+            },
+            "log_loss_over_brier": {
+              "average": 0.30229,
+              "lo": 0.0,
+              "hi": 1.1331,
+              "redraws_undefined": 0.3195
+            }
+          }
+        },
+        "dino_simsiam|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.882
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.25404,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.869
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 1.7268,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.862
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.768
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.756
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.7395
+            }
+          }
+        },
+        "mae_je|scene": {
+          "joint": {
+            "brier": {
+              "average": 1.0326,
+              "lo": 0.63064,
+              "hi": 1.8548,
+              "median_redraw": 1.0427,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0035
+            },
+            "log_loss": {
+              "average": 0.76398,
+              "lo": 0.090612,
+              "hi": 1.7937,
+              "median_redraw": 0.75892,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0255
+            },
+            "log_loss_over_brier": {
+              "average": 0.73987,
+              "lo": 0.089615,
+              "hi": 1.4281,
+              "median_redraw": 0.7449,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0225
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.0326,
+              "lo": 0.49265,
+              "hi": 2.1643,
+              "se": 0.20997,
+              "df": 2.5506
+            },
+            "log_loss": {
+              "average": 0.76398,
+              "lo": 0.39004,
+              "hi": 1.4964,
+              "se": 0.27422,
+              "df": 5.9525
+            },
+            "log_loss_over_brier": {
+              "average": 0.73987,
+              "lo": 0.2774,
+              "hi": 1.9733,
+              "se": 0.24988,
+              "df": 2.2152
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.0274,
+              "lo": 0.64325,
+              "hi": 1.6275,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 0.74764,
+              "lo": 0.3103,
+              "hi": 1.5666,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 0.72773,
+              "lo": 0.29637,
+              "hi": 1.3122,
+              "redraws_undefined": 0.0
+            }
+          }
+        },
+        "mae_je|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.78524,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.781
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.9327,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.7875
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 1.0717,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.6975
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.304,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.4645
+            },
+            "log_loss": {
+              "average": 1.3694,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.4725
+            },
+            "log_loss_over_brier": {
+              "average": 1.0502,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.3275
+            }
+          }
+        },
+        "dino_dino|scene": {
+          "joint": {
+            "brier": {
+              "average": 3.275,
+              "lo": 1.5952,
+              "hi": null,
+              "median_redraw": 3.2945,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.1775
+            },
+            "log_loss": {
+              "average": 1.0869,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 1.1525,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.253
+            },
+            "log_loss_over_brier": {
+              "average": 0.33188,
+              "lo": 0.0,
+              "hi": 0.70603,
+              "median_redraw": 0.35135,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.095
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 3.275,
+              "lo": 1.3464,
+              "hi": 7.966,
+              "se": 0.38949,
+              "df": 8.5104
+            },
+            "log_loss": {
+              "average": 1.0869,
+              "lo": 0.30892,
+              "hi": 3.8242,
+              "se": 0.62178,
+              "df": 38.659
+            },
+            "log_loss_over_brier": {
+              "average": 0.33188,
+              "lo": 0.13768,
+              "hi": 0.8,
+              "se": 0.4474,
+              "df": 362.82
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 2.4324,
+              "lo": 1.4935,
+              "hi": 4.063,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 0.92057,
+              "lo": 0.33072,
+              "hi": 2.0812,
+              "redraws_undefined": 0.001
+            },
+            "log_loss_over_brier": {
+              "average": 0.37847,
+              "lo": 0.15377,
+              "hi": 0.68161,
+              "redraws_undefined": 0.001
+            }
+          }
+        },
+        "dino_dino|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": 0.68737,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.64526,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.704
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 4,
+              "redraws_undefined": 0.8725
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 4,
+              "redraws_undefined": 0.814
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 0.68737,
+              "lo": 4.8209e-05,
+              "hi": 9800.7,
+              "se": 2.9,
+              "df": 2.823
+            },
+            "log_loss": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 0.70484,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.341
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.636
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.6145
+            }
+          }
+        },
+        "mae|scene": {
+          "joint": {
+            "brier": {
+              "average": 1.6896,
+              "lo": 1.0606,
+              "hi": 2.7321,
+              "median_redraw": 1.6715,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.005
+            },
+            "log_loss": {
+              "average": 1.9087,
+              "lo": 1.0195,
+              "hi": 4.0268,
+              "median_redraw": 1.9255,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0025
+            },
+            "log_loss_over_brier": {
+              "average": 1.1296,
+              "lo": 0.65506,
+              "hi": 2.1546,
+              "median_redraw": 1.1544,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0035
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.6896,
+              "lo": 1.2164,
+              "hi": 2.3469,
+              "se": 0.16613,
+              "df": 133.23
+            },
+            "log_loss": {
+              "average": 1.9087,
+              "lo": 1.1218,
+              "hi": 3.2474,
+              "se": 0.27046,
+              "df": 474.9
+            },
+            "log_loss_over_brier": {
+              "average": 1.1296,
+              "lo": 0.726,
+              "hi": 1.7576,
+              "se": 0.2204,
+              "df": 52.927
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.8262,
+              "lo": 1.2566,
+              "hi": 2.7917,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 1.9878,
+              "lo": 1.0475,
+              "hi": 3.8247,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 1.0885,
+              "lo": 0.64436,
+              "hi": 1.8472,
+              "redraws_undefined": 0.0
+            }
+          }
+        },
+        "mae|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.84733,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.7325
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.84527,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.7435
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.98649,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.661
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 0.57969,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.54
+            },
+            "log_loss": {
+              "average": 1.0359,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.527
+            },
+            "log_loss_over_brier": {
+              "average": 1.787,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.463
+            }
+          }
+        }
+      },
+      "by_the_rule": {
+        "averages_exist": {
+          "brier": false,
+          "log_loss": false
+        },
+        "passes": {
+          "brier": false,
+          "log_loss": false
+        },
+        "candidate": null,
+        "worse_on": {},
+        "reads_natural_loss_as_gain": {
+          "brier": false,
+          "log_loss": false
+        },
+        "verdict": "keep accuracy"
+      },
+      "counting_once": {
+        "averages_exist": {
+          "brier": false,
+          "log_loss": false
+        },
+        "passes": {
+          "brier": false,
+          "log_loss": false
+        },
+        "candidate": null,
+        "worse_on": {},
+        "reads_natural_loss_as_gain": {
+          "brier": false,
+          "log_loss": false
+        },
+        "verdict": "keep accuracy"
+      },
+      "pooled": {
+        "averages_exist": {
+          "brier": true,
+          "log_loss": true
+        },
+        "passes": {
+          "brier": false,
+          "log_loss": false
+        },
+        "candidate": null,
+        "worse_on": {},
+        "reads_natural_loss_as_gain": {
+          "brier": false,
+          "log_loss": false
+        },
+        "verdict": "keep accuracy"
+      }
+    },
+    "linear": {
+      "averages": {
+        "joint": {
+          "brier": {
+            "average": 1.495,
+            "lo": 1.268,
+            "hi": null,
+            "median_redraw": 1.5657,
+            "cells": 16,
+            "cells_undefined": 0,
+            "redraws_undefined": 0.1135
+          },
+          "log_loss": {
+            "average": 1.9622,
+            "lo": 1.514,
+            "hi": null,
+            "median_redraw": 2.0793,
+            "cells": 16,
+            "cells_undefined": 0,
+            "redraws_undefined": 0.1135
+          },
+          "log_loss_over_brier": {
+            "average": 1.3125,
+            "lo": 1.1407,
+            "hi": 1.5624,
+            "median_redraw": 1.326,
+            "cells": 16,
+            "cells_undefined": 0,
+            "redraws_undefined": 0.001
+          }
+        },
+        "count_once": {
+          "brier": {
+            "average": 1.495,
+            "lo": 1.2326,
+            "hi": 1.8131,
+            "se": 0.079957,
+            "df": 6.3655
+          },
+          "log_loss": {
+            "average": 1.9622,
+            "lo": 1.4246,
+            "hi": 2.7026,
+            "se": 0.13159,
+            "df": 6.143
+          },
+          "log_loss_over_brier": {
+            "average": 1.3125,
+            "lo": 1.106,
+            "hi": 1.5576,
+            "se": 0.067534,
+            "df": 5.2451
+          }
+        },
+        "pooled": {
+          "brier": {
+            "average": 1.3996,
+            "lo": 1.2264,
+            "hi": 1.6414,
+            "redraws_undefined": 0.0
+          },
+          "log_loss": {
+            "average": 1.8651,
+            "lo": 1.4905,
+            "hi": 2.4421,
+            "redraws_undefined": 0.0
+          },
+          "log_loss_over_brier": {
+            "average": 1.3326,
+            "lo": 1.167,
+            "hi": 1.5536,
+            "redraws_undefined": 0.0
+          }
+        }
+      },
+      "by_arm_and_task": {
+        "dino_simsiam|scene": {
+          "joint": {
+            "brier": {
+              "average": 1.07,
+              "lo": 0.88008,
+              "hi": 1.433,
+              "median_redraw": 1.0884,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 1.2608,
+              "lo": 0.94487,
+              "hi": 1.9152,
+              "median_redraw": 1.2939,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 1.1783,
+              "lo": 0.98426,
+              "hi": 1.5385,
+              "median_redraw": 1.1878,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.07,
+              "lo": 0.74921,
+              "hi": 1.528,
+              "se": 0.094886,
+              "df": 2.3401
+            },
+            "log_loss": {
+              "average": 1.2608,
+              "lo": 0.78625,
+              "hi": 2.0217,
+              "se": 0.14613,
+              "df": 2.9216
+            },
+            "log_loss_over_brier": {
+              "average": 1.1783,
+              "lo": 0.84169,
+              "hi": 1.6496,
+              "se": 0.097172,
+              "df": 2.6175
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.0812,
+              "lo": 0.90183,
+              "hi": 1.3881,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 1.2809,
+              "lo": 0.98896,
+              "hi": 1.8155,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 1.1848,
+              "lo": 1.0112,
+              "hi": 1.4886,
+              "redraws_undefined": 0.0
+            }
+          }
+        },
+        "dino_simsiam|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": 1.9763,
+              "lo": 1.1955,
+              "hi": null,
+              "median_redraw": 2.1258,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.105
+            },
+            "log_loss": {
+              "average": 2.7836,
+              "lo": 1.2766,
+              "hi": null,
+              "median_redraw": 2.9944,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.105
+            },
+            "log_loss_over_brier": {
+              "average": 1.4085,
+              "lo": 0.99056,
+              "hi": 2.0669,
+              "median_redraw": 1.4174,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.001
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.9763,
+              "lo": 0.96497,
+              "hi": 4.0476,
+              "se": 0.24981,
+              "df": 3.6933
+            },
+            "log_loss": {
+              "average": 2.7836,
+              "lo": 0.93487,
+              "hi": 8.2883,
+              "se": 0.36525,
+              "df": 3.3849
+            },
+            "log_loss_over_brier": {
+              "average": 1.4085,
+              "lo": 0.8709,
+              "hi": 2.2779,
+              "se": 0.1384,
+              "df": 2.6052
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 2.0028,
+              "lo": 1.2115,
+              "hi": 850.06,
+              "redraws_undefined": 0.025
+            },
+            "log_loss": {
+              "average": 3.0011,
+              "lo": 1.3888,
+              "hi": 1743.2,
+              "redraws_undefined": 0.025
+            },
+            "log_loss_over_brier": {
+              "average": 1.4984,
+              "lo": 1.0555,
+              "hi": 2.1957,
+              "redraws_undefined": 0.0
+            }
+          }
+        },
+        "mae_je|scene": {
+          "joint": {
+            "brier": {
+              "average": 1.2863,
+              "lo": 1.0595,
+              "hi": 1.6036,
+              "median_redraw": 1.2883,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 1.6075,
+              "lo": 1.1904,
+              "hi": 2.4414,
+              "median_redraw": 1.6144,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 1.2498,
+              "lo": 1.0574,
+              "hi": 1.562,
+              "median_redraw": 1.2564,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.2863,
+              "lo": 0.89088,
+              "hi": 1.8571,
+              "se": 0.085364,
+              "df": 2.0
+            },
+            "log_loss": {
+              "average": 1.6075,
+              "lo": 0.90074,
+              "hi": 2.869,
+              "se": 0.15424,
+              "df": 2.3402
+            },
+            "log_loss_over_brier": {
+              "average": 1.2498,
+              "lo": 0.92417,
+              "hi": 1.6901,
+              "se": 0.090582,
+              "df": 2.7771
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.2952,
+              "lo": 1.0612,
+              "hi": 1.6245,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 1.6364,
+              "lo": 1.2064,
+              "hi": 2.4413,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 1.2635,
+              "lo": 1.069,
+              "hi": 1.5606,
+              "redraws_undefined": 0.0
+            }
+          }
+        },
+        "mae_je|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": 1.8364,
+              "lo": 1.4101,
+              "hi": 4.1559,
+              "median_redraw": 1.8664,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.01
+            },
+            "log_loss": {
+              "average": 2.6275,
+              "lo": 1.811,
+              "hi": 7.8885,
+              "median_redraw": 2.6501,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.01
+            },
+            "log_loss_over_brier": {
+              "average": 1.4307,
+              "lo": 1.1691,
+              "hi": 1.9376,
+              "median_redraw": 1.4239,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.8364,
+              "lo": 1.4481,
+              "hi": 2.329,
+              "se": 0.11934,
+              "df": 77.727
+            },
+            "log_loss": {
+              "average": 2.6275,
+              "lo": 1.8371,
+              "hi": 3.758,
+              "se": 0.17567,
+              "df": 31.932
+            },
+            "log_loss_over_brier": {
+              "average": 1.4307,
+              "lo": 1.1246,
+              "hi": 1.8202,
+              "se": 0.082553,
+              "df": 3.5624
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.851,
+              "lo": 1.4307,
+              "hi": 3.016,
+              "redraws_undefined": 0.0005
+            },
+            "log_loss": {
+              "average": 2.7679,
+              "lo": 1.8998,
+              "hi": 5.8524,
+              "redraws_undefined": 0.0005
+            },
+            "log_loss_over_brier": {
+              "average": 1.4954,
+              "lo": 1.1991,
+              "hi": 1.9821,
+              "redraws_undefined": 0.0
+            }
+          }
+        },
+        "dino_dino|scene": {
+          "joint": {
+            "brier": {
+              "average": 1.0112,
+              "lo": 0.63427,
+              "hi": 1.9352,
+              "median_redraw": 1.0103,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.023
+            },
+            "log_loss": {
+              "average": 1.0178,
+              "lo": 0.27167,
+              "hi": 4.4728,
+              "median_redraw": 1.0078,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.031
+            },
+            "log_loss_over_brier": {
+              "average": 1.0065,
+              "lo": 0.32154,
+              "hi": 2.8342,
+              "median_redraw": 0.99786,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0245
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.0112,
+              "lo": 0.8098,
+              "hi": 1.2627,
+              "se": 0.095519,
+              "df": 7.6355
+            },
+            "log_loss": {
+              "average": 1.0178,
+              "lo": 0.438,
+              "hi": 2.365,
+              "se": 0.3008,
+              "df": 3.9057
+            },
+            "log_loss_over_brier": {
+              "average": 1.0065,
+              "lo": 0.50084,
+              "hi": 2.0226,
+              "se": 0.25157,
+              "df": 4.0077
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.0277,
+              "lo": 0.79744,
+              "hi": 1.4947,
+              "redraws_undefined": 0.0015
+            },
+            "log_loss": {
+              "average": 1.0336,
+              "lo": 0.462,
+              "hi": 2.5811,
+              "redraws_undefined": 0.003
+            },
+            "log_loss_over_brier": {
+              "average": 1.0057,
+              "lo": 0.51024,
+              "hi": 2.0567,
+              "redraws_undefined": 0.0025
+            }
+          }
+        },
+        "dino_dino|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": 0.91778,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.92541,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.286
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 4,
+              "redraws_undefined": 0.9165
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 4,
+              "redraws_undefined": 0.9135
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 0.91778,
+              "lo": 0.43796,
+              "hi": 1.9233,
+              "se": 0.25974,
+              "df": 3.7581
+            },
+            "log_loss": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 0.88634,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.163
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.771
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.7635
+            }
+          }
+        },
+        "mae|scene": {
+          "joint": {
+            "brier": {
+              "average": 1.2023,
+              "lo": 1.059,
+              "hi": 1.3697,
+              "median_redraw": 1.1936,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 1.1268,
+              "lo": 0.82871,
+              "hi": 1.511,
+              "median_redraw": 1.1158,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 0.93723,
+              "lo": 0.73537,
+              "hi": 1.179,
+              "median_redraw": 0.93731,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.0
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.2023,
+              "lo": 0.96334,
+              "hi": 1.5006,
+              "se": 0.051504,
+              "df": 2.0
+            },
+            "log_loss": {
+              "average": 1.1268,
+              "lo": 0.74756,
+              "hi": 1.6986,
+              "se": 0.12932,
+              "df": 3.0154
+            },
+            "log_loss_over_brier": {
+              "average": 0.93723,
+              "lo": 0.69103,
+              "hi": 1.2711,
+              "se": 0.10313,
+              "df": 3.4628
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 1.2122,
+              "lo": 1.0581,
+              "hi": 1.3858,
+              "redraws_undefined": 0.0
+            },
+            "log_loss": {
+              "average": 1.1418,
+              "lo": 0.8259,
+              "hi": 1.567,
+              "redraws_undefined": 0.0
+            },
+            "log_loss_over_brier": {
+              "average": 0.94196,
+              "lo": 0.72754,
+              "hi": 1.2058,
+              "redraws_undefined": 0.0
+            }
+          }
+        },
+        "mae|presence_cell:traffic light": {
+          "joint": {
+            "brier": {
+              "average": 1.0001,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.95519,
+              "cells": 4,
+              "cells_undefined": 0,
+              "redraws_undefined": 0.257
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.8215
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "median_redraw": 0.0,
+              "cells": 4,
+              "cells_undefined": 2,
+              "redraws_undefined": 0.819
+            }
+          },
+          "count_once": {
+            "brier": {
+              "average": 1.0001,
+              "lo": 0.61566,
+              "hi": 1.6247,
+              "se": 0.22908,
+              "df": 16.183
+            },
+            "log_loss": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": null,
+              "hi": null,
+              "se": null,
+              "df": null
+            }
+          },
+          "pooled": {
+            "brier": {
+              "average": 0.99135,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.099
+            },
+            "log_loss": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.614
+            },
+            "log_loss_over_brier": {
+              "average": null,
+              "lo": 0.0,
+              "hi": null,
+              "redraws_undefined": 0.6105
+            }
+          }
+        }
+      },
+      "by_the_rule": {
+        "averages_exist": {
+          "brier": true,
+          "log_loss": true
+        },
+        "passes": {
+          "brier": true,
+          "log_loss": true
+        },
+        "candidate": "log_loss",
+        "worse_on": {
+          "brier": [],
+          "log_loss": []
+        },
+        "reads_natural_loss_as_gain": {
+          "brier": false,
+          "log_loss": false
+        },
+        "verdict": "adopt"
+      },
+      "counting_once": {
+        "averages_exist": {
+          "brier": true,
+          "log_loss": true
+        },
+        "passes": {
+          "brier": true,
+          "log_loss": true
+        },
+        "candidate": "log_loss",
+        "worse_on": {
+          "brier": [],
+          "log_loss": []
+        },
+        "reads_natural_loss_as_gain": {
+          "brier": false,
+          "log_loss": false
+        },
+        "verdict": "adopt"
+      },
+      "pooled": {
+        "averages_exist": {
+          "brier": true,
+          "log_loss": true
+        },
+        "passes": {
+          "brier": true,
+          "log_loss": true
+        },
+        "candidate": "log_loss",
+        "worse_on": {
+          "brier": [],
+          "log_loss": []
+        },
+        "reads_natural_loss_as_gain": {
+          "brier": false,
+          "log_loss": false
+        },
+        "verdict": "adopt"
+      }
+    }
+  },
+  "natural_loss": {
+    "accuracy": {
+      "delta": -0.012841,
+      "se": 0.0047002,
+      "df": 88.552,
+      "p": 0.0075976,
+      "lo": -0.022181,
+      "hi": -0.0035012
+    },
+    "brier": {
+      "delta": -0.030829,
+      "se": 0.0073414,
+      "df": 56.308,
+      "p": 9.6291e-05,
+      "lo": -0.045533,
+      "hi": -0.016124
+    },
+    "log_loss": {
+      "delta": -0.11072,
+      "se": 0.020709,
+      "df": 55.447,
+      "p": 1.7496e-06,
+      "lo": -0.15221,
+      "hi": -0.069223
+    }
+  },
+  "fits": {
+    "knn": {
+      "accuracy": {
+        "shift": {
+          "most": 4,
+          "median": 1.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 1,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 1,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 1,
+            "mae_je|scene|gain": 4,
+            "mae_je|scene|walk_minus_iid": 1,
+            "mae_je|presence_cell:traffic light|gain": 1,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 1
+          }
+        },
+        "all": {
+          "most": 12,
+          "median": 3.5,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 1,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 5,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 3,
+            "mae_je|scene|gain": 10,
+            "mae_je|scene|walk_minus_iid": 2,
+            "mae_je|presence_cell:traffic light|gain": 12,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 4
+          }
+        }
+      },
+      "brier": {
+        "shift": {
+          "most": 4,
+          "median": 1.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 1,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 3,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 1,
+            "mae_je|scene|gain": 1,
+            "mae_je|scene|walk_minus_iid": 1,
+            "mae_je|presence_cell:traffic light|gain": 4,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 1
+          }
+        },
+        "all": {
+          "most": 11,
+          "median": 2.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 1,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 5,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 2,
+            "mae_je|scene|gain": 2,
+            "mae_je|scene|walk_minus_iid": 1,
+            "mae_je|presence_cell:traffic light|gain": 11,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 4
+          }
+        }
+      },
+      "log_loss": {
+        "shift": {
+          "most": 36,
+          "median": 4.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 3,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 5,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 1,
+            "mae_je|scene|gain": 36,
+            "mae_je|scene|walk_minus_iid": 10,
+            "mae_je|presence_cell:traffic light|gain": 5,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 2
+          }
+        },
+        "all": {
+          "most": 43,
+          "median": 7.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 4,
+            "dino_simsiam|scene|walk_minus_iid": 2,
+            "dino_simsiam|presence_cell:traffic light|gain": 8,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 4,
+            "mae_je|scene|gain": 43,
+            "mae_je|scene|walk_minus_iid": 17,
+            "mae_je|presence_cell:traffic light|gain": 13,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 6
+          }
+        }
+      }
+    },
+    "linear": {
+      "accuracy": {
+        "shift": {
+          "most": 12,
+          "median": 1.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 1,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 12,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 6,
+            "mae_je|scene|gain": 10,
+            "mae_je|scene|walk_minus_iid": 1,
+            "mae_je|presence_cell:traffic light|gain": 1,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 1
+          }
+        },
+        "all": {
+          "most": 41,
+          "median": 24.5,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 20,
+            "dino_simsiam|scene|walk_minus_iid": 6,
+            "dino_simsiam|presence_cell:traffic light|gain": 41,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 27,
+            "mae_je|scene|gain": 33,
+            "mae_je|scene|walk_minus_iid": 16,
+            "mae_je|presence_cell:traffic light|gain": 29,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 22
+          }
+        }
+      },
+      "brier": {
+        "shift": {
+          "most": 20,
+          "median": 2.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 20,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 1,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 2,
+            "mae_je|scene|gain": 4,
+            "mae_je|scene|walk_minus_iid": 2,
+            "mae_je|presence_cell:traffic light|gain": 4,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 1
+          }
+        },
+        "all": {
+          "most": 34,
+          "median": 14.5,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 34,
+            "dino_simsiam|scene|walk_minus_iid": 2,
+            "dino_simsiam|presence_cell:traffic light|gain": 19,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 6,
+            "mae_je|scene|gain": 23,
+            "mae_je|scene|walk_minus_iid": 10,
+            "mae_je|presence_cell:traffic light|gain": 22,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 8
+          }
+        }
+      },
+      "log_loss": {
+        "shift": {
+          "most": 27,
+          "median": 4.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 27,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 5,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 1,
+            "mae_je|scene|gain": 14,
+            "mae_je|scene|walk_minus_iid": 3,
+            "mae_je|presence_cell:traffic light|gain": 9,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 1
+          }
+        },
+        "all": {
+          "most": 36,
+          "median": 14.0,
+          "by_cell": {
+            "dino_simsiam|scene|gain": 36,
+            "dino_simsiam|scene|walk_minus_iid": 1,
+            "dino_simsiam|presence_cell:traffic light|gain": 22,
+            "dino_simsiam|presence_cell:traffic light|walk_minus_iid": 3,
+            "mae_je|scene|gain": 26,
+            "mae_je|scene|walk_minus_iid": 6,
+            "mae_je|presence_cell:traffic light|gain": 25,
+            "mae_je|presence_cell:traffic light|walk_minus_iid": 5
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "detectable_effect_relative": {
+      "compared": 128,
+      "median": 0.00021195,
+      "largest": 0.056142,
+      "at": "dino_dino|walk_minus_iid|presence_cell:traffic light|linear|night"
+    },
+    "observed_contrast_points": {
+      "compared": 128,
+      "median": 0.00043038,
+      "largest": 0.66132,
+      "at": "mae|gain|presence_cell:traffic light|linear|dawn_dusk"
+    },
+    "damage_points": {
+      "compared": 80,
+      "median": 0.0017453,
+      "largest": 0.090153,
+      "at": "mae_je|presence_cell:traffic light|linear|noise0p5"
+    },
+    "damage_points_per_seed": {
+      "compared": 240,
+      "median": 7.1181e-06,
+      "largest": 0.23665,
+      "at": "mae|presence_cell:traffic light|linear|noise0p65|s2"
+    }
+  },
+  "exploratory_averages": {
+    "as_read|one_fit": {
+      "joint": {
+        "brier": {
+          "average": 1.495,
+          "lo": 1.268,
+          "hi": null,
+          "median_redraw": 1.5657,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.1135
+        },
+        "log_loss": {
+          "average": 1.9622,
+          "lo": 1.514,
+          "hi": null,
+          "median_redraw": 2.0793,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.1135
+        },
+        "log_loss_over_brier": {
+          "average": 1.3125,
+          "lo": 1.1407,
+          "hi": 1.5624,
+          "median_redraw": 1.326,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.001
+        }
+      },
+      "count_once": {
+        "brier": {
+          "average": 1.495,
+          "lo": 1.2326,
+          "hi": 1.8131,
+          "se": 0.079957,
+          "df": 6.3655
+        },
+        "log_loss": {
+          "average": 1.9622,
+          "lo": 1.4246,
+          "hi": 2.7026,
+          "se": 0.13159,
+          "df": 6.143
+        },
+        "log_loss_over_brier": {
+          "average": 1.3125,
+          "lo": 1.106,
+          "hi": 1.5576,
+          "se": 0.067534,
+          "df": 5.2451
+        }
+      },
+      "pooled": {
+        "brier": {
+          "average": 1.3996,
+          "lo": 1.2264,
+          "hi": 1.6414,
+          "redraws_undefined": 0.0
+        },
+        "log_loss": {
+          "average": 1.8651,
+          "lo": 1.4905,
+          "hi": 2.4421,
+          "redraws_undefined": 0.0
+        },
+        "log_loss_over_brier": {
+          "average": 1.3326,
+          "lo": 1.167,
+          "hi": 1.5536,
+          "redraws_undefined": 0.0
+        }
+      }
+    },
+    "as_read|all_fits": {
+      "joint": {
+        "brier": {
+          "average": 1.3499,
+          "lo": 1.1783,
+          "hi": null,
+          "median_redraw": 1.3916,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.063
+        },
+        "log_loss": {
+          "average": 1.6617,
+          "lo": 1.3537,
+          "hi": null,
+          "median_redraw": 1.7283,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.063
+        },
+        "log_loss_over_brier": {
+          "average": 1.231,
+          "lo": 1.107,
+          "hi": 1.415,
+          "median_redraw": 1.2391,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.001
+        }
+      },
+      "count_once": {
+        "brier": {
+          "average": 1.3499,
+          "lo": 1.132,
+          "hi": 1.6099,
+          "se": 0.072653,
+          "df": 6.2445
+        },
+        "log_loss": {
+          "average": 1.6617,
+          "lo": 1.2572,
+          "hi": 2.1964,
+          "se": 0.11488,
+          "df": 6.1977
+        },
+        "log_loss_over_brier": {
+          "average": 1.231,
+          "lo": 1.0586,
+          "hi": 1.4314,
+          "se": 0.059248,
+          "df": 5.1652
+        }
+      },
+      "pooled": {
+        "brier": {
+          "average": 1.2657,
+          "lo": 1.1322,
+          "hi": 1.4546,
+          "redraws_undefined": 0.0
+        },
+        "log_loss": {
+          "average": 1.5238,
+          "lo": 1.2815,
+          "hi": 1.902,
+          "redraws_undefined": 0.0
+        },
+        "log_loss_over_brier": {
+          "average": 1.2039,
+          "lo": 1.093,
+          "hi": 1.3524,
+          "redraws_undefined": 0.0
+        }
+      }
+    },
+    "rescaled|one_fit": {
+      "joint": {
+        "brier": {
+          "average": 1.2026,
+          "lo": 0.0,
+          "hi": null,
+          "median_redraw": 1.2288,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.155
+        },
+        "log_loss": {
+          "average": 1.1887,
+          "lo": 0.0,
+          "hi": null,
+          "median_redraw": 1.2143,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.1735
+        },
+        "log_loss_over_brier": {
+          "average": 0.98847,
+          "lo": 0.0,
+          "hi": null,
+          "median_redraw": 0.98339,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.0945
+        }
+      },
+      "count_once": {
+        "brier": {
+          "average": 1.2026,
+          "lo": 1.0403,
+          "hi": 1.3902,
+          "se": 0.07221,
+          "df": 50.951
+        },
+        "log_loss": {
+          "average": 1.1887,
+          "lo": 1.0099,
+          "hi": 1.3991,
+          "se": 0.081818,
+          "df": 74.616
+        },
+        "log_loss_over_brier": {
+          "average": 0.98847,
+          "lo": 0.93924,
+          "hi": 1.0403,
+          "se": 0.022813,
+          "df": 9.6452
+        }
+      },
+      "pooled": {
+        "brier": {
+          "average": 1.2235,
+          "lo": 1.0614,
+          "hi": 1.4243,
+          "redraws_undefined": 0.0
+        },
+        "log_loss": {
+          "average": 1.2267,
+          "lo": 1.0469,
+          "hi": 1.4435,
+          "redraws_undefined": 0.0
+        },
+        "log_loss_over_brier": {
+          "average": 1.0027,
+          "lo": 0.94339,
+          "hi": 1.0572,
+          "redraws_undefined": 0.0
+        }
+      }
+    },
+    "rescaled|all_fits": {
+      "joint": {
+        "brier": {
+          "average": 1.0708,
+          "lo": 0.0,
+          "hi": null,
+          "median_redraw": 1.0766,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.094
+        },
+        "log_loss": {
+          "average": 1.0341,
+          "lo": 0.0,
+          "hi": null,
+          "median_redraw": 1.0407,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.101
+        },
+        "log_loss_over_brier": {
+          "average": 0.96567,
+          "lo": 0.0,
+          "hi": null,
+          "median_redraw": 0.96653,
+          "cells": 16,
+          "cells_undefined": 0,
+          "redraws_undefined": 0.086
+        }
+      },
+      "count_once": {
+        "brier": {
+          "average": 1.0708,
+          "lo": 0.96884,
+          "hi": 1.1836,
+          "se": 0.043003,
+          "df": 7.5923
+        },
+        "log_loss": {
+          "average": 1.0341,
+          "lo": 0.91013,
+          "hi": 1.1749,
+          "se": 0.055627,
+          "df": 8.2201
+        },
+        "log_loss_over_brier": {
+          "average": 0.96567,
+          "lo": 0.92139,
+          "hi": 1.0121,
+          "se": 0.020163,
+          "df": 7.5879
+        }
+      },
+      "pooled": {
+        "brier": {
+          "average": 1.0897,
+          "lo": 0.99897,
+          "hi": 1.204,
+          "redraws_undefined": 0.0
+        },
+        "log_loss": {
+          "average": 1.0562,
+          "lo": 0.94184,
+          "hi": 1.2032,
+          "redraws_undefined": 0.0
+        },
+        "log_loss_over_brier": {
+          "average": 0.96927,
+          "lo": 0.92171,
+          "hi": 1.0202,
+          "redraws_undefined": 0.0
+        }
+      }
+    }
+  }
+}

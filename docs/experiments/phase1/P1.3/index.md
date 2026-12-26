@@ -1,8 +1,8 @@
 # P1.3 — stability and plasticity on longer, more realistic streams
 
-Study-level summary of the P1.3 group. [P1.3.0](P1.3.0-summary.md) builds the testbed, and [P1.3.1](P1.3.1.md) sharpens
-the measurements. Recipes, the horizon, the gate, adaptation and forgetting follow (P1.3.2 to P1.3.6). The plan for all
-of them is in the [design notes](design.md).
+Study-level summary of the P1.3 group. [P1.3.0](P1.3.0-summary.md) builds the testbed, and [P1.3.1](P1.3.1-summary.md)
+sharpens the measurements. Recipes, the horizon, the gate, adaptation and forgetting follow (P1.3.2 to P1.3.6). The plan
+for all of them is in the [design notes](design.md).
 
 ## The value proposition
 
@@ -28,6 +28,8 @@ something, P1.3 says where, how much, and after how long.
     correlated stream is limited by the number of seeds. At P1.2's size, five seeds were too few to see that cost.
 - **The video streams are built.** They cover gradual and abrupt change, with matched shuffled controls and labelled
     images kept apart from the training footage.
+- **The labelled test can be made sharper at no cost in training.** It rests on a small classifier, fitted on a sample
+    of labelled images. Averaging over ten samples instead of one lets it detect clearly smaller effects.
 
 No result on gains or forgetting exists yet: those come with the long drives.
 
