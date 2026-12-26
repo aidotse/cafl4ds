@@ -1,0 +1,34 @@
+# P1.3.0: a camera-like stream of BDD100K video frames (cafl4ds/data/video_stream.py). Use it with data=bdd_clips, or
+# network-free with data=clip_synthetic stream/path=synthetic stream/reservations=synthetic:
+#   uv run python scripts/run_deploy_harness.py data=bdd_clips stream=video stream/path=fleet_day stream.n_frames=512000
+defaults:
+  - path: ??? # the regimes, their order and their dwells: one of stream/path/*.yaml
+  - reservations: p125_sizes # the labelled sets kept out of the stream: one of stream/reservations/*.yaml
+  - _self_
+_target_: cafl4ds.data.video_stream.VideoStream
+_convert_: all
+source: ${data}
+# What the drive's seed varies. clips: each seed draws its own clips. frames: every seed streams the same clips in the
+# same order (drawn from path_seed), and the seed picks which subsample of each clip is read. At the stored 5 fps there
+# is only one, so every seed then streams the same frames. P1.3 draws clips.
+seed_draws: clips
+# The length: frames (a multiple of batch_size) or whole cycles. Give one.
+n_frames: null
+n_cycles: null
+# The batch rule: each batch holds batch_size / clips_per_batch consecutive frames of each of clips_per_batch clips.
+batch_size: ${batch_size}
+clips_per_batch: 1
+fps: 5 # the stored 5 fps divided by a whole number: 5, 2.5, 1.667, 1.25, 1, ...
+input_size: ${img_size} # a side, or [height, width]; the 16:9 frame is squashed to it
+# walk, or a control with the walk's exact frames and batch sizes: iid (single frames shuffled) | iid_clips (whole clips
+# shuffled, each clip's frames in order). shuffle_span: stream | cycle. Only a control shuffled within cycles has a
+# shorter control as its opening (at whole cycles), so P1.3 shuffles within cycles.
+order: walk
+shuffle_span: cycle
+seed: ${seed}
+path_seed: 0
+reservation_seed: 0 # no drive's seed
+stratify_canary: true
+extracted_only: false # smoke runs while the extraction is still growing; not reproducible
+workers: 8 # reading and decoding threads; they mostly wait for the network share
+prefetch: 16 # the most batches held or being read at once

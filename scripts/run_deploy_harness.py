@@ -353,7 +353,7 @@ def _build(
         "warm": bool(config.get("well")),
         "diet": "regime",
         "order": str(config.stream.get("order", "walk")),
-        "block_size": config.stream.block_size,
+        "block_size": config.stream.get("block_size"),
         "stratified_canary": bool(config.stream.get("stratify_canary", False)),
         "well_fraction": float(config.stream.get("well_fraction", 0.0)),
         "well_overlap": float(config.stream.get("well_overlap", 0.0)),
@@ -367,6 +367,10 @@ def _build(
         "gate_arms": bool(config.gate_arms),
         "branch": branched,
     }
+    if hasattr(
+        stream, "describe"
+    ):  # P1.3.0's video stream: its path, its batch rule, and what it held out and streamed
+        header |= {"diet": "video", "video": stream.describe()}
     report = deploy.build_deploy_report(
         config_header=header,
         family=family,
