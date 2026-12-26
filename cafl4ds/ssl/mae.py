@@ -19,10 +19,13 @@ from cafl4ds.models.heads import MAEDecoder
 from cafl4ds.models.vit import TinyViTEncoder, patchify
 from cafl4ds.ssl.augment import make_light_augment, make_ssl_augment
 from cafl4ds.ssl.base import SSLMethod
+from cafl4ds.ssl.vicreg_terms import VICRegTerms, draw_views
 
 
 class MAE(SSLMethod):
     """Masked Autoencoder over the shared :class:`~cafl4ds.models.vit.TinyViTEncoder`."""
+
+    default_surface = "encoder"  # MAE's head is a decoder: there is no embedding in it
 
     def __init__(
         self,
@@ -31,6 +34,7 @@ class MAE(SSLMethod):
         mask_ratio: float = 0.75,
         norm_pix_loss: bool = True,
         augment: v2.Transform | None = None,
+        regulariser: VICRegTerms | None = None,
     ) -> None:
         """Build the MAE method.
 
@@ -42,8 +46,15 @@ class MAE(SSLMethod):
                 the reconstruction loss, as in the MAE paper (usually more stable).
             augment: Light spatial augmentation applied before masking; defaults to
                 :func:`~cafl4ds.ssl.augment.make_light_augment` sized to the encoder.
+            regulariser: VICReg's terms (P1.3.0), on the mean of the visible patch tokens of the masked pass, so they
+                cost no further pass. Each image's own mask adds to the spread they see.
+
+        Raises:
+            ValueError: If the terms are asked to act in the head.
         """
-        super().__init__(encoder)
+        if regulariser is not None and regulariser.surface == "head":
+            raise ValueError("MAE's head is a decoder: its VICReg terms act on the encoder (surface=encoder).")
+        super().__init__(encoder, regulariser)
         self.decoder = decoder
         self.mask_ratio = mask_ratio
         self.norm_pix_loss = norm_pix_loss
@@ -74,8 +85,8 @@ class MAE(SSLMethod):
             target = (target - mean) / (var + 1.0e-6).sqrt()
         return target
 
-    def _masked_recon_loss(self, imgs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        """Augment, mask, reconstruct, and return the per-patch loss and the mask.
+    def _masked_recon_loss(self, imgs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Augment, mask, reconstruct, and return the per-patch loss, the mask and the visible tokens' latent.
 
         Shared by :meth:`training_step` (mean over masked patches) and
         :meth:`per_sample_loss` (per-image mean over its masked patches). Masking is random,
@@ -85,8 +96,8 @@ class MAE(SSLMethod):
             imgs: A batch of raw images ``[B, C, H, W]``.
 
         Returns:
-            A ``(loss_per_patch, mask)`` pair, each ``[B, N]``; ``mask`` is 1 on masked
-            (reconstructed) patches and 0 on visible ones.
+            ``(loss_per_patch, mask, latent)``. The first two are ``[B, N]``; ``mask`` is 1 on masked
+            (reconstructed) patches and 0 on visible ones. ``latent`` is ``[B, 1 + N_keep, d]``.
         """
         views = self.augment(imgs)
         latent, mask, ids_restore = self.encoder.forward_encoder(views, mask_ratio=self.mask_ratio)
@@ -94,7 +105,7 @@ class MAE(SSLMethod):
         pred = self.decoder(latent, ids_restore)
         target = self._reconstruction_target(views)
         loss_per_patch = (pred - target).pow(2).mean(dim=-1)  # [B, N]
-        return loss_per_patch, mask
+        return loss_per_patch, mask, latent
 
     def training_step(self, imgs: torch.Tensor) -> torch.Tensor:
         """Compute the masked reconstruction loss on the masked patches only.
@@ -105,8 +116,14 @@ class MAE(SSLMethod):
         Returns:
             The mean squared reconstruction error over masked patches (scalar).
         """
-        loss_per_patch, mask = self._masked_recon_loss(imgs)
-        return cast(torch.Tensor, (loss_per_patch * mask).sum() / mask.sum().clamp_min(1.0))
+        loss_per_patch, mask, latent = self._masked_recon_loss(imgs)
+        loss = cast(torch.Tensor, (loss_per_patch * mask).sum() / mask.sum().clamp_min(1.0))
+        return self._regularised(loss, [latent[:, 1:].mean(dim=1)], imgs)
+
+    def statistics_surface(self, frames: torch.Tensor) -> torch.Tensor:
+        """The mean visible patch token of a fresh view of ``frames``, masked as in training."""
+        latent, _, _ = self.encoder.forward_encoder(draw_views(frames, [self.augment]), mask_ratio=self.mask_ratio)
+        return latent[:, 1:].mean(dim=1)
 
     def per_sample_loss(self, imgs: torch.Tensor) -> torch.Tensor:
         """Per-image masked reconstruction MSE ``[B]`` (no gradient).
@@ -121,7 +138,7 @@ class MAE(SSLMethod):
             A detached ``[B]`` tensor of per-image reconstruction errors.
         """
         with torch.no_grad():
-            loss_per_patch, mask = self._masked_recon_loss(imgs)
+            loss_per_patch, mask, _ = self._masked_recon_loss(imgs)
             per_image = (loss_per_patch * mask).sum(dim=-1) / mask.sum(dim=-1).clamp_min(1.0)
         return per_image
 

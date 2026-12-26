@@ -46,6 +46,7 @@ from torchvision.transforms import v2
 
 from cafl4ds.models.vit import TinyViTEncoder
 from cafl4ds.ssl.base import SSLMethod
+from cafl4ds.ssl.vicreg_terms import VICRegTerms, draw_views
 
 
 class _WeightNormLinear(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
@@ -99,7 +100,11 @@ class DINOHead(nn.Module):  # type: ignore[misc]  # nn.Module is Any without tor
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Prototype logits ``[B, out_dim]``."""
-        return self.last_layer(F.normalize(self.mlp(x), dim=-1))
+        return self.prototypes(self.mlp(x))
+
+    def prototypes(self, bottleneck: torch.Tensor) -> torch.Tensor:
+        """Prototype logits from the bottleneck: it is L2-normalized first, so its scale does not matter."""
+        return self.last_layer(F.normalize(bottleneck, dim=-1))
 
 
 def _crop_augment(size: int, scale: tuple[float, float], blur: float, solarize: float) -> v2.Transform:
@@ -167,6 +172,7 @@ class DINO(SSLMethod):
         sharpening: bool = True,
         center: torch.Tensor | None = None,
         lerp_ema: bool = True,
+        regulariser: VICRegTerms | None = None,
     ) -> None:
         """Assemble the method.
 
@@ -186,8 +192,10 @@ class DINO(SSLMethod):
             lerp_ema: Move the teacher as ``teacher.lerp_(student, 1 - m)``, exact wherever the two agree, so a
                 teacher whose student has not moved stays bit for bit (the zero-lr certificate; P1.2 audit, A2).
                 ``False`` is P1.2.5 as run, ``teacher * m + student * (1 - m)``, which drifts by rounding.
+            regulariser: VICReg's terms (P1.3.0), on the *student's* two global crops at the head's bottleneck, before
+                its L2 normalization (or at the student's ``cls`` with ``surface="encoder"``).
         """
-        super().__init__(encoder)
+        super().__init__(encoder, regulariser)
         self.student = student
         self.student_head = student_head
         self.teacher_head = teacher_head
@@ -251,13 +259,30 @@ class DINO(SSLMethod):
         tokens, _, _ = backbone.forward_encoder(view, resize=False)
         return tokens[:, 0]
 
-    def _student_logits(self, views: list[torch.Tensor]) -> list[torch.Tensor]:
-        """Student logits per crop; consecutive crops of one size share a forward, as DINO's MultiCropWrapper."""
+    def _student_logits(self, views: list[torch.Tensor]) -> tuple[list[torch.Tensor], list[torch.Tensor]]:
+        """Student logits per crop, and each crop's embedding where VICReg's terms act.
+
+        Consecutive crops of one size share a forward, as DINO's MultiCropWrapper.
+        """
         out: list[torch.Tensor] = []
+        surfaces: list[torch.Tensor] = []
         for _, group in itertools.groupby(views, key=lambda v: v.shape[-1]):
             crops = list(group)
-            out += list(self.student_head(self._cls(self.student, torch.cat(crops))).chunk(len(crops)))
-        return out
+            logits, surface = self._student_pass(torch.cat(crops))
+            out += list(logits.chunk(len(crops)))
+            surfaces += list(surface.chunk(len(crops)))
+        return out, surfaces
+
+    def _student_pass(self, crops: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """The student's logits, and its embedding where VICReg's terms act."""
+        cls = self._cls(self.student, crops)
+        bottleneck = self.student_head.bottleneck(cls)
+        return self.student_head.prototypes(bottleneck), cls if self._terms_at_encoder() else bottleneck
+
+    def statistics_surface(self, frames: torch.Tensor) -> torch.Tensor:
+        """The student's embedding of a global crop of ``frames``, half under each global crop's augmentation."""
+        cls = self._cls(self.student, draw_views(frames, self.crops.globals))
+        return cls if self._terms_at_encoder() else self.student_head.bottleneck(cls)
 
     def training_step(self, imgs: torch.Tensor) -> torch.Tensor:
         """DINO's loss: each student crop against the teacher's distribution on every *other* global crop.
@@ -269,7 +294,7 @@ class DINO(SSLMethod):
             teacher_logits = self.teacher_head(self._cls(self.encoder, torch.cat(views[:2])))
         shifted = teacher_logits - self.center if self.centering else teacher_logits
         targets = F.softmax(shifted / self.teacher_temp, dim=-1).chunk(2)
-        student = self._student_logits(views)
+        student, surfaces = self._student_logits(views)
         total, terms = torch.zeros((), device=teacher_logits.device), 0
         for iq, q in enumerate(targets):
             for v, logits in enumerate(student):
@@ -281,7 +306,7 @@ class DINO(SSLMethod):
             with torch.no_grad():
                 batch_center = teacher_logits.mean(dim=0, keepdim=True)
                 self.center.mul_(self.center_momentum).add_(batch_center, alpha=1.0 - self.center_momentum)
-        return total / terms
+        return self._regularised(total / terms, surfaces[:2], imgs)
 
     @torch.no_grad()  # type: ignore[misc]  # untyped decorator without torch stubs (mypy hook env)
     def after_step(self) -> None:
@@ -373,6 +398,7 @@ def build_dino(
     sharpening: bool = True,
     student_from_teacher: bool = True,
     lerp_ema: bool = True,
+    regulariser: VICRegTerms | None = None,
 ) -> DINO:
     """Build :class:`DINO` around ``encoder`` (the teacher backbone), resumed from the full checkpoint if given.
 
@@ -386,7 +412,8 @@ def build_dino(
     The released checkpoint's own student differs from its teacher (~3.8% relative L2 on the backbone), and the
     teacher follows the student by a moving average whose momentum ramps to 1 over the drive. Started from the
     released student, the read teacher drifts most of the way to it at any learning rate, even zero. ``False``
-    loads the released student, as P1.2.5's DINO-objective drives ran. ``lerp_ema`` as :class:`DINO`.
+    loads the released student, as P1.2.5's DINO-objective drives ran. ``lerp_ema`` and ``regulariser`` as
+    :class:`DINO`.
 
     Raises:
         ValueError: If the checkpoint does not load cleanly, or its teacher differs from ``encoder``.
@@ -447,4 +474,5 @@ def build_dino(
         sharpening=sharpening,
         center=center,
         lerp_ema=lerp_ema,
+        regulariser=regulariser,
     )

@@ -160,6 +160,8 @@ class StreamingLoop:
             return None
         stats = self._update(accepted)
         self.run_logger.log_loss(step, batch.era, stats.loss, grad_norm=stats.grad_norm, finite=stats.finite)
+        if terms := self.method.step_log():  # VICReg's terms; empty for a method without them
+            self.run_logger.log_terms(step, batch.era, terms)
         if not stats.finite:
             # The loss or the gradient went non-finite. The per-step trace up to here is the
             # divergence fingerprint — the caller stops rather than keep stepping on NaN params.

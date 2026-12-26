@@ -69,6 +69,10 @@ class RunLogger:
             record["finite"] = finite
         self._write(record)
 
+    def log_terms(self, step: int, era: int, terms: dict[str, float]) -> None:
+        """Record one point of the ``terms`` series: what the method logs beside its loss (P1.3.0, VICReg's terms)."""
+        self._write({"series": "terms", "step": step, "era": era, **terms})
+
     def log_health(self, step: int, era: int, metrics: dict[str, float]) -> None:
         """Record one point of the health series (with the most recent loss attached).
 

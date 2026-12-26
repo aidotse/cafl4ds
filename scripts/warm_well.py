@@ -37,6 +37,7 @@ from omegaconf import DictConfig
 from cafl4ds import pool_read, warmup
 from cafl4ds.data.regime import RegimeStream
 from cafl4ds.ssl.base import SSLMethod, apply_encoder_init
+from cafl4ds.ssl.vicreg import begin_drive
 
 logger.remove()
 logger.add(sys.stdout, level="INFO")
@@ -93,6 +94,7 @@ def warm(config: DictConfig) -> Path:
     encoder_before = _snapshot(method.encoder) if frozen_encoder else None
     optimizer = instantiate(config.optim, params=[p for p in method.parameters() if p.requires_grad])
     drive_read = _drive_read(method, stream, config)
+    begin_drive(method, stream, str(config.device))  # VICReg's start state (P1.3.0); a drive takes its own
 
     logger.info(f"warming {method.name} well on the stationary diet ({stream.num_eras} regimes), dev={config.device}")
     summary = warmup.warm_until_settled(

@@ -64,6 +64,14 @@ class MLPHead(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torc
         """Apply the MLP head (``[B, in_dim] -> [B, out_dim]``)."""
         return cast(torch.Tensor, self.net(x))
 
+    def with_unnormalised(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """The head's output, and the output before its last BatchNorm (the same tensor if it has none)."""
+        if not isinstance(self.net[-1], nn.BatchNorm1d):
+            out = self.net(x)
+            return out, out
+        before = self.net[:-1](x)
+        return self.net[-1](before), before
+
 
 class MAEDecoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
     """A lightweight MAE decoder: reconstruct pixels from the visible-token latent.
