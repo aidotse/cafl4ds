@@ -550,7 +550,7 @@ def checkpoint_sizes(method: SSLMethod, optimizer: torch.optim.Optimizer, folder
     """Write a model-only and a full-state checkpoint into ``folder``, and report their bytes and the time they took.
 
     The full state is the method, the optimizer with its moments (so at least one step must have run) and the
-    generator's state. Both files are removed again.
+    generator's state. Both files are removed again, and that is timed too: on the share it takes longer than the save.
     """
     contents: dict[str, Callable[[], object]] = {
         "model": lambda: _on_cpu(method.state_dict()),
@@ -567,8 +567,10 @@ def checkpoint_sizes(method: SSLMethod, optimizer: torch.optim.Optimizer, folder
         torch.save(state(), path)
         with path.open("rb+") as written:  # until it has reached the disk, or the share
             os.fsync(written.fileno())
-        out[name] = {"bytes": path.stat().st_size, "seconds": time.perf_counter() - start}
+        saved = time.perf_counter()
+        size = path.stat().st_size
         path.unlink()
+        out[name] = {"bytes": size, "seconds": saved - start, "delete_s": time.perf_counter() - saved}
     return out
 
 

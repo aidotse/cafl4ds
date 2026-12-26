@@ -38,5 +38,5 @@ cost:
   rules: [walk1, walk4, iid] # one clip a batch, four clips a batch, frames shuffled within a cycle
   sizes: [[224, 224], [384, 384], [224, 400]]
   workers: [4, 8, 16]
-  data_batches: 60 # batches per data cell
+  data_batches: 200 # batches per data cell
   eval_every: 10 # feed: a health read every this many steps

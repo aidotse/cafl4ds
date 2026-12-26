@@ -23,6 +23,7 @@ OUT=${OUT:-outputs/p130/cost}; NOTE=${NOTE:-}; CARD=${CARD:-0}; SKIP_WAIT=${SKIP
 GROUPS_ONLY=${GROUPS_ONLY:-.}; MAX_BUSY=${MAX_BUSY:-8}; EXTRA=${EXTRA:-}; PREFIX=${PREFIX:-}; LOG=$MAIN/$OUT/cost.log
 EXTRACT_LOG=${EXTRACT_LOG:-$MAIN/outputs/p130/extract/extract.log}; READS_LOG=${READS_LOG:-$MAIN/outputs/p131/q1/reads.log}
 [ -n "$DRY_RUN" ] || mkdir -p "$MAIN/$OUT/cells" outputs wells  # the last two: where the container mounts the shared ones
+[ -n "$DRY_RUN" ] || { exec 9> "$MAIN/$OUT/launcher.lock"; flock -n 9 || { echo "a launcher already writes to $OUT" | tee -a "$LOG" >&2; exit 1; }; }
 
 run() {  # card, command...
   local card=$1; shift

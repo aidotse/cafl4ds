@@ -243,10 +243,7 @@ def summarize(results: Results) -> dict[str, Any]:
         "feeds": feeds(results),
         "reads": [read_cost(r) for r in sorted(reads, key=_size)],
         "read_linear": linear[0] if linear else None,
-        "storage": {
-            r["arm"]: {k: {"bytes": r[k]["bytes"], "seconds": r[k]["seconds"]} for k in ("model", "full_state")}
-            for r in _ok(results, "storage")
-        },
+        "storage": {r["arm"]: {k: r[k] for k in ("model", "full_state")} for r in _ok(results, "storage")},
         "both_cards": both_cards(results),
         "busy_cells": {n: c for n, c in sorted(timed.items()) if c > QUIET_CORES},
         "out_of_memory": sorted(n for n, r in results.items() if r["status"] == "out_of_memory"),
@@ -371,11 +368,20 @@ def table(summary: dict[str, Any]) -> str:
             f"{check['draws']} draws in a row: the later half took {check['late_over_early']:.3f} of the earlier."
         )
 
-    out += ["", "STORAGE PER CHECKPOINT (GB)"]
+    out += ["", "STORAGE PER CHECKPOINT (GB, and seconds to save and to delete it on the share)"]
     out += _columns(
-        ["arm", "model only", "with optimizer state"],
+        ["arm", "model only", "save", "delete", "with optimizer state", "save", "delete"],
         [
-            [arm, _n(s["model"]["bytes"] / GB, ".2f"), _n(s["full_state"]["bytes"] / GB, ".2f")]
+            [arm]
+            + [
+                _n(value, form)
+                for kind in ("model", "full_state")
+                for value, form in (
+                    (s[kind]["bytes"] / GB, ".2f"),
+                    (s[kind]["seconds"], ".1f"),
+                    (s[kind]["delete_s"], ".1f"),
+                )
+            ]
             for arm, s in summary["storage"].items()
         ],
     )
