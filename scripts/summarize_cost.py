@@ -22,6 +22,7 @@ FRAMES_PER_HEALTH_READ = 800  # P1.2's and P1.3.0's drives: every 25 steps of 32
 READ_DRAWS = (3, 40)
 GATE_FINE_TUNES = 4  # per label draw: two tasks at 10 and at 100 labels per class
 QUIET_CORES = 2.0  # a cell measured while the rest of the machine used more cores than this is flagged
+FULL_SPEED = 0.9  # a batch runs at full speed if it reaches this share of the best frames/s of its row
 SLOWDOWN = 1.03  # the second card may run if it slows a step by no more than this
 GB = 1e9
 Results = dict[str, dict[str, Any]]
@@ -54,11 +55,16 @@ def _grid(results: Results) -> dict[tuple[str, str, str], list[dict[str, Any]]]:
 
 
 def steps(results: Results) -> list[dict[str, Any]]:
-    """Per arm, input size and saver: the timed batches and the largest batch that fits."""
+    """Per arm, input size and saver: the timed batches and the largest batch that fits.
+
+    Close to the limit the allocator has to wait for memory, and a batch can run at a fraction of the speed of a smaller
+    one. So the largest batch at full speed stands beside the largest that ran.
+    """
     rows = []
     for (arm, size, saver), cells in _grid(results).items():
         timed = sorted((r for r in cells if r["kind"] == "compute" and r["status"] == "ok"), key=lambda r: r["batch"])
-        fits = [r["batch"] for r in cells if r["status"] == "ok"]
+        rates = {r["batch"]: r["frames_per_s"] for r in cells if r["status"] == "ok"}
+        fast = [b for b, rate in rates.items() if rate >= FULL_SPEED * max(rates.values())]
         fails = [r["batch"] for r in cells if r["status"] == "out_of_memory"]
         rows.append(
             {
@@ -78,7 +84,9 @@ def steps(results: Results) -> list[dict[str, Any]]:
                     }
                     for r in timed
                 },
-                "largest_batch_that_ran": max(fits, default=None),
+                "largest_batch_that_ran": max(rates, default=None),
+                "frames_per_s_there": rates[max(rates)] if rates else None,
+                "largest_batch_at_full_speed": max(fast, default=None),
                 "smallest_batch_that_did_not_fit": min(fails, default=None),
             }
         )
@@ -287,8 +295,11 @@ def table(summary: dict[str, Any]) -> str:
                 if c
                 else ["-"] * 3
             )
-        rows.append([*line, _n(r["largest_batch_that_ran"], "d"), _n(r["smallest_batch_that_did_not_fit"], "d")])
-    out += _columns([*header, "largest that ran", "smallest too large"], rows)
+        line += [_n(r["largest_batch_at_full_speed"], "d"), _n(r["largest_batch_that_ran"], "d")]
+        rows.append([*line, _n(r["frames_per_s_there"], ".0f"), _n(r["smallest_batch_that_did_not_fit"], "d")])
+    out += _columns(
+        [*header, "largest at full speed", "largest that ran", "frames/s there", "smallest too large"], rows
+    )
 
     out += ["", "WHERE A STEP GOES (seconds per phase, the device waited for between phases)"]
     phases = [

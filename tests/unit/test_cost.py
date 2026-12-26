@@ -491,7 +491,8 @@ def test_the_summary_scales_a_drive_and_a_read() -> None:
     results = {
         "compute_simsiam_dino_224_none_b32": _compute("simsiam_dino", 32, 0.72),
         "compute_simsiam_dino_224_none_beside_b32": _compute("simsiam_dino", 32, 9.0),
-        "fit_simsiam_dino_224_none_b304": _compute("simsiam_dino", 304, 5.0, kind="fit"),
+        "fit_simsiam_dino_224_none_b200": _compute("simsiam_dino", 200, 4.5, kind="fit"),
+        "fit_simsiam_dino_224_none_b304": _compute("simsiam_dino", 304, 20.0, kind="fit"),
         "fit_simsiam_dino_224_none_b320": _compute("simsiam_dino", 320, 0, kind="fit", status="out_of_memory"),
         "read_224": {
             "kind": "read",
@@ -505,6 +506,7 @@ def test_the_summary_scales_a_drive_and_a_read() -> None:
     (row,) = out["steps"]
     assert list(row["batches"]) == ["32"] and row["batches"]["32"]["step_s"]["mean"] == pytest.approx(0.72)
     assert (row["largest_batch_that_ran"], row["smallest_batch_that_did_not_fit"]) == (304, 320)
+    assert row["largest_batch_at_full_speed"] == 200  # 44 frames/s; the 15 at batch 304 are not full speed
     assert out["drives"][0]["training_h"]["value"] == pytest.approx(500_000 / 32 * 0.72 / 3600)
     assert "scaled_from" in out["drives"][0]["training_h"] and out["drives"][0]["health_reads_h"] is None
     (read,) = out["reads"]  # one fine-tune: the mean of the two tasks' 20 s and 30 s, the first (compiling) left out
