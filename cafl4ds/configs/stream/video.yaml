@@ -32,3 +32,6 @@ stratify_canary: true
 extracted_only: false # smoke runs while the extraction is still growing; not reproducible
 workers: 8 # reading and decoding threads; they mostly wait for the network share
 prefetch: 16 # the most batches held or being read at once
+# Deliver beside each frame the one this many stream frames later in its clip (0: none), for VICReg on neighbouring frames
+# (backbone=vicreg ssl.views=neighbour). The batches themselves do not change.
+neighbour: 0

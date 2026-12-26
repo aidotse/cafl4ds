@@ -1,0 +1,6 @@
+# p125_sizes plus the keyframes VICReg's terms can take their statistics from (source=keyframes). Drawn last, so the
+# other sets hold the same clips; drawn by session, so it shares no ride with them or with the stream. It does take clips
+# from the stream: an arm with these terms and the arm it is compared with must both reserve it, to see the same frames.
+defaults:
+  - p125_sizes
+statistics: { total: 128 }
