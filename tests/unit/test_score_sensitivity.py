@@ -191,6 +191,10 @@ def test_the_rule_picks_the_score(
     found = ss.decide(averages, {}, dict.fromkeys(ss.SCORES, -0.01))
     assert found["candidate"] == candidate
     assert found["verdict"] == ("adopt" if candidate else "keep accuracy")
+    assert found["averages_exist"] == {
+        "brier": brier["average"] is not None,
+        "log_loss": log_loss["average"] is not None,
+    }
 
 
 def test_the_rule_raises_exceptions() -> None:

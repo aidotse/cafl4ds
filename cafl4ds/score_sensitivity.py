@@ -445,8 +445,10 @@ def decide(
 
     Returns:
         ``passes`` (step 1, per score), ``candidate`` (step 2), ``worse_on`` (step 3, per passing score),
-        ``reads_natural_loss_as_gain`` and ``verdict``: ``adopt``, ``raise as a decision``, ``wait for more evidence``
-        or ``keep accuracy``.
+        ``reads_natural_loss_as_gain``, ``averages_exist`` and ``verdict``: ``adopt``, ``raise as a decision``,
+        ``wait for more evidence`` or ``keep accuracy``. Where an average does not exist its score cannot pass, so
+        accuracy stays, but the rule has then not compared the two: ``averages_exist`` tells that apart from a score
+        that lost.
     """
     continuous = SCORES[1:]
 
@@ -472,6 +474,7 @@ def decide(
         if as_gain[candidate]:
             verdict = "wait for more evidence"
     return {
+        "averages_exist": {s: averages[s]["average"] is not None for s in continuous},
         "passes": passes,
         "candidate": candidate,
         "worse_on": worse_on,

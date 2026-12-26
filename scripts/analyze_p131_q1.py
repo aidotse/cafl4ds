@@ -481,6 +481,8 @@ def log_summary(report: dict[str, Any]) -> None:
     """The verdict and the averages, one line each."""
     for rung, entry in report["verdict"].items():
         lines = [f"[{rung}] rule: {entry['by_the_rule']['verdict']} ({entry['by_the_rule']['candidate']})"]
+        if not all(entry["by_the_rule"]["averages_exist"].values()):
+            lines.append("  the rule's average does not exist here: accuracy reads some damage as a gain")
         lines.append(f"  counting once: {entry['counting_once']['verdict']} ({entry['counting_once']['candidate']})")
         for how in ("joint", "count_once", "pooled"):
             shown = ", ".join(f"{s} {_show(e)}" for s, e in entry["averages"][how].items())
