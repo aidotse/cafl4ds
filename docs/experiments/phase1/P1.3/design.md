@@ -875,9 +875,13 @@ view separately.
 - *An anchor against forgetting.* The two views need not share weights: VICReg trained well with different weights, and
     even different architectures, in each view (Table 5). So one view could come from the frozen start, or a slowly
     averaged copy of the arm, on the same image. The invariance term then anchors the adapted encoder to what it knew, a
-    protection against forgetting in VICReg's own terms. The paper did not test a frozen view, or forgetting. A
-    trainable projector could absorb the drift and weaken the anchor, so the anchor acts on the encoder's features or
-    through a fixed map.
+    protection against forgetting in VICReg's own terms. The paper did not test a frozen view, or forgetting. CaSSLe did
+    (Fini et al. 2022, [arXiv 2112.04215](https://arxiv.org/abs/2112.04215)): it ties the current encoder to a frozen
+    copy of its past self, with VICReg among its six methods, and keeps only the invariance term for the tie. It needed
+    a small trainable predictor between the two: without one, the three methods it checked lost 3–6 points (VICReg was
+    not among them). So the anchor itself is known. What is new here is the setting: a pretrained start, a camera-like
+    stream and no task boundaries. A trainable projector could absorb the drift and weaken the anchor, so the anchor
+    acts on the encoder's features or through a fixed map.
 
 - *A dormant guard rail.* With γ set to a fraction of the pretrained model's own spread per dimension, the variance term
     stays quiet on a healthy drive and acts only when a dimension's spread declines. The share of dimensions on which it
