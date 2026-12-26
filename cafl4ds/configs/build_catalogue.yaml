@@ -1,0 +1,56 @@
+# P1.3.0: the clip catalogue, one row per BDD100K train clip (cafl4ds/data/catalogue.py), and example reservations by
+# ride (cafl4ds/data/reservations.py; scripts/build_catalogue.py).
+#   uv run python scripts/build_catalogue.py                 # build the catalogue, then check it (about a minute)
+#   uv run python scripts/build_catalogue.py mode=check      # check the built catalogue again
+#   uv run python scripts/build_catalogue.py mode=reserve    # what each example reservation costs the stream
+mode: build # build | check | reserve
+bdd_root: /mnt/pr_2018_scaleout_workdir/cafl4ds/data/bdd100k
+info_zip: ${bdd_root}/info/bdd100k_info.zip
+labels_file: ${bdd_root}/labels/bdd100k_labels_images_train.json
+manifest: ${bdd_root}/frames/fps5_s384/manifest.jsonl # the extraction's; read when the catalogue is loaded
+out_dir: ${bdd_root}/catalogue
+workers: 4
+
+# A clip's place is the first box that holds its GPS centroid, and the box gives the time zone. Bounds are degrees,
+# [low, high). The US outside NYC and the Bay Area is split at 102 W, the line between Central and Mountain time.
+places:
+  - { name: nyc, lat: [40.45, 40.95], lon: [-74.30, -73.65], timezone: America/New_York }
+  - { name: sf_bay_area, lat: [37.2, 38.1], lon: [-122.6, -121.7], timezone: America/Los_Angeles }
+  - { name: israel, lat: [29.4, 33.4], lon: [34.2, 35.9], timezone: Asia/Jerusalem }
+  - { name: other_us_west, lat: [24, 50], lon: [-125, -114], timezone: America/Los_Angeles }
+  - { name: other_us_west, lat: [24, 50], lon: [-114, -102], timezone: America/Denver }
+  - { name: other_us_east, lat: [24, 50], lon: [-102, -87], timezone: America/Chicago }
+  - { name: other_us_east, lat: [41, 42], lon: [-87, -86.5], timezone: America/Chicago } # Indiana's northwest corner
+  - { name: other_us_east, lat: [24, 50], lon: [-87, -66], timezone: America/New_York }
+
+# Rides linked as one session: two clips that overlap this long and never part by more than this (one car, two cameras).
+companions: { min_overlap_s: 20, max_separation_m: 50 }
+
+# Reservations, drawn by ride from one seed that is no drive's seed. The sizes are EXAMPLES, to show what a reservation
+# costs. P1.3.4 fixes the real ones. `today` has P1.2.5's canary and selection sizes and its 5% head-settle slice.
+reservation_seed: 0
+examples:
+  today:
+    canary_support: { axes: { timeofday: &tod [daytime, dawn/dusk, night], scene: &scene [city street, highway, residential] }, per_cell: 100 }
+    canary_query: { axes: { timeofday: *tod, scene: *scene }, per_cell: 100 }
+    selection_support: { axes: { scene: *scene }, per_cell: 450 }
+    selection_query: { axes: { scene: *scene }, per_cell: 450 }
+    head_settle: { total: 2700 }
+  larger_selection:
+    canary_support: { axes: { timeofday: *tod, scene: *scene }, per_cell: 100 }
+    canary_query: { axes: { timeofday: *tod, scene: *scene }, per_cell: 100 }
+    selection_support: { axes: { scene: *scene }, per_cell: 450 }
+    selection_query: { axes: { scene: *scene }, per_cell: 1800 }
+    head_settle: { total: 2700 }
+    breadth: { total: 5000 }
+  breadth_3x_val:
+    canary_support: { axes: { timeofday: *tod, scene: *scene }, per_cell: 100 }
+    canary_query: { axes: { timeofday: *tod, scene: *scene }, per_cell: 100 }
+    selection_support: { axes: { scene: *scene }, per_cell: 450 }
+    selection_query: { axes: { scene: *scene }, per_cell: 1800 }
+    head_settle: { total: 2700 }
+    breadth: { total: 30000 }
+
+hydra:
+  run:
+    dir: ${out_dir}/runs/${now:%Y-%m-%d_%H-%M-%S}

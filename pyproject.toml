@@ -45,6 +45,9 @@ cu124 = ["torch>=2.2", "torchvision>=0.17"]
 gaudi = [
     "optimum-habana==1.20.0", # Works on driver v1.23, and 1.24 (despite warnings)
 ]
+video = [
+    "av>=14",
+]
 
 [dependency-groups]
 # Local dev tooling (not shipped with the package)
@@ -72,6 +75,7 @@ dev = [
     "pyarrow>=25.0.1",
     "scikit-dimension>=0.3.7",
     "pandas>=2.3.3",
+    "av>=14",
 ]
 
 # Tools configs -------------------------------------------------------------------------------------------------------

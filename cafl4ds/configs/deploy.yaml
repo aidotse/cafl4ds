@@ -65,6 +65,9 @@ resume_check_split: true
 checkpoint_legs: false
 checkpoint_steps: [] # with checkpoint_legs=steps (P1.2.1): save before these steps (a value in (0, 1) = that
 # fraction of the drive's batches), and at the end
+# P1.3.0: with checkpoint_legs set, also save the start state before the first step (step00000.pt), for the zero-lr
+# certificate (scripts/check_zero_lr.py) on every arm
+checkpoint_start: false
 
 # P1.1.1 branches (cafl4ds/branch.py) — start from a saved checkpoint instead of the well. `checkpoint`
 # is a full-method file ("{seed}" is filled with the drive seed); `step` is the drive step it was saved

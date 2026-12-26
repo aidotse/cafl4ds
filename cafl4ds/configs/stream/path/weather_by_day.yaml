@@ -1,0 +1,31 @@
+# Weather crossed with time of day, in NYC in March 2017 (when nearly all of BDD's snow was filmed): the abrupt stream.
+# Every weather is met by day and by night, so neither stands in for the other. One thing changes at a time: the weather
+# within the day, then the light, then the weather within the night. So day is left behind for three dwells.
+# Dwells are placeholders (P1.3.3): 6 cycles are 576,000 frames.
+name: weather_by_day
+regimes:
+  clear_day:
+    where: { place: nyc, local_month: 2017-03, weather: clear, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight }
+  clear_night:
+    where: { place: nyc, local_month: 2017-03, weather: clear, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon }
+  rain_day:
+    where: { place: nyc, local_month: 2017-03, weather: rainy, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight }
+  rain_night:
+    where: { place: nyc, local_month: 2017-03, weather: rainy, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon }
+  snow_day:
+    where: { place: nyc, local_month: 2017-03, weather: snowy, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight }
+  snow_night:
+    where: { place: nyc, local_month: 2017-03, weather: snowy, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon }
+cycle:
+  - { regime: clear_day, frames: 16000 }
+  - { regime: rain_day, frames: 16000 }
+  - { regime: snow_day, frames: 16000 }
+  - { regime: snow_night, frames: 16000 }
+  - { regime: rain_night, frames: 16000 }
+  - { regime: clear_night, frames: 16000 }

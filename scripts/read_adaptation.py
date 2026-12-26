@@ -209,12 +209,35 @@ def _recipe(config: DictConfig, lr: float | None = None) -> FineTuneRecipe:
         weight_decay=float(fs.weight_decay),
         steps=int(fs.steps),
         batch_size=int(fs.batch_size),
+        probe_steps=int(fs.get("probe_steps", 0) or 0),
     )
 
 
-def _fit_subsample(labels: np.ndarray, fit: np.ndarray, config: DictConfig) -> np.ndarray:
+def _fit_subsample(labels: np.ndarray, fit: np.ndarray, config: DictConfig, seed: int | None = None) -> np.ndarray:
     """The task's probe-fit subsample (class-balanced, fixed by the pool seed — the same for every encoder)."""
-    return adaptation.balanced_indices(labels, fit, int(config.probe_per_class), int(config.pool.seed))
+    draw = int(config.pool.seed) if seed is None else int(seed)
+    return adaptation.balanced_indices(labels, fit, int(config.probe_per_class), draw)
+
+
+def _fit_seeds(config: DictConfig) -> list[int]:
+    """The probe-fit subsamples' seeds (``pool.fit_seeds``; null = the pool seed alone, P1.2 as run)."""
+    seeds = config.pool.get("fit_seeds")
+    return [int(s) for s in seeds] if seeds else [int(config.pool.seed)]
+
+
+def _block_features(config: DictConfig, read_as: torch.nn.Module, images: torch.Tensor) -> dict[str, np.ndarray]:
+    """The per-block probes' features: ``@blockNN`` (patch-token mean) and, if asked, ``@cls@blockNN`` (class token)."""
+    readouts = [str(r) for r in (config.get("block_readouts") or ["mean"])]
+    if readouts == ["mean"]:  # P1.2.2's path, as run
+        blocks = adaptation.encode_blocks(read_as, images, str(config.device), list(config.blocks))
+        return {f"@block{b:02d}": f for b, f in blocks.items()}
+    pooled = adaptation.encode_block_readouts(read_as, images, str(config.device), list(config.blocks), readouts)
+    return {(f"@block{b:02d}" if r == "mean" else f"@cls@block{b:02d}"): f for (r, b), f in pooled.items()}
+
+
+def _num_classes(labels: np.ndarray, *index: np.ndarray) -> int:
+    """A task's class count, from the labelled frames it reads (``-1`` marks a frame the task does not read)."""
+    return int(labels[np.concatenate(index)].max()) + 1
 
 
 def _summarize(
@@ -306,6 +329,102 @@ def _read_patches(
     )
 
 
+# A task's rungs: (key, (correctness [rows, N], probabilities [rows, N, C] or None)).
+Rows = list[tuple[str, tuple[np.ndarray, np.ndarray | None]]]
+
+
+def _frozen_rows(
+    config: DictConfig,
+    features: dict[str, np.ndarray],
+    labels: np.ndarray,
+    subs: list[np.ndarray],
+    fit: np.ndarray,
+    query: np.ndarray,
+    save_proba: bool,
+) -> Rows:
+    """The frozen kNN and linear rungs of one task, at every readout, one row per probe-fit subsample."""
+    n_classes = _num_classes(labels, fit, query)
+    out: Rows = []
+    for at, feats in features.items():
+        rows: dict[str, list[tuple[np.ndarray, np.ndarray | None]]] = {}
+        for sub in subs:
+            if save_proba:
+                reads = adaptation.frozen_reads(feats, labels, sub, query, int(config.knn_k), n_classes)
+                for rung, (correct, proba) in reads.items():
+                    rows.setdefault(rung, []).append((correct, proba))
+            else:
+                for rung, correct in adaptation.frozen_correctness(
+                    feats, labels, sub, query, int(config.knn_k)
+                ).items():
+                    rows.setdefault(rung, []).append((correct, None))
+        for rung, pairs in rows.items():
+            probas = [p for _, p in pairs if p is not None]
+            out.append(
+                (
+                    f"{rung}{at}",
+                    (np.stack([c for c, _ in pairs]), np.stack(probas).astype(np.float16) if probas else None),
+                )
+            )
+    return out
+
+
+def _fine_tune_rows(
+    config: DictConfig,
+    read_as: torch.nn.Module,
+    images: torch.Tensor,
+    labels: np.ndarray,
+    sub: np.ndarray,
+    query: np.ndarray,
+    save_proba: bool,
+) -> Rows:
+    """The fine-tune rungs of one task, one row per label draw (draw ``d`` = the same frames for every encoder)."""
+    recipe = _recipe(config)
+    out: Rows = []
+    for k in config.fewshot.ks:
+        rows, probas = [], []
+        for draw in range(int(config.fewshot.draws)):
+            train = adaptation.balanced_indices(labels, sub, int(k), seed=draw)
+            train_images, train_labels = images[train], torch.from_numpy(labels[train])
+            if save_proba:
+                pred, proba = adaptation.fine_tune_predict_proba(
+                    read_as,
+                    train_images,
+                    train_labels,
+                    images[query],
+                    recipe,
+                    seed=draw,
+                    device=str(config.device),
+                    isolate_rng=_isolate_rng(config),
+                )
+                probas.append(proba)
+            else:
+                pred = adaptation.fine_tune_predict(
+                    read_as,
+                    train_images,
+                    train_labels,
+                    images[query],
+                    recipe,
+                    seed=draw,
+                    device=str(config.device),
+                    isolate_rng=_isolate_rng(config),
+                )
+            rows.append((pred == labels[query]).astype(np.float32))
+        out.append((f"ft{k}", (np.stack(rows), np.stack(probas).astype(np.float16) if probas else None)))
+    return out
+
+
+def _scores(
+    probas: dict[str, np.ndarray], labels: dict[str, np.ndarray], t_query: dict[str, np.ndarray]
+) -> dict[str, dict[str, float]]:
+    """Pooled class-balanced log-loss and Brier score per rung (rows averaged per image), from saved probabilities."""
+    out = {}
+    for key, proba in probas.items():
+        truth = labels[key.split("|")[0]][t_query[key.split("|")[0]]]
+        scores = adaptation.proper_scores(proba.astype(np.float64), truth)
+        out[key] = {name: adaptation.balanced_mean(value.mean(axis=0), truth) for name, value in scores.items()}
+    return out
+
+
 def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
     """Score every encoder on the ladder; write per-image correctness and a summary.
 
@@ -345,7 +464,7 @@ def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
         "regime_names": pool.regime_names,
         "encoders": {},
     }
-    recipe = _recipe(config)
+    save_proba = bool(config.get("save_proba", False))
     ft_tasks = config.fewshot.get("tasks")
     for spec in _encoder_specs(config):
         name = spec["name"]
@@ -353,38 +472,25 @@ def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
         read_as = _readout_encoder(config, encoder)
         features = _frozen_features(config, encoder, pool.images)
         if config.get("blocks"):  # P1.2.2's per-block probes: frozen rungs on each listed block too
-            blocks = adaptation.encode_blocks(read_as, pool.images, str(config.device), list(config.blocks))
-            features |= {f"@block{b:02d}": f for b, f in blocks.items()}
+            features |= _block_features(config, read_as, pool.images)
         arrays: dict[str, np.ndarray] = {}
+        probas: dict[str, np.ndarray] = {}
         for task in tasks:
-            sub = _fit_subsample(labels[task], t_fit[task], config)
-            for at, feats in features.items():
-                for rung, correct in adaptation.frozen_correctness(
-                    feats, labels[task], sub, t_query[task], int(config.knn_k)
-                ).items():
-                    arrays[f"{task}|{rung}{at}"] = correct[None, :]
-            if not spec.get("fewshot", bool(config.fewshot.enabled)) or (ft_tasks is not None and task not in ft_tasks):
-                continue
-            for k in config.fewshot.ks:
-                rows = []
-                for draw in range(int(config.fewshot.draws)):
-                    train = adaptation.balanced_indices(labels[task], sub, int(k), seed=draw)
-                    pred = adaptation.fine_tune_predict(
-                        read_as,
-                        pool.images[train],
-                        torch.from_numpy(labels[task][train]),
-                        pool.images[t_query[task]],
-                        recipe,
-                        seed=draw,
-                        device=str(config.device),
-                        isolate_rng=_isolate_rng(config),
-                    )
-                    rows.append((pred == labels[task][t_query[task]]).astype(np.float32))
-                arrays[f"{task}|ft{k}"] = np.stack(rows)
+            subs = [_fit_subsample(labels[task], t_fit[task], config, s) for s in _fit_seeds(config)]
+            got = _frozen_rows(config, features, labels[task], subs, t_fit[task], t_query[task], save_proba)
+            if spec.get("fewshot", bool(config.fewshot.enabled)) and (ft_tasks is None or task in ft_tasks):
+                # the fine-tunes draw their label sets from the first probe-fit subsample
+                got += _fine_tune_rows(config, read_as, pool.images, labels[task], subs[0], t_query[task], save_proba)
+            for key, (correct, proba) in got:
+                arrays[f"{task}|{key}"] = correct
+                if proba is not None:
+                    probas[f"{task}|{key}"] = proba
         if patch_tasks:
             rungs = _read_patches(config, encoder, pool, patch)
             arrays |= {f"{t}|{rung}": counts[None] for t in patch_tasks for rung, counts in rungs.items()}
         np.savez_compressed(out_dir / f"{name.replace('/', '__')}.npz", **arrays)
+        if probas:
+            np.savez_compressed(out_dir / f"{name.replace('/', '__')}.proba.npz", **probas)
         summary["encoders"][name] = {
             "spec": spec,
             "bacc": {
@@ -397,6 +503,7 @@ def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
                 )
                 for key, arr in arrays.items()
             },
+            **({"score": _scores(probas, labels, t_query)} if probas else {}),
         }
         logger.info(f"{name}: { {k: round(v['pooled'], 4) for k, v in summary['encoders'][name]['bacc'].items()} }")
         del encoder, read_as

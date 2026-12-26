@@ -1,0 +1,43 @@
+# P1.3.0: extract BDD100K's clips into .clip files (cafl4ds/data/video.py; scripts/extract_bdd_video.py).
+# Each clip is fetched on its own by HTTP byte range from the release zip (never stored), decoded at `fps` into upright
+# frames with a short side of `short_side` px, and written as JPEGs (quality `quality`) into one .clip file, with its
+# keyframe located. Resumable: clips whose file exists are skipped.
+#   uv run python scripts/extract_bdd_video.py limit=20          # a smoke run on the first 20 clips of the pool
+#   uv run python scripts/extract_bdd_video.py                   # the pool below
+# Needs the `video` extra (PyAV); the dev group includes it.
+
+# The video release: one stored zip, read by range. A local path works too (tests).
+source: http://dl.yf.io/bdd100k/bdd100k_videos.zip
+bdd_root: /mnt/pr_2018_scaleout_workdir/cafl4ds/data/bdd100k
+# The zip's member index, cached after the first read (12.9 MB of central directory).
+index: ${bdd_root}/videos/index.json
+# The keyframe labels (time of day, weather) the pool is drawn from, and the keyframe images matched in each clip.
+labels_file: ${bdd_root}/labels/bdd100k_labels_images_${split}.json
+keyframes_dir: ${bdd_root}/images/100k/${split}
+split: train
+
+# Frames: the highest candidate rate (lower rates subsample at load time) and a short side every candidate input
+# resolution downscales from (224 squashed, 384, 224 x 400).
+fps: 5
+short_side: 384
+quality: 90
+key_window: [9.0, 11.0] # where the keyframe is searched (the released keyframes sit within ~0.4 s of 10 s)
+out_dir: ${bdd_root}/frames/fps${fps}_s${short_side}
+
+# Which clips: every clip of the rare regimes, plus a seeded draw of the rest (P1.3.0's first pool), unless
+# `clips_file` lists the clips (one name per line).
+pool:
+  full_timeofday: [dawn/dusk]
+  full_weather: [rainy, snowy, foggy]
+  n_others: 5000
+  seed: 0
+clips_file: null
+limit: null # only the first N clips of the pool (smoke runs)
+
+# Parallelism: worker processes (each fetches and decodes one clip at a time) and decoder threads per worker.
+workers: 16
+decode_threads: 2
+
+hydra:
+  run:
+    dir: ${out_dir}/runs/${now:%Y-%m-%d_%H-%M-%S}

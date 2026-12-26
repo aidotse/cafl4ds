@@ -43,6 +43,7 @@ way. Pure numpy, unit-testable.
 from __future__ import annotations
 
 import math
+import re
 import warnings
 from dataclasses import dataclass, replace
 from typing import Any, TypedDict
@@ -65,6 +66,11 @@ _DIRECTION = {
     "cosine_drift_proj": 1,
     "dcka_drift": 1,
     "procrustes_drift": 1,
+    # P1.3.0's continuous canary scores: lower is better, so a rise is harmful
+    "knn_nll": 1,
+    "knn_brier": 1,
+    "linear_nll": 1,
+    "linear_brier": 1,
 }
 
 # Euler's constant: a Gumbel law's mean sits this many scale units above its location.
@@ -95,10 +101,10 @@ def apply_transform(values: np.ndarray, transform: str) -> np.ndarray:
 
 def direction(signal: str) -> int:
     """The harmful sign of ``signal`` (``-1`` / ``+1``), or ``0`` for a two-sided read."""
-    signal = signal.split("@", 1)[0]
+    signal = re.sub(r"^blk\d+_", "", signal.split("@", 1)[0])  # a canary read at a block reads as at the output
     if signal in _DIRECTION:
         return _DIRECTION[signal]
-    for base in ("knn_acc", "linear_acc", "finetune_acc"):
+    for base in ("knn_acc", "linear_acc", "finetune_acc", "knn_nll", "knn_brier", "linear_nll", "linear_brier"):
         if signal.startswith(f"{base}_"):
             return _DIRECTION[base]
     return 0

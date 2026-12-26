@@ -35,11 +35,21 @@ pool:
   max_images: null # heldout: the first N attribute-valid frames
   fit_fraction: 0.4
   seed: 0 # the fit / query split, and the probe-fit subsample — fixed, so every encoder reads the same frames
+  # P1.3.0: the frozen probes fit on one subsample per seed listed here (null = [seed], P1.2 as run), stacked as the
+  # rung's leading axis; every encoder uses the same seeds, so the analysis resamples them jointly for arm and floor
+  # (per_draw). The fine-tunes draw their label sets from the first seed's subsample.
+  fit_seeds: null
 
 tasks: [scene] # scene | weather | presence(_cell):<category> | large_cell:<categories>:<min_area> | drivable (per patch)
 probe_per_class: 500 # each task's probes fit on this many fit-pool frames per class
 knn_k: 20
 blocks: null # P1.2.2's per-block probes: also read the frozen rungs after these encoder blocks (1-based)
+# P1.3.0: the per-block probes' token readouts: mean (the patch-token mean, keys @blockNN) and/or cls (the class token,
+# keys @cls@blockNN), both before the final norm.
+block_readouts: [mean]
+# P1.3.0: also save each rung's class probabilities per query image, in <encoder>.proba.npz beside the correctness
+# (same keys; [rows, images, classes], float16), and summarise the class-balanced log-loss and Brier score.
+save_proba: false
 # P1.2.5: what an encoder is read on — embed (its own pooling: the patch mean for the cafl4ds ViTs, cls for the
 # torchvision ViT-B) | mean (the patch-token mean, for every encoder) | cls (the class token). cls_rungs adds frozen
 # rungs on the class token beside it (keys <task>|<rung>@cls).
@@ -61,6 +71,7 @@ fewshot:
   weight_decay: 0.05
   steps: 150
   batch_size: 32
+  probe_steps: 0 # P1.3.0's two-stage option: head-only steps (encoder frozen) before the fine-tune; 0 = one stage
   # mode=select_lr: the grid, scored on the first encoder at select_k against val_per_class reserved frames
   lr_grid: [1.0e-5, 3.0e-5, 1.0e-4]
   select_k: 100

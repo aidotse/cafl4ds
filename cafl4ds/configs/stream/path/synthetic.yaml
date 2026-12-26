@@ -1,0 +1,8 @@
+# A short day for the synthetic clip source (data=clip_synthetic): unit tests and CPU runs of the harness.
+name: synthetic
+regimes:
+  day: { where: { timeofday: daytime }, order: { by: solar_day } }
+  night: { where: { timeofday: night }, order: { by: solar_day, start: noon } }
+cycle:
+  - { regime: day, frames: 96 }
+  - { regime: night, frames: 96 }

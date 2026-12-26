@@ -1,0 +1,1132 @@
+{
+  "today": {
+    "seed": 0,
+    "digest": "ef9f78542bf8f2a59396f729a09733cd99a306a409bee46053ba87e1b7eb3eb4",
+    "sets": {
+      "canary_support": {
+        "clips": 900,
+        "rides": 687
+      },
+      "canary_query": {
+        "clips": 900,
+        "rides": 694
+      },
+      "selection_support": {
+        "clips": 1350,
+        "rides": 987
+      },
+      "selection_query": {
+        "clips": 1350,
+        "rides": 958
+      },
+      "head_settle": {
+        "clips": 2700,
+        "rides": 1660
+      }
+    },
+    "timeofday": {
+      "dawn/dusk": {
+        "usable": 5032,
+        "reserved": 945,
+        "idle": 122,
+        "left": 3965,
+        "lost": 0.212
+      },
+      "daytime": {
+        "usable": 36789,
+        "reserved": 3678,
+        "idle": 1104,
+        "left": 32007,
+        "lost": 0.13
+      },
+      "night": {
+        "usable": 28017,
+        "reserved": 2570,
+        "idle": 931,
+        "left": 24516,
+        "lost": 0.125
+      },
+      "undefined": {
+        "usable": 139,
+        "reserved": 7,
+        "idle": 9,
+        "left": 123,
+        "lost": 0.1151
+      }
+    },
+    "weather": {
+      "clear": {
+        "usable": 37400,
+        "reserved": 3771,
+        "idle": 1135,
+        "left": 32494,
+        "lost": 0.1312
+      },
+      "foggy": {
+        "usable": 130,
+        "reserved": 18,
+        "idle": 5,
+        "left": 107,
+        "lost": 0.1769
+      },
+      "overcast": {
+        "usable": 8783,
+        "reserved": 992,
+        "idle": 267,
+        "left": 7524,
+        "lost": 0.1433
+      },
+      "partly cloudy": {
+        "usable": 4885,
+        "reserved": 584,
+        "idle": 134,
+        "left": 4167,
+        "lost": 0.147
+      },
+      "rainy": {
+        "usable": 5081,
+        "reserved": 473,
+        "idle": 161,
+        "left": 4447,
+        "lost": 0.1248
+      },
+      "snowy": {
+        "usable": 5571,
+        "reserved": 547,
+        "idle": 206,
+        "left": 4818,
+        "lost": 0.1352
+      },
+      "undefined": {
+        "usable": 8127,
+        "reserved": 815,
+        "idle": 258,
+        "left": 7054,
+        "lost": 0.132
+      }
+    },
+    "timeofday_weather": {
+      "dawn/dusk|clear": {
+        "usable": 2004,
+        "reserved": 369,
+        "idle": 43,
+        "left": 1592,
+        "lost": 0.2056
+      },
+      "dawn/dusk|foggy": {
+        "usable": 15,
+        "reserved": 3,
+        "idle": 0,
+        "left": 12,
+        "lost": 0.2
+      },
+      "dawn/dusk|overcast": {
+        "usable": 1150,
+        "reserved": 233,
+        "idle": 31,
+        "left": 886,
+        "lost": 0.2296
+      },
+      "dawn/dusk|partly cloudy": {
+        "usable": 569,
+        "reserved": 107,
+        "idle": 13,
+        "left": 449,
+        "lost": 0.2109
+      },
+      "dawn/dusk|rainy": {
+        "usable": 329,
+        "reserved": 66,
+        "idle": 10,
+        "left": 253,
+        "lost": 0.231
+      },
+      "dawn/dusk|snowy": {
+        "usable": 437,
+        "reserved": 85,
+        "idle": 18,
+        "left": 334,
+        "lost": 0.2357
+      },
+      "dawn/dusk|undefined": {
+        "usable": 528,
+        "reserved": 82,
+        "idle": 7,
+        "left": 439,
+        "lost": 0.1686
+      },
+      "daytime|clear": {
+        "usable": 12476,
+        "reserved": 1262,
+        "idle": 326,
+        "left": 10888,
+        "lost": 0.1273
+      },
+      "daytime|foggy": {
+        "usable": 48,
+        "reserved": 7,
+        "idle": 2,
+        "left": 39,
+        "lost": 0.1875
+      },
+      "daytime|overcast": {
+        "usable": 7561,
+        "reserved": 751,
+        "idle": 233,
+        "left": 6577,
+        "lost": 0.1301
+      },
+      "daytime|partly cloudy": {
+        "usable": 4267,
+        "reserved": 475,
+        "idle": 119,
+        "left": 3673,
+        "lost": 0.1392
+      },
+      "daytime|rainy": {
+        "usable": 2530,
+        "reserved": 238,
+        "idle": 80,
+        "left": 2212,
+        "lost": 0.1257
+      },
+      "daytime|snowy": {
+        "usable": 2873,
+        "reserved": 250,
+        "idle": 120,
+        "left": 2503,
+        "lost": 0.1288
+      },
+      "daytime|undefined": {
+        "usable": 7034,
+        "reserved": 695,
+        "idle": 224,
+        "left": 6115,
+        "lost": 0.1307
+      },
+      "night|clear": {
+        "usable": 22918,
+        "reserved": 2139,
+        "idle": 766,
+        "left": 20013,
+        "lost": 0.1268
+      },
+      "night|foggy": {
+        "usable": 67,
+        "reserved": 8,
+        "idle": 3,
+        "left": 56,
+        "lost": 0.1642
+      },
+      "night|overcast": {
+        "usable": 72,
+        "reserved": 8,
+        "idle": 3,
+        "left": 61,
+        "lost": 0.1528
+      },
+      "night|partly cloudy": {
+        "usable": 49,
+        "reserved": 2,
+        "idle": 2,
+        "left": 45,
+        "lost": 0.0816
+      },
+      "night|rainy": {
+        "usable": 2209,
+        "reserved": 168,
+        "idle": 71,
+        "left": 1970,
+        "lost": 0.1082
+      },
+      "night|snowy": {
+        "usable": 2259,
+        "reserved": 212,
+        "idle": 68,
+        "left": 1979,
+        "lost": 0.1239
+      },
+      "night|undefined": {
+        "usable": 443,
+        "reserved": 33,
+        "idle": 18,
+        "left": 392,
+        "lost": 0.1151
+      },
+      "undefined|clear": {
+        "usable": 2,
+        "reserved": 1,
+        "idle": 0,
+        "left": 1,
+        "lost": 0.5
+      },
+      "undefined|rainy": {
+        "usable": 13,
+        "reserved": 1,
+        "idle": 0,
+        "left": 12,
+        "lost": 0.0769
+      },
+      "undefined|snowy": {
+        "usable": 2,
+        "reserved": 0,
+        "idle": 0,
+        "left": 2,
+        "lost": 0.0
+      },
+      "undefined|undefined": {
+        "usable": 122,
+        "reserved": 5,
+        "idle": 9,
+        "left": 108,
+        "lost": 0.1148
+      }
+    },
+    "nyc_timeofday": {
+      "dawn/dusk": {
+        "usable": 3590,
+        "reserved": 656,
+        "idle": 92,
+        "left": 2842,
+        "lost": 0.2084
+      },
+      "daytime": {
+        "usable": 26172,
+        "reserved": 2535,
+        "idle": 769,
+        "left": 22868,
+        "lost": 0.1262
+      },
+      "night": {
+        "usable": 23468,
+        "reserved": 2097,
+        "idle": 786,
+        "left": 20585,
+        "lost": 0.1228
+      },
+      "undefined": {
+        "usable": 104,
+        "reserved": 5,
+        "idle": 7,
+        "left": 92,
+        "lost": 0.1154
+      }
+    },
+    "nyc_weather": {
+      "clear": {
+        "usable": 27250,
+        "reserved": 2668,
+        "idle": 835,
+        "left": 23747,
+        "lost": 0.1286
+      },
+      "foggy": {
+        "usable": 84,
+        "reserved": 13,
+        "idle": 3,
+        "left": 68,
+        "lost": 0.1905
+      },
+      "overcast": {
+        "usable": 6444,
+        "reserved": 712,
+        "idle": 203,
+        "left": 5529,
+        "lost": 0.142
+      },
+      "partly cloudy": {
+        "usable": 3390,
+        "reserved": 380,
+        "idle": 95,
+        "left": 2915,
+        "lost": 0.1401
+      },
+      "rainy": {
+        "usable": 4375,
+        "reserved": 399,
+        "idle": 135,
+        "left": 3841,
+        "lost": 0.1221
+      },
+      "snowy": {
+        "usable": 5293,
+        "reserved": 503,
+        "idle": 197,
+        "left": 4593,
+        "lost": 0.1323
+      },
+      "undefined": {
+        "usable": 6498,
+        "reserved": 618,
+        "idle": 186,
+        "left": 5694,
+        "lost": 0.1237
+      }
+    },
+    "all": {
+      "": {
+        "usable": 69977,
+        "reserved": 7200,
+        "idle": 2166,
+        "left": 60611,
+        "lost": 0.1338
+      }
+    }
+  },
+  "larger_selection": {
+    "seed": 0,
+    "digest": "654f421d184f0b2ddb55214dd494f385da5f9cddbd0c4d90a2725e28bb5d9c9b",
+    "sets": {
+      "canary_support": {
+        "clips": 900,
+        "rides": 687
+      },
+      "canary_query": {
+        "clips": 900,
+        "rides": 694
+      },
+      "selection_support": {
+        "clips": 1350,
+        "rides": 987
+      },
+      "selection_query": {
+        "clips": 5400,
+        "rides": 3804
+      },
+      "head_settle": {
+        "clips": 2700,
+        "rides": 1663
+      },
+      "breadth": {
+        "clips": 5000,
+        "rides": 3094
+      }
+    },
+    "timeofday": {
+      "dawn/dusk": {
+        "usable": 5032,
+        "reserved": 1553,
+        "idle": 231,
+        "left": 3248,
+        "lost": 0.3545
+      },
+      "daytime": {
+        "usable": 36789,
+        "reserved": 8715,
+        "idle": 1867,
+        "left": 26207,
+        "lost": 0.2876
+      },
+      "night": {
+        "usable": 28017,
+        "reserved": 5966,
+        "idle": 1510,
+        "left": 20541,
+        "lost": 0.2668
+      },
+      "undefined": {
+        "usable": 139,
+        "reserved": 16,
+        "idle": 13,
+        "left": 110,
+        "lost": 0.2086
+      }
+    },
+    "weather": {
+      "clear": {
+        "usable": 37400,
+        "reserved": 8497,
+        "idle": 1907,
+        "left": 26996,
+        "lost": 0.2782
+      },
+      "foggy": {
+        "usable": 130,
+        "reserved": 36,
+        "idle": 8,
+        "left": 86,
+        "lost": 0.3385
+      },
+      "overcast": {
+        "usable": 8783,
+        "reserved": 2212,
+        "idle": 448,
+        "left": 6123,
+        "lost": 0.3029
+      },
+      "partly cloudy": {
+        "usable": 4885,
+        "reserved": 1247,
+        "idle": 233,
+        "left": 3405,
+        "lost": 0.303
+      },
+      "rainy": {
+        "usable": 5081,
+        "reserved": 1058,
+        "idle": 242,
+        "left": 3781,
+        "lost": 0.2559
+      },
+      "snowy": {
+        "usable": 5571,
+        "reserved": 1312,
+        "idle": 355,
+        "left": 3904,
+        "lost": 0.2992
+      },
+      "undefined": {
+        "usable": 8127,
+        "reserved": 1888,
+        "idle": 428,
+        "left": 5811,
+        "lost": 0.285
+      }
+    },
+    "timeofday_weather": {
+      "dawn/dusk|clear": {
+        "usable": 2004,
+        "reserved": 611,
+        "idle": 83,
+        "left": 1310,
+        "lost": 0.3463
+      },
+      "dawn/dusk|foggy": {
+        "usable": 15,
+        "reserved": 7,
+        "idle": 2,
+        "left": 6,
+        "lost": 0.6
+      },
+      "dawn/dusk|overcast": {
+        "usable": 1150,
+        "reserved": 360,
+        "idle": 63,
+        "left": 727,
+        "lost": 0.3678
+      },
+      "dawn/dusk|partly cloudy": {
+        "usable": 569,
+        "reserved": 182,
+        "idle": 25,
+        "left": 362,
+        "lost": 0.3638
+      },
+      "dawn/dusk|rainy": {
+        "usable": 329,
+        "reserved": 112,
+        "idle": 12,
+        "left": 205,
+        "lost": 0.3769
+      },
+      "dawn/dusk|snowy": {
+        "usable": 437,
+        "reserved": 133,
+        "idle": 28,
+        "left": 276,
+        "lost": 0.3684
+      },
+      "dawn/dusk|undefined": {
+        "usable": 528,
+        "reserved": 148,
+        "idle": 18,
+        "left": 362,
+        "lost": 0.3144
+      },
+      "daytime|clear": {
+        "usable": 12476,
+        "reserved": 3006,
+        "idle": 600,
+        "left": 8870,
+        "lost": 0.289
+      },
+      "daytime|foggy": {
+        "usable": 48,
+        "reserved": 14,
+        "idle": 1,
+        "left": 33,
+        "lost": 0.3125
+      },
+      "daytime|overcast": {
+        "usable": 7561,
+        "reserved": 1836,
+        "idle": 379,
+        "left": 5346,
+        "lost": 0.293
+      },
+      "daytime|partly cloudy": {
+        "usable": 4267,
+        "reserved": 1056,
+        "idle": 206,
+        "left": 3005,
+        "lost": 0.2958
+      },
+      "daytime|rainy": {
+        "usable": 2530,
+        "reserved": 515,
+        "idle": 134,
+        "left": 1881,
+        "lost": 0.2565
+      },
+      "daytime|snowy": {
+        "usable": 2873,
+        "reserved": 658,
+        "idle": 177,
+        "left": 2038,
+        "lost": 0.2906
+      },
+      "daytime|undefined": {
+        "usable": 7034,
+        "reserved": 1630,
+        "idle": 370,
+        "left": 5034,
+        "lost": 0.2843
+      },
+      "night|clear": {
+        "usable": 22918,
+        "reserved": 4879,
+        "idle": 1224,
+        "left": 16815,
+        "lost": 0.2663
+      },
+      "night|foggy": {
+        "usable": 67,
+        "reserved": 15,
+        "idle": 5,
+        "left": 47,
+        "lost": 0.2985
+      },
+      "night|overcast": {
+        "usable": 72,
+        "reserved": 16,
+        "idle": 6,
+        "left": 50,
+        "lost": 0.3056
+      },
+      "night|partly cloudy": {
+        "usable": 49,
+        "reserved": 9,
+        "idle": 2,
+        "left": 38,
+        "lost": 0.2245
+      },
+      "night|rainy": {
+        "usable": 2209,
+        "reserved": 429,
+        "idle": 96,
+        "left": 1684,
+        "lost": 0.2377
+      },
+      "night|snowy": {
+        "usable": 2259,
+        "reserved": 521,
+        "idle": 150,
+        "left": 1588,
+        "lost": 0.297
+      },
+      "night|undefined": {
+        "usable": 443,
+        "reserved": 97,
+        "idle": 27,
+        "left": 319,
+        "lost": 0.2799
+      },
+      "undefined|clear": {
+        "usable": 2,
+        "reserved": 1,
+        "idle": 0,
+        "left": 1,
+        "lost": 0.5
+      },
+      "undefined|rainy": {
+        "usable": 13,
+        "reserved": 2,
+        "idle": 0,
+        "left": 11,
+        "lost": 0.1538
+      },
+      "undefined|snowy": {
+        "usable": 2,
+        "reserved": 0,
+        "idle": 0,
+        "left": 2,
+        "lost": 0.0
+      },
+      "undefined|undefined": {
+        "usable": 122,
+        "reserved": 13,
+        "idle": 13,
+        "left": 96,
+        "lost": 0.2131
+      }
+    },
+    "nyc_timeofday": {
+      "dawn/dusk": {
+        "usable": 3590,
+        "reserved": 1090,
+        "idle": 170,
+        "left": 2330,
+        "lost": 0.351
+      },
+      "daytime": {
+        "usable": 26172,
+        "reserved": 6130,
+        "idle": 1245,
+        "left": 18797,
+        "lost": 0.2818
+      },
+      "night": {
+        "usable": 23468,
+        "reserved": 4935,
+        "idle": 1276,
+        "left": 17257,
+        "lost": 0.2647
+      },
+      "undefined": {
+        "usable": 104,
+        "reserved": 13,
+        "idle": 10,
+        "left": 81,
+        "lost": 0.2212
+      }
+    },
+    "nyc_weather": {
+      "clear": {
+        "usable": 27250,
+        "reserved": 6068,
+        "idle": 1380,
+        "left": 19802,
+        "lost": 0.2733
+      },
+      "foggy": {
+        "usable": 84,
+        "reserved": 24,
+        "idle": 4,
+        "left": 56,
+        "lost": 0.3333
+      },
+      "overcast": {
+        "usable": 6444,
+        "reserved": 1608,
+        "idle": 324,
+        "left": 4512,
+        "lost": 0.2998
+      },
+      "partly cloudy": {
+        "usable": 3390,
+        "reserved": 863,
+        "idle": 147,
+        "left": 2380,
+        "lost": 0.2979
+      },
+      "rainy": {
+        "usable": 4375,
+        "reserved": 904,
+        "idle": 197,
+        "left": 3274,
+        "lost": 0.2517
+      },
+      "snowy": {
+        "usable": 5293,
+        "reserved": 1216,
+        "idle": 340,
+        "left": 3737,
+        "lost": 0.294
+      },
+      "undefined": {
+        "usable": 6498,
+        "reserved": 1485,
+        "idle": 309,
+        "left": 4704,
+        "lost": 0.2761
+      }
+    },
+    "all": {
+      "": {
+        "usable": 69977,
+        "reserved": 16250,
+        "idle": 3621,
+        "left": 50106,
+        "lost": 0.284
+      }
+    }
+  },
+  "breadth_3x_val": {
+    "seed": 0,
+    "digest": "2df7f3ff0e33d1753b31755d4b205b72d4eb81a75e615cce6f56ddaa7ddba679",
+    "sets": {
+      "canary_support": {
+        "clips": 900,
+        "rides": 687
+      },
+      "canary_query": {
+        "clips": 900,
+        "rides": 694
+      },
+      "selection_support": {
+        "clips": 1350,
+        "rides": 987
+      },
+      "selection_query": {
+        "clips": 5400,
+        "rides": 3804
+      },
+      "head_settle": {
+        "clips": 2700,
+        "rides": 1663
+      },
+      "breadth": {
+        "clips": 30000,
+        "rides": 18592
+      }
+    },
+    "timeofday": {
+      "dawn/dusk": {
+        "usable": 5032,
+        "reserved": 3211,
+        "idle": 231,
+        "left": 1590,
+        "lost": 0.684
+      },
+      "daytime": {
+        "usable": 36789,
+        "reserved": 21772,
+        "idle": 1867,
+        "left": 13150,
+        "lost": 0.6426
+      },
+      "night": {
+        "usable": 28017,
+        "reserved": 16209,
+        "idle": 1512,
+        "left": 10296,
+        "lost": 0.6325
+      },
+      "undefined": {
+        "usable": 139,
+        "reserved": 58,
+        "idle": 13,
+        "left": 68,
+        "lost": 0.5108
+      }
+    },
+    "weather": {
+      "clear": {
+        "usable": 37400,
+        "reserved": 21946,
+        "idle": 1909,
+        "left": 13545,
+        "lost": 0.6378
+      },
+      "foggy": {
+        "usable": 130,
+        "reserved": 78,
+        "idle": 8,
+        "left": 44,
+        "lost": 0.6615
+      },
+      "overcast": {
+        "usable": 8783,
+        "reserved": 5200,
+        "idle": 448,
+        "left": 3135,
+        "lost": 0.6431
+      },
+      "partly cloudy": {
+        "usable": 4885,
+        "reserved": 2982,
+        "idle": 233,
+        "left": 1670,
+        "lost": 0.6581
+      },
+      "rainy": {
+        "usable": 5081,
+        "reserved": 2954,
+        "idle": 242,
+        "left": 1885,
+        "lost": 0.629
+      },
+      "snowy": {
+        "usable": 5571,
+        "reserved": 3255,
+        "idle": 355,
+        "left": 1961,
+        "lost": 0.648
+      },
+      "undefined": {
+        "usable": 8127,
+        "reserved": 4835,
+        "idle": 428,
+        "left": 2864,
+        "lost": 0.6476
+      }
+    },
+    "timeofday_weather": {
+      "dawn/dusk|clear": {
+        "usable": 2004,
+        "reserved": 1288,
+        "idle": 83,
+        "left": 633,
+        "lost": 0.6841
+      },
+      "dawn/dusk|foggy": {
+        "usable": 15,
+        "reserved": 11,
+        "idle": 2,
+        "left": 2,
+        "lost": 0.8667
+      },
+      "dawn/dusk|overcast": {
+        "usable": 1150,
+        "reserved": 710,
+        "idle": 63,
+        "left": 377,
+        "lost": 0.6722
+      },
+      "dawn/dusk|partly cloudy": {
+        "usable": 569,
+        "reserved": 368,
+        "idle": 25,
+        "left": 176,
+        "lost": 0.6907
+      },
+      "dawn/dusk|rainy": {
+        "usable": 329,
+        "reserved": 218,
+        "idle": 12,
+        "left": 99,
+        "lost": 0.6991
+      },
+      "dawn/dusk|snowy": {
+        "usable": 437,
+        "reserved": 270,
+        "idle": 28,
+        "left": 139,
+        "lost": 0.6819
+      },
+      "dawn/dusk|undefined": {
+        "usable": 528,
+        "reserved": 346,
+        "idle": 18,
+        "left": 164,
+        "lost": 0.6894
+      },
+      "daytime|clear": {
+        "usable": 12476,
+        "reserved": 7426,
+        "idle": 600,
+        "left": 4450,
+        "lost": 0.6433
+      },
+      "daytime|foggy": {
+        "usable": 48,
+        "reserved": 31,
+        "idle": 1,
+        "left": 16,
+        "lost": 0.6667
+      },
+      "daytime|overcast": {
+        "usable": 7561,
+        "reserved": 4457,
+        "idle": 379,
+        "left": 2725,
+        "lost": 0.6396
+      },
+      "daytime|partly cloudy": {
+        "usable": 4267,
+        "reserved": 2579,
+        "idle": 206,
+        "left": 1482,
+        "lost": 0.6527
+      },
+      "daytime|rainy": {
+        "usable": 2530,
+        "reserved": 1439,
+        "idle": 134,
+        "left": 957,
+        "lost": 0.6217
+      },
+      "daytime|snowy": {
+        "usable": 2873,
+        "reserved": 1666,
+        "idle": 177,
+        "left": 1030,
+        "lost": 0.6415
+      },
+      "daytime|undefined": {
+        "usable": 7034,
+        "reserved": 4174,
+        "idle": 370,
+        "left": 2490,
+        "lost": 0.646
+      },
+      "night|clear": {
+        "usable": 22918,
+        "reserved": 13230,
+        "idle": 1226,
+        "left": 8462,
+        "lost": 0.6308
+      },
+      "night|foggy": {
+        "usable": 67,
+        "reserved": 36,
+        "idle": 5,
+        "left": 26,
+        "lost": 0.6119
+      },
+      "night|overcast": {
+        "usable": 72,
+        "reserved": 33,
+        "idle": 6,
+        "left": 33,
+        "lost": 0.5417
+      },
+      "night|partly cloudy": {
+        "usable": 49,
+        "reserved": 35,
+        "idle": 2,
+        "left": 12,
+        "lost": 0.7551
+      },
+      "night|rainy": {
+        "usable": 2209,
+        "reserved": 1293,
+        "idle": 96,
+        "left": 820,
+        "lost": 0.6288
+      },
+      "night|snowy": {
+        "usable": 2259,
+        "reserved": 1318,
+        "idle": 150,
+        "left": 791,
+        "lost": 0.6498
+      },
+      "night|undefined": {
+        "usable": 443,
+        "reserved": 264,
+        "idle": 27,
+        "left": 152,
+        "lost": 0.6569
+      },
+      "undefined|clear": {
+        "usable": 2,
+        "reserved": 2,
+        "idle": 0,
+        "left": 0,
+        "lost": 1.0
+      },
+      "undefined|rainy": {
+        "usable": 13,
+        "reserved": 4,
+        "idle": 0,
+        "left": 9,
+        "lost": 0.3077
+      },
+      "undefined|snowy": {
+        "usable": 2,
+        "reserved": 1,
+        "idle": 0,
+        "left": 1,
+        "lost": 0.5
+      },
+      "undefined|undefined": {
+        "usable": 122,
+        "reserved": 51,
+        "idle": 13,
+        "left": 58,
+        "lost": 0.5246
+      }
+    },
+    "nyc_timeofday": {
+      "dawn/dusk": {
+        "usable": 3590,
+        "reserved": 2288,
+        "idle": 170,
+        "left": 1132,
+        "lost": 0.6847
+      },
+      "daytime": {
+        "usable": 26172,
+        "reserved": 15526,
+        "idle": 1245,
+        "left": 9401,
+        "lost": 0.6408
+      },
+      "night": {
+        "usable": 23468,
+        "reserved": 13484,
+        "idle": 1278,
+        "left": 8706,
+        "lost": 0.629
+      },
+      "undefined": {
+        "usable": 104,
+        "reserved": 44,
+        "idle": 10,
+        "left": 50,
+        "lost": 0.5192
+      }
+    },
+    "nyc_weather": {
+      "clear": {
+        "usable": 27250,
+        "reserved": 15891,
+        "idle": 1382,
+        "left": 9977,
+        "lost": 0.6339
+      },
+      "foggy": {
+        "usable": 84,
+        "reserved": 49,
+        "idle": 4,
+        "left": 31,
+        "lost": 0.631
+      },
+      "overcast": {
+        "usable": 6444,
+        "reserved": 3809,
+        "idle": 324,
+        "left": 2311,
+        "lost": 0.6414
+      },
+      "partly cloudy": {
+        "usable": 3390,
+        "reserved": 2077,
+        "idle": 147,
+        "left": 1166,
+        "lost": 0.656
+      },
+      "rainy": {
+        "usable": 4375,
+        "reserved": 2550,
+        "idle": 197,
+        "left": 1628,
+        "lost": 0.6279
+      },
+      "snowy": {
+        "usable": 5293,
+        "reserved": 3071,
+        "idle": 340,
+        "left": 1882,
+        "lost": 0.6444
+      },
+      "undefined": {
+        "usable": 6498,
+        "reserved": 3895,
+        "idle": 309,
+        "left": 2294,
+        "lost": 0.647
+      }
+    },
+    "all": {
+      "": {
+        "usable": 69977,
+        "reserved": 41250,
+        "idle": 3623,
+        "left": 25104,
+        "lost": 0.6413
+      }
+    }
+  }
+}

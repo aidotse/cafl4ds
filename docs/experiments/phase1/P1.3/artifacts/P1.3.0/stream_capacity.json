@@ -1,0 +1,4226 @@
+[
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 1779200,
+    "whole_cycles": 17,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 18 (dwell 53): it needs 25600 frames and has 17952 left, on 98 clips. Its pool holds 2476 clips, 454240 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25973,
+        "frames": 4827072
+      },
+      "dusk": {
+        "clips": 2476,
+        "frames": 454240
+      },
+      "night": {
+        "clips": 23325,
+        "frames": 4326912
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 1369600,
+    "whole_cycles": 13,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 14 (dwell 41): it needs 25600 frames and has 25152 left, on 137 clips. Its pool holds 1959 clips, 358880 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22701,
+        "frames": 4217024
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 358880
+      },
+      "night": {
+        "clips": 20470,
+        "frames": 3795392
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 1164800,
+    "whole_cycles": 11,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 12 (dwell 35): it needs 25600 frames and has 11232 left, on 63 clips. Its pool holds 1608 clips, 293760 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18661,
+        "frames": 3462720
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 293760
+      },
+      "night": {
+        "clips": 17152,
+        "frames": 3182080
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 16320 left, on 88 clips. Its pool holds 789 clips, 144768 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9328,
+        "frames": 1730752
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 144768
+      },
+      "night": {
+        "clips": 8641,
+        "frames": 1603520
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 1881600,
+    "whole_cycles": 18,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 19 (dwell 56): it needs 25600 frames and has 7120 left, on 37 clips. Its pool holds 2478 clips, 469464 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25985,
+        "frames": 4978200
+      },
+      "dusk": {
+        "clips": 2478,
+        "frames": 469464
+      },
+      "night": {
+        "clips": 23371,
+        "frames": 4470248
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 1472000,
+    "whole_cycles": 14,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 15 (dwell 44): it needs 25600 frames and has 10888 left, on 58 clips. Its pool holds 1960 clips, 370720 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22712,
+        "frames": 4348800
+      },
+      "dusk": {
+        "clips": 1960,
+        "frames": 370720
+      },
+      "night": {
+        "clips": 20495,
+        "frames": 3920672
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 1164800,
+    "whole_cycles": 11,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 12 (dwell 35): it needs 25600 frames and has 21192 left, on 114 clips. Its pool holds 1609 clips, 303472 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18672,
+        "frames": 3571072
+      },
+      "dusk": {
+        "clips": 1609,
+        "frames": 303472
+      },
+      "night": {
+        "clips": 17176,
+        "frames": 3287488
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 21320 left, on 114 clips. Its pool holds 790 clips, 149624 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9335,
+        "frames": 1785312
+      },
+      "dusk": {
+        "clips": 790,
+        "frames": 149624
+      },
+      "night": {
+        "clips": 8658,
+        "frames": 1656712
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 857600,
+    "whole_cycles": 8,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 9 (dwell 26): it needs 25600 frames and has 18336 left, on 201 clips. Its pool holds 2472 clips, 223360 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25957,
+        "frames": 2385440
+      },
+      "dusk": {
+        "clips": 2472,
+        "frames": 223360
+      },
+      "night": {
+        "clips": 23302,
+        "frames": 2136896
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 652800,
+    "whole_cycles": 6,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 7 (dwell 20): it needs 25600 frames and has 22624 left, on 251 clips. Its pool holds 1955 clips, 176448 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22686,
+        "frames": 2083712
+      },
+      "dusk": {
+        "clips": 1955,
+        "frames": 176448
+      },
+      "night": {
+        "clips": 20448,
+        "frames": 1874144
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 16192 left, on 180 clips. Its pool holds 1604 clips, 144352 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18649,
+        "frames": 1710464
+      },
+      "dusk": {
+        "clips": 1604,
+        "frames": 144352
+      },
+      "night": {
+        "clips": 17131,
+        "frames": 1571584
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 19968 left, on 220 clips. Its pool holds 787 clips, 71200 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9320,
+        "frames": 854912
+      },
+      "dusk": {
+        "clips": 787,
+        "frames": 71200
+      },
+      "night": {
+        "clips": 8633,
+        "frames": 791840
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 857600,
+    "whole_cycles": 8,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 9 (dwell 26): it needs 25600 frames and has 22328 left, on 242 clips. Its pool holds 2477 clips, 227392 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25984,
+        "frames": 2416688
+      },
+      "dusk": {
+        "clips": 2477,
+        "frames": 227392
+      },
+      "night": {
+        "clips": 23370,
+        "frames": 2165728
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 755200,
+    "whole_cycles": 7,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 8 (dwell 23): it needs 25600 frames and has 96 left, on 1 clips. Its pool holds 1959 clips, 179616 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22711,
+        "frames": 2111208
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 179616
+      },
+      "night": {
+        "clips": 20495,
+        "frames": 1899552
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 18824 left, on 207 clips. Its pool holds 1608 clips, 147016 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18671,
+        "frames": 1733560
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 147016
+      },
+      "night": {
+        "clips": 17176,
+        "frames": 1592608
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 21224 left, on 230 clips. Its pool holds 789 clips, 72480 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9334,
+        "frames": 866496
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 72480
+      },
+      "night": {
+        "clips": 8658,
+        "frames": 802640
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 21056 left, on 658 clips. Its pool holds 2258 clips, 72256 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 24347,
+        "frames": 779104
+      },
+      "dusk": {
+        "clips": 2258,
+        "frames": 72256
+      },
+      "night": {
+        "clips": 21777,
+        "frames": 696928
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 5728 left, on 179 clips. Its pool holds 1779 clips, 56928 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 21261,
+        "frames": 680352
+      },
+      "dusk": {
+        "clips": 1779,
+        "frames": 56928
+      },
+      "night": {
+        "clips": 19094,
+        "frames": 611072
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 140800,
+    "whole_cycles": 1,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 2 (dwell 5): it needs 25600 frames and has 20864 left, on 652 clips. Its pool holds 1452 clips, 46464 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 17438,
+        "frames": 558016
+      },
+      "dusk": {
+        "clips": 1452,
+        "frames": 46464
+      },
+      "night": {
+        "clips": 16021,
+        "frames": 512736
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 38400,
+    "whole_cycles": 0,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 1 (dwell 2): it needs 25600 frames and has 23008 left, on 719 clips. Its pool holds 719 clips, 23008 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 8720,
+        "frames": 279040
+      },
+      "dusk": {
+        "clips": 719,
+        "frames": 23008
+      },
+      "night": {
+        "clips": 8075,
+        "frames": 258432
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 345600,
+    "whole_cycles": 3,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 4 (dwell 11): it needs 25600 frames and has 13456 left, on 369 clips. Its pool holds 2476 clips, 90288 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25970,
+        "frames": 948640
+      },
+      "dusk": {
+        "clips": 2476,
+        "frames": 90288
+      },
+      "night": {
+        "clips": 23321,
+        "frames": 858488
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 20032 left, on 551 clips. Its pool holds 1959 clips, 71240 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22698,
+        "frames": 828584
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 71240
+      },
+      "night": {
+        "clips": 20467,
+        "frames": 752944
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 7104 left, on 197 clips. Its pool holds 1608 clips, 58352 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18658,
+        "frames": 680464
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 58352
+      },
+      "night": {
+        "clips": 17149,
+        "frames": 631656
+      }
+    }
+  },
+  {
+    "path": "fleet_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 140800,
+    "whole_cycles": 1,
+    "runs_out": "dusk",
+    "why": "fleet_day: the regime 'dusk' runs out in cycle 2 (dwell 5): it needs 25600 frames and has 3152 left, on 86 clips. Its pool holds 789 clips, 28776 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9326,
+        "frames": 340488
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 28776
+      },
+      "night": {
+        "clips": 8640,
+        "frames": 318200
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 1779200,
+    "whole_cycles": 17,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 18 (dwell 53): it needs 25600 frames and has 17952 left, on 98 clips. Its pool holds 2476 clips, 454240 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25973,
+        "frames": 4827072
+      },
+      "dusk": {
+        "clips": 2476,
+        "frames": 454240
+      },
+      "night": {
+        "clips": 23325,
+        "frames": 4326912
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 1369600,
+    "whole_cycles": 13,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 14 (dwell 41): it needs 25600 frames and has 25152 left, on 137 clips. Its pool holds 1959 clips, 358880 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22701,
+        "frames": 4217024
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 358880
+      },
+      "night": {
+        "clips": 20470,
+        "frames": 3795392
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 1164800,
+    "whole_cycles": 11,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 12 (dwell 35): it needs 25600 frames and has 11232 left, on 63 clips. Its pool holds 1608 clips, 293760 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18661,
+        "frames": 3462720
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 293760
+      },
+      "night": {
+        "clips": 17152,
+        "frames": 3182080
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 16320 left, on 88 clips. Its pool holds 789 clips, 144768 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9328,
+        "frames": 1730752
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 144768
+      },
+      "night": {
+        "clips": 8641,
+        "frames": 1603520
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 1881600,
+    "whole_cycles": 18,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 19 (dwell 56): it needs 25600 frames and has 7120 left, on 37 clips. Its pool holds 2478 clips, 469464 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25985,
+        "frames": 4978200
+      },
+      "dusk": {
+        "clips": 2478,
+        "frames": 469464
+      },
+      "night": {
+        "clips": 23371,
+        "frames": 4470248
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 1472000,
+    "whole_cycles": 14,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 15 (dwell 44): it needs 25600 frames and has 10888 left, on 58 clips. Its pool holds 1960 clips, 370720 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22712,
+        "frames": 4348800
+      },
+      "dusk": {
+        "clips": 1960,
+        "frames": 370720
+      },
+      "night": {
+        "clips": 20495,
+        "frames": 3920672
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 1164800,
+    "whole_cycles": 11,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 12 (dwell 35): it needs 25600 frames and has 21192 left, on 114 clips. Its pool holds 1609 clips, 303472 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18672,
+        "frames": 3571072
+      },
+      "dusk": {
+        "clips": 1609,
+        "frames": 303472
+      },
+      "night": {
+        "clips": 17176,
+        "frames": 3287488
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 21320 left, on 114 clips. Its pool holds 790 clips, 149624 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9335,
+        "frames": 1785312
+      },
+      "dusk": {
+        "clips": 790,
+        "frames": 149624
+      },
+      "night": {
+        "clips": 8658,
+        "frames": 1656712
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 857600,
+    "whole_cycles": 8,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 9 (dwell 26): it needs 25600 frames and has 18336 left, on 201 clips. Its pool holds 2472 clips, 223360 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25957,
+        "frames": 2385440
+      },
+      "dusk": {
+        "clips": 2472,
+        "frames": 223360
+      },
+      "night": {
+        "clips": 23302,
+        "frames": 2136896
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 652800,
+    "whole_cycles": 6,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 7 (dwell 20): it needs 25600 frames and has 22624 left, on 251 clips. Its pool holds 1955 clips, 176448 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22686,
+        "frames": 2083712
+      },
+      "dusk": {
+        "clips": 1955,
+        "frames": 176448
+      },
+      "night": {
+        "clips": 20448,
+        "frames": 1874144
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 16192 left, on 180 clips. Its pool holds 1604 clips, 144352 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18649,
+        "frames": 1710464
+      },
+      "dusk": {
+        "clips": 1604,
+        "frames": 144352
+      },
+      "night": {
+        "clips": 17131,
+        "frames": 1571584
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 19968 left, on 220 clips. Its pool holds 787 clips, 71200 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9320,
+        "frames": 854912
+      },
+      "dusk": {
+        "clips": 787,
+        "frames": 71200
+      },
+      "night": {
+        "clips": 8633,
+        "frames": 791840
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 857600,
+    "whole_cycles": 8,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 9 (dwell 26): it needs 25600 frames and has 22328 left, on 242 clips. Its pool holds 2477 clips, 227392 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25984,
+        "frames": 2416688
+      },
+      "dusk": {
+        "clips": 2477,
+        "frames": 227392
+      },
+      "night": {
+        "clips": 23370,
+        "frames": 2165728
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 755200,
+    "whole_cycles": 7,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 8 (dwell 23): it needs 25600 frames and has 96 left, on 1 clips. Its pool holds 1959 clips, 179616 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22711,
+        "frames": 2111208
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 179616
+      },
+      "night": {
+        "clips": 20495,
+        "frames": 1899552
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 550400,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 6 (dwell 17): it needs 25600 frames and has 18824 left, on 207 clips. Its pool holds 1608 clips, 147016 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18671,
+        "frames": 1733560
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 147016
+      },
+      "night": {
+        "clips": 17176,
+        "frames": 1592608
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 21224 left, on 230 clips. Its pool holds 789 clips, 72480 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9334,
+        "frames": 866496
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 72480
+      },
+      "night": {
+        "clips": 8658,
+        "frames": 802640
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 21056 left, on 658 clips. Its pool holds 2258 clips, 72256 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 24347,
+        "frames": 779104
+      },
+      "dusk": {
+        "clips": 2258,
+        "frames": 72256
+      },
+      "night": {
+        "clips": 21777,
+        "frames": 696928
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 5728 left, on 179 clips. Its pool holds 1779 clips, 56928 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 21261,
+        "frames": 680352
+      },
+      "dusk": {
+        "clips": 1779,
+        "frames": 56928
+      },
+      "night": {
+        "clips": 19094,
+        "frames": 611072
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 140800,
+    "whole_cycles": 1,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 2 (dwell 5): it needs 25600 frames and has 20864 left, on 652 clips. Its pool holds 1452 clips, 46464 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 17438,
+        "frames": 558016
+      },
+      "dusk": {
+        "clips": 1452,
+        "frames": 46464
+      },
+      "night": {
+        "clips": 16021,
+        "frames": 512736
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 38400,
+    "whole_cycles": 0,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 1 (dwell 2): it needs 25600 frames and has 23008 left, on 719 clips. Its pool holds 719 clips, 23008 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 8720,
+        "frames": 279040
+      },
+      "dusk": {
+        "clips": 719,
+        "frames": 23008
+      },
+      "night": {
+        "clips": 8075,
+        "frames": 258432
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 345600,
+    "whole_cycles": 3,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 4 (dwell 11): it needs 25600 frames and has 13456 left, on 369 clips. Its pool holds 2476 clips, 90288 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25970,
+        "frames": 948640
+      },
+      "dusk": {
+        "clips": 2476,
+        "frames": 90288
+      },
+      "night": {
+        "clips": 23321,
+        "frames": 858488
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 20032 left, on 551 clips. Its pool holds 1959 clips, 71240 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22698,
+        "frames": 828584
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 71240
+      },
+      "night": {
+        "clips": 20467,
+        "frames": 752944
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 243200,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 3 (dwell 8): it needs 25600 frames and has 7104 left, on 197 clips. Its pool holds 1608 clips, 58352 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18658,
+        "frames": 680464
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 58352
+      },
+      "night": {
+        "clips": 17149,
+        "frames": 631656
+      }
+    }
+  },
+  {
+    "path": "fleet_day_reversed",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 140800,
+    "whole_cycles": 1,
+    "runs_out": "dusk",
+    "why": "fleet_day_reversed: the regime 'dusk' runs out in cycle 2 (dwell 5): it needs 25600 frames and has 3152 left, on 86 clips. Its pool holds 789 clips, 28776 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9326,
+        "frames": 340488
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 28776
+      },
+      "night": {
+        "clips": 8640,
+        "frames": 318200
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 3136000,
+    "whole_cycles": 17,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 18 (dwell 89): it needs 25600 frames and has 17952 left, on 98 clips. Its pool holds 2476 clips, 454240 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": true,
+    "regimes": {
+      "day": {
+        "clips": 25973,
+        "frames": 4827072
+      },
+      "dusk": {
+        "clips": 2476,
+        "frames": 454240
+      },
+      "night": {
+        "clips": 23325,
+        "frames": 4326912
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 2419200,
+    "whole_cycles": 13,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 14 (dwell 69): it needs 25600 frames and has 25152 left, on 137 clips. Its pool holds 1959 clips, 358880 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22701,
+        "frames": 4217024
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 358880
+      },
+      "night": {
+        "clips": 20470,
+        "frames": 3795392
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 2060800,
+    "whole_cycles": 11,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 12 (dwell 59): it needs 25600 frames and has 11232 left, on 63 clips. Its pool holds 1608 clips, 293760 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18661,
+        "frames": 3462720
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 293760
+      },
+      "night": {
+        "clips": 17152,
+        "frames": 3182080
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 985600,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 6 (dwell 29): it needs 25600 frames and has 16320 left, on 88 clips. Its pool holds 789 clips, 144768 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9328,
+        "frames": 1730752
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 144768
+      },
+      "night": {
+        "clips": 8641,
+        "frames": 1603520
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 3315200,
+    "whole_cycles": 18,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 19 (dwell 94): it needs 25600 frames and has 7120 left, on 37 clips. Its pool holds 2478 clips, 469464 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": true,
+    "regimes": {
+      "day": {
+        "clips": 25985,
+        "frames": 4978200
+      },
+      "dusk": {
+        "clips": 2478,
+        "frames": 469464
+      },
+      "night": {
+        "clips": 23371,
+        "frames": 4470248
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 2598400,
+    "whole_cycles": 14,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 15 (dwell 74): it needs 25600 frames and has 10888 left, on 58 clips. Its pool holds 1960 clips, 370720 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": true,
+    "regimes": {
+      "day": {
+        "clips": 22712,
+        "frames": 4348800
+      },
+      "dusk": {
+        "clips": 1960,
+        "frames": 370720
+      },
+      "night": {
+        "clips": 20495,
+        "frames": 3920672
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 2060800,
+    "whole_cycles": 11,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 12 (dwell 59): it needs 25600 frames and has 21192 left, on 114 clips. Its pool holds 1609 clips, 303472 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18672,
+        "frames": 3571072
+      },
+      "dusk": {
+        "clips": 1609,
+        "frames": 303472
+      },
+      "night": {
+        "clips": 17176,
+        "frames": 3287488
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 985600,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 6 (dwell 29): it needs 25600 frames and has 21320 left, on 114 clips. Its pool holds 790 clips, 149624 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9335,
+        "frames": 1785312
+      },
+      "dusk": {
+        "clips": 790,
+        "frames": 149624
+      },
+      "night": {
+        "clips": 8658,
+        "frames": 1656712
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 1523200,
+    "whole_cycles": 8,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 9 (dwell 44): it needs 25600 frames and has 18336 left, on 201 clips. Its pool holds 2472 clips, 223360 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25957,
+        "frames": 2385440
+      },
+      "dusk": {
+        "clips": 2472,
+        "frames": 223360
+      },
+      "night": {
+        "clips": 23302,
+        "frames": 2136896
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 1164800,
+    "whole_cycles": 6,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 7 (dwell 34): it needs 25600 frames and has 22624 left, on 251 clips. Its pool holds 1955 clips, 176448 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22686,
+        "frames": 2083712
+      },
+      "dusk": {
+        "clips": 1955,
+        "frames": 176448
+      },
+      "night": {
+        "clips": 20448,
+        "frames": 1874144
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 985600,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 6 (dwell 29): it needs 25600 frames and has 16192 left, on 180 clips. Its pool holds 1604 clips, 144352 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18649,
+        "frames": 1710464
+      },
+      "dusk": {
+        "clips": 1604,
+        "frames": 144352
+      },
+      "night": {
+        "clips": 17131,
+        "frames": 1571584
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 448000,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 3 (dwell 14): it needs 25600 frames and has 19968 left, on 220 clips. Its pool holds 787 clips, 71200 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9320,
+        "frames": 854912
+      },
+      "dusk": {
+        "clips": 787,
+        "frames": 71200
+      },
+      "night": {
+        "clips": 8633,
+        "frames": 791840
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 1523200,
+    "whole_cycles": 8,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 9 (dwell 44): it needs 25600 frames and has 22328 left, on 242 clips. Its pool holds 2477 clips, 227392 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25984,
+        "frames": 2416688
+      },
+      "dusk": {
+        "clips": 2477,
+        "frames": 227392
+      },
+      "night": {
+        "clips": 23370,
+        "frames": 2165728
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 1344000,
+    "whole_cycles": 7,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 8 (dwell 39): it needs 25600 frames and has 96 left, on 1 clips. Its pool holds 1959 clips, 179616 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22711,
+        "frames": 2111208
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 179616
+      },
+      "night": {
+        "clips": 20495,
+        "frames": 1899552
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 985600,
+    "whole_cycles": 5,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 6 (dwell 29): it needs 25600 frames and has 18824 left, on 207 clips. Its pool holds 1608 clips, 147016 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18671,
+        "frames": 1733560
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 147016
+      },
+      "night": {
+        "clips": 17176,
+        "frames": 1592608
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 448000,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 3 (dwell 14): it needs 25600 frames and has 21224 left, on 230 clips. Its pool holds 789 clips, 72480 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9334,
+        "frames": 866496
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 72480
+      },
+      "night": {
+        "clips": 8658,
+        "frames": 802640
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 448000,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 3 (dwell 14): it needs 25600 frames and has 21056 left, on 658 clips. Its pool holds 2258 clips, 72256 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 24347,
+        "frames": 779104
+      },
+      "dusk": {
+        "clips": 2258,
+        "frames": 72256
+      },
+      "night": {
+        "clips": 21777,
+        "frames": 696928
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 448000,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 3 (dwell 14): it needs 25600 frames and has 5728 left, on 179 clips. Its pool holds 1779 clips, 56928 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 21261,
+        "frames": 680352
+      },
+      "dusk": {
+        "clips": 1779,
+        "frames": 56928
+      },
+      "night": {
+        "clips": 19094,
+        "frames": 611072
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 268800,
+    "whole_cycles": 1,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 2 (dwell 9): it needs 25600 frames and has 20864 left, on 652 clips. Its pool holds 1452 clips, 46464 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 17438,
+        "frames": 558016
+      },
+      "dusk": {
+        "clips": 1452,
+        "frames": 46464
+      },
+      "night": {
+        "clips": 16021,
+        "frames": 512736
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 89600,
+    "whole_cycles": 0,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 1 (dwell 4): it needs 25600 frames and has 23008 left, on 719 clips. Its pool holds 719 clips, 23008 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 8720,
+        "frames": 279040
+      },
+      "dusk": {
+        "clips": 719,
+        "frames": 23008
+      },
+      "night": {
+        "clips": 8075,
+        "frames": 258432
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 627200,
+    "whole_cycles": 3,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 4 (dwell 19): it needs 25600 frames and has 13456 left, on 369 clips. Its pool holds 2476 clips, 90288 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 25970,
+        "frames": 948640
+      },
+      "dusk": {
+        "clips": 2476,
+        "frames": 90288
+      },
+      "night": {
+        "clips": 23321,
+        "frames": 858488
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 448000,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 3 (dwell 14): it needs 25600 frames and has 20032 left, on 551 clips. Its pool holds 1959 clips, 71240 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 22698,
+        "frames": 828584
+      },
+      "dusk": {
+        "clips": 1959,
+        "frames": 71240
+      },
+      "night": {
+        "clips": 20467,
+        "frames": 752944
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 448000,
+    "whole_cycles": 2,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 3 (dwell 14): it needs 25600 frames and has 7104 left, on 197 clips. Its pool holds 1608 clips, 58352 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 18658,
+        "frames": 680464
+      },
+      "dusk": {
+        "clips": 1608,
+        "frames": 58352
+      },
+      "night": {
+        "clips": 17149,
+        "frames": 631656
+      }
+    }
+  },
+  {
+    "path": "fleet_day_uneven",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 268800,
+    "whole_cycles": 1,
+    "runs_out": "dusk",
+    "why": "fleet_day_uneven: the regime 'dusk' runs out in cycle 2 (dwell 9): it needs 25600 frames and has 3152 left, on 86 clips. Its pool holds 789 clips, 28776 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "day": {
+        "clips": 9326,
+        "frames": 340488
+      },
+      "dusk": {
+        "clips": 789,
+        "frames": 28776
+      },
+      "night": {
+        "clips": 8640,
+        "frames": 318200
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 3020800,
+    "whole_cycles": 29,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 30 (dwell 60): it needs 51200 frames and has 36448 left, on 198 clips. Its pool holds 8144 clips, 1523776 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": true,
+    "regimes": {
+      "nyc": {
+        "clips": 53255,
+        "frames": 9880384
+      },
+      "bay": {
+        "clips": 8144,
+        "frames": 1523776
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 2611200,
+    "whole_cycles": 25,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 26 (dwell 52): it needs 51200 frames and has 3648 left, on 19 clips. Its pool holds 6881 clips, 1285632 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": true,
+    "regimes": {
+      "nyc": {
+        "clips": 46332,
+        "frames": 8591136
+      },
+      "bay": {
+        "clips": 6881,
+        "frames": 1285632
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 2099200,
+    "whole_cycles": 20,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 21 (dwell 42): it needs 51200 frames and has 24800 left, on 135 clips. Its pool holds 5633 clips, 1050336 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 38415,
+        "frames": 7120384
+      },
+      "bay": {
+        "clips": 5633,
+        "frames": 1050336
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 1075200,
+    "whole_cycles": 10,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 11 (dwell 22): it needs 51200 frames and has 17280 left, on 95 clips. Its pool holds 2852 clips, 530368 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 19251,
+        "frames": 3568480
+      },
+      "bay": {
+        "clips": 2852,
+        "frames": 530368
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 3123200,
+    "whole_cycles": 30,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 31 (dwell 62): it needs 51200 frames and has 33784 left, on 177 clips. Its pool holds 8150 clips, 1572408 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": true,
+    "regimes": {
+      "nyc": {
+        "clips": 53333,
+        "frames": 10199616
+      },
+      "bay": {
+        "clips": 8150,
+        "frames": 1572408
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 2611200,
+    "whole_cycles": 25,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 26 (dwell 52): it needs 51200 frames and has 44752 left, on 237 clips. Its pool holds 6887 clips, 1326576 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": true,
+    "regimes": {
+      "nyc": {
+        "clips": 46386,
+        "frames": 8867800
+      },
+      "bay": {
+        "clips": 6887,
+        "frames": 1326576
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 2201600,
+    "whole_cycles": 21,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 22 (dwell 44): it needs 51200 frames and has 6960 left, on 36 clips. Its pool holds 5639 clips, 1083728 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 38464,
+        "frames": 7350264
+      },
+      "bay": {
+        "clips": 5639,
+        "frames": 1083728
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 1075200,
+    "whole_cycles": 10,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 11 (dwell 22): it needs 51200 frames and has 34528 left, on 183 clips. Its pool holds 2854 clips, 547424 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 19288,
+        "frames": 3684328
+      },
+      "bay": {
+        "clips": 2854,
+        "frames": 547424
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 1484800,
+    "whole_cycles": 14,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 15 (dwell 30): it needs 51200 frames and has 37376 left, on 414 clips. Its pool holds 8140 clips, 754560 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 53198,
+        "frames": 4879840
+      },
+      "bay": {
+        "clips": 8140,
+        "frames": 754560
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 1280000,
+    "whole_cycles": 12,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 13 (dwell 26): it needs 51200 frames and has 21664 left, on 241 clips. Its pool holds 6877 clips, 636288 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 46277,
+        "frames": 4242496
+      },
+      "bay": {
+        "clips": 6877,
+        "frames": 636288
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 1075200,
+    "whole_cycles": 10,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 11 (dwell 22): it needs 51200 frames and has 7264 left, on 78 clips. Its pool holds 5630 clips, 519520 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 38365,
+        "frames": 3515936
+      },
+      "bay": {
+        "clips": 5630,
+        "frames": 519520
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 563200,
+    "whole_cycles": 5,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 6 (dwell 12): it needs 51200 frames and has 5984 left, on 67 clips. Its pool holds 2850 clips, 262080 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 19226,
+        "frames": 1761888
+      },
+      "bay": {
+        "clips": 2850,
+        "frames": 262080
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 1484800,
+    "whole_cycles": 14,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 15 (dwell 30): it needs 51200 frames and has 45632 left, on 496 clips. Its pool holds 8146 clips, 762848 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 53325,
+        "frames": 4946208
+      },
+      "bay": {
+        "clips": 8146,
+        "frames": 762848
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 1280000,
+    "whole_cycles": 12,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 13 (dwell 26): it needs 51200 frames and has 28680 left, on 314 clips. Its pool holds 6883 clips, 643696 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 46380,
+        "frames": 4300584
+      },
+      "bay": {
+        "clips": 6883,
+        "frames": 643696
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 1075200,
+    "whole_cycles": 10,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 11 (dwell 22): it needs 51200 frames and has 13472 left, on 147 clips. Its pool holds 5635 clips, 525864 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 38458,
+        "frames": 3564312
+      },
+      "bay": {
+        "clips": 5635,
+        "frames": 525864
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 563200,
+    "whole_cycles": 5,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 6 (dwell 12): it needs 51200 frames and has 9320 left, on 102 clips. Its pool holds 2854 clips, 265552 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 19283,
+        "frames": 1786496
+      },
+      "bay": {
+        "clips": 2854,
+        "frames": 265552
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 460800,
+    "whole_cycles": 4,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 5 (dwell 10): it needs 51200 frames and has 42624 left, on 1332 clips. Its pool holds 7731 clips, 247424 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 49749,
+        "frames": 1592032
+      },
+      "bay": {
+        "clips": 7731,
+        "frames": 247424
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 460800,
+    "whole_cycles": 4,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 5 (dwell 10): it needs 51200 frames and has 3776 left, on 118 clips. Its pool holds 6517 clips, 208576 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 43235,
+        "frames": 1383584
+      },
+      "bay": {
+        "clips": 6517,
+        "frames": 208576
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 358400,
+    "whole_cycles": 3,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 4 (dwell 8): it needs 51200 frames and has 16544 left, on 517 clips. Its pool holds 5317 clips, 170144 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 35822,
+        "frames": 1146368
+      },
+      "bay": {
+        "clips": 5317,
+        "frames": 170144
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 153600,
+    "whole_cycles": 1,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 2 (dwell 4): it needs 51200 frames and has 34400 left, on 1075 clips. Its pool holds 2675 clips, 85600 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 17958,
+        "frames": 574688
+      },
+      "bay": {
+        "clips": 2675,
+        "frames": 85600
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 563200,
+    "whole_cycles": 5,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 6 (dwell 12): it needs 51200 frames and has 44288 left, on 1203 clips. Its pool holds 8144 clips, 300360 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 53245,
+        "frames": 1951384
+      },
+      "bay": {
+        "clips": 8144,
+        "frames": 300360
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 460800,
+    "whole_cycles": 4,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 5 (dwell 10): it needs 51200 frames and has 48232 left, on 1310 clips. Its pool holds 6881 clips, 253144 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 46323,
+        "frames": 1696312
+      },
+      "bay": {
+        "clips": 6881,
+        "frames": 253144
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 460800,
+    "whole_cycles": 4,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 5 (dwell 10): it needs 51200 frames and has 1832 left, on 49 clips. Its pool holds 5633 clips, 206728 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 38406,
+        "frames": 1406512
+      },
+      "bay": {
+        "clips": 5633,
+        "frames": 206728
+      }
+    }
+  },
+  {
+    "path": "place_nyc_bay",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 256000,
+    "whole_cycles": 2,
+    "runs_out": "bay",
+    "why": "place_nyc_bay: the regime 'bay' runs out in cycle 3 (dwell 6): it needs 51200 frames and has 2056 left, on 57 clips. Its pool holds 2852 clips, 104488 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "nyc": {
+        "clips": 19246,
+        "frames": 705136
+      },
+      "bay": {
+        "clips": 2852,
+        "frames": 104488
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 928000,
+    "whole_cycles": 9,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 10 (dwell 59): it needs 16000 frames and has 13440 left, on 79 clips. Its pool holds 915 clips, 158304 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 195040
+      },
+      "clear_night": {
+        "clips": 4053,
+        "frames": 706976
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 182368
+      },
+      "rain_night": {
+        "clips": 915,
+        "frames": 158304
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 453504
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 364864
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 832000,
+    "whole_cycles": 8,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 9 (dwell 53): it needs 16000 frames and has 14208 left, on 82 clips. Its pool holds 827 clips, 142656 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 166336
+      },
+      "clear_night": {
+        "clips": 3517,
+        "frames": 611328
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 166272
+      },
+      "rain_night": {
+        "clips": 827,
+        "frames": 142656
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 395776
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 320320
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 736000,
+    "whole_cycles": 7,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 8 (dwell 47): it needs 16000 frames and has 7680 left, on 46 clips. Its pool holds 699 clips, 120096 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 137888
+      },
+      "clear_night": {
+        "clips": 2909,
+        "frames": 505184
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 140448
+      },
+      "rain_night": {
+        "clips": 699,
+        "frames": 120096
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 321312
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 258752
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 352000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 4 (dwell 23): it needs 16000 frames and has 9952 left, on 57 clips. Its pool holds 333 clips, 58048 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 71136
+      },
+      "clear_night": {
+        "clips": 1520,
+        "frames": 264512
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 68128
+      },
+      "rain_night": {
+        "clips": 333,
+        "frames": 58048
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 161984
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 128160
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 1024000,
+    "whole_cycles": 10,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 11 (dwell 65): it needs 16000 frames and has 2768 left, on 15 clips. Its pool holds 916 clips, 163400 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 200432
+      },
+      "clear_night": {
+        "clips": 4063,
+        "frames": 729104
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 188024
+      },
+      "rain_night": {
+        "clips": 916,
+        "frames": 163400
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 467184
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 375976
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 928000,
+    "whole_cycles": 9,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 10 (dwell 59): it needs 16000 frames and has 2368 left, on 13 clips. Its pool holds 828 clips, 147248 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 170896
+      },
+      "clear_night": {
+        "clips": 3521,
+        "frames": 630240
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 171360
+      },
+      "rain_night": {
+        "clips": 828,
+        "frames": 147248
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 407472
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 330128
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 736000,
+    "whole_cycles": 7,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 8 (dwell 47): it needs 16000 frames and has 11232 left, on 65 clips. Its pool holds 700 clips, 123936 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 141744
+      },
+      "clear_night": {
+        "clips": 2913,
+        "frames": 520848
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 144840
+      },
+      "rain_night": {
+        "clips": 700,
+        "frames": 123936
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 330720
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 266760
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 352000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 4 (dwell 23): it needs 16000 frames and has 11624 left, on 64 clips. Its pool holds 334 clips, 59928 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 73296
+      },
+      "clear_night": {
+        "clips": 1523,
+        "frames": 272744
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 70248
+      },
+      "rain_night": {
+        "clips": 334,
+        "frames": 59928
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 166704
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 132072
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 448000,
+    "whole_cycles": 4,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 5 (dwell 29): it needs 16000 frames and has 12128 left, on 146 clips. Its pool holds 911 clips, 76224 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1126,
+        "frames": 93856
+      },
+      "clear_night": {
+        "clips": 4046,
+        "frames": 340992
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 87936
+      },
+      "rain_night": {
+        "clips": 911,
+        "frames": 76224
+      },
+      "snow_day": {
+        "clips": 2676,
+        "frames": 216416
+      },
+      "snow_night": {
+        "clips": 2158,
+        "frames": 173824
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 384000,
+    "whole_cycles": 4,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 5 (dwell 25): it needs 16000 frames and has 15744 left, on 186 clips. Its pool holds 965 clips, 79872 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 965,
+        "frames": 79872
+      },
+      "clear_night": {
+        "clips": 3510,
+        "frames": 294560
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 80320
+      },
+      "rain_night": {
+        "clips": 823,
+        "frames": 68608
+      },
+      "snow_day": {
+        "clips": 2342,
+        "frames": 188640
+      },
+      "snow_night": {
+        "clips": 1891,
+        "frames": 152704
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 352000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 4 (dwell 23): it needs 16000 frames and has 9696 left, on 118 clips. Its pool holds 695 clips, 57696 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 801,
+        "frames": 66176
+      },
+      "clear_night": {
+        "clips": 2902,
+        "frames": 243328
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 67776
+      },
+      "rain_night": {
+        "clips": 695,
+        "frames": 57696
+      },
+      "snow_day": {
+        "clips": 1913,
+        "frames": 152832
+      },
+      "snow_night": {
+        "clips": 1524,
+        "frames": 123456
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 160000,
+    "whole_cycles": 1,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 2 (dwell 11): it needs 16000 frames and has 11968 left, on 139 clips. Its pool holds 333 clips, 28000 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 413,
+        "frames": 34144
+      },
+      "clear_night": {
+        "clips": 1516,
+        "frames": 127424
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 32800
+      },
+      "rain_night": {
+        "clips": 333,
+        "frames": 28000
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 77024
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 60992
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 448000,
+    "whole_cycles": 4,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 5 (dwell 29): it needs 16000 frames and has 14992 left, on 173 clips. Its pool holds 916 clips, 79240 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 97688
+      },
+      "clear_night": {
+        "clips": 4062,
+        "frames": 354240
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 91400
+      },
+      "rain_night": {
+        "clips": 916,
+        "frames": 79240
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 227192
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 182632
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 448000,
+    "whole_cycles": 4,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 5 (dwell 29): it needs 16000 frames and has 7248 left, on 84 clips. Its pool holds 828 clips, 71416 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 83304
+      },
+      "clear_night": {
+        "clips": 3521,
+        "frames": 306280
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 83304
+      },
+      "rain_night": {
+        "clips": 828,
+        "frames": 71416
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 198232
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 160336
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 352000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 4 (dwell 23): it needs 16000 frames and has 12016 left, on 141 clips. Its pool holds 700 clips, 60120 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 69056
+      },
+      "clear_night": {
+        "clips": 2913,
+        "frames": 253096
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 70376
+      },
+      "rain_night": {
+        "clips": 700,
+        "frames": 60120
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 160904
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 129520
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 160000,
+    "whole_cycles": 1,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 2 (dwell 11): it needs 16000 frames and has 13024 left, on 147 clips. Its pool holds 334 clips, 29048 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 35648
+      },
+      "clear_night": {
+        "clips": 1523,
+        "frames": 132592
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 34128
+      },
+      "rain_night": {
+        "clips": 334,
+        "frames": 29048
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 81112
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 64136
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 12992 left, on 406 clips. Its pool holds 906 clips, 28992 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 906,
+        "frames": 28992
+      },
+      "clear_night": {
+        "clips": 3314,
+        "frames": 106080
+      },
+      "rain_day": {
+        "clips": 854,
+        "frames": 27328
+      },
+      "rain_night": {
+        "clips": 737,
+        "frames": 23584
+      },
+      "snow_day": {
+        "clips": 2040,
+        "frames": 65280
+      },
+      "snow_night": {
+        "clips": 1637,
+        "frames": 52416
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 8608 left, on 269 clips. Its pool holds 769 clips, 24608 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 769,
+        "frames": 24608
+      },
+      "clear_night": {
+        "clips": 2855,
+        "frames": 91392
+      },
+      "rain_day": {
+        "clips": 781,
+        "frames": 24992
+      },
+      "rain_night": {
+        "clips": 662,
+        "frames": 21184
+      },
+      "snow_day": {
+        "clips": 1774,
+        "frames": 56768
+      },
+      "snow_night": {
+        "clips": 1440,
+        "frames": 46112
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 4352 left, on 136 clips. Its pool holds 636 clips, 20352 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 636,
+        "frames": 20352
+      },
+      "clear_night": {
+        "clips": 2355,
+        "frames": 75392
+      },
+      "rain_day": {
+        "clips": 658,
+        "frames": 21056
+      },
+      "rain_night": {
+        "clips": 555,
+        "frames": 17760
+      },
+      "snow_day": {
+        "clips": 1429,
+        "frames": 45728
+      },
+      "snow_night": {
+        "clips": 1168,
+        "frames": 37408
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 0,
+    "whole_cycles": 0,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 1 (dwell 1): it needs 16000 frames and has 10528 left, on 329 clips. Its pool holds 329 clips, 10528 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 329,
+        "frames": 10528
+      },
+      "clear_night": {
+        "clips": 1236,
+        "frames": 39584
+      },
+      "rain_day": {
+        "clips": 317,
+        "frames": 10144
+      },
+      "rain_night": {
+        "clips": 271,
+        "frames": 8672
+      },
+      "snow_day": {
+        "clips": 719,
+        "frames": 23008
+      },
+      "snow_night": {
+        "clips": 575,
+        "frames": 18400
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 160000,
+    "whole_cycles": 1,
+    "runs_out": "rain_night",
+    "why": "weather_by_day: the regime 'rain_night' runs out in cycle 2 (dwell 11): it needs 16000 frames and has 15168 left, on 437 clips. Its pool holds 914 clips, 31192 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 37408
+      },
+      "clear_night": {
+        "clips": 4053,
+        "frames": 137808
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 35496
+      },
+      "rain_night": {
+        "clips": 914,
+        "frames": 31192
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 88088
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 71216
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 15824 left, on 475 clips. Its pool holds 966 clips, 31856 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 31856
+      },
+      "clear_night": {
+        "clips": 3517,
+        "frames": 119000
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 32352
+      },
+      "rain_night": {
+        "clips": 826,
+        "frames": 28096
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 76704
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 62560
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 10472 left, on 311 clips. Its pool holds 802 clips, 26472 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 26472
+      },
+      "clear_night": {
+        "clips": 2909,
+        "frames": 98352
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 27392
+      },
+      "rain_night": {
+        "clips": 698,
+        "frames": 23632
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 62200
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 50656
+      }
+    }
+  },
+  {
+    "path": "weather_by_day",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 0,
+    "whole_cycles": 0,
+    "runs_out": "clear_day",
+    "why": "weather_by_day: the regime 'clear_day' runs out in cycle 1 (dwell 1): it needs 16000 frames and has 13768 left, on 414 clips. Its pool holds 414 clips, 13768 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 13768
+      },
+      "clear_night": {
+        "clips": 1520,
+        "frames": 51456
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 13280
+      },
+      "rain_night": {
+        "clips": 333,
+        "frames": 11472
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 31392
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 25024
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 912000,
+    "whole_cycles": 9,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 10 (dwell 58): it needs 16000 frames and has 13440 left, on 79 clips. Its pool holds 915 clips, 158304 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 195040
+      },
+      "clear_night": {
+        "clips": 4053,
+        "frames": 706976
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 182368
+      },
+      "rain_night": {
+        "clips": 915,
+        "frames": 158304
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 453504
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 364864
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 816000,
+    "whole_cycles": 8,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 9 (dwell 52): it needs 16000 frames and has 14208 left, on 82 clips. Its pool holds 827 clips, 142656 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 166336
+      },
+      "clear_night": {
+        "clips": 3517,
+        "frames": 611328
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 166272
+      },
+      "rain_night": {
+        "clips": 827,
+        "frames": 142656
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 395776
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 320320
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 720000,
+    "whole_cycles": 7,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 8 (dwell 46): it needs 16000 frames and has 7680 left, on 46 clips. Its pool holds 699 clips, 120096 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 137888
+      },
+      "clear_night": {
+        "clips": 2909,
+        "frames": 505184
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 140448
+      },
+      "rain_night": {
+        "clips": 699,
+        "frames": 120096
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 321312
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 258752
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 336000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 4 (dwell 22): it needs 16000 frames and has 9952 left, on 57 clips. Its pool holds 333 clips, 58048 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 71136
+      },
+      "clear_night": {
+        "clips": 1520,
+        "frames": 264512
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 68128
+      },
+      "rain_night": {
+        "clips": 333,
+        "frames": 58048
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 161984
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 128160
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 1008000,
+    "whole_cycles": 10,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 11 (dwell 64): it needs 16000 frames and has 2768 left, on 15 clips. Its pool holds 916 clips, 163400 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 200432
+      },
+      "clear_night": {
+        "clips": 4063,
+        "frames": 729104
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 188024
+      },
+      "rain_night": {
+        "clips": 916,
+        "frames": 163400
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 467184
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 375976
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 912000,
+    "whole_cycles": 9,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 10 (dwell 58): it needs 16000 frames and has 2368 left, on 13 clips. Its pool holds 828 clips, 147248 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 170896
+      },
+      "clear_night": {
+        "clips": 3521,
+        "frames": 630240
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 171360
+      },
+      "rain_night": {
+        "clips": 828,
+        "frames": 147248
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 407472
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 330128
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 720000,
+    "whole_cycles": 7,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 8 (dwell 46): it needs 16000 frames and has 11232 left, on 65 clips. Its pool holds 700 clips, 123936 frames.",
+    "holds_target": true,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 141744
+      },
+      "clear_night": {
+        "clips": 2913,
+        "frames": 520848
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 144840
+      },
+      "rain_night": {
+        "clips": 700,
+        "frames": 123936
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 330720
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 266760
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 336000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 4 (dwell 22): it needs 16000 frames and has 11624 left, on 64 clips. Its pool holds 334 clips, 59928 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 73296
+      },
+      "clear_night": {
+        "clips": 1523,
+        "frames": 272744
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 70248
+      },
+      "rain_night": {
+        "clips": 334,
+        "frames": 59928
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 166704
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 132072
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 432000,
+    "whole_cycles": 4,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 5 (dwell 28): it needs 16000 frames and has 12128 left, on 146 clips. Its pool holds 911 clips, 76224 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1126,
+        "frames": 93856
+      },
+      "clear_night": {
+        "clips": 4046,
+        "frames": 340992
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 87936
+      },
+      "rain_night": {
+        "clips": 911,
+        "frames": 76224
+      },
+      "snow_day": {
+        "clips": 2676,
+        "frames": 216416
+      },
+      "snow_night": {
+        "clips": 2158,
+        "frames": 173824
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 384000,
+    "whole_cycles": 4,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 5 (dwell 25): it needs 16000 frames and has 15744 left, on 186 clips. Its pool holds 965 clips, 79872 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 965,
+        "frames": 79872
+      },
+      "clear_night": {
+        "clips": 3510,
+        "frames": 294560
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 80320
+      },
+      "rain_night": {
+        "clips": 823,
+        "frames": 68608
+      },
+      "snow_day": {
+        "clips": 2342,
+        "frames": 188640
+      },
+      "snow_night": {
+        "clips": 1891,
+        "frames": 152704
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 336000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 4 (dwell 22): it needs 16000 frames and has 9696 left, on 118 clips. Its pool holds 695 clips, 57696 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 801,
+        "frames": 66176
+      },
+      "clear_night": {
+        "clips": 2902,
+        "frames": 243328
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 67776
+      },
+      "rain_night": {
+        "clips": 695,
+        "frames": 57696
+      },
+      "snow_day": {
+        "clips": 1913,
+        "frames": 152832
+      },
+      "snow_night": {
+        "clips": 1524,
+        "frames": 123456
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 144000,
+    "whole_cycles": 1,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 2 (dwell 10): it needs 16000 frames and has 11968 left, on 139 clips. Its pool holds 333 clips, 28000 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 413,
+        "frames": 34144
+      },
+      "clear_night": {
+        "clips": 1516,
+        "frames": 127424
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 32800
+      },
+      "rain_night": {
+        "clips": 333,
+        "frames": 28000
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 77024
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 60992
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 432000,
+    "whole_cycles": 4,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 5 (dwell 28): it needs 16000 frames and has 14992 left, on 173 clips. Its pool holds 916 clips, 79240 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 97688
+      },
+      "clear_night": {
+        "clips": 4062,
+        "frames": 354240
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 91400
+      },
+      "rain_night": {
+        "clips": 916,
+        "frames": 79240
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 227192
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 182632
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 432000,
+    "whole_cycles": 4,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 5 (dwell 28): it needs 16000 frames and has 7248 left, on 84 clips. Its pool holds 828 clips, 71416 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 83304
+      },
+      "clear_night": {
+        "clips": 3521,
+        "frames": 306280
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 83304
+      },
+      "rain_night": {
+        "clips": 828,
+        "frames": 71416
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 198232
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 160336
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 336000,
+    "whole_cycles": 3,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 4 (dwell 22): it needs 16000 frames and has 12016 left, on 141 clips. Its pool holds 700 clips, 60120 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 69056
+      },
+      "clear_night": {
+        "clips": 2913,
+        "frames": 253096
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 70376
+      },
+      "rain_night": {
+        "clips": 700,
+        "frames": 60120
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 160904
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 129520
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 2.5,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 144000,
+    "whole_cycles": 1,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 2 (dwell 10): it needs 16000 frames and has 13024 left, on 147 clips. Its pool holds 334 clips, 29048 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 35648
+      },
+      "clear_night": {
+        "clips": 1523,
+        "frames": 132592
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 34128
+      },
+      "rain_night": {
+        "clips": 334,
+        "frames": 29048
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 81112
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 64136
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "none",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 12992 left, on 406 clips. Its pool holds 906 clips, 28992 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 906,
+        "frames": 28992
+      },
+      "clear_night": {
+        "clips": 3314,
+        "frames": 106080
+      },
+      "rain_day": {
+        "clips": 854,
+        "frames": 27328
+      },
+      "rain_night": {
+        "clips": 737,
+        "frames": 23584
+      },
+      "snow_day": {
+        "clips": 2040,
+        "frames": 65280
+      },
+      "snow_night": {
+        "clips": 1637,
+        "frames": 52416
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "today",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 8608 left, on 269 clips. Its pool holds 769 clips, 24608 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 769,
+        "frames": 24608
+      },
+      "clear_night": {
+        "clips": 2855,
+        "frames": 91392
+      },
+      "rain_day": {
+        "clips": 781,
+        "frames": 24992
+      },
+      "rain_night": {
+        "clips": 662,
+        "frames": 21184
+      },
+      "snow_day": {
+        "clips": 1774,
+        "frames": 56768
+      },
+      "snow_night": {
+        "clips": 1440,
+        "frames": 46112
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "larger_selection",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 4352 left, on 136 clips. Its pool holds 636 clips, 20352 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 636,
+        "frames": 20352
+      },
+      "clear_night": {
+        "clips": 2355,
+        "frames": 75392
+      },
+      "rain_day": {
+        "clips": 658,
+        "frames": 21056
+      },
+      "rain_night": {
+        "clips": 555,
+        "frames": 17760
+      },
+      "snow_day": {
+        "clips": 1429,
+        "frames": 45728
+      },
+      "snow_night": {
+        "clips": 1168,
+        "frames": 37408
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 1,
+    "reservation": "breadth_3x_val",
+    "frames": 0,
+    "whole_cycles": 0,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 1 (dwell 1): it needs 16000 frames and has 10528 left, on 329 clips. Its pool holds 329 clips, 10528 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 329,
+        "frames": 10528
+      },
+      "clear_night": {
+        "clips": 1236,
+        "frames": 39584
+      },
+      "rain_day": {
+        "clips": 317,
+        "frames": 10144
+      },
+      "rain_night": {
+        "clips": 271,
+        "frames": 8672
+      },
+      "snow_day": {
+        "clips": 719,
+        "frames": 23008
+      },
+      "snow_night": {
+        "clips": 575,
+        "frames": 18400
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "none",
+    "frames": 144000,
+    "whole_cycles": 1,
+    "runs_out": "rain_night",
+    "why": "weather_by_weather: the regime 'rain_night' runs out in cycle 2 (dwell 10): it needs 16000 frames and has 15168 left, on 437 clips. Its pool holds 914 clips, 31192 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 1127,
+        "frames": 37408
+      },
+      "clear_night": {
+        "clips": 4053,
+        "frames": 137808
+      },
+      "rain_day": {
+        "clips": 1045,
+        "frames": 35496
+      },
+      "rain_night": {
+        "clips": 914,
+        "frames": 31192
+      },
+      "snow_day": {
+        "clips": 2678,
+        "frames": 88088
+      },
+      "snow_night": {
+        "clips": 2159,
+        "frames": 71216
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "today",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 15824 left, on 475 clips. Its pool holds 966 clips, 31856 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 966,
+        "frames": 31856
+      },
+      "clear_night": {
+        "clips": 3517,
+        "frames": 119000
+      },
+      "rain_day": {
+        "clips": 950,
+        "frames": 32352
+      },
+      "rain_night": {
+        "clips": 826,
+        "frames": 28096
+      },
+      "snow_day": {
+        "clips": 2344,
+        "frames": 76704
+      },
+      "snow_night": {
+        "clips": 1892,
+        "frames": 62560
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "larger_selection",
+    "frames": 96000,
+    "whole_cycles": 1,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 2 (dwell 7): it needs 16000 frames and has 10472 left, on 311 clips. Its pool holds 802 clips, 26472 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 802,
+        "frames": 26472
+      },
+      "clear_night": {
+        "clips": 2909,
+        "frames": 98352
+      },
+      "rain_day": {
+        "clips": 805,
+        "frames": 27392
+      },
+      "rain_night": {
+        "clips": 698,
+        "frames": 23632
+      },
+      "snow_day": {
+        "clips": 1914,
+        "frames": 62200
+      },
+      "snow_night": {
+        "clips": 1525,
+        "frames": 50656
+      }
+    }
+  },
+  {
+    "path": "weather_by_weather",
+    "fps": 1,
+    "clips_per_batch": 4,
+    "reservation": "breadth_3x_val",
+    "frames": 0,
+    "whole_cycles": 0,
+    "runs_out": "clear_day",
+    "why": "weather_by_weather: the regime 'clear_day' runs out in cycle 1 (dwell 1): it needs 16000 frames and has 13768 left, on 414 clips. Its pool holds 414 clips, 13768 frames.",
+    "holds_target": false,
+    "holds_target_for_all_seeds_on_disjoint_clips": false,
+    "regimes": {
+      "clear_day": {
+        "clips": 414,
+        "frames": 13768
+      },
+      "clear_night": {
+        "clips": 1520,
+        "frames": 51456
+      },
+      "rain_day": {
+        "clips": 393,
+        "frames": 13280
+      },
+      "rain_night": {
+        "clips": 333,
+        "frames": 11472
+      },
+      "snow_day": {
+        "clips": 966,
+        "frames": 31392
+      },
+      "snow_night": {
+        "clips": 761,
+        "frames": 25024
+      }
+    }
+  }
+]

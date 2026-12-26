@@ -1,0 +1,11 @@
+# P1.3.0: network-free synthetic clips (rides, clock times, sun, places, labels) for stream=video: unit tests and a CPU
+# run of the drive harness. catalogue_seed is no drive's seed, so every seed of an ensemble sees the same clips.
+_target_: cafl4ds.data.clips.SyntheticClipSource
+n_rides: 120
+clips_per_ride: [1, 3]
+frames_per_clip: [20, 45]
+size: [36, 64]
+scenes: [city street, highway, residential]
+stored_fps: 5
+noise: 0.05
+catalogue_seed: 0

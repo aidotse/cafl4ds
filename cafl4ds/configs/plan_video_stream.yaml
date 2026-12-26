@@ -1,0 +1,38 @@
+# P1.3.0: what the example video streams can hold, and a look at a real one (scripts/plan_video_stream.py).
+#   uv run python scripts/plan_video_stream.py                       # how long each example path can run (no pixels)
+#   uv run python scripts/plan_video_stream.py mode=sheet            # a contact sheet of the stream below, with its keys
+#   uv run python scripts/plan_video_stream.py mode=throughput       # frames per second, by input size and workers
+# `sheet` and `throughput` read real clips. While the extraction runs, add stream.extracted_only=true.
+defaults:
+  - data: bdd_clips
+  - stream: video
+  - override stream/path: fleet_day
+  - _self_
+mode: capacity # capacity | sheet | throughput
+bdd_root: /mnt/pr_2018_scaleout_workdir/cafl4ds/data/bdd100k
+out_dir: /tmp/video_stream
+batch_size: 32
+img_size: 224
+seed: 0
+
+# capacity: every example path (null = all of configs/stream/path but the synthetic one) at each frame rate and batch
+# rule, before and after each example reservation of build_catalogue.yaml. `target` is P1.3's working horizon.
+capacity:
+  paths: null
+  fps: [5, 2.5, 1]
+  clips_per_batch: [1, 4]
+  target: 512000
+  seeds: 5
+
+# sheet: `columns` frames spread over each of the stream's first `rows` clips.
+sheet: { rows: 12, columns: 8, every: 1, width: 224 }
+
+# throughput: frames per second over `batches` batches (after a warm-up), each run on a part of the stream not read yet.
+throughput: { sizes: [224, 384], workers: [1, 2, 4, 6], orders: [walk, iid], batches: 12 }
+
+stream:
+  n_cycles: 1
+
+hydra:
+  run:
+    dir: ${out_dir}/runs/${now:%Y-%m-%d_%H-%M-%S}

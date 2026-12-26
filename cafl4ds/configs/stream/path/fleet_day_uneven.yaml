@@ -1,0 +1,20 @@
+# fleet_day with uneven stays: short and long ones (5 to 1), and two jumps straight between day and night, as when a car
+# is parked for a while. Its cycle holds other frames than fleet_day's, so it needs its own controls.
+# Dwells are placeholders (P1.3.3): 3 cycles are 537,600 frames.
+name: fleet_day_uneven
+regimes:
+  day:
+    where: { place: nyc, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight } # morning to evening
+  dusk:
+    where: { place: nyc, timeofday: dawn/dusk, sun_side: setting }
+    order: { by: solar_day }
+  night:
+    where: { place: nyc, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon, deep_night: -18, deep_night_by: solar_time }
+cycle:
+  - { regime: day, frames: 64000 }
+  - { regime: night, frames: 12800 }
+  - { regime: day, frames: 12800 }
+  - { regime: dusk, frames: 25600 }
+  - { regime: night, frames: 64000 }

@@ -1,0 +1,8 @@
+# EXAMPLE sizes: P1.2.5's canary and selection set and its 5% head-settle slice (`today` in build_catalogue.yaml, and
+# the same clips at reservation_seed 0). P1.3.4 fixes the real ones. The set names carry a meaning
+# (cafl4ds/data/video_stream.py).
+canary_support: { axes: { timeofday: &tod [daytime, dawn/dusk, night], scene: &scene [city street, highway, residential] }, per_cell: 100 }
+canary_query: { axes: { timeofday: *tod, scene: *scene }, per_cell: 100 }
+selection_support: { axes: { scene: *scene }, per_cell: 450 }
+selection_query: { axes: { scene: *scene }, per_cell: 450 }
+head_settle: { total: 2700 }
