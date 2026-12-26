@@ -862,9 +862,13 @@ view separately.
     variance term. A larger statistics set eases this too. The keyframe set is disjoint from every reservation the
     referee and the monitor read.
 
-- *Our projector pins the variance.* Our SimSiam projector ends in a batch normalisation without learned scale
+- *Our projector hides the variance.* Our SimSiam projector ends in a batch normalisation without learned scale
     (`BatchNorm(affine=False)`), which sets every dimension's spread to 1 on each batch. A variance term on its output
-    is therefore satisfied by construction. So the term acts before that normalisation, or the VICReg variant drops it.
+    is therefore satisfied by construction. Acting before that last normalisation helps little: the projector's earlier
+    batch normalisations rescale whatever spread the encoder has left. Shrinking the settled start's spread 1,000-fold
+    leaves the spread there unchanged ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). So a term in the projector reacts to
+    a complete collapse, not to an encoder on its way there. A term on the encoder's own features sees both, and is the
+    first candidate for SimSiam.
 
 - *Consecutive frames as views.* The paper's views need not be augmentations of one image: it pairs images with
     captions, and raw audio with spectrograms. So neighbouring frames of a clip could serve as the two views, turning
@@ -885,14 +889,19 @@ view separately.
 
 - *A dormant guard rail.* With γ set to a fraction of the pretrained model's own spread per dimension, the variance term
     stays quiet on a healthy drive and acts only when a dimension's spread declines. The share of dimensions on which it
-    is active is then a cheap health signal in itself. The covariance term has no hinge, and is never quiet.
+    is active is then a cheap health signal in itself. It needs its statistics from the keyframe set: a batch of
+    neighbouring frames spreads less than the start did on independent ones, so on the batch it fires on a healthy arm,
+    on a share of dimensions that swings from step to step. The paper's fixed γ = 1 is far above what our starts have,
+    so there the term pushes the spread up instead of guarding it ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). The
+    covariance term has no hinge, and is never quiet.
 
 - *Per objective.* For the SimSiam arms, the variance term alone is the first candidate, since covariance cost a little
     with a stop-gradient in the paper. For DINO, the terms act at the head's bottleneck: a covariance over its ~65k
-    prototype outputs is infeasible. For MAE, the terms on the pooled encoder embedding are one form of the combined
-    objective that MAE's second pass lists (below). There is no invariance term there, and the MAE loss supplies the
-    learning signal, which is untested. The paper's projector, three layers of 8,192, is larger than ViT-B itself; a
-    narrower one cost it a few points, so its width is part of the variant.
+    prototype outputs is infeasible. DINO normalises the bottleneck's length afterwards, so there the variance term
+    could be satisfied by scale alone, which is untested. For MAE, the terms on the pooled encoder embedding are one
+    form of the combined objective that MAE's second pass lists (below). There is no invariance term there, and the MAE
+    loss supplies the learning signal, which is untested. The paper's projector, three layers of 8,192, is larger than
+    ViT-B itself; a narrower one cost it a few points, so its width is part of the variant.
 
 - *Coefficients.* As an added regulariser, the paper used μ = 1 (variance) and ν = 0.01 (covariance). As the whole
     objective, λ = μ = 25 and ν = 1. It was stable with λ ≈ μ and ν below μ. At our batch size, ν is scaled down, or the
