@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -450,7 +451,7 @@ class BDD100KSource(AttributeSource):
         if self.max_images is not None and self.cap_after_filter:
             valid = valid[: self.max_images]
 
-        regime_order, regime_id, regime_names = _rank_regimes({r for _, r, _, _ in valid})
+        regime_order, regime_id, regime_names = rank_regimes({r for _, r, _, _ in valid})
         scene_id, canary_names = _index_scenes({s for _, _, s, _ in valid})
         self._num_canary = len(scene_id)
 
@@ -568,6 +569,34 @@ def _box_corners(record: dict[str, object]) -> list[tuple[str, tuple[float, floa
     return out
 
 
+def frame_objects(
+    labels_file: str | Path, names: Sequence[str], size: tuple[int, int] = (1280, 720)
+) -> tuple[list[dict[str, int]], list[list[tuple[str, float]]] | None]:
+    """The detection labels of named frames: category counts, and each box's ``(category, share of the whole frame)``.
+
+    Args:
+        labels_file: BDD's attributes JSON.
+        names: The frames, by stem (``<clip>``), in the order wanted.
+        size: The labelled frames' width and height.
+
+    Returns:
+        The counts and the boxes per frame (``None`` for boxes if the file holds no ``box2d`` geometry).
+
+    Raises:
+        KeyError: If the file has no record of a named frame.
+    """
+    wanted = set(names)
+    records = {Path(r["name"]).stem: r for r in json.loads(Path(labels_file).read_text(encoding="utf-8"))}
+    if missing := sorted(wanted - records.keys()):
+        raise KeyError(f"{labels_file} has no labels for {len(missing)} of the frames asked for: {missing[:5]}.")
+    area = float(size[0] * size[1])
+    boxes = [
+        [(c, max(0.0, x2 - x1) * max(0.0, y2 - y1) / area) for c, (x1, y1, x2, y2) in _box_corners(records[name])]
+        for name in names
+    ]
+    return [_count_categories(records[name]) for name in names], boxes if any(boxes) else None
+
+
 def _count_boxes(boxes: list[tuple[str, float]]) -> dict[str, int]:
     """A ``category -> count`` map over ``(category, area)`` boxes."""
     counts: dict[str, int] = {}
@@ -576,7 +605,7 @@ def _count_boxes(boxes: list[tuple[str, float]]) -> dict[str, int]:
     return counts
 
 
-def _rank_regimes(regimes: set[tuple[str, str]]) -> tuple[list[int], dict[tuple[str, str], int], dict[int, str]]:
+def rank_regimes(regimes: set[tuple[str, str]]) -> tuple[list[int], dict[tuple[str, str], int], dict[int, str]]:
     """Assign regime ids in shift-walk order, so ``regime_order`` is ``0..R-1``.
 
     Args:

@@ -14,8 +14,8 @@ from cafl4ds.data.attributes import (
     BDD100KSource,
     SyntheticAttributeSource,
     _index_scenes,
-    _rank_regimes,
     as_float,
+    rank_regimes,
     resize_images,
 )
 
@@ -72,7 +72,7 @@ def test_synthetic_is_deterministic_in_seed() -> None:
 def test_rank_regimes_follows_the_shift_walk() -> None:
     """Regime ids are assigned daytime→night, clear→adverse, so id 0 is the earliest regime."""
     regimes = {("night", "clear"), ("daytime", "clear"), ("daytime", "rainy"), ("dawn/dusk", "clear")}
-    order, regime_id, names = _rank_regimes(regimes)
+    order, regime_id, names = rank_regimes(regimes)
     assert order == [0, 1, 2, 3]
     assert regime_id[("daytime", "clear")] == 0
     assert regime_id[("daytime", "rainy")] == 1

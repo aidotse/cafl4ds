@@ -18,7 +18,8 @@ The pool (``pool.kind``):
   continuity with P1.1's in-run canary. Pass the drive's diet overrides so the reservation matches.
 * ``selection`` — the stream's train-side selection set (``stream.select_*_per_canary``), never trained
   on: where P1.2.2 / P1.2.4 / P1.2.5 choose their recipes without reading val. Rebuilt from the source, so it
-  carries every label the source does (P1.2.5 reads its whole task panel there).
+  carries every label the source does (P1.2.5 reads its whole task panel there). On the video stream it is that
+  stream's own reservation (``data=bdd_clips stream=video``, P1.3.0; no drivable maps there).
 
 ``readout`` chooses what each encoder is read on (its own ``embed``, the patch-token ``mean`` or the ``cls``
 token), and ``cls_rungs`` adds frozen rungs on the ``cls`` token beside it (P1.2.5). The per-patch task
@@ -51,6 +52,7 @@ from threadpoolctl import threadpool_limits
 from cafl4ds import adaptation, warmup
 from cafl4ds.adaptation import FineTuneRecipe, HeldOutPool
 from cafl4ds.data.attributes import AttributedImages
+from cafl4ds.data.video_stream import VideoStream
 from cafl4ds.models.vit import TinyViTEncoder
 
 logger.remove()
@@ -85,6 +87,11 @@ def build_pool(config: DictConfig) -> tuple[HeldOutPool, np.ndarray, np.ndarray]
     if kind == "selection":  # rebuilt from the source, so every task it labels can be read (P1.2.5)
         source = instantiate(config.data)
         stream = instantiate(config.stream, source=source)
+        if isinstance(stream, VideoStream):
+            _check_selection_split(config, stream.split_fingerprint())
+            frames, n_support = stream.selection_frames()
+            pool = _attributed_pool(frames)
+            return pool, np.arange(n_support), np.arange(n_support, len(pool))
         indices = stream.selection_indices
         if indices is None:
             raise ValueError("pool.kind=selection needs the drive's stream.select_*_per_canary reservation.")
@@ -121,6 +128,8 @@ def _split_owners(spec: dict[str, Any]) -> list[Path]:
     if kind == "well":
         return [path]
     if kind == "checkpoint":
+        if _drive_reservations(path) is not None:
+            return []  # the drive recorded what it held out: compared directly
         drive_config = path.parents[2] / ".hydra" / "config.yaml" if len(path.parents) > 2 else None
         if drive_config is not None and drive_config.is_file():
             drive = OmegaConf.load(drive_config)
@@ -130,14 +139,36 @@ def _split_owners(spec: dict[str, Any]) -> list[Path]:
     return []
 
 
+def _drive_reservations(checkpoint: Path) -> str | None:
+    """The digest of what a video drive held out, from its report (``None``: another kind of drive, or no report)."""
+    run_dir = checkpoint.parents[2] if len(checkpoint.parents) > 2 else checkpoint.parent
+    for report in sorted((run_dir / "reports").glob("*.json")):
+        video = json.loads(report.read_text(encoding="utf-8")).get("config", {}).get("video")
+        if video:
+            return str(video["reservations"])
+    return None
+
+
+def _checkpoints(spec: dict[str, Any]) -> list[Path]:
+    """The drive checkpoints ``spec`` is built from (both ends of an interpolation)."""
+    if spec["kind"] == "interp":
+        return [*_checkpoints(dict(spec["a"])), *_checkpoints(dict(spec["b"]))]
+    return [Path(to_absolute_path(str(spec["path"])))] if spec["kind"] == "checkpoint" else []
+
+
 def _check_selection_split(config: DictConfig, fingerprint: dict[str, Any]) -> None:
     """Refuse a selection set reserved unlike the drives read on it (P1.2 audit, A5).
 
     The selection set is rebuilt from this reader's own stream config; were it reserved otherwise than the drive's
     (e.g. other ``stream.select_*`` overrides), it could overlap frames the drive trained on. Each well and each
     checkpoint's drive well is held to this stream's split fingerprint, as a drive holds its well
-    (:func:`cafl4ds.warmup.check_split`; a well saved without a fingerprint is only warned about).
+    (:func:`cafl4ds.warmup.check_split`; a well saved without a fingerprint is only warned about). A video drive's
+    report records what the drive itself held out, so it is held to that instead.
     """
+    for path in dict.fromkeys(p for spec in _encoder_specs(config) for p in _checkpoints(spec)):
+        held = _drive_reservations(path)
+        if held is not None and held != fingerprint["digest"]:
+            raise ValueError(f"the drive of {path} held out other clips than this stream: it may have trained on some.")
     for well in dict.fromkeys(w for spec in _encoder_specs(config) for w in _split_owners(spec)):
         warmup.check_split(well, fingerprint)
 

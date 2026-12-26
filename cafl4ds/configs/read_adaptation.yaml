@@ -30,7 +30,9 @@ mode: read # read | select_lr | screen
 pool:
   kind: heldout # heldout (frames no encoder trained on, split into fit / query) | canary (the stream's probes) |
   # selection (the stream's train-side selection set — P1.2.2 / P1.2.4 choose recipes here, never on val; every well,
-  # and each checkpoint's drive well, must carry this stream's split fingerprint)
+  # and each checkpoint's drive well, must carry this stream's split fingerprint). For a video drive (P1.3.0):
+  # data=bdd_clips stream=video, with the drive's stream/reservations and reservation_seed; the path and the length do
+  # not matter to the set, so stream/path=fleet_day stream.n_cycles=1 stream.extracted_only=true will do.
   split: null # heldout: the BDD split to read (null = the data config's)
   max_images: null # heldout: the first N attribute-valid frames
   fit_fraction: 0.4
