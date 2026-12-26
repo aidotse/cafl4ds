@@ -1,0 +1,19 @@
+# A day in NYC: the gradual stream. The time-of-day label sets the regimes, as it does val's slices, and the sun's
+# position orders the clips: they span February to October, so one clock hour mixes light and dark. The bounds on the
+# sun's height drop the few clips whose label contradicts it. The label joins dawn and dusk; this keeps dusk.
+# Dwells are placeholders (P1.3.3): 5 cycles are 512,000 frames.
+name: fleet_day
+regimes:
+  day:
+    where: { place: nyc, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight } # morning to evening
+  dusk:
+    where: { place: nyc, timeofday: dawn/dusk, sun_side: setting }
+    order: { by: solar_day }
+  night:
+    where: { place: nyc, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon, deep_night: -18, deep_night_by: solar_time }
+cycle:
+  - { regime: day, frames: 38400 }
+  - { regime: dusk, frames: 25600 }
+  - { regime: night, frames: 38400 }

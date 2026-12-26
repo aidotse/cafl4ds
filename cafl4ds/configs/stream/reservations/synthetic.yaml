@@ -1,0 +1,4 @@
+# Small sets for the synthetic clip source (data=clip_synthetic).
+canary_support: { axes: { scene: &scene [city street, highway, residential] }, per_cell: 6 }
+canary_query: { axes: { scene: *scene }, per_cell: 6 }
+head_settle: { total: 16 }

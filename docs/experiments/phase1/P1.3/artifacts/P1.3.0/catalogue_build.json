@@ -1,0 +1,292 @@
+{
+  "places": [
+    {
+      "name": "nyc",
+      "lat": [
+        40.45,
+        40.95
+      ],
+      "lon": [
+        -74.3,
+        -73.65
+      ],
+      "timezone": "America/New_York"
+    },
+    {
+      "name": "sf_bay_area",
+      "lat": [
+        37.2,
+        38.1
+      ],
+      "lon": [
+        -122.6,
+        -121.7
+      ],
+      "timezone": "America/Los_Angeles"
+    },
+    {
+      "name": "israel",
+      "lat": [
+        29.4,
+        33.4
+      ],
+      "lon": [
+        34.2,
+        35.9
+      ],
+      "timezone": "Asia/Jerusalem"
+    },
+    {
+      "name": "other_us_west",
+      "lat": [
+        24,
+        50
+      ],
+      "lon": [
+        -125,
+        -114
+      ],
+      "timezone": "America/Los_Angeles"
+    },
+    {
+      "name": "other_us_west",
+      "lat": [
+        24,
+        50
+      ],
+      "lon": [
+        -114,
+        -102
+      ],
+      "timezone": "America/Denver"
+    },
+    {
+      "name": "other_us_east",
+      "lat": [
+        24,
+        50
+      ],
+      "lon": [
+        -102,
+        -87
+      ],
+      "timezone": "America/Chicago"
+    },
+    {
+      "name": "other_us_east",
+      "lat": [
+        41,
+        42
+      ],
+      "lon": [
+        -87,
+        -86.5
+      ],
+      "timezone": "America/Chicago"
+    },
+    {
+      "name": "other_us_east",
+      "lat": [
+        24,
+        50
+      ],
+      "lon": [
+        -87,
+        -66
+      ],
+      "timezone": "America/New_York"
+    }
+  ],
+  "companions": {
+    "min_overlap_s": 20,
+    "max_separation_m": 50
+  },
+  "companion_rides": [
+    {
+      "0000f77ca08f108b42c92cf3be73dc68": [
+        "train"
+      ],
+      "a7b7b0aea610570131f84f351eed6d36": [
+        "train"
+      ]
+    },
+    {
+      "06791257b8d2ff7e57f49eaffe538962": [
+        "train"
+      ],
+      "5057e1b75ab741e57f134de2c367e9e8": [
+        "train"
+      ]
+    },
+    {
+      "1b2317b523c36ea44e7ed6af46385c6d": [
+        "train"
+      ],
+      "ecf722444066d707ba4185d75b645df1": [
+        "test"
+      ]
+    },
+    {
+      "2a13f82ede81e6f0ddcd3dd751b4eaed": [
+        "train"
+      ],
+      "e81a0375ccc9415a7936549eda6ac7db": [
+        "test"
+      ]
+    },
+    {
+      "2f78f69b83aca37c3bf81354f7716f48": [
+        "train"
+      ],
+      "4e2e59fc919100e1231aee04f7eb916c": [
+        "train"
+      ]
+    },
+    {
+      "587da58eb3c44dbf56a5f396b5954916": [
+        "train"
+      ],
+      "fe1f2409095d97941e476e030ca5a765": [
+        "val"
+      ]
+    },
+    {
+      "7ded8cbfc3dd5aa9b426682056c04e26": [
+        "train"
+      ],
+      "d7eb98616e79920e2befb1df6071a2dc": [
+        "test"
+      ]
+    },
+    {
+      "7ef28b0a8abec03d4fc7093f6e19c17e": [
+        "train"
+      ],
+      "fbc71b6887af200c94f9dfbd86b316bc": [
+        "test"
+      ]
+    },
+    {
+      "823de5ee86281f8cefe7033299421051": [
+        "train"
+      ],
+      "de67188c60224e6f1267f0eea4cb1998": [
+        "test"
+      ]
+    },
+    {
+      "82b67de34e4dbeef321b872c56a9862e": [
+        "train"
+      ],
+      "c6cde74290d3f0c97f00288e06d50f92": [
+        "val"
+      ]
+    },
+    {
+      "90ae3680666d83bd8579ad4dbdec06fa": [
+        "train"
+      ],
+      "ebc86ac4ea51c24bfbb01af4d943f7d5": [
+        "test"
+      ]
+    },
+    {
+      "91c323d2c36eff67307508523ff67714": [
+        "train"
+      ],
+      "9dec6d9766f72c663c09f415af1752cf": [
+        "train"
+      ]
+    },
+    {
+      "9941e421de0e3e0c8120b6bda2002060": [
+        "train"
+      ],
+      "b0b0e2a91905057c6b03caa48cbcdfb8": [
+        "train"
+      ]
+    },
+    {
+      "a4788f2d589d0488a8b6c0626859367a": [
+        "train"
+      ],
+      "cf8e9b819d90e16421bc66ea1970454d": [
+        "test"
+      ]
+    },
+    {
+      "a880e49cc70e4337e8f64f66db66cf7a": [
+        "train"
+      ],
+      "bb3bb8c06a60e04c5b963893759429bf": [
+        "val"
+      ]
+    },
+    {
+      "b6eda03e7ef95b98ee1bd3f76197ab9a": [
+        "val"
+      ],
+      "d805adc7e224434bab82a306f33e6f41": [
+        "test"
+      ]
+    }
+  ],
+  "release": {
+    "clips": {
+      "train": 70000,
+      "val": 10000,
+      "test": 20000
+    },
+    "with_track": {
+      "train": 69926,
+      "val": 9994,
+      "test": 19977
+    },
+    "with_start_time": {
+      "train": 69999,
+      "val": 10000,
+      "test": 20000
+    },
+    "without_ride": [
+      "train/0ba6f2ab-060d43b9"
+    ],
+    "rides": 60137,
+    "clips_per_ride": {
+      "1": 40065,
+      "2": 11354,
+      "3": 4366,
+      "4": 1983,
+      "5": 938,
+      "6": 526,
+      "7": 320,
+      "8": 207,
+      "9": 101,
+      "10": 76,
+      "11": 56,
+      "12": 32,
+      "13": 31,
+      "14": 24,
+      "15": 18,
+      "16": 10,
+      "17": 9,
+      "18": 6,
+      "19": 4,
+      "20": 2,
+      "21": 2,
+      "22": 3,
+      "24": 1,
+      "25": 1,
+      "34": 1,
+      "48": 1
+    },
+    "median_gap_min": 22.297525,
+    "gaps_under_45s": 0.007500878029200742,
+    "gaps_under_5min": 0.2034519090863479,
+    "rides_across_splits": {
+      "fe189115826d00b21fcaf5d6580c7c37": {
+        "train": 4,
+        "val": 5
+      }
+    }
+  }
+}

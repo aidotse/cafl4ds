@@ -27,6 +27,12 @@ for joint-embedding methods; the projector-surface metrics carry a ``_proj`` suf
   HERE ONLY). When the probe-query set is grouped (``EvalSet.groups`` — e.g. the P1.1 time-of-day
   strata), the accuracy is *also* reported per group as ``knn_acc_<group>`` / ``linear_acc_<group>``
   (one probe fit on the pooled support, scored per query group).
+* ``knn_nll`` / ``knn_brier`` / ``linear_nll`` / ``linear_brier`` (P1.3.0, ``continuous``) — the same probes' continuous
+  scores per query image, averaged: the log-loss of the true class and the Brier score (lower is better), pooled and
+  per group (``<key>_<group>``). The probes are the same fits, so the accuracies are unchanged.
+* ``blkNN_<probe>_<score>`` (P1.3.0, ``blocks``) — the canary read at candidate layers: the same probes on the
+  patch-token mean after encoder block ``NN`` (1-based, before the final norm), e.g. ``blk06_linear_acc``, with the
+  continuous scores too when ``continuous``. One forward pass feeds the output and every block.
 
 Drift is undefined at the first checkpoint (no reference yet), so it is reported as ``0.0``
 there and against the stored ``t0`` embeddings thereafter — unless :meth:`HealthMonitor.anchor_drift`
@@ -71,6 +77,8 @@ class HealthMonitor:
         run_attn_distance: bool = False,
         run_alignment_strong: bool = False,
         drift_surfaces: bool = False,
+        continuous: bool = False,
+        blocks: list[int] | None = None,
     ) -> None:
         """Configure the monitor.
 
@@ -94,6 +102,10 @@ class HealthMonitor:
             drift_surfaces: Whether to track drift at **every** embedding surface (backbone +
                 ``_proj`` for a joint-embedding method), not just the backbone (P0.6.1). Default
                 ``False`` keeps the backbone-only ``cka_drift`` / ``cosine_drift`` behaviour.
+            continuous: Whether to log the probes' continuous scores (log-loss, Brier) beside their accuracy
+                (P1.3.0).
+            blocks: Encoder blocks (1-based) at which to read the probes too (P1.3.0's candidate layers); ``None``
+                reads the output alone.
         """
         self.eval_sets = eval_sets
         self.knn_k = knn_k
@@ -105,6 +117,8 @@ class HealthMonitor:
         self.run_attn_distance = run_attn_distance
         self.run_alignment_strong = run_alignment_strong
         self.drift_surfaces = drift_surfaces
+        self.continuous = continuous
+        self.blocks = [int(b) for b in blocks] if blocks else []
         self._z_ref0: dict[str, torch.Tensor] = {}
         self._anchored = False
         self._views: tuple[torch.Tensor, torch.Tensor] | None = None
@@ -144,6 +158,9 @@ class HealthMonitor:
                 metrics.update(self._attn_distance(method))
             if self.run_alignment_strong:
                 metrics.update(self._alignment_strong(method))
+            if self.continuous or self.blocks:
+                metrics.update(self._probes(method))
+                return metrics
             support = (self.eval_sets.probe_support.images, self.eval_sets.probe_support.labels)
             if self.run_knn:
                 pred, truth = measurements.knn_predict(
@@ -180,6 +197,65 @@ class HealthMonitor:
         names = surfaces if self.drift_surfaces else {"backbone": surfaces["backbone"]}
         self._z_ref0 = {name: z.detach().cpu().clone() for name, z in names.items()}
         self._anchored = True
+
+    def _probes(self, method: SSLMethod) -> dict[str, float]:
+        """The canary probes at the output and at ``blocks``, with continuous scores if asked (P1.3.0).
+
+        One forward pass per probe set captures the output embedding and each block's patch-token mean. The probes
+        fit on the support and score the query, as :meth:`measure`'s default path does, so the output accuracies
+        are the same numbers.
+        """
+        support, query = self.eval_sets.probe_support, self.eval_sets.probe_query
+        sup, qry = self._features(method, support.images), self._features(method, query.images)
+        num_classes = int(max(int(support.labels.max()), int(query.labels.max()))) + 1
+        identity = lambda x: x  # noqa: E731 — features are pre-encoded
+        out: dict[str, float] = {}
+        for at in sup:
+            prefix = "" if at == "" else f"{at}_"
+            data = ((sup[at], support.labels), (qry[at], query.labels))
+            probes = []
+            if self.run_knn:
+                probes.append(("knn", measurements.knn_predict_proba(identity, *data, num_classes, k=self.knn_k)))
+            if self.run_linear:
+                probes.append(("linear", measurements.linear_predict_proba(identity, *data, num_classes)))
+            for name, (pred, truth, proba) in probes:
+                out.update(self._accuracies(f"{prefix}{name}_acc", pred, truth))
+                if self.continuous:
+                    rows = torch.arange(len(truth))
+                    picked = torch.as_tensor(proba)[rows, torch.as_tensor(truth).long()]
+                    onehot = torch.nn.functional.one_hot(torch.as_tensor(truth).long(), num_classes).double()
+                    nll = -torch.log(picked.clamp_min(1e-6))
+                    brier = ((torch.as_tensor(proba) - onehot) ** 2).sum(dim=1)
+                    out.update(self._means(f"{prefix}{name}_nll", nll))
+                    out.update(self._means(f"{prefix}{name}_brier", brier))
+        return out
+
+    def _features(self, method: SSLMethod, images: torch.Tensor) -> dict[str, torch.Tensor]:
+        """The output embedding (key ``""``) and each block's patch-token mean (``blkNN``), in one forward pass."""
+        captured: dict[int, torch.Tensor] = {}
+        blocks = method.encoder.blocks if self.blocks else []
+        handles = [
+            blocks[b - 1].register_forward_hook(
+                lambda _m, _i, o, b=b: captured.__setitem__(b, o[:, 1:, :].mean(dim=1).float().cpu())
+            )
+            for b in self.blocks
+        ]
+        try:
+            output = method.encode(images).float().cpu()
+        finally:
+            for handle in handles:
+                handle.remove()
+        return {"": output, **{f"blk{b:02d}": captured[b] for b in self.blocks}}
+
+    def _means(self, key: str, values: torch.Tensor) -> dict[str, float]:
+        """The pooled mean of a per-image score under ``key``, plus one ``<key>_<group>`` per probe-query group."""
+        out = {key: float(values.mean().item())}
+        groups = self.eval_sets.probe_query.groups
+        if groups is not None:
+            for gid in sorted(set(groups.tolist())):
+                name = group_key(self.eval_sets.group_names.get(gid, str(gid)))
+                out[f"{key}_{name}"] = float(values[groups == gid].mean().item())
+        return out
 
     def _accuracies(self, key: str, pred: object, truth: object) -> dict[str, float]:
         """Pooled probe accuracy under ``key``, plus one ``<key>_<group>`` per probe-query group."""

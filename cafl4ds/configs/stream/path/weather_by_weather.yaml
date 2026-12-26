@@ -1,0 +1,30 @@
+# weather_by_day's regimes in another order: each weather lasts a day and a night, so it is then left behind for four
+# dwells. The next weather arrives with the morning, so weather and light change at once: the set's sharpest jumps. Over
+# whole cycles it streams the same frames as weather_by_day at the same seed, so the two share their shuffled controls.
+name: weather_by_weather
+regimes:
+  clear_day:
+    where: { place: nyc, local_month: 2017-03, weather: clear, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight }
+  clear_night:
+    where: { place: nyc, local_month: 2017-03, weather: clear, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon }
+  rain_day:
+    where: { place: nyc, local_month: 2017-03, weather: rainy, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight }
+  rain_night:
+    where: { place: nyc, local_month: 2017-03, weather: rainy, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon }
+  snow_day:
+    where: { place: nyc, local_month: 2017-03, weather: snowy, timeofday: daytime, sun_elevation: { min: -6 } }
+    order: { by: solar_day, start: midnight }
+  snow_night:
+    where: { place: nyc, local_month: 2017-03, weather: snowy, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon }
+cycle:
+  - { regime: clear_day, frames: 16000 }
+  - { regime: clear_night, frames: 16000 }
+  - { regime: rain_day, frames: 16000 }
+  - { regime: rain_night, frames: 16000 }
+  - { regime: snow_day, frames: 16000 }
+  - { regime: snow_night, frames: 16000 }

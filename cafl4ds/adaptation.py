@@ -245,6 +245,34 @@ def encode_blocks(encoder: nn.Module, images: torch.Tensor, device: str, blocks:
     return {b: torch.cat(parts).numpy() for b, parts in captured.items()}
 
 
+def encode_block_readouts(
+    encoder: nn.Module, images: torch.Tensor, device: str, blocks: list[int], readouts: list[str]
+) -> dict[tuple[str, int], np.ndarray]:
+    """:func:`encode_blocks` on several token readouts in one pass: ``(readout, block) -> [N, d]`` (P1.3.0).
+
+    ``mean`` is the patch-token mean (as :func:`encode_blocks`), ``cls`` the class token, both before the final norm.
+    """
+    if not set(readouts) <= {"mean", "cls"}:
+        raise ValueError(f"block readouts must be 'mean' and/or 'cls'; got {readouts}.")
+    captured: dict[tuple[str, int], list[torch.Tensor]] = {(r, b): [] for r in readouts for b in blocks}
+
+    def hook(block: int) -> Callable[[nn.Module, object, torch.Tensor], None]:
+        def capture(_module: nn.Module, _inputs: object, out: torch.Tensor) -> None:
+            for readout in readouts:
+                pooled = out[:, 1:, :].mean(dim=1) if readout == "mean" else out[:, 0, :]
+                captured[(readout, block)].append(pooled.float().cpu())
+
+        return capture
+
+    handles = [encoder.blocks[b - 1].register_forward_hook(hook(b)) for b in blocks]
+    try:
+        encode(encoder, images, device)
+    finally:
+        for handle in handles:
+            handle.remove()
+    return {key: torch.cat(parts).numpy() for key, parts in captured.items()}
+
+
 class Readout(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
     """An encoder read on a chosen pooling of its final tokens: the patch-token ``mean`` or the ``cls`` token.
 
@@ -375,6 +403,87 @@ def frozen_correctness(
     return {"knn": (knn == yq).astype(np.float32), "linear": (linear == yq).astype(np.float32)}
 
 
+def frozen_reads(
+    features: np.ndarray, labels: np.ndarray, fit: np.ndarray, query: np.ndarray, knn_k: int, num_classes: int
+) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """:func:`frozen_correctness` with each probe's class probabilities (P1.3.0: a continuous score per image).
+
+    The same fits as :func:`frozen_correctness`, so the correctness is identical to it.
+
+    Returns:
+        ``rung -> (correctness [N], probabilities [N, num_classes])`` for ``knn`` and ``linear``.
+    """
+    identity: Callable[[torch.Tensor], torch.Tensor] = lambda x: x  # noqa: E731 — features are pre-encoded
+    support = (torch.from_numpy(features[fit]), torch.from_numpy(labels[fit]))
+    target = (torch.from_numpy(features[query]), torch.from_numpy(labels[query]))
+    knn, yq, knn_proba = measurements.knn_predict_proba(identity, support, target, num_classes, k=knn_k)
+    linear, _, linear_proba = measurements.linear_predict_proba(identity, support, target, num_classes)
+    return {
+        "knn": ((knn == yq).astype(np.float32), knn_proba.astype(np.float32)),
+        "linear": ((linear == yq).astype(np.float32), linear_proba.astype(np.float32)),
+    }
+
+
+def proper_scores(proba: np.ndarray, labels: np.ndarray, eps: float = 1e-6) -> dict[str, np.ndarray]:
+    """Per-image proper scores of class probabilities ``[..., N, C]`` against ``labels`` ``[N]`` (lower is better).
+
+    ``nll``: the negative log-probability of the true class (clipped at ``eps``). ``brier``: the squared distance
+    between the probability vector and the one-hot label, summed over classes.
+    """
+    picked = np.take_along_axis(proba, labels.reshape((1,) * (proba.ndim - 2) + (-1, 1)).astype(int), axis=-1)[..., 0]
+    onehot = np.eye(proba.shape[-1])[labels.astype(int)]
+    return {"nll": -np.log(np.clip(picked, eps, 1.0)), "brier": ((proba - onehot) ** 2).sum(axis=-1)}
+
+
+def balanced_mean(values: np.ndarray, labels: np.ndarray) -> float:
+    """The class-balanced mean of a per-image score (each class weighted equally, as balanced accuracy is)."""
+    return float(np.mean([values[..., labels == c].mean() for c in np.unique(labels)]))
+
+
+def crossfit_layer(
+    correct_by_layer: dict[str, np.ndarray], labels: np.ndarray, *, n_folds: int = 2, seed: int = 0
+) -> tuple[np.ndarray, list[str]]:
+    """Score an encoder at a layer chosen out of sample, by cross-fitting over the query images.
+
+    The query images are split into ``n_folds`` class-stratified folds (``seed``). Each fold is scored at the layer
+    whose balanced accuracy is best on the other folds, so no image is scored at a layer chosen on itself (P1.2.5's
+    rule; every encoder, adapted and frozen, is read by it with the same folds). Ties go to the first layer listed.
+
+    Args:
+        correct_by_layer: Per-image correctness per layer, each ``[N]`` or ``[D, N]`` (label draws, chosen on their
+            mean).
+        labels: Class label per query image ``[N]``.
+        n_folds: How many folds.
+        seed: The fold split's seed.
+
+    Returns:
+        The cross-fit correctness (the input's shape, each image taken from its fold's chosen layer) and the layer
+        chosen for each fold.
+    """
+    layers = list(correct_by_layer)
+    if not layers:
+        raise ValueError("no layers to choose from")
+    rng = np.random.default_rng(seed)
+    fold = np.empty(labels.shape[0], dtype=int)
+    for cls in np.unique(labels):
+        members = np.flatnonzero(labels == cls)
+        fold[rng.permutation(members)] = np.arange(members.size) % n_folds
+    out = np.array(correct_by_layer[layers[0]], dtype=np.float32, copy=True)
+    chosen = []
+    for f in range(n_folds):
+        rest = fold != f
+        scores = [
+            balanced_accuracy(
+                np.asarray(correct_by_layer[layer]).reshape(-1, labels.size).mean(axis=0)[rest], labels[rest]
+            )
+            for layer in layers
+        ]
+        best = layers[int(np.argmax(scores))]
+        chosen.append(best)
+        out[..., fold == f] = np.asarray(correct_by_layer[best])[..., fold == f]
+    return out, chosen
+
+
 @dataclass(frozen=True)
 class FineTuneRecipe:
     """The few-shot fine-tune: encoder + linear head, AdamW, cosine schedule, horizontal flips."""
@@ -384,6 +493,9 @@ class FineTuneRecipe:
     weight_decay: float = 0.05
     steps: int = 150
     batch_size: int = 32
+    # P1.3.0: the two-stage option (linear probe, then fine-tune; Kumar et al. 2022). This many steps train the head
+    # alone first, the encoder frozen, at the head's rate; then the full fine-tune runs its ``steps``. 0 = one stage.
+    probe_steps: int = 0
 
 
 class _Classifier(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
@@ -419,11 +531,53 @@ def fine_tune_predict(
     a random encoder's init) depends on the fine-tunes run before it. ``isolate_rng`` runs the fine-tune on a
     forked RNG instead: the same seeded draws, so the same predictions, and the caller's CPU RNG left as it
     was (P1.2 audit, A5; off = P1.2 as run).
+
+    With ``recipe.probe_steps`` > 0 the head trains alone first, the encoder frozen, for that many steps at the head's
+    rate (the two-stage option); the full fine-tune follows.
     """
+    logits = _fine_tune_logits(
+        encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device, isolate_rng=isolate_rng
+    )
+    return logits.argmax(dim=1).numpy()
+
+
+def fine_tune_predict_proba(
+    encoder: nn.Module,
+    train_images: torch.Tensor,
+    train_labels: torch.Tensor,
+    query_images: torch.Tensor,
+    recipe: FineTuneRecipe,
+    *,
+    seed: int,
+    device: str,
+    isolate_rng: bool = False,
+) -> tuple[np.ndarray, np.ndarray]:
+    """:func:`fine_tune_predict` with the query's softmax probabilities ``[N, C]`` (P1.3.0: a continuous score).
+
+    The same run as :func:`fine_tune_predict`'s, so the same predictions.
+    """
+    logits = _fine_tune_logits(
+        encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device, isolate_rng=isolate_rng
+    )
+    return logits.argmax(dim=1).numpy(), torch.softmax(logits, dim=1).numpy()
+
+
+def _fine_tune_logits(
+    encoder: nn.Module,
+    train_images: torch.Tensor,
+    train_labels: torch.Tensor,
+    query_images: torch.Tensor,
+    recipe: FineTuneRecipe,
+    *,
+    seed: int,
+    device: str,
+    isolate_rng: bool,
+) -> torch.Tensor:
+    """The fine-tune behind :func:`fine_tune_predict`: the query's logits ``[N, C]`` on the CPU."""
     if isolate_rng:
         with torch.random.fork_rng(devices=[]):
-            return fine_tune_predict(
-                encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device
+            return _fine_tune_logits(
+                encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device, isolate_rng=False
             )
     generator = torch.Generator().manual_seed(seed)
     torch.manual_seed(seed)  # the head's init
@@ -442,20 +596,33 @@ def fine_tune_predict(
     by_class = [(train_labels == c).nonzero(as_tuple=True)[0] for c in range(num_classes)]
     per_class = max(1, recipe.batch_size // num_classes)
     loss_fn = nn.CrossEntropyLoss()
-    for _ in range(recipe.steps):
+
+    def batch_step(opt: torch.optim.Optimizer) -> None:
         batch = torch.cat([idx[torch.randint(idx.numel(), (per_class,), generator=generator)] for idx in by_class])
         imgs = as_float(train_images[batch])
         flip = torch.rand(imgs.shape[0], generator=generator) < 0.5
         imgs = torch.where(flip[:, None, None, None], imgs.flip(-1), imgs)
-        optimizer.zero_grad()
+        opt.zero_grad()
         loss = loss_fn(model(imgs.to(device)), train_labels[batch].to(device))
         loss.backward()
-        optimizer.step()
+        opt.step()
+
+    if recipe.probe_steps > 0:  # the two-stage option: the head alone first, the encoder frozen
+        model.encoder.requires_grad_(False)
+        head_only = torch.optim.AdamW(
+            model.head.parameters(), lr=recipe.lr * recipe.head_lr_mult, weight_decay=recipe.weight_decay
+        )
+        for _ in range(recipe.probe_steps):
+            batch_step(head_only)
+        model.encoder.requires_grad_(True)
+    for _ in range(recipe.steps):
+        batch_step(optimizer)
         schedule.step()
     model.eval()
     with torch.no_grad():
-        preds = [model(as_float(chunk).to(device)).argmax(dim=1).cpu() for chunk in query_images.split(_ENCODE_CHUNK)]
-    return torch.cat(preds).numpy()
+        return torch.cat(
+            [model(as_float(chunk).to(device)).float().cpu() for chunk in query_images.split(_ENCODE_CHUNK)]
+        )
 
 
 class _PatchClassifier(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
@@ -611,10 +778,16 @@ def _class_weights(labels: np.ndarray, n_boot: int, rng: np.random.Generator) ->
     return weights
 
 
-def _resample_draws(bacc: np.ndarray, draws: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Mean over resampled seeds and the shared draw resample of per-resample balanced accuracies ``[B, S, D]``."""
+def _resample_draws(
+    bacc: np.ndarray, draws: np.ndarray, rng: np.random.Generator, seeds: np.ndarray | None = None
+) -> np.ndarray:
+    """Mean over resampled seeds and the shared draw resample of per-resample balanced accuracies ``[B, S, D]``.
+
+    ``seeds`` (``[B, S]``) fixes the seed resample (a paired contrast shares it between arms); ``None`` draws it here.
+    """
     n_boot, n_seeds, n_draws = bacc.shape
-    seeds = rng.integers(0, n_seeds, size=(n_boot, n_seeds))
+    if seeds is None:
+        seeds = rng.integers(0, n_seeds, size=(n_boot, n_seeds))
     picked = np.take_along_axis(bacc, np.repeat(seeds[:, :, None], n_draws, axis=2), axis=1)
     return np.take_along_axis(picked, np.repeat(draws[:, None, :], n_seeds, axis=1), axis=2).mean(axis=(1, 2))
 
@@ -675,6 +848,7 @@ def bootstrap_contrast(
     *,
     n_boot: int = 4000,
     seed: int = 0,
+    paired: bool = False,
 ) -> dict[str, float]:
     """The two-sample version of :func:`bootstrap_delta`: both arms are adapted, so both carry seed spread.
 
@@ -684,21 +858,32 @@ def bootstrap_contrast(
     independently (the arms' seeds are unrelated runs). Per label draw (``[S, D, N]`` both), the draws are
     resampled too, shared by both arms, as in :func:`bootstrap_delta`.
 
+    **Paired by seed** (``paired``; P1.3.0). Walk and IID drives with the same seed share their random draws, so
+    their seeds are not unrelated runs. Paired, each resample draws one set of seed indices and applies it to both
+    arms (row ``i`` of ``first`` pairs with row ``i`` of ``second``), so the seed-to-seed variation the arms share
+    cancels in the contrast. Unpaired (the default) is the conservative, independent resample, bit for bit as before.
+
     Args:
         first: Per-image correctness ``[S1, N]``, or ``[S1, D, N]`` per label draw.
         second: Per-image correctness ``[S2, N]``, or ``[S2, D, N]`` (the same ``D`` draws).
         labels: Class label per query image ``[N]``.
         n_boot: Number of bootstrap resamples.
         seed: Bootstrap RNG seed.
+        paired: Resample the two arms' seeds jointly (row ``i`` with row ``i``); both arms need the same seed count.
 
     Returns:
-        As :func:`bootstrap_delta`, with ``n_seeds`` for ``first`` and ``n_seeds_second`` for ``second``.
+        As :func:`bootstrap_delta`, with ``n_seeds`` for ``first`` and ``n_seeds_second`` for ``second`` (and
+        ``paired``: 1.0 when paired).
     """
     if np.ndim(first) == 3 or np.ndim(second) == 3:
-        return _bootstrap_contrast_draws(first, second, labels, n_boot=n_boot, seed=seed)
+        return _bootstrap_contrast_draws(first, second, labels, n_boot=n_boot, seed=seed, paired=paired)
     arms = [np.atleast_2d(np.asarray(a, dtype=np.float64)) for a in (first, second)]
     if any(a.shape[1] != labels.shape[0] for a in arms):
         raise ValueError("first, second and labels must share the query-image axis.")
+    if paired and arms[0].shape[0] != arms[1].shape[0]:
+        raise ValueError(
+            f"a paired contrast needs the same seeds in both arms; got {arms[0].shape[0]} and {arms[1].shape[0]}."
+        )
     rng = np.random.default_rng(seed)
     classes = np.unique(labels)
     recalls = [np.zeros((n_boot, a.shape[0])) for a in arms]
@@ -708,8 +893,9 @@ def bootstrap_contrast(
         for i, arm in enumerate(arms):
             recalls[i] += weights @ arm[:, members].T / members.size
     means = []
+    shared = rng.integers(0, arms[0].shape[0], size=(n_boot, arms[0].shape[0])) if paired else None
     for recall, arm in zip(recalls, arms, strict=True):
-        draw = rng.integers(0, arm.shape[0], size=(n_boot, arm.shape[0]))
+        draw = shared if shared is not None else rng.integers(0, arm.shape[0], size=(n_boot, arm.shape[0]))
         means.append(np.take_along_axis(recall / classes.size, draw, axis=1).mean(axis=1))
     deltas = means[0] - means[1]
     point = float(
@@ -724,11 +910,12 @@ def bootstrap_contrast(
         "n_seeds": float(arms[0].shape[0]),
         "n_seeds_second": float(arms[1].shape[0]),
         "n_images": float(labels.shape[0]),
+        **({"paired": 1.0} if paired else {}),
     }
 
 
 def _bootstrap_contrast_draws(
-    first: np.ndarray, second: np.ndarray, labels: np.ndarray, *, n_boot: int, seed: int
+    first: np.ndarray, second: np.ndarray, labels: np.ndarray, *, n_boot: int, seed: int, paired: bool = False
 ) -> dict[str, float]:
     """:func:`bootstrap_contrast` with the label-draw level (both arms ``[S, D, N]``, the same draws)."""
     arms = [np.asarray(a, dtype=np.float64) for a in (first, second)]
@@ -738,10 +925,15 @@ def _bootstrap_contrast_draws(
         raise ValueError("first, second and labels must share the query-image axis.")
     if arms[0].shape[1] != arms[1].shape[1]:
         raise ValueError(f"the arms have {arms[0].shape[1]} and {arms[1].shape[1]} label draws: they must pair.")
+    if paired and arms[0].shape[0] != arms[1].shape[0]:
+        raise ValueError(
+            f"a paired contrast needs the same seeds in both arms; got {arms[0].shape[0]} and {arms[1].shape[0]}."
+        )
     rng = np.random.default_rng(seed)
     weights = _class_weights(labels, n_boot, rng)
     draws = rng.integers(0, arms[0].shape[1], size=(n_boot, arms[0].shape[1]))
-    boots = [_resample_draws(np.einsum("bn,sdn->bsd", weights, a), draws, rng) for a in arms]
+    shared = rng.integers(0, arms[0].shape[0], size=(n_boot, arms[0].shape[0])) if paired else None
+    boots = [_resample_draws(np.einsum("bn,sdn->bsd", weights, a), draws, rng, seeds=shared) for a in arms]
     point = float(
         np.mean([balanced_accuracy(r.mean(axis=0), labels) for r in arms[0]])
         - np.mean([balanced_accuracy(r.mean(axis=0), labels) for r in arms[1]])
@@ -751,6 +943,7 @@ def _bootstrap_contrast_draws(
         "n_seeds": float(arms[0].shape[0]),
         "n_seeds_second": float(arms[1].shape[0]),
         "n_draws": float(arms[0].shape[1]),
+        **({"paired": 1.0} if paired else {}),
     }
 
 

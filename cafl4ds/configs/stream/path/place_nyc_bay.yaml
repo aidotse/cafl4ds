@@ -1,0 +1,9 @@
+# One city, then another: NYC, then the San Francisco Bay Area. Only the place is set, so whatever else
+# differs between the two (time of day, weather, season) changes with it. Dwells are placeholders (P1.3.3).
+name: place_nyc_bay
+regimes:
+  nyc: { where: { place: nyc }, order: { by: random } }
+  bay: { where: { place: sf_bay_area }, order: { by: random } }
+cycle:
+  - { regime: nyc, frames: 51200 }
+  - { regime: bay, frames: 51200 }

@@ -86,7 +86,8 @@ change. So every forgetting read in P1.2 rests on one transition: the stream lea
     shorter stream, the same recipe moved MAE-init JE's scene gain from +3.8 to +2.4 ([P1.2.4](../P1.2/P1.2.4.md),
     [P1.2.5](../P1.2/P1.2.5.md)).
 - *Run-to-run variation.* Two runs of one seed and config on the HPU differ by up to ~2 kNN points
-    ([P1.1.1](../P1.1/P1.1.1.md), [P1.2.4](../P1.2/P1.2.4.md)).
+    ([P1.1.1](../P1.1/P1.1.1.md), [P1.2.4](../P1.2/P1.2.4.md)). It is part of the spread between seeds, not an extra on
+    top of it ([P1.3.0](P1.3.0.md#what-changes-when-a-drive-is-repeated)).
 - *Few seeds.* Five seeds underestimated a random-walk-like spread ([P1.1.1](../P1.1/P1.1.1.md)). At three seeds the
     bootstrap under-covers (P1.2 audit, E2).
 - *Wide families.* P1.2.5 corrected over 148–288 reads at once, which no read could pass by construction
@@ -106,15 +107,17 @@ and settings ([Developing](../../../developing.md#which-image-backs-which-result
 scale, not baselines. Any earlier number P1.3 subtracts from, or compares against, is re-run on the current image first.
 
 **A fair chance for adaptation.** The setup should let adaptation show what it is worth, if it is worth anything. A
-deployed camera sees a world that changes slowly: the time of day, the weather, the place. It does not jump between
-unrelated datasets. So P1.3's streams drift slowly, its drives run until the gain levels off, and gains are read where
-they should be largest: on the regime the stream is in, and on regimes far from pretraining. The outcome can go either
-way. A setup that gives adaptation its best fair chance makes a null as informative as a gain.
+deployed camera sees a world that changes: slowly, as the day passes, and at times abruptly, when it is clear one day
+and snowy the next, or a parked car starts up in another light. It does not jump between unrelated datasets. So P1.3's
+streams change the way a deployed camera's world does, slowly on some and abruptly on others, its drives run until the
+gain levels off, and gains are read where they should be largest: on the regime the stream is in, and on regimes far
+from pretraining. The outcome can go either way. A setup that gives adaptation its best fair chance makes a null as
+informative as a gain.
 
 **The principle.** P1.3 is a transition. It steps up the realism and the scale of the setup in one move, and designs
 every read for a clear signal before it reads. That means:
 
-- a small set of streams that change slowly, correlated frame to frame the way a camera's view is;
+- a small set of streams, some gradual and some abrupt, correlated frame to frame the way a camera's view is;
 - a horizon long enough for gains to level off and for costs to reach the information stage, found by its own substudy;
 - a referee whose resolution is bought before the main runs;
 - multi-seed designs on every stream, with counts set by the power read;
@@ -133,27 +136,47 @@ Three levers cut across the substudies. Each names the substudy that builds or s
 *Built in P1.3.0. The set is confirmed in P1.3.3.*
 
 **The source: BDD100K's driving videos.** P1.2's walk ordered keyframes, one per video. P1.3 samples frames from the
-videos themselves, at a rate such as 1–5 frames per second. That gives the camera's own correlation, frame to frame. The
-rate is itself a dose: the higher it is, the more alike neighbouring frames are. So it is configurable, and chosen in
-P1.3.2 with the batch rule. Sampling the videos also multiplies the frames available by tens, so a long horizon needs no
-repeated frame. Labels exist on keyframes only, so the referee and every labelled reservation stay on keyframes. Each
-video is a short clip, about 40 seconds, so a stream concatenates many clips from many cars. The videos' size, format,
-metadata and access terms are checked in P1.3.0. If the videos are slow to obtain, the fallback is keyframes ordered by
-each video's metadata (place and time); later it can serve as a weaker dose of correlation.
+videos themselves, at 5 frames per second. That gives the camera's own correlation, frame to frame. The rate is fixed at
+the highest one extracted: a lower rate is a matter of skipping frames later (2.5, 1.67 or 1 per second), while a higher
+one needs a new extraction. Lower rates also shorten the longest stream the clips can fill
+([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls)). At 5 frames per second a batch of 32 from one clip spans about
+6 seconds of near-identical frames, so the batch rule (below) carries the choice of how varied a batch is. Sampling the
+videos also multiplies the frames available by tens, so a long horizon needs no repeated frame. Labels exist on
+keyframes only, so the referee and every labelled reservation stay on keyframes. Each video is a short clip, about 40
+seconds, so a stream concatenates many clips from many cars. The videos' size, format, metadata and access terms are
+checked in P1.3.0. If the videos are slow to obtain, the fallback is keyframes ordered by each video's metadata (place
+and time); later it can serve as a weaker dose of correlation.
 
-**Slow change, not abrupt jumps.** P1.2's walk moved between regimes in blocks, ordered by attribute. P1.3's streams
-order clips along a slow path through the conditions a fleet meets: the clock time of day, the weather, the place. So
-neighbouring clips look alike, and transitions are gradual. Regimes still exist, as ranges along the path, so a regime
-the stream has left is still well defined. Slow change is the realistic case for deployment. It is also the case where
-adaptation gets the least help from sudden novelty, so a gain there is worth more.
+**Gradual and abrupt change, both.** P1.2's walk moved between regimes in blocks, ordered by attribute, and left each
+regime once. A deployed camera meets both kinds of change. The light drifts through the day. But it can be clear one day
+and snowy the next, and a car that was parked starts up in another light or another season. So the set holds both kinds.
+On a gradual stream the clips follow a slow path, neighbouring clips look alike, and adaptation gets the least help from
+novelty, so a gain there is worth more. On an abrupt stream the shifts are large, so gains and losses should be larger
+too, against a referee that resolves about 2 points. It is also where forgetting, and with it the value of monitoring,
+should show first. The streams are fixed before any result is read, and every one of them is reported. So a gain cannot
+come from picking the stream that shows it. Clock time and place come from the videos' GPS. Regimes are ranges along the
+path, or crossings of labels, so a regime the stream has left is well defined.
 
 **A set of streams, not one.** P1.3 runs a small set of streams that differ in meaning: in the regimes they cover, in
-the order they visit them, or both. The usual seeds run inside each stream. Candidates:
+the order they visit them, or both. The usual seeds run inside each stream. The order of regimes is fixed within a
+stream and varies between streams, never by seed: an order that changed with the seed could not be told from seed noise.
+The set ([configs](https://github.com/aidotse/cafl4ds/tree/main/cafl4ds/configs/stream/path)), its dwells still
+placeholders that P1.3.3 settles:
 
-- *a fleet day:* one city, clips ordered by clock time, from day through dusk to night;
-- *the same day in another order:* starting at night, so a different regime is left behind;
-- *a weather path:* clear, then rain, then snow or fog;
+- *a fleet day* (gradual): NYC, from day through dusk to night. The time-of-day label sets the regimes, as it does val's
+    slices, with the sun's height logged on every frame. The sun's position orders the clips, not the clock: they come
+    from 59 dates between February and October, and it predicts their light better
+    ([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls));
+- *the same day reversed:* starting at night, so a different regime is left behind;
+- *the same day with uneven stays:* short and long ones, and jumps straight between day and night;
+- *weather crossed with time of day* (abrupt), in two orders, within NYC in March, since nearly all of BDD's snow was
+    filmed then ([P1.3.0](P1.3.0.md#what-the-clip-catalogue-holds)). Clear, rain and snow are each met by day and by
+    night, so weather and light are not confounded. One order changes the weather within a day, then within a night. The
+    other keeps each weather for a day and a night, and changes both at once. Fog is too rare to be a regime (130 of the
+    70,000 train keyframes);
 - *a place path:* one city, then another.
+
+Which of them run is settled with the budget ([Decisions](#decisions-this-design-needs)), before any result.
 
 What a set buys:
 
@@ -184,16 +207,21 @@ What it costs, and how to contain it:
 
 **What every stream must provide.**
 
-- *Reservations by clip, not by frame.* Every split so far is disjoint frame by frame. That works only because BDD keeps
+- *Reservations by ride, not by frame.* Every split so far is disjoint frame by frame. That works only because BDD keeps
     one keyframe per video ([P1.2 audit](../P1.2/audit.md)). With consecutive frames, a near-duplicate of a stream frame
-    could sit in the canary, a held-out pool or the selection set. So every reservation is drawn by clip, or by drive.
-    That covers the canary, the breadth pool, the selection set and the head-settle slice. Each is drawn from a fixed
-    seed, independent of the drive seed ([P1.0.2](../P1.0/P1.0.2.md)'s canary rule).
-- *A labelled pool that no longer competes with the stream.* Reserving a clip costs the stream one clip and yields one
-    labelled keyframe. So train-side labelled pools can grow by tens of thousands of frames while the stream keeps most
-    of its volume. This is the most direct route to breadth's pools and to the larger selection set.
+    could sit in the canary, a held-out pool or the selection set. So every reservation is drawn by ride: one car's
+    recording session, whose clips share a car, a day and often a place ([P1.3.0](P1.3.0.md#the-video-source)). That
+    covers the canary, the breadth pool, the selection set and the head-settle slice. Each is drawn from a fixed seed,
+    independent of the drive seed ([P1.0.2](../P1.0/P1.0.2.md)'s canary rule).
+- *A labelled pool, paid for in clips.* Reserving a clip costs the stream one clip, and often its ride-mates, and yields
+    one labelled keyframe. A clip holds many frames, so the stream stays long enough: with 16,250 labelled clips set
+    aside, 72% of the clips remain. A pool of several times val is another matter: 41,250 leave 36%, and few dawn/dusk
+    clips ([P1.3.0](P1.3.0.md#what-the-clip-catalogue-holds)). This is still the most direct route to breadth's pools
+    and to the larger selection set, but its size is traded against the frame rate and the rare regimes.
 - *Two IID controls, pre-registered.* With frame-level correlation, "shuffled" has two meanings. A global frame shuffle
-    removes all order. A shuffle of whole clips keeps each clip's frames in order and removes only the slow path. The
+    removes all order. A shuffle of whole clips keeps each clip's frames in order and removes only the path. Both
+    shuffle within a cycle, not over the whole stream, so that the opening of a long control is itself a shorter control
+    ([L2](#l2--a-horizon-long-enough-to-differentiate)). Every cycle holds every regime, so little order is left. The
     first reads the cost of all correlation, the second the cost of the path alone. Each delivers exactly the walk's
     frames and batch sizes, as [P1.1.0](../P1.1/P1.1.0.md)'s control does, re-verified on the new loader.
 - *Long dwells, and returns.* Dwells are long, because mixed stretches undo the walk's specialisation
@@ -233,7 +261,9 @@ steps at batch 32.
 
 **Every prefix is a shorter drive.** If no schedule depends on the drive's length, the first T steps of a long drive are
 exactly a drive of length T on the same stream. So one set of long drives answers "how long" at every length, without a
-grid of lengths. That needs every schedule to be open-ended.
+grid of lengths. It also needs a stream paced by its dwells, not by its total length: a stream lengthens by adding
+cycles of fresh clips, so a prefix covers whole cycles ([P1.3.0](P1.3.0.md#the-streams)). And it needs every schedule to
+be open-ended.
 
 - *Learning rate.* Re-warming manufactures forgetting, independently of the diet
     ([Phase 0 handover](../../phase0/index.md#handover-to-phase-1)). Decay to zero ends plasticity. And a cosine
@@ -268,8 +298,11 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). The exact tests also set floors: at 3 + 3
     seeds a permutation p cannot fall below 0.10, and at 5 pairs a sign-flip p cannot fall below 1/32.
 
-- *The run-to-run floor.* The same seed and config are run twice on the new image, and the spread is folded into the
-    power read. A per-seed difference below it is not read.
+- *The run-to-run floor.* A seed does not pin a drive. Rounding on the HPU sends two runs of one seed apart, by 0.4 to
+    1.8 points on the referee at a one-pass drive's end ([P1.3.0](P1.3.0.md#what-changes-when-a-drive-is-repeated)).
+    Every seed's drive carries this noise already, so the spread between seeds contains it, and no interval over seeds
+    adds it again. It matters where one drive is compared with one other: a branch with its twin, or one seed's walk
+    with its IID drive. Such a difference is not read below the floor.
 
 - *Conditions are sampled, not fixed.* Heads are settled per seed, or wells are replicated, so that the variance between
     wells enters the interval.
@@ -279,7 +312,7 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     floor has no seed spread. So the interval comes from the arm's seed spread and from the images on which the two
     disagree. One shared level is not yet paired: the probes' fit subsample. Arm and floor fit on the same subsample,
     resampled jointly. Beyond that, a clearer gap against frozen comes from design, not from statistics: the horizon,
-    the slow streams, tasks with headroom (Question 2), and reads on the regime the stream is in.
+    the streams, tasks with headroom (Question 2), and reads on the regime the stream is in.
 
 - *Which layers are compared.* As P1.2.5 settled it ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors)),
     the primary read is symmetric: every encoder, frozen and adapted, at its best layer, chosen by the same
@@ -300,9 +333,14 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     gains they cannot resolve. The rule is fixed before P1.3.3's drives, which apply it with P1.3.1's estimate of the
     MDD. P1.3.4's power read gives the values the claims use.
 
-- *Pairing walk against IID.* Walk and IID drives with the same seed share their random draws. Today's bootstrap
-    resamples their seeds independently, which is conservative. Paired by seed, the walk − IID contrast tightens. Across
-    recipes, pairing by seed gained nothing ([P1.2.5](../P1.2/P1.2.5.md)).
+- *Walk against IID is not paired by seed.* A walk and an IID drive with the same seed share their random draws, but
+    that does not make them alike by the end. On P1.2.5's drives they disagree on as many frames as drives with
+    different seeds, and pairing them does not tighten the contrast
+    ([P1.3.0](P1.3.0.md#what-changes-when-a-drive-is-repeated)). Pairing by seed gained nothing across recipes either
+    ([P1.2.5](../P1.2/P1.2.5.md)). So the bootstrap resamples the two orders' seeds independently, and a tighter walk −
+    IID contrast is bought with more seeds. This departs from P1.2's docs, which expected pairing to tighten the
+    contrast; P1.2's numbers were run unpaired, so they stand. The check is repeated on P1.3.3's drives, where the seed
+    also draws the stream's frames.
 
 - *A few pre-registered primary contrasts.* A *family* is the set of tests whose combined false-alarm rate a correction
     controls. The larger the family, the stricter the bar each test must clear. P1.2.5 corrected over all its reads at
@@ -310,13 +348,21 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     resamples cannot give a p below about 0.0005. So no read could pass, by construction ([P1.2.5](../P1.2/P1.2.5.md)).
     P1.3 instead names a few primary contrasts per question before the data, as a clinical trial names its primary
     endpoints. Each question is its own small family, corrected within. Every other read is reported with its interval,
-    as description, not as a claim. The bootstrap draws enough resamples to reach each family's corrected level.
+    as description, not as a claim. A bootstrap reported beside a corrected test draws enough resamples to reach that
+    level.
 
 - *A variance check.* The seed × image bootstrap counts frame-by-frame disagreement twice, and ran about 1.4× wider than
     a variance split ([P1.2.5](../P1.2/P1.2.5.md)). So a variance-components check runs beside it.
 
-- *Where two tests disagree.* At five seeds the image-and-seed bootstrap decides; the seed-level test is too confident
-    for new images. At three seeds the bootstrap under-covers, so a claim needs both (P1.2 audit, E2).
+- *The deciding test: the noise split.* A read's noise has three parts: what every drive shares on a frame, two drives
+    getting different borderline frames right, and a whole drive being better or worse. The test estimates each from the
+    saved per-frame results and adds each once. It then compares the effect with that total by a *t*-test, whose
+    interval is wider the fewer seeds there are (`cafl4ds/resolution.py`, `split_test`). The image-and-seed bootstrap,
+    which decided in P1.2, answers the same question by redrawing seeds and images thousands of times. It counts the
+    second part twice, and does not allow for how poorly five seeds show their own spread. So at five seeds it raises
+    1–3% false alarms where frames cause the noise, and 8–11% where whole drives do; the split stays at 3.5–5.6%
+    ([P1.3.0](P1.3.0.md#what-todays-instruments-can-detect)). The bootstrap is reported beside it. The difference is
+    small on a gain, P1.2's main read, and matters on walk − IID. P1.2's verdicts stand as run.
 
 - *Seeds or images, per rung.* The 10-shot rung is dominated by seed noise, up to 3.5× its image part, so more seeds
     help it. Breadth on the linear rung is dominated by image noise, 1.7–12× the seed part, so a larger pool helps it
@@ -332,65 +378,36 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
 `[engineering]` *Needs nothing. Hands everything on.*
 
 The engineering every later substudy runs on. It runs no science, but it certifies that the new stack reproduces the old
-one where they overlap.
+one where they overlap, and it measures what everything costs. Its detail doc, [P1.3.0](P1.3.0.md), holds the work list.
+In outline:
 
-- **The video stream** ([L1](#l1--a-set-of-camera-like-streams)). Acquire BDD100K's videos, check their size, format,
-    metadata and terms, and plan their storage on the project share. Build the streaming loader with clip, time and
-    place keys; the candidate streams; the reservations by clip; and both IID controls. Three specifics:
-    - *Frames are extracted ahead, into shards.* The global-shuffle IID control needs random access to every frame of the
-        stream, which decoding videos on the fly cannot serve cheaply.
-    - *The frame rate is configurable,* since P1.3.2 chooses it ([L1](#l1--a-set-of-camera-like-streams)).
-    - *A network-free synthetic clip source* exercises the loader, the reservations by clip and the controls in unit
-        tests, as [P1.0.2](../P1.0/P1.0.2.md)'s synthetic source does for keyframes.
-- **Long-horizon drives** ([L2](#l2--a-horizon-long-enough-to-differentiate)). Full-state resume, open-ended schedules
-    and DINO's momentum options. Checkpoints at a set cadence, with per-block features and optimizer state. Batch
-    diversity logged at every step.
-- **VICReg, both ways,** for P1.3.2's ablation: its terms as a regulariser on every arm's objective, acting before the
-    projector's terminal normalisation, with statistics from the batch, from recently selected frames, or from a
-    re-encoded keyframe set; and VICReg as the whole objective, with views that can come from different weights (the
-    frozen start, an averaged copy) or from neighbouring frames of a clip.
-- **Reader upgrades,** so that P1.3.1 can compare options:
-    - per-image probabilities on every rung;
-    - per-block reads at every checkpoint, with the layer cross-fit, and both token readouts (mean-pooled patches and
-        `cls`);
-    - fine-tunes with tens of label draws, scored draw-aware, plus the two-stage option;
-    - a probe-fit subsample shared by arm and floor, and resampled;
-    - more bootstrap resamples, and the walk − IID bootstrap paired by seed;
-    - a canary that logs a continuous score at the output and at candidate layers, live.
-- **The audit's fixes, switched on.** Each sits behind a flag whose default keeps P1.2 reproducible as run:
-    `per_draw=true` (analysis), `ema_bias_correction=true` and `param_groups.decoder_pos_embed_no_decay=true` (drives),
-    `isolate_rng=true` (reads), `data.cap_after_filter=true` (data) (P1.2 audit, A3 and A5). DINO's student starting as
-    a copy of the teacher, with an exact teacher update, is already the default (A2).
-- **Certification on the new image.** A zero-lr drive must return its start bit for bit, and read the frozen floor
-    exactly ([P1.2.2](../P1.2/P1.2.2.md)). The frozen floors and one one-pass drive per JE start are re-run, as
-    reference numbers. The run-to-run floor is measured ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
-- **A cost model.** Seconds per step, with video decoding, and per ladder read, at each candidate resolution and draw
-    count, and storage per drive. It also finds the largest batch that fits on one card at each candidate resolution,
-    with and without memory savers such as mixed precision and activation checkpointing (Question 8). These figures set
-    the compute budget ([Decisions](#decisions-this-design-needs)).
-- **Run hygiene.** Commit before launch (`git_dirty` false), launchers append to their logs, and a running launcher is
-    never edited ([P1.1.4](../P1.1/P1.1.4.md)). Every drive anchors drift at its released checkpoint, so branch drift
-    stays readable.
+- **The video stream** ([L1](#l1--a-set-of-camera-like-streams)): BDD100K's videos, fetched and extracted ahead into
+    shards at 5 frames per second; the candidate streams, the reservations by ride and both IID controls; a network-free
+    synthetic clip source for unit tests.
+- **Long-horizon drives** ([L2](#l2--a-horizon-long-enough-to-differentiate)): full-state resume, open-ended schedules,
+    checkpoints at a set cadence, batch diversity logged at every step.
+- **VICReg, both ways,** for P1.3.2's ablation; the **reader upgrades** P1.3.1 compares; and **the audit's fixes**
+    switched on (P1.2 audit, A3 and A5).
+- **Certification on the new image:** a zero-lr drive returns its start bit for bit and reads the frozen floor exactly
+    ([P1.2.2](../P1.2/P1.2.2.md)); the frozen floors and the JE reference drives re-run; the run-to-run floor measured
+    ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
+- **A cost model:** time per step and per ladder read, storage per drive, and the largest batch per card at each
+    candidate resolution (Question 8). Its figures set the compute budget ([Decisions](#decisions-this-design-needs)).
+- **The resolution baseline:** the smallest effect today's referee and canary can detect, before P1.3.1 changes either.
+    P1.3.1 improves on it, and P1.3.4 measures it again on P1.3's own streams and horizon.
 
-**Order of work.** Two tracks, so that P1.3.1 can start before the stream exists.
-
-1. *The videos first, since they take longest.* Access needs registration and acceptance of BDD100K's terms. The share
-    has about 1.1 TB free, and the full video release may not fit: its size is checked before anything is fetched. If
-    it is too large, frames are extracted at the candidate rates as each archive part arrives, and the raw videos are
-    not kept. BDD100K's tracking subset, consecutive frames already extracted from a smaller set of videos, is a
-    possible quick start, to be checked for size, rate and regime coverage.
-1. *Track A, which unblocks P1.3.1:* certification on the new image, the cost model with its batch limits, and the
-    reader upgrades. P1.3.1 needs these, not the stream. Its Questions 4 and 8 start as soon as the cost model exists.
-1. *Track B, which unblocks P1.3.2:* the video loader and the candidate streams, long-horizon drive support, and VICReg
-    both ways.
+**Order of work.** Two tracks, so that P1.3.1 can start before the stream exists. *Track A, which unblocks P1.3.1:*
+certification, the resolution baseline, the cost model's compute half and the reader upgrades. P1.3.1's Questions 4 and
+8 start as soon as the cost model exists. *Track B, which unblocks P1.3.2:* the video source and the streams,
+long-horizon drive support, and VICReg both ways.
 
 *Exit.* Track A's exit can come first: the reference numbers re-run on the new image, the run-to-run floor measured, the
-cost table, and the reader upgrades tested. Track B's exit: a smoke drive at the target horizon runs end to end on a
-candidate stream, logging everything P1.3.3–P1.3.6 read.
+resolution baseline, the cost table, and the reader upgrades tested. Track B's exit: a smoke drive at the target horizon
+runs end to end on a candidate stream, logging everything P1.3.3–P1.3.6 read.
 
 ## P1.3.1 — The measurement setup
 
-`[analysis + new runs]` *Needs P1.3.0's reader upgrades, not its stream. Runs beside P1.3.2.*
+`[analysis + new runs]` *Needs P1.3.0's reader upgrades and resolution baseline, not its stream. Runs beside P1.3.2.*
 
 Its aim is to raise the referee's resolution: the smallest loss it can tell from noise, about 2 points today
 ([P1.1.4](../P1.1/P1.1.4.md), Part 4). It runs no main drives. Its work is pilots on frozen weights and on saved
@@ -416,7 +433,14 @@ sliced by regime (time of day × weather).
 | Resolution | 100-shot fine-tune: past-regime losses of 1–2 points on the daytime slice, ~3 on dawn/dusk, at the current pool; breadth at 1 point needs 3–25× the pool at 10 seeds (P1.1.4, Part 4) |
 
 Two facts about its noise shape the options below. The image component shrinks with the pool and with a better score per
-image. The seed component is real variation between drives: only more seeds, or paired designs, lower it.
+image. The seed component is real variation between drives, and only more seeds lower it: pairing drives by seed does
+not ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
+
+**The baseline every option is judged against** comes from P1.3.0: what today's referee and canary can detect, per rung,
+task and slice ([P1.3.0](P1.3.0.md#the-resolution-baseline)). An option is judged by how far it moves that table, and no
+difference smaller than its entry is read as an effect. At five seeds the two main contrasts have different limits. A
+gain against the floor is limited by the referee's frames, so a larger labelled pool or a better score per image
+sharpens it, and more seeds barely do. Walk against IID is read on shared frames, so there more seeds help.
 
 ### Question 1 — score each image continuously
 
@@ -610,7 +634,7 @@ Question 2's sensitivity read on drive branches needs new branches at the new re
 **Why and what.** Agreed in [P1.1.4](../P1.1/P1.1.4.md)'s handover: sharpen the in-drive canary modestly, since the
 referee judges. Score each query image continuously beside its accuracy, and add the traffic-light task, or the tasks
 Question 2 selects that the canary can afford. Split by weather once the power allows. The canary's reservation is fixed
-before P1.3's stream starts, and drawn by clip ([L1](#l1--a-set-of-camera-like-streams)). Its size has a lower bound:
+before P1.3's stream starts, and drawn by ride ([L1](#l1--a-set-of-camera-like-streams)). Its size has a lower bound:
 CKA drift needs more probe rows than features (768), or the debiased estimator ([P1.1.3](../P1.1/P1.1.3.md)).
 
 **First: why the canary and the referee disagree in sign.** On a regime the stream has left, the canary can read the
@@ -751,12 +775,13 @@ same checkpoints shifts both alike.
     less correlated than the video stream, so a batch effect in the scout is likely a lower bound, and a null is not
     conclusive. P1.3.2 makes the final choice on the video stream, together with how each batch is composed.
 
-*Exit of P1.3.1.* The instrument half of the setup record: the input resolution and how each start was settled at it;
-the referee's score per rung, with the targets in its units; the task panel per arm, the composite and the rule that
-chose them; the fine-tune protocol, draws and learning rates; the label, frozen, with the `trainability` flag and the
-size floors; the canary's tasks, score, layers and reservation, and why it disagreed with the referee; the readout-layer
-rule and the floors per arm; who decides a branch is damaged; the reader's batch, and the batch candidates for the
-drives, with the scout's read.
+*Exit of P1.3.1.* The instrument half of the setup record: the resolution of the referee and the canary after the
+changes, against P1.3.0's baseline; the input resolution and how each start was settled at it; the referee's score per
+rung, with the targets in its units; the task panel per arm, the composite and the rule that chose them; the fine-tune
+protocol, draws and learning rates; the label, frozen, with the `trainability` flag and the size floors; the canary's
+tasks, score, layers and reservation, and why it disagreed with the referee; the readout-layer rule and the floors per
+arm; who decides a branch is damaged; the reader's batch, and the batch candidates for the drives, with the scout's
+read.
 
 ## P1.3.2 — Recipes
 
@@ -782,15 +807,15 @@ The carried recipes are the starting points:
     below the selection set's resolution count as ties, broken by a default stated in advance.
 - *The selection set.* About 1,800 query frames per class, four times P1.2.5's, with five seeds per cell. That resolves
     about 1 point against P1.2.5's 2.3, which its choice needed partly by luck
-    ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). It is drawn by clip, and it carries labels
+    ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). It is drawn by ride, and it carries labels
     for every rung the rule reads.
 - *The grid.* Both chosen cells sat at the top of their grids, so the grids extend upward. Weight averaging enters the
     grid. Every schedule is open-ended ([L2](#l2--a-horizon-long-enough-to-differentiate)).
 - *Batch size and composition.* The final choice, on the video stream, from the candidates P1.3.1's scout hands over
     ([Question 8](#question-8--batch-size-in-the-drive-and-in-the-reader)), together with how each batch is composed:
     frames from one clip, or from several clips at once ([L1](#l1--a-set-of-camera-like-streams)). The learning rate is
-    re-tuned for each size, and arms are compared at matched frames seen. The frame rate is chosen here too, since it
-    sets how alike the frames in a batch are.
+    re-tuned for each size, and arms are compared at matched frames seen. The frame rate is fixed at 5 per second (L1),
+    so the number of clips in a batch sets how alike its frames are.
 
 **The VICReg ablation.** VICReg (Bardes, Ponce and LeCun 2022, [arXiv 2105.04906](https://arxiv.org/abs/2105.04906))
 trains a joint-embedding model with three terms on a batch of embeddings. *Invariance* pulls two views of an image
@@ -1032,13 +1057,15 @@ settled referee: per slice, rung and task (or composite), the minimum detectable
 - *The reading cadence.* The test takes the maximum over checkpoints, so more read checkpoints raise the bar a loss must
     clear. Denser checkpoints also multiply the ladder's cost. The simulation is run at the cadence P1.3 will read.
 - *The reservations, sized together.* The canary, the breadth pool, the selection set and the head-settle slice all come
-    out of the stream. Each is disjoint from the others and from all SSL training, drawn by clip from a fixed seed. A
+    out of the stream. Each is disjoint from the others and from all SSL training, drawn by ride from a fixed seed. A
     reserved clip costs the stream few frames ([L1](#l1--a-set-of-camera-like-streams)), but a pool's power grows only
     with the square root of its size. So all four are sized jointly.
 - *A per-drive false-alarm budget.* The rule holds α = 0.05 per panel, yet a healthy drive alarmed on about 20% over two
     panels ([P1.1.1](../P1.1/P1.1.1.md)). P1.3 multiplies the panels: tasks per arm, kNN at several layers, middle
     blocks. So a family-wise false-alarm budget per drive is pre-registered.
-- *The run-to-run floor,* from P1.3.0, folded in.
+- *The run-to-run floor.* The spread between seeds already contains it, so it is not added on top. It is re-measured at
+    the full horizon, with one repeated seed per arm, for the reads that compare single drives
+    ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
 
 ### The claims and their bars
 
@@ -1134,8 +1161,8 @@ The stability side, and the exit gate's leg (b).
     a fine-tune rung beside it; `geometry` for kNN alone; `trainability` for a fine-tune drop alone. The canary is the
     live alarm, not the judge.
 - **The cost of correlation, by dose.** Walk against each IID control: the global frame shuffle (all order removed) and
-    the clip shuffle (only the slow path removed) ([L1](#l1--a-set-of-camera-like-streams)). Does the cost grow with
-    realism, as a camera-like stream predicts?
+    the clip shuffle (only the path removed) ([L1](#l1--a-set-of-camera-like-streams)). Does the cost grow with realism,
+    as a camera-like stream predicts?
 - **Recovery.** Where a loss appears, does it persist, and does it return on re-exposure? The project plan's offline
     audits apply after a fire: recoverability, and savings on relearning ([metrics](../../../project-plan/metrics.md)).
     P1.1.1's recovery pass is a ready-made design: steps on disjoint IID data, beside a restart-matched control. Each
@@ -1236,18 +1263,50 @@ plan before Phase 2 designs it.
     baselines for its own, so one set of runs serves both. Its carried checks (what the loss gate selects, dedup's
     layer, whether a geometry cost changes what a filter picks) are in the
     [Phase 1 handover](../index.md#handover-to-phase-2).
+
 - *The selection filter's layer* belongs to the filter's design, in Phase 2. P1.3 supplies the evidence (Question 6),
     and Phase 2's coupling test the direct test.
+
 - *A contrast-corrected informativeness score* is filter design, in Phase 2. The coupling test first checks what the
     stock loss gate selects.
+
 - *The learning controller* belongs to Phases 2 and 3 ([above](#beyond-p13-the-filter-as-a-learning-controller)).
+
 - *Collapse.* P1.4 reads it, partly off P1.3's runs, with the collapse knobs as branches from P1.3's saved JE drives and
     the VICReg variant as a contrast. P1.3 keeps DINO-init DINO's collapse watch and the canary's collapse check.
+
 - *The JE label-free reader, specificity anchors and lead time* belong to P1.6.
+
 - *Lightly pretrained starts and the init dial* belong to P1.5.
+
 - *Whether the canary is good enough as the closed loop's live monitor* is Phase 3's question.
-- *Datasets beyond BDD100K.* Phase 1 runs on BDD100K only. ZOD joins in a later phase, on its next release.
+
+- *Datasets beyond BDD100K.* Phase 1 runs on BDD100K only. ZOD joins in a later phase, on its next release. It is shared
+    by Zenseact, the project's primary partner, and a full copy of its current release sits on a share the project can
+    read:
+
+    - *single frames:* 100,000 labelled front-camera images (objects, lane markings, road condition; traffic signs and the
+        ego road on most), each with rich condition metadata: time of day, weather, road type and condition, and country
+        (14 of them). No video surrounds them;
+    - *sequences:* 1,459 clips of about 20 s at 10 Hz, about 293,000 frames, with dense GPS and vehicle data. Only their
+        keyframe is labelled, and they carry no time-of-day or weather metadata;
+    - *drives:* 29 continuous drives of 1–5 minutes at 10 Hz, about 1.6 hours and 58,000 frames in all, with dense GPS and
+        no annotations. Fifteen come from one car on one morning;
+    - *the camera:* one front fisheye, 3848 × 2168, anonymised by blurring.
+
+    It does not replace BDD100K here, for three reasons. Its video holds about 0.35M frames, against about 14M at 5 fps in
+    BDD's train clips. The video carries no condition labels: time of day could be computed from GPS and the sun's
+    elevation, weather could not. And its fisheye camera would add a camera shift to the condition shifts P1.3 reads.
+    Where it could help later:
+
+    - *a held-out stream from another camera and region,* to test whether a result travels beyond BDD's camera: L1's
+        held-out stream, taken a step further;
+    - *a second labelled referee pool,* from its single frames, with richer condition labels than BDD's and tasks BDD
+        lacks (lane markings, road condition);
+    - *its continuous drives,* for camera correlation longer than BDD's 40-s clips.
+
 - *Federated learning.* Phase 1 is centralised. A stream's drive or vehicle key could later serve as a client key.
+
 - *Dense tasks* (detection, full segmentation). They run into the 224 px limit and would change the recipe for every
     downstream study. Revisit only if Question 4 adopts a much higher resolution.
 

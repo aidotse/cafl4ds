@@ -17,4 +17,6 @@ monitor:
   run_linear: true
   run_alignment: true
   align_seed: 0
+  continuous: false # P1.3.0: also log the probes' log-loss and Brier score (P1.3: true)
+  blocks: null # P1.3.0: also read the probes after these encoder blocks (1-based), e.g. [4, 6, 8, 10]
   drift_surfaces: false

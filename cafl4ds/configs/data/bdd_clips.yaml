@@ -1,0 +1,9 @@
+# P1.3.0: BDD100K's train clips, extracted by scripts/extract_bdd_video.py, with their catalogue
+# (scripts/build_catalogue.py) and the released keyframes. For stream=video.
+_target_: cafl4ds.data.clips.BDDClipSource
+catalogue: ${bdd_root}/catalogue/clips_train.jsonl
+frames_dir: ${bdd_root}/frames/fps5_s384
+keyframes_dir: ${bdd_root}/images/100k/train
+manifest: null # null = <frames_dir>/manifest.jsonl
+scenes: [city street, highway, residential] # the canary's classes
+stored_fps: 5
