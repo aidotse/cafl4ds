@@ -34,7 +34,8 @@ from bisect import bisect_left
 from dataclasses import dataclass, replace
 
 import numpy as np
-from scipy.special import expit, ndtri, stdtrit
+from scipy.optimize import minimize_scalar
+from scipy.special import expit, log_softmax, ndtri, stdtrit
 
 from cafl4ds import resolution as rs
 from cafl4ds.adaptation import proper_scores
@@ -52,6 +53,35 @@ def image_scores(correct: np.ndarray, proba: np.ndarray, labels: np.ndarray, eps
     """
     loss = proper_scores(np.asarray(proba, dtype=np.float64), labels, eps)
     return np.stack([np.asarray(correct, dtype=np.float64), -loss["brier"], -loss["nll"]])
+
+
+def rescale_confidence(proba: np.ndarray, labels: np.ndarray, *, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """``[fits, N, C]`` probabilities with each probe's overall confidence set by one temperature, and the temperatures.
+
+    A temperature ``T`` raises every probability to ``1 / T`` and renormalizes. It changes how sure a probe is, never
+    which class it favours. It is chosen to minimize the class-balanced log-loss on one half of the images (split within
+    each class) and applied to the other, so no image is scored at a temperature chosen on it. What a score still gains
+    over accuracy afterwards does not come from the probe being over- or underconfident as a whole.
+
+    Returns:
+        The rescaled probabilities, and each fit's temperature (the mean of its halves'): above 1, it was overconfident.
+    """
+    rng, half = np.random.default_rng(seed), np.zeros(labels.size, dtype=int)
+    for c in np.unique(labels):
+        members = np.flatnonzero(labels == c)
+        half[rng.permutation(members)] = np.arange(members.size) % 2
+    logs = np.log(np.clip(np.asarray(proba, dtype=np.float64), 6e-8, 1.0))  # float16's smallest step above 0
+    out, temperatures = np.empty_like(logs), np.empty((logs.shape[0], 2))
+    for f, h in np.ndindex(temperatures.shape):
+        fit, y = logs[f, half != h], labels[half != h].astype(int)
+        weight = 1 / np.bincount(y)[y]
+
+        def loss(log_t: float, fit: np.ndarray = fit, y: np.ndarray = y, weight: np.ndarray = weight) -> float:
+            return float(-(weight * log_softmax(fit / np.exp(log_t), axis=1)[np.arange(y.size), y]).sum())
+
+        temperatures[f, h] = np.exp(minimize_scalar(loss, bounds=(-1.5, 4.5), method="bounded").x)
+        out[f, half == h] = np.exp(log_softmax(logs[f, half == h] / temperatures[f, h], axis=1))
+    return out, temperatures.mean(axis=1)
 
 
 @dataclass(frozen=True)

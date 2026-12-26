@@ -16,12 +16,18 @@ frozen rungs' saved per-image correctness and probabilities (ten probe fits per 
 
 Every score is oriented so that higher is better. Accuracy is in 0-1.
 
+``mode=confidence`` was added after the results, and is no part of the rule. It asks why the log-loss reads more than
+accuracy: the linear rung's averages again, with each probe's overall confidence rescaled by one temperature
+(:func:`cafl4ds.score_sensitivity.rescale_confidence`), and with the ten fits averaged. It writes
+``q1_confidence.json``.
+
 ``mode=validate`` runs the rule on simulated drives of known truth: how often it adopts a score, and how often its
 intervals hold the true ratio.
 
 Example::
 
     uv run python scripts/analyze_p131_q1.py
+    uv run python scripts/analyze_p131_q1.py mode=confidence
     uv run python scripts/analyze_p131_q1.py mode=validate
 """
 
@@ -122,6 +128,75 @@ def build_reads(
         twin=rows("dose0"),
         damaged=np.stack([rows(k) for k in (*arm.doses, arm.reinit)], axis=1),
     )
+
+
+def confidence_arm(name: str, config_yaml: str, root: Path) -> dict[str, Any]:
+    """One arm's linear rung as read and with its confidence rescaled, at the rule's fit and over all fits."""
+    config = OmegaConf.create(config_yaml)
+    arm, rule, n_seeds = config.arms[name], config.rule, int(config.n_seeds)
+    path, order = root / name, list(config.arms).index(name)
+    ladder, names = Ladder(path), encoder_names(arm, config)
+    names = {k: v for k, v in names.items() if k == "walk@end" or not k.startswith("walk@")}
+    groups = {k: v for k, v in names.items() if k != arm.reinit}
+    sizes = (len(config.damage_seeds), len(config.walk_seeds), len(config.iid_seeds))
+    levels: dict[str, Any] = {}
+    cells: dict[tuple[str, ...], ss.Cells] = {}
+    with threadpool_limits(1):
+        images = ss.draw_images(np.random.default_rng([config.seed, 0]), int(config.n_boot), ladder.query.size)
+        redraw = ss.draw_arm(np.random.default_rng([config.seed, 1, order]), images, sizes)
+        for task in config.tasks:
+            key, labels = f"{task}|linear{config.readouts[rule.readout]}", ladder.labels[task].astype(int)
+            scores: dict[str, dict[str, np.ndarray]] = {"as_read": {}, "rescaled": {}}
+            temperature = {}
+            for encoder in {n for group in names.values() for n in group}:
+                correct = np.load(path / f"{encoder}.npz")[key]
+                proba = np.load(path / f"{encoder}.proba.npz")[key].astype(np.float64)
+                rescaled, temperature[encoder] = ss.rescale_confidence(proba, labels)
+                for how, p in (("as_read", proba), ("rescaled", rescaled)):
+                    scores[how][encoder] = ss.image_scores(correct, p, labels, float(config.eps))
+            fit = int(rule.fit)
+            levels[task] = {
+                "log_loss_of_a_guess": math.log(np.unique(labels).size),
+                "temperature": {g: float(np.mean([temperature[n][fit] for n in v])) for g, v in groups.items()},
+                "log_loss": {
+                    how: {
+                        g: float(
+                            np.mean([-rs.scores(by[n][ss.SCORES.index("log_loss"), fit][None], labels) for n in v])
+                        )
+                        for g, v in groups.items()
+                    }
+                    for how, by in scores.items()
+                },
+                "sensitivity": {},
+            }
+            for (how, by), (fits, at) in itertools.product(scores.items(), (("one_fit", fit), ("all_fits", None))):
+                reads = build_reads(by, names, arm, labels, ladder.pos[task], at).doses(list(range(len(arm.doses))))
+                found = ss.sensitivity_cells(reads, redraw, n_seeds)
+                cells[name, task, how, fits] = found
+                levels[task]["sensitivity"][f"{how}|{fits}"] = _by_score(found.point.tolist())
+    return {"levels": levels, "cells": cells}
+
+
+def confidence(found: dict[str, Any], config: DictConfig) -> dict[str, Any]:
+    """The linear rung's averages as read and rescaled, over the deciding arms, all four, and each arm and task."""
+    cells = {k: c for v in found.values() for k, c in v["cells"].items()}
+    total, two = len(next(iter(config.arms.values())).doses), int(config.rule.doses)
+    out: dict[str, Any] = {"arms": {k: v["levels"] for k, v in found.items()}, "averages": {}}
+    for how, fits in itertools.product(("as_read", "rescaled"), ("one_fit", "all_fits")):
+
+        def keys(arms: Iterable[str], how: str = how, fits: str = fits) -> list[tuple[str, ...]]:
+            return [(a, t, how, fits) for a in arms for t in config.tasks]
+
+        out["averages"][f"{how}|{fits}"] = {
+            "deciding": average(cells, keys(config.rule.arms), total, two, config),
+            "all_four_arms": average(cells, keys(config.arms), total, two, config),
+            "all_four_arms_and_doses": average(cells, keys(config.arms), total, total, config),
+            "by_arm_and_task": {f"{k[0]}|{k[1]}": average(cells, [k], total, two, config) for k in keys(config.arms)},
+            "by_arm_and_task_all_doses": {
+                f"{k[0]}|{k[1]}": average(cells, [k], total, total, config) for k in keys(config.arms)
+            },
+        }
+    return out
 
 
 def _by_score(values: Iterable[Any]) -> dict[str, Any]:
@@ -576,6 +651,15 @@ def analyze(config: DictConfig) -> dict[str, Any]:
                 "arms": arms,
             }
             log_summary(report)
+        elif config.mode == "confidence":
+            names, root = [str(a) for a in config.arms], Path(to_absolute_path(str(config.reads)))
+            parts = pool.map(confidence_arm, names, [config_yaml] * len(names), [root] * len(names))
+            report = confidence(dict(zip(names, parts, strict=True)), config)
+            for what, averages in report["averages"].items():
+                for over in ("deciding", "all_four_arms", "all_four_arms_and_doses"):
+                    for how in ("joint", "count_once", "pooled"):
+                        shown = ", ".join(f"{s} {_show(averages[over][how][s])}" for s in ss.SCORES[1:])
+                        logger.info(f"{what}, {over}, {how}: {shown}")
         elif config.mode == "validate":
             v: Any = OmegaConf.to_container(config.validate)
             jobs = [(i, c, v, int(config.n_seeds), float(config.rule.adopt_at)) for i, c in enumerate(v["cases"])]
@@ -585,7 +669,7 @@ def analyze(config: DictConfig) -> dict[str, Any]:
         else:
             raise ValueError(f"unknown mode {config.mode!r}.")
     out.mkdir(parents=True, exist_ok=True)
-    target = out / ("q1.json" if config.mode == "analyze" else "q1_validate.json")
+    target = out / ("q1.json" if config.mode == "analyze" else f"q1_{config.mode}.json")
     target.write_text(json.dumps(_finite(report), indent=1, default=float, allow_nan=False) + "\n", encoding="utf-8")
     if config.mode == "analyze":
         write_cells(report["arms"], out / "cells.csv")

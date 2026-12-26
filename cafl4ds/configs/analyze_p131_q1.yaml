@@ -2,9 +2,12 @@
 # (scripts/analyze_p131_q1.py). Reads saved files only. The rule: docs/experiments/phase1/P1.3/P1.3.1.md.
 #
 #   uv run python scripts/analyze_p131_q1.py
+#   uv run python scripts/analyze_p131_q1.py mode=confidence
 #   uv run python scripts/analyze_p131_q1.py mode=validate
 root: outputs
-mode: analyze # analyze (the saved reads) | validate (the rule and its intervals on simulated drives of known truth)
+# analyze (the rule on the saved reads) | confidence (post hoc: is it information, or the probe's confidence?)
+# | validate (the rule and its intervals on simulated drives of known truth)
+mode: analyze
 reads: ${root}/p131/q1 # one folder per arm
 out: ${reads}/analysis
 workers: 4 # processes, one per arm (or per simulated case)

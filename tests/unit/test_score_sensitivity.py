@@ -66,6 +66,21 @@ def test_float16_barely_moves_the_scores() -> None:
     assert np.abs((exact - stored).mean(axis=1)).max() < 1e-4
 
 
+def test_rescaling_confidence_leaves_the_information() -> None:
+    """Two probes that differ only in how sure they are score alike once rescaled, and predict what they did."""
+    rng = np.random.default_rng(0)
+    logits = rng.normal(0, 1, (6000, 3))
+    labels = (logits + rng.gumbel(size=logits.shape)).argmax(axis=1)  # the logits are calibrated as they are
+    proba = np.stack([softmax(k * logits, axis=1) for k in (1.0, 4.0)]).astype(np.float16)
+    rescaled, temperature = ss.rescale_confidence(proba, labels)
+    assert temperature == pytest.approx([1.0, 4.0], rel=0.08)
+    assert (rescaled.argmax(axis=-1) == logits.argmax(axis=1)).mean() > 0.999  # ties of the stored float16 aside
+    correct = (logits.argmax(axis=1) == labels).astype(float)
+    before, after = (ss.image_scores(np.stack([correct, correct]), p, labels).mean(axis=-1) for p in (proba, rescaled))
+    assert before[2, 0] - before[2, 1] > 0.3
+    assert after[2, 0] == pytest.approx(after[2, 1], abs=0.005)
+
+
 def test_equal_weights_give_back_the_count_once_noise() -> None:
     """The weighted noise at every drive and image once is ``split_noise``'s, and the signals are the plain means."""
     reads = ss.simulate_reads(np.random.default_rng(1), TASK)
@@ -346,6 +361,18 @@ def test_the_analysis_runs_end_to_end(config: DictConfig) -> None:
     assert len(report["per_fit"]["linear"]) == 3  # two fits, and their average
     saved = json.loads((Path(config.reads) / "analysis" / "q1.json").read_text(encoding="utf-8"))
     assert saved["verdict"]["linear"]["by_the_rule"]["verdict"] == report["verdict"]["linear"]["by_the_rule"]["verdict"]
+
+
+def test_the_confidence_mode_repeats_the_rule_as_read(config: DictConfig) -> None:
+    """As read, at the rule's fit, it gives the analysis's own deciding average; rescaled, accuracy is unmoved."""
+    saved = analyze(config)["verdict"]["linear"]["averages"]
+    report = analyze(DictConfig({**config, "mode": "confidence"}))
+    again = report["averages"]["as_read|one_fit"]["deciding"]
+    assert again["pooled"]["brier"]["average"] == pytest.approx(saved["pooled"]["brier"]["average"])
+    assert again["joint"]["log_loss"] == pytest.approx(saved["joint"]["log_loss"], nan_ok=True)
+    for arm in report["arms"].values():
+        read = arm["scene"]["sensitivity"]
+        assert read["rescaled|one_fit"]["accuracy"] == pytest.approx(read["as_read|one_fit"]["accuracy"])
 
 
 def test_correctness_that_disagrees_with_the_probabilities_is_counted(tmp_path: Path) -> None:
