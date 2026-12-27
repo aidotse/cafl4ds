@@ -386,6 +386,18 @@ def test_the_accelerators_own_generator_is_carried(tmp_path: Path, monkeypatch: 
     assert _differs(_judged(wanted), _judged(dropped)) != []
 
 
+@pytest.mark.parametrize("keep", [False, True])
+def test_seeds_share_a_cards_masks_unless_its_generator_is_kept(
+    keep: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first reading reseeds the card's generator (as run before P1.3); ``monitor.keep_device_rng`` does not."""
+    card, after = _Card(monkeypatch), []
+    for seed in (1, 2):
+        _drive(tmp_path / str(seed), [*_command("mae", "video"), f"seeds=[{seed}]", f"monitor.keep_device_rng={keep}"])
+        after.append(card.get_rng_state())
+    assert torch.equal(*after) is not keep
+
+
 @pytest.mark.parametrize("arm", ["simsiam", "mae", "dino"])
 def test_a_drive_draws_only_from_torchs_generator(arm: str, whole: Callable[..., Path]) -> None:
     """What the module says of the random draws: torch's generator moves, Python's and NumPy's do not."""

@@ -8,3 +8,6 @@ run_linear: true
 # fixed, deterministic draw (align_seed) reused across checkpoints (P0.2.2).
 run_alignment: true
 align_seed: 0
+# P1.3.0: true leaves the accelerator's random generator alone when the fixed view pair is drawn. false = every drive
+# before P1.3 as run: on a card, the first reading then gives every seed of an MAE drive the same masks. P1.3: true.
+keep_device_rng: false

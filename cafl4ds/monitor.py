@@ -80,6 +80,7 @@ class HealthMonitor:
         drift_surfaces: bool = False,
         continuous: bool = False,
         blocks: list[int] | None = None,
+        keep_device_rng: bool = False,
     ) -> None:
         """Configure the monitor.
 
@@ -107,8 +108,13 @@ class HealthMonitor:
                 (P1.3.0).
             blocks: Encoder blocks (1-based) at which to read the probes too (P1.3.0's candidate layers); ``None``
                 reads the output alone.
+            keep_device_rng: Whether drawing the fixed view pairs leaves the accelerator's random generator alone
+                (P1.3.0). ``False`` is every drive before P1.3 as run: the first reading reseeds that generator with
+                ``align_seed`` and does not put it back. MAE draws its masks there, so on a card every seed of an MAE
+                drive then has the same masks from its second step on.
         """
         self.eval_sets = eval_sets
+        self.keep_device_rng = keep_device_rng
         self.knn_k = knn_k
         self.run_knn = run_knn
         self.run_linear = run_linear
@@ -346,6 +352,13 @@ class HealthMonitor:
             f"alignment{_surface_suffix(name)}": measurements.alignment(surf_a[name], surf_b[name]) for name in surf_a
         }
 
+    def _seed_views(self, seed: int) -> None:
+        """Seed the draw of a view pair: the CPU's generator alone, or every device's (``keep_device_rng``)."""
+        if self.keep_device_rng:
+            torch.default_generator.manual_seed(seed)  # the pair is drawn from CPU images, so from this one
+        else:
+            torch.manual_seed(seed)
+
     def _view_pair(self, method: SSLMethod) -> tuple[torch.Tensor, torch.Tensor] | None:
         """Draw (once) and cache a deterministic positive pair of the probe-query set.
 
@@ -361,7 +374,7 @@ class HealthMonitor:
         if not self._views_cached:
             rng_state = torch.random.get_rng_state()
             try:
-                torch.manual_seed(self.align_seed)
+                self._seed_views(self.align_seed)
                 self._views = method.make_views(self.eval_sets.probe_query.images)
             finally:
                 torch.random.set_rng_state(rng_state)
@@ -438,7 +451,7 @@ class HealthMonitor:
         if not self._views_strong_cached:
             rng_state = torch.random.get_rng_state()
             try:
-                torch.manual_seed(self.align_seed + 1)
+                self._seed_views(self.align_seed + 1)
                 self._views_strong = method.make_views_strong(self.eval_sets.probe_query.images)
             finally:
                 torch.random.set_rng_state(rng_state)
