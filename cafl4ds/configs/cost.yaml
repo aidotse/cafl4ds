@@ -40,4 +40,4 @@ cost:
   sizes: [[224, 224], [384, 384], [224, 400]]
   workers: [4, 8, 16]
   data_batches: 200 # batches per data cell
-  eval_every: 10 # feed: a health read every this many steps
+  health_reads: 2 # feed: health reads timed after the steps, beside the two the drive makes

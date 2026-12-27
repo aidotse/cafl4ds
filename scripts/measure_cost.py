@@ -223,7 +223,6 @@ def drive(
     stream: Iterable[StreamBatch],
     *,
     monitor: cost.TimedMonitor | None = None,
-    eval_every: int = _NEVER,
 ) -> None:
     """Train the arm on ``stream`` with the drive's own loop."""
     harness.run_stream_arm(
@@ -235,7 +234,7 @@ def drive(
         selection_filter=instantiate(group.config.filter),
         monitor=monitor or cost.TimedMonitor(None, group.device),  # type: ignore[arg-type]
         out_dir=group.out_dir,
-        eval_every=eval_every,
+        eval_every=_NEVER,
         device=str(group.config.device),
     )
 
@@ -452,19 +451,27 @@ def feed(group: Group) -> None:
 
 
 def _fed_steps(group: Group, arm: Arm, stream: VideoStream) -> dict[str, Any]:
-    """The first steps of a drive on ``stream``, with the drive's own health monitor."""
+    """The first steps of a drive on ``stream``, then the drive's own health reads.
+
+    The reads stay out of the timed steps: during a read the loader fills its buffer, which would hide a loader slower
+    than the model. For the same reason the wait is judged on the later half of the steps, once a slow loader has used
+    up the batches it had ready.
+    """
     knobs = group.config.cost
     warmup, most = int(knobs.warmup), int(knobs.warmup) + int(knobs.steps)
     canary = stream.eval_sets
     monitor = cost.TimedMonitor(instantiate(group.config.monitor, eval_sets=canary), group.device)
     _cold(stream, range(most))
     timed = cost.TimedStream(stream.batches(0, most), group.device, max_steps=most, warmup=warmup, monitor=monitor)
-    drive(group, arm, timed, monitor=monitor, eval_every=int(knobs.eval_every))
+    drive(group, arm, timed, monitor=monitor)  # it reads at its first step and after its last
+    for _ in range(int(knobs.health_reads)):
+        monitor.measure(arm.method, most)
     waits = [r.wait for r in timed.steady]
     return {
         **_steps(timed, stream.batch_size),
         "waits_s": [round(w, 4) for w in waits],
         "wait_s": cost.spread(waits),
+        "late_wait_s": cost.spread(waits[len(waits) // 2 :]),
         "health_reads_s": [round(s, 3) for s in monitor.seconds],
         "health_read_s": cost.spread(monitor.seconds[1:]),  # the first also draws the fixed views
         "canary_frames": int(canary.probe_support.labels.shape[0] + canary.probe_query.labels.shape[0]),

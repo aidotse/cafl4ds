@@ -151,12 +151,12 @@ main() {
   {
     group $CARD data $CLIPS cost.kind=data
     group $CARD feed_simsiam_b32 $CLIPS ${ARM[simsiam_dino]} cost.kind=feed cost.arm=simsiam_dino 'cost.rules=[walk1,walk4,iid]' \
-      batch_size=32 cost.steps=40 monitor.continuous=true
+      batch_size=32 cost.steps=60 monitor.continuous=true
     for s in 384 224x400; do
       group $CARD feed_simsiam_$s $CLIPS ${ARM[simsiam_dino]} encoder.input_size=${SIZE[$s]} cost.kind=feed cost.arm=simsiam_dino \
         'cost.rules=[walk1]' batch_size=32 cost.steps=30 monitor.continuous=true
     done
-    group $CARD feed_mae_b128 $CLIPS ${ARM[mae]} cost.kind=feed cost.arm=mae 'cost.rules=[walk1,iid]' batch_size=128 cost.steps=40 \
+    group $CARD feed_mae_b128 $CLIPS ${ARM[mae]} cost.kind=feed cost.arm=mae 'cost.rules=[walk1,iid]' batch_size=128 cost.steps=100 \
       monitor.continuous=true
     for s in 224 384 224x400; do  # two label draws at 224 px, one at the larger inputs: eight and four fine-tunes
       group $CARD read_$s --config-name cost_read $GATE "$SCENES" "$GATETASKS" encoder.input_size=${SIZE[$s]} \

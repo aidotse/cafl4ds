@@ -19,6 +19,7 @@ from cafl4ds.jsonio import dumps_valid
 
 DRIVE_FRAMES = 500_000
 FRAMES_PER_HEALTH_READ = 800  # P1.2's and P1.3.0's drives: every 25 steps of 32 frames
+DRIVE_WORKERS = 8  # the stream's default (configs/stream/video.yaml)
 READ_DRAWS = (3, 40)
 GATE_FINE_TUNES = 4  # per label draw: two tasks at 10 and at 100 labels per class
 QUIET_CORES = 2.0  # a cell measured while the rest of the machine used more cores than this is flagged
@@ -150,9 +151,9 @@ def feeds(results: Results) -> list[dict[str, Any]]:
                 "rule": r["rule"],
                 "batch": r["batch"],
                 "workers": r["workers"],
-                "wait_s": r["wait_s"],
+                "wait_s": r["late_wait_s"],
                 "step_s": r["step_s"],
-                "wait_share": r["wait_s"]["mean"] / (r["wait_s"]["mean"] + r["step_s"]["mean"]),
+                "wait_share": r["late_wait_s"]["mean"] / (r["late_wait_s"]["mean"] + r["step_s"]["mean"]),
                 "step_without_stream_s": alone["step_s"] if alone and alone["status"] == "ok" else None,
                 "health_read_s": r["health_read_s"],
                 "canary_frames": r["canary_frames"],
@@ -160,6 +161,30 @@ def feeds(results: Results) -> list[dict[str, Any]]:
             }
         )
     return sorted(rows, key=lambda r: (r["arm"], r["size"], r["batch"], r["rule"]))
+
+
+def limits(rows: list[dict[str, Any]], stream: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """What limits a drive, per timed step and batch rule: the frames/s it trains against those the stream delivers.
+
+    The stream's rate is the one measured alone, in batches of 32 frames, with the drives' own number of workers.
+    """
+    delivered = {(d["size"], d["rule"]): d["frames_per_s"] for d in stream if d["workers"] == DRIVE_WORKERS}
+    return [
+        {
+            "arm": row["arm"],
+            "size": row["size"],
+            "saver": row["saver"],
+            "batch": int(batch),
+            "rule": rule,
+            "trains_frames_per_s": cell["frames_per_s"],
+            "stream_frames_per_s": rate,
+            "limited_by": "data" if rate < cell["frames_per_s"] else "compute",
+        }
+        for row in rows
+        for batch, cell in row["batches"].items()
+        for (size, rule), rate in sorted(delivered.items())
+        if size == row["size"]
+    ]
 
 
 def read_cost(result: dict[str, Any]) -> dict[str, Any]:
@@ -238,7 +263,7 @@ def both_cards(results: Results, cell: str = "compute_simsiam_dino_224_none") ->
 
 def summarize(results: Results) -> dict[str, Any]:
     """Everything the cells say, measured numbers and scaled ones."""
-    rows = steps(results)
+    rows, stream = steps(results), data(results)
     reads = [r for r in _ok(results, "read") if not r["cell"].endswith("_linear")]
     linear = [linear_check(r) for r in _ok(results, "read") if r["cell"].endswith("_linear")]
     timed = {n: r["host"]["other_cores"] for n, r in results.items() if r["status"] == "ok" and "host" in r}
@@ -248,7 +273,8 @@ def summarize(results: Results) -> dict[str, Any]:
         "notes": sorted({r["about"]["note"] for r in results.values() if r.get("about", {}).get("note")}),
         "steps": rows,
         "drives": drives(rows, results),
-        "data": data(results),
+        "data": stream,
+        "limits": limits(rows, stream),
         "feeds": feeds(results),
         "reads": [read_cost(r) for r in sorted(reads, key=_size)],
         "read_linear": linear[0] if linear else None,
@@ -354,7 +380,18 @@ def table(summary: dict[str, Any]) -> str:
         ],
     )
 
-    out += ["", "THE VIDEO STREAM FEEDING A DRIVE (seconds per step)"]
+    slow = [r for r in summary["limits"] if r["limited_by"] == "data"]
+    out += ["", f"WHERE DATA LIMITS A DRIVE, at {DRIVE_WORKERS} workers: {len(slow)} of {len(summary['limits'])} cases"]
+    out += _columns(
+        ["arm", "input", "saver", "batch", "batch rule", "trains frames/s", "stream frames/s"],
+        [
+            [r["arm"], r["size"], r["saver"], str(r["batch"]), r["rule"]]
+            + [_n(r["trains_frames_per_s"], ".0f"), _n(r["stream_frames_per_s"], ".0f")]
+            for r in slow
+        ],
+    )
+
+    out += ["", "THE VIDEO STREAM FEEDING A DRIVE (seconds per step; the wait over the later half of the steps)"]
     out += _columns(
         ["arm", "input", "batch", "batch rule", "wait", "step", "step without stream", "wait share", "health read"],
         [

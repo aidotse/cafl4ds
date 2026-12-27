@@ -426,10 +426,11 @@ def test_the_data_group_covers_its_grid(tmp_path: Path) -> None:
 def test_the_feed_group_times_waits_and_health_reads(tmp_path: Path) -> None:
     """The stream feeds the drive's own loop, with the real monitor."""
     overrides = [*_CLIPS, "backbone=je", "cost.kind=feed", "cost.arm=simsiam", "cost.rules=[walk1]", "batch_size=16"]
-    overrides += ["stream.n_cycles=2", "monitor.knn_k=3", "cost.warmup=1", "cost.steps=4", "cost.eval_every=2"]
+    overrides += ["stream.n_cycles=2", "monitor.knn_k=3", "cost.warmup=1", "cost.steps=4", "cost.health_reads=1"]
     (name, result), *rest = _measure(tmp_path, "cost", overrides).items()
     assert not rest and name == "feed_simsiam_32_none_walk1_b16"
-    assert len(result["waits_s"]) == 4 and len(result["health_reads_s"]) == 3  # steps 0, 2 and 4
+    assert len(result["waits_s"]) == 4 and result["late_wait_s"]["n"] == 2
+    assert len(result["health_reads_s"]) == 3  # at the first step, after the last, and one more
 
 
 def test_the_read_group_times_the_readers_own_calls(tmp_path: Path) -> None:
@@ -447,6 +448,29 @@ def test_the_read_group_times_the_readers_own_calls(tmp_path: Path) -> None:
     assert [c["draw"] for c in result["calls"] if "draw" in c] == [0, 1, 2]
     assert sum(c["seconds"] for c in result["calls"]) <= result["total_s"]
     assert read_adaptation.build_pool is before
+
+
+def test_the_summary_says_where_data_limits_a_drive() -> None:
+    """A stream slower than the training step limits it; only the drives' own number of workers counts."""
+    results: dict[str, Any] = {"compute_mae_224_none_b32": _compute("mae", 32, 0.2)}  # 160 frames/s
+    for rule, workers, rate in (("walk1", 8, 500.0), ("iid", 8, 120.0), ("iid", 16, 300.0)):
+        results[f"data_224_{rule}_w{workers}"] = {
+            "kind": "data",
+            "size": [224, 224],
+            "rule": rule,
+            "workers": workers,
+            "batch": 32,
+            "status": "ok",
+            "frames_per_s": rate,
+            "cpu_ms_per_frame": 4.0,
+            "first_batch_s": 0.1,
+            "planning_s": 1.0,
+            "host": {"other_cores": 0.1},
+        }
+    script = _script("summarize_cost")
+    out = script.summarize(results)
+    assert {r["rule"]: r["limited_by"] for r in out["limits"]} == {"walk1": "compute", "iid": "data"}
+    assert "1 of 2 cases" in script.table(out)
 
 
 def _step(mean: float) -> dict[str, float]:
