@@ -1,5 +1,5 @@
 {
-  "about": "P1.3.0's smoke drive: 512,000 frames of the fleet day, 16,000 steps at batch 32, one seed per arm, commit ea92269. An engineering check at P1.2.5's recipes. health: the monitor's readings, every 200th step; referee: val balanced accuracy and Brier score, mean of 10 probe fits, scores pooled over regimes; spectrum: smoke_spectrum.py, on 1,500 val frames.",
+  "about": "P1.3.0's smoke drive: 512,000 frames of the fleet day, 16,000 steps at batch 32, one seed per arm, commit ea92269. An engineering check with P1.2.5's protections: SimSiam at its chosen learning rate, DINO at a ninth of its own. health: the monitor's readings, every 200th step; referee: val balanced accuracy and Brier score, mean of 10 probe fits, scores pooled over regimes; spectrum: smoke_spectrum.py, on 1,500 val frames.",
   "arms": {
     "simsiam": {
       "learning_rate": 9e-05,
