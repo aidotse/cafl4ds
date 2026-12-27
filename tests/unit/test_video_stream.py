@@ -611,7 +611,7 @@ def test_the_loader_reads_only_a_bounded_number_of_batches_ahead() -> None:
     lock = threading.Lock()
 
     class Watched(VideoStream):
-        def _read(self, step: int) -> tuple[np.ndarray, list[float]]:
+        def _read(self, step: int) -> tuple[np.ndarray, list[float], np.ndarray | None]:
             with lock:
                 started.add(step)
             return super()._read(step)
