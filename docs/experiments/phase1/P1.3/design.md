@@ -804,6 +804,11 @@ The carried recipes are the starting points:
 | MAE | the paper's 512-d × 8 decoder plus the protections | [P1.2.2](../P1.2/P1.2.2.md) |
 | DINO-init DINO | the protections; lr to re-choose with the student-drift fix | [P1.2.5](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e) |
 
+- *Collapse.* The carried recipe for DINO-init SimSiam does not last. On P1.3.0's smoke drive (512,000 frames, one seed)
+    its encoder's RankMe fell from 276 to 2.4, and scene kNN by 16 points, while the linear read rose. P1.2.5's one-pass
+    drives already show the fall, on the walk and shuffled, and more slowly at lower learning rates
+    ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). So a short horizon can pass a recipe that collapses later, and
+    each cell's encoder RankMe is read beside its rungs.
 - *The rule.* Quality is judged on the linear and fine-tune rungs, with kNN as a constraint. A rate chosen on the linear
     rung spent the others unseen ([P1.2.5](../P1.2/P1.2.5.md)). The choice reads at least scene and traffic light. Gaps
     below the selection set's resolution count as ties, broken by a default stated in advance.
@@ -945,9 +950,10 @@ it is re-chosen. The momentum schedule is chosen here, open-ended ([L2](#l2--a-h
 The arm is read against B5-DINO, with the released student as a second reference. On BDD's correlated frames, DINO's
 centred target goes near-uniform, and a camera-like stream makes the frames more alike still. The centre is a running
 mean of the teacher's outputs over about the last ten batches (momentum 0.9), so on a correlated stream it may follow
-the current regime. Whether that explains the near-uniform target is checked, and a slower centre is a cheap lever. So
-this arm's collapse watch starts with its first drive: the projector suite read against the walk's own healthy spread,
-backbone RankMe beside it, neither gating the other.
+the current regime. Whether that explains the near-uniform target is checked, and a slower centre is a cheap lever. At
+lr 1e-5 the target is near-uniform on most steps of P1.3.0's smoke drive too
+([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). So this arm's collapse watch starts with its first drive: the
+projector suite read against the walk's own healthy spread, backbone RankMe beside it, neither gating the other.
 
 **Settling heads.** Every new head is settled on the frozen encoder before adapting: a larger decoder, a combined
 objective, DINO's heads. Plateaus so far took 550 (JE), 1,430 (MAE, 64-d decoder) and 2,522 steps (MAE, 512-d). The stop

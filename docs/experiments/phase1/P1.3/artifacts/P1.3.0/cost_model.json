@@ -1106,7 +1106,7 @@
       "saver": "none",
       "batch": 32,
       "training_h": 2.71,
-      "health_reads_h": null
+      "health_reads_h": 1.54
     },
     {
       "arm": "dino",
@@ -1114,7 +1114,7 @@
       "saver": "none",
       "batch": 128,
       "training_h": 2.36,
-      "health_reads_h": null
+      "health_reads_h": 1.54
     },
     {
       "arm": "dino",
@@ -1122,7 +1122,7 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 3.16,
-      "health_reads_h": null
+      "health_reads_h": 1.54
     },
     {
       "arm": "dino",
@@ -1130,7 +1130,7 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 2.81,
-      "health_reads_h": null
+      "health_reads_h": 1.54
     },
     {
       "arm": "dino",
@@ -1138,7 +1138,7 @@
       "saver": "none",
       "batch": 32,
       "training_h": 4.7,
-      "health_reads_h": null
+      "health_reads_h": 2.98
     },
     {
       "arm": "dino",
@@ -1146,7 +1146,7 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 5.66,
-      "health_reads_h": null
+      "health_reads_h": 2.98
     },
     {
       "arm": "dino",
@@ -1154,7 +1154,7 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 5.28,
-      "health_reads_h": null
+      "health_reads_h": 2.98
     },
     {
       "arm": "dino",
@@ -1162,7 +1162,7 @@
       "saver": "none",
       "batch": 32,
       "training_h": 7.85,
-      "health_reads_h": null
+      "health_reads_h": 5.26
     },
     {
       "arm": "dino",
@@ -1170,7 +1170,7 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 9.37,
-      "health_reads_h": null
+      "health_reads_h": 5.26
     },
     {
       "arm": "dino",
@@ -1178,7 +1178,7 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 9.02,
-      "health_reads_h": null
+      "health_reads_h": 5.26
     },
     {
       "arm": "mae",
@@ -1586,6 +1586,36 @@
       "step_s": 0.878,
       "step_without_stream_s": 0.863,
       "health_read_s": 19.39
+    },
+    {
+      "arm": "dino",
+      "size": "224",
+      "rule": "walk1",
+      "batch": 32,
+      "wait_s": 0.011,
+      "step_s": 0.63,
+      "step_without_stream_s": 0.624,
+      "health_read_s": 8.85
+    },
+    {
+      "arm": "dino",
+      "size": "224x400",
+      "rule": "walk1",
+      "batch": 32,
+      "wait_s": 0.012,
+      "step_s": 1.09,
+      "step_without_stream_s": 1.082,
+      "health_read_s": 17.14
+    },
+    {
+      "arm": "dino",
+      "size": "384",
+      "rule": "walk1",
+      "batch": 32,
+      "wait_s": 0.013,
+      "step_s": 1.807,
+      "step_without_stream_s": 1.809,
+      "health_read_s": 30.31
     }
   ],
   "reads": [

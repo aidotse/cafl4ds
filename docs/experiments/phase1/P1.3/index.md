@@ -24,16 +24,23 @@ something, P1.3 says where, how much, and after how long.
 
 - **The testbed stands on certified ground.** The new software image reproduces P1.2's findings, and a drive that does
     not learn returns its starting model exactly.
+
 - **The limits of our instruments are known.** Gains are limited by the number of labelled test images. The cost of a
     correlated stream is limited by the number of seeds. At P1.2's size, five seeds were too few to see that cost.
+
 - **The video streams are built.** They cover gradual and abrupt change, with matched shuffled controls and labelled
     images kept apart from the training footage.
+
 - **The labelled test can be made sharper at no cost in training.** It rests on a small classifier, fitted on a sample
     of labelled images. Averaging over ten samples instead of one lets it detect clearly smaller effects.
+
+- **The testbed runs at full length, and the old recipes may not.** On a first long drive, one run per model, one model
+    collapsed with the recipe carried over from P1.2. So the recipes are settled next, with collapse watched from the
+    start.
 
 No result on gains or forgetting exists yet: those come with the long drives.
 
 ## The one-line takeaway
 
-P1.3 first makes sure it can see the effects it is looking for; the streams and the yardstick are ready, and the long
-drives come next.
+P1.3 first makes sure it can see the effects it is looking for; the streams and the yardstick are ready, and the recipes
+must be made to last before the long drives.
