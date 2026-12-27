@@ -254,7 +254,7 @@ def _search(limit: int, slack: float = 0.0) -> tuple[int, list[int]]:
 @pytest.mark.parametrize("limit", [12, 40, 100, 130, 211, 248, 333, 512, 2000])
 def test_the_search_finds_the_largest_batch(limit: int, slack: float) -> None:
     """Close under the true limit, also when it lies well above what the peaks predict; no batch is tried twice."""
-    truth = min(1024, int(limit * (1 + slack)))
+    truth = min(512, int(limit * (1 + slack)))
     found, tries = _search(limit, slack)
     assert truth - max(2 * 8, 0.11 * truth) <= found <= truth
     assert len(tries) <= 9 and len(set(tries)) == len(tries)

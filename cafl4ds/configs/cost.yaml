@@ -34,7 +34,7 @@ cost:
   find_max: false # also look for the largest batch that fits
   fit_steps: 3
   max_tries: 9
-  max_batch: 1024 # the search ends here, if this batch runs
+  max_batch: 512 # the search ends here, if this batch runs: twice the largest that P1.3.1 considers
   # data and feed
   rules: [walk1, walk4, iid] # one clip a batch, four clips a batch, frames shuffled within a cycle
   sizes: [[224, 224], [384, 384], [224, 400]]

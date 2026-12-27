@@ -459,7 +459,7 @@ class BatchSearch:
     grain: int = 8  # batches are multiples of this
     tolerance: float = 0.1  # stop once the gap is within this share of the largest batch that fits
     growth: float = 1.5  # above the prediction, each try is this much larger
-    largest: int = 1024  # no larger batch is tried
+    largest: int = 512  # no larger batch is tried: twice the largest that P1.3.1 considers
     linear_below: float = 0.8  # the share of the capacity up to which peaks are taken to grow linearly
     fits: dict[int, int] = field(default_factory=dict)  # batch to peak bytes
     fails: set[int] = field(default_factory=set)
