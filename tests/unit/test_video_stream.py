@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import importlib.util
 import json
@@ -18,8 +19,10 @@ import pytest
 import torch
 from hydra import compose, initialize_config_dir
 from hydra.core.global_hydra import GlobalHydra
+from hydra.utils import instantiate
 from omegaconf import DictConfig, OmegaConf
 
+from cafl4ds import adaptation
 from cafl4ds.data.catalogue import Clip, sun_elevation, write_catalogue
 from cafl4ds.data.clips import BDDClipSource, Frame, SyntheticClipSource
 from cafl4ds.data.video import ClipFile, clip_path, encode_jpeg, write_clip_file
@@ -733,6 +736,116 @@ def test_missing_wrong_or_cut_clip_files_fail_loudly(on_disk: Path, tmp_path: Pa
         broken.frames(name, [source.clips[0].n_frames - 1])  # type: ignore[operator]
 
 
+# ---- the reader ----
+
+_SCENES = ("city street", "highway", "residential")
+_SELECTION = {
+    "selection_support": {"axes": {"scene": list(_SCENES)}, "per_cell": 4},
+    "selection_query": {"axes": {"scene": list(_SCENES)}, "per_cell": 3},
+}
+_READ = [
+    "stream=video",
+    "stream/path=synthetic",
+    "stream/reservations=synthetic",
+    "+stream.reservations.selection_support={axes:{scene:[city street,highway,residential]},per_cell:4}",
+    "+stream.reservations.selection_query={axes:{scene:[city street,highway,residential]},per_cell:3}",
+    "stream.n_cycles=1",
+    "batch_size=16",
+    "img_size=16",
+    "threads=1",
+    "knn_k=3",
+    "probe_per_class=4",
+    "pool.kind=selection",
+]
+
+
+def test_the_selection_set_carries_the_catalogues_labels() -> None:
+    """Support first, then query, each keyframe with its scene, time of day and weather; no clip of it is streamed."""
+    stream = _stream(reservations={**RESERVED, **_SELECTION})
+    frames, n_support = stream.selection_frames()
+    names = [*stream.reservations.sets["selection_support"], *stream.reservations.sets["selection_query"]]
+    assert (n_support, len(names), frames.images.shape) == (12, 21, (21, 3, 8, 8))
+    by_name = {c.name: c for c in SOURCE.clips}
+    for i, name in enumerate(names):
+        clip = by_name[name]
+        assert frames.canary_names[int(frames.canary[i])] == clip.scene
+        assert frames.stratum is not None and frames.stratum_names[int(frames.stratum[i])] == clip.timeofday
+        assert frames.regime_names[int(frames.era_key[i])] == f"{clip.timeofday}·{clip.weather}"
+        assert np.array_equal(frames.images[i].numpy(), fit(SOURCE.keyframe(name), (8, 8)))
+    assert not {n for n, _ in _delivered(stream)} & set(names)
+    sets = stream.selection_sets
+    assert sets is not None and torch.equal(sets.probe_support.labels, frames.canary[:12])
+    with pytest.raises(ValueError, match="no selection set"):
+        _stream().selection_frames()
+
+
+def test_a_selection_clip_without_a_time_of_day_is_still_read() -> None:
+    """The set is drawn by scene, so BDD's ``undefined`` times of day come with it: a stratum of their own."""
+    options = {**RESERVED, **_SELECTION}
+    odd = _stream(reservations=options).reservations.sets["selection_query"][0]
+    source = copy.copy(SOURCE)
+    source.clips = [dataclasses.replace(c, timeofday="undefined") if c.name == odd else c for c in SOURCE.clips]
+    stream = _stream(source=source, reservations=options)
+    frames, _ = stream.selection_frames()
+    assert frames.stratum is not None
+    assert frames.stratum_names[3] == "undefined" and (frames.stratum == 3).nonzero().tolist() == [[12]]
+    assert stream.selection_sets is not None and stream.selection_sets.probe_query.groups is None
+
+
+def test_the_reader_reads_the_selection_set_with_its_objects(on_disk: Path, tmp_path: Path) -> None:
+    """End to end on files in BDD's layout: the scene, an object task from the labels file, and a large-object one."""
+    clips = _disk_source(on_disk).clips
+    records = []
+    for i, clip in enumerate(clips):
+        boxes = [{"category": "car", "box2d": {"x1": 0, "y1": 0, "x2": 640 if i % 4 else 64, "y2": 72}}] * (i % 2)
+        records.append({"name": f"{clip.name}.jpg", "labels": boxes})
+    (tmp_path / "labels.json").write_text(json.dumps(records))
+    where = [
+        "data=bdd_clips",
+        f"data.catalogue={on_disk / 'clips.jsonl'}",
+        f"data.frames_dir={on_disk / 'frames'}",
+        f"data.keyframes_dir={on_disk / 'keyframes'}",
+        f"data.labels_file={tmp_path / 'labels.json'}",
+    ]
+    small = [
+        "stream.reservations.canary_support.per_cell=2",
+        "stream.reservations.canary_query.per_cell=2",
+        "stream.reservations.head_settle.total=3",
+        "stream.extracted_only=true",
+        "stream.path.cycle=[{regime:day,frames:64},{regime:night,frames:64}]",
+    ]
+    tasks = "tasks=[scene,'presence:car','large_cell:car:0.04']"
+    config = _compose([*where, *_READ, *small, tasks], "read_adaptation")
+    summary = _load_script("read_adaptation").run(config, tmp_path / "read")
+    assert summary["pool"] == {"kind": "selection", "n_fit": 12, "n_query": 9}
+    assert {"scene|knn", "scene|linear", "presence:car|linear"} <= set(summary["encoders"]["b5"]["bacc"])
+
+    pool, _, query = _load_script("read_adaptation").build_pool(config)
+    order = {c.name: i for i, c in enumerate(clips)}
+    stream = instantiate(config.stream, source=instantiate(config.data))
+    rows = [order[n] for n in stream.reservations.sets["selection_query"]]
+    assert adaptation.task_labels(pool, "presence:car")[query].tolist() == [i % 2 for i in rows]
+    # 640 x 72 of 1280 x 720 is 5% of the frame, 64 x 72 half a percent
+    assert adaptation.task_labels(pool, "large_cell:car:0.04")[query].tolist() == [
+        int(i % 2 and i % 4 > 0) for i in rows
+    ]
+
+
+def test_the_reader_refuses_a_drive_that_held_out_other_clips(tmp_path: Path) -> None:
+    """A video drive's report says what it held out; read on another reservation, it could be read on its own diet."""
+    reserve = [o for o in _READ if o.startswith("+stream")]
+    _load_script("run_deploy_harness").run_deploy(
+        _compose([*_DRIVE, *reserve, "checkpoint_legs=final", "max_steps=2"]), tmp_path / "drive"
+    )
+    end = tmp_path / "drive" / "checkpoints" / "s0" / "final.pt"
+    read = ["data=clip_synthetic", *_READ, "~encoders", f"+encoders=[{{name:end,kind:checkpoint,path:'{end}'}}]"]
+    script = _load_script("read_adaptation")
+    summary = script.run(_compose(read, "read_adaptation"), tmp_path / "same")
+    assert set(summary["encoders"]) == {"end"}
+    with pytest.raises(ValueError, match="held out other clips"):
+        script.run(_compose([*read, "stream.reservation_seed=1"], "read_adaptation"), tmp_path / "other")
+
+
 # ---- the drive harness ----
 
 
@@ -744,10 +857,10 @@ def _load_script(name: str) -> ModuleType:
     return module
 
 
-def _compose(overrides: list[str]) -> DictConfig:
+def _compose(overrides: list[str], config_name: str = "deploy") -> DictConfig:
     GlobalHydra.instance().clear()
     with initialize_config_dir(version_base=None, config_dir=str(_CONFIG_DIR)):
-        return compose(config_name="deploy", overrides=overrides)
+        return compose(config_name=config_name, overrides=overrides)
 
 
 _DRIVE = [

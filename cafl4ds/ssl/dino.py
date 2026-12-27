@@ -5,7 +5,8 @@ DINO-pretrained ViT-B/16 with DINO's *own* objective, so the joint-embedding res
 objective switch. The method mirrors the official recipe:
 
 * a **student** (backbone + head) trained by gradient, and a **teacher** of the same shape that is the student's
-  exponential moving average (momentum ramped 0.996 → 1 over the drive, DINO's cosine schedule);
+  exponential moving average (momentum ramped 0.996 → 1 over the drive, DINO's cosine schedule; P1.3.0 can ramp it
+  over a fixed number of steps and stop it below 1, so that nothing depends on the drive's length);
 * **multi-crop** — two global crops (224 px, scale 0.4–1) seen by both, and local crops (96 px, scale 0.05–0.4)
   seen by the student only; each student crop is pulled toward the teacher's distribution on the *other* global
   crops (cross-entropy over the head's prototypes);
@@ -146,11 +147,11 @@ class MultiCrop(nn.Module):  # type: ignore[misc]  # nn.Module is Any without to
         return [t(imgs) for t in self.globals] + [self.local(imgs) for _ in range(self.n_local)]
 
 
-def momentum_at(step: int, total: int, base: float) -> float:
-    """DINO's teacher momentum after ``step`` of ``total`` steps: a cosine ramp from ``base`` to 1."""
+def momentum_at(step: int, total: int, base: float, end: float = 1.0) -> float:
+    """DINO's teacher momentum after ``step`` of ``total`` steps: a cosine ramp from ``base`` to ``end``, then flat."""
     if total <= 1:
         return base
-    return 1.0 - (1.0 - base) * (math.cos(math.pi * min(step, total) / total) + 1.0) / 2.0
+    return end - (end - base) * (math.cos(math.pi * min(step, total) / total) + 1.0) / 2.0
 
 
 class DINO(SSLMethod):
@@ -173,6 +174,8 @@ class DINO(SSLMethod):
         regulariser: VICRegTerms | None = None,
         center: torch.Tensor | None = None,
         lerp_ema: bool = True,
+        teacher_momentum_end: float = 1.0,
+        momentum_ramp_steps: int | None = None,
     ) -> None:
         """Assemble the method.
 
@@ -185,7 +188,7 @@ class DINO(SSLMethod):
             student_temp: The student's softmax temperature.
             teacher_temp: The teacher's (sharpening: below the student's).
             center_momentum: The running centre's momentum.
-            teacher_momentum: The teacher's starting momentum (ramped to 1 over :meth:`set_horizon`'s steps).
+            teacher_momentum: The teacher's starting momentum (ramped to ``teacher_momentum_end``).
             centering: Subtract the running centre from the teacher's logits (off: collapse switch).
             sharpening: Use ``teacher_temp`` (off: the teacher at ``student_temp`` — collapse switch).
             regulariser: VICReg's terms (P1.3.0), on the *student's* two global crops at the head's bottleneck, before
@@ -194,7 +197,18 @@ class DINO(SSLMethod):
             lerp_ema: Move the teacher as ``teacher.lerp_(student, 1 - m)``, exact wherever the two agree, so a
                 teacher whose student has not moved stays bit for bit (the zero-lr certificate; P1.2 audit, A2).
                 ``False`` is P1.2.5 as run, ``teacher * m + student * (1 - m)``, which drifts by rounding.
+            teacher_momentum_end: Where the ramp ends and the momentum then stays (P1.3.0). At 1, DINO's own, the
+                teacher stops moving there. Below 1 it keeps following the student. Equal to ``teacher_momentum``,
+                the momentum is constant.
+            momentum_ramp_steps: The ramp's length in steps (P1.3.0), or ``None``: the drive's (:meth:`set_horizon`).
+
+        Raises:
+            ValueError: If the momentum's end is outside ``[teacher_momentum, 1]`` or its ramp is under 2 steps.
         """
+        if not teacher_momentum <= teacher_momentum_end <= 1.0:
+            raise ValueError(f"teacher_momentum_end must be in [{teacher_momentum}, 1]; got {teacher_momentum_end}.")
+        if momentum_ramp_steps is not None and momentum_ramp_steps < 2:
+            raise ValueError(f"momentum_ramp_steps must be >= 2; got {momentum_ramp_steps}.")
         super().__init__(encoder)
         self.student = student
         self.student_head = student_head
@@ -205,6 +219,8 @@ class DINO(SSLMethod):
         self.teacher_temp = teacher_temp if sharpening else student_temp
         self.center_momentum = center_momentum
         self.teacher_momentum = teacher_momentum
+        self.teacher_momentum_end = teacher_momentum_end
+        self.momentum_ramp_steps = momentum_ramp_steps
         self.centering = centering
         self.sharpening = sharpening
         out_dim = int(teacher_head.last_layer.weight_v.shape[0])
@@ -224,14 +240,29 @@ class DINO(SSLMethod):
         return "dino" if self.sharpening else "dino_nosharpen"
 
     def set_horizon(self, total_steps: int, start: int = 0) -> None:
-        """Ramp the teacher momentum to 1 over ``total_steps``, from step ``start`` (0 restarts the ramp).
+        """Ramp the teacher momentum over ``total_steps``, from step ``start`` (0 restarts the ramp).
 
+        A ramp of its own length (``momentum_ramp_steps``) ignores ``total_steps`` and starts at ``start`` too.
         A branch resumed at step ``s`` of a drive passes ``start=s``: its teacher then moves exactly as the
         drive's would have from there (the step counter is not in the checkpoint).
         """
         if not 0 <= start <= total_steps:
             raise ValueError(f"start must be in [0, {total_steps}]; got {start}.")
         self._step, self._total = int(start), int(total_steps)
+
+    @property
+    def length_free(self) -> bool:
+        """Whether the momentum ignores the drive's length: it has a ramp of its own length, or is constant."""
+        return self.momentum_ramp_steps is not None or self.teacher_momentum_end == self.teacher_momentum
+
+    def drive_state(self) -> dict[str, int]:
+        """The step counter the momentum follows (the centre is a buffer, so ``state_dict`` holds it)."""
+        return {"step": self._step}
+
+    def load_drive_state(self, state: dict[str, int]) -> None:
+        """Continue the momentum's ramp from the saved step; the loaded centre is known."""
+        self._step = int(state["step"])
+        self._center_known = True
 
     @torch.no_grad()  # type: ignore[misc]  # untyped decorator without torch stubs (mypy hook env)
     def prime(self, batches: Iterable[torch.Tensor]) -> None:
@@ -313,7 +344,8 @@ class DINO(SSLMethod):
     def after_step(self) -> None:
         """The teacher (backbone and head) moves toward the student by the scheduled momentum."""
         self._step += 1
-        m = momentum_at(self._step, self._total, self.teacher_momentum)
+        ramp = self.momentum_ramp_steps or self._total
+        m = momentum_at(self._step, ramp, self.teacher_momentum, self.teacher_momentum_end)
         pairs: list[tuple[nn.Module, nn.Module]] = [
             (self.encoder, self.student),
             (self.teacher_head, self.student_head),
@@ -400,6 +432,8 @@ def build_dino(
     regulariser: VICRegTerms | None = None,
     student_from_teacher: bool = True,
     lerp_ema: bool = True,
+    teacher_momentum_end: float = 1.0,
+    momentum_ramp_steps: int | None = None,
 ) -> DINO:
     """Build :class:`DINO` around ``encoder`` (the teacher backbone), resumed from the full checkpoint if given.
 
@@ -413,7 +447,8 @@ def build_dino(
     The released checkpoint's own student differs from its teacher (~3.8% relative L2 on the backbone), and the
     teacher follows the student by a moving average whose momentum ramps to 1 over the drive. Started from the
     released student, the read teacher drifts most of the way to it at any learning rate, even zero. ``False``
-    loads the released student, as P1.2.5's DINO-objective drives ran. ``lerp_ema`` as :class:`DINO`.
+    loads the released student, as P1.2.5's DINO-objective drives ran. ``lerp_ema``, ``teacher_momentum_end`` and
+    ``momentum_ramp_steps`` as :class:`DINO`.
 
     Raises:
         ValueError: If the checkpoint does not load cleanly, or its teacher differs from ``encoder``.
@@ -475,4 +510,6 @@ def build_dino(
         regulariser=regulariser,
         center=center,
         lerp_ema=lerp_ema,
+        teacher_momentum_end=teacher_momentum_end,
+        momentum_ramp_steps=momentum_ramp_steps,
     )

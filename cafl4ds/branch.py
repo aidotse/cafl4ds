@@ -9,7 +9,8 @@ runs untouched:
   (P1.0.1's data certificate). Loading ``step<s>.pt`` and driving this stream continues the drive
   from the saved state. The optimizer restarts fresh (a checkpoint stores the model, not AdamW's
   moments), so a resumed arm is compared against a *dose-0* arm resumed the same way, never against
-  the original drive.
+  the original drive. To continue the original drive itself, resume its full state
+  (:mod:`cafl4ds.drive_state`).
 * **Damage.** :func:`damage_top_blocks` is the surgical, dose-controlled positive control: it
   re-initializes, or adds weight noise to, the top ``k`` encoder blocks. It draws from its own seeded
   generator, so a damaged arm and its dose-0 twin consume the global RNG identically — the same
@@ -34,59 +35,45 @@ DAMAGE_MODES = ("none", "reinit", "noise")
 
 
 class ResumedStream:
-    """A stream wrapper that skips every batch before ``start`` — the drive resumed from a checkpoint."""
+    """A drive's batches from step ``start`` on (and before step ``stop``, if given): the drive resumed, or cut short.
 
-    def __init__(self, stream: Iterable[StreamBatch], start: int) -> None:
+    A stream that can start late (it offers ``batches(start, stop)``, as the video stream does) reads nothing outside
+    the window. Any other is iterated from its beginning, and its earlier batches are dropped.
+    """
+
+    def __init__(self, stream: Iterable[StreamBatch], start: int, stop: int | None = None) -> None:
         """Wrap ``stream``.
 
         Args:
-            stream: The rebuilt drive stream (sized, as the loop's multi-epoch guard expects).
+            stream: The rebuilt drive stream (sized, as the loop's multi-epoch guard expects), its steps numbered
+                from 0.
             start: The first step to deliver — the ``s`` of the ``step<s>.pt`` checkpoint resumed.
                 Batches keep their original ``step`` index, so the resumed arm's checkpoints sit on
                 the original drive's grid.
+            stop: The step to stop before (``None``: the stream's end). The schedules still span the whole stream.
 
         Raises:
-            ValueError: If ``start`` is negative.
+            ValueError: If ``start`` is negative, or ``stop`` is not positive.
         """
         if start < 0:
             raise ValueError(f"start must be >= 0; got {start}.")
+        if stop is not None and stop <= 0:
+            raise ValueError(f"stop must be > 0; got {stop}.")
         self.stream = stream
         self.start = start
+        self.stop = stop
 
     def __len__(self) -> int:
         """The batches still to deliver."""
-        return max(len(self.stream) - self.start, 0)  # type: ignore[arg-type]
+        length = len(self.stream)  # type: ignore[arg-type]
+        return max((length if self.stop is None else min(length, self.stop)) - self.start, 0)
 
     def __iter__(self) -> Iterator[StreamBatch]:
-        """Yield the wrapped stream's batches from ``start`` on."""
-        return (batch for batch in self.stream if batch.step >= self.start)
-
-
-class TruncatedStream:
-    """A stream wrapper that stops after ``n_steps`` batches — the drive's opening, on the full drive's schedules."""
-
-    def __init__(self, stream: Iterable[StreamBatch], n_steps: int) -> None:
-        """Wrap ``stream``.
-
-        Args:
-            stream: The drive stream (sized).
-            n_steps: How many of its batches to deliver.
-
-        Raises:
-            ValueError: If ``n_steps`` is not positive.
-        """
-        if n_steps <= 0:
-            raise ValueError(f"n_steps must be > 0; got {n_steps}.")
-        self.stream = stream
-        self.n_steps = n_steps
-
-    def __len__(self) -> int:
-        """The batches delivered."""
-        return min(len(self.stream), self.n_steps)  # type: ignore[arg-type]
-
-    def __iter__(self) -> Iterator[StreamBatch]:
-        """Yield the wrapped stream's first ``n_steps`` batches."""
-        return itertools.islice(self.stream, self.n_steps)
+        """Yield the wrapped stream's batches of steps ``[start, stop)``."""
+        batches = getattr(self.stream, "batches", None)
+        if batches is not None:
+            return iter(batches(self.start, self.stop))
+        return (batch for batch in itertools.islice(self.stream, self.stop) if batch.step >= self.start)
 
 
 def recovery_batches(stream: RegimeStream, n_steps: int) -> list[StreamBatch]:

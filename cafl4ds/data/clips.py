@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from cafl4ds.data.attributes import frame_objects
 from cafl4ds.data.catalogue import Clip, load_catalogue, local_datetime, sun_elevation
 from cafl4ds.data.video import ClipFile, clip_path
 
@@ -52,6 +53,13 @@ class ClipSource(ABC):
     def keyframe(self, name: str) -> Image.Image:
         """The clip's labelled keyframe (RGB)."""
 
+    def keyframe_objects(
+        self, names: Sequence[str]
+    ) -> tuple[list[dict[str, int]] | None, list[list[tuple[str, float]]] | None]:
+        """The keyframes' detection labels (:func:`cafl4ds.data.attributes.frame_objects`; ``None``: it has none)."""
+        del names
+        return None, None
+
 
 @dataclass(frozen=True)
 class _ClipIndex:
@@ -74,6 +82,7 @@ class BDDClipSource(ClipSource):
         manifest: str | None = None,
         scenes: Sequence[str] = ("city street", "highway", "residential"),
         stored_fps: float = 5.0,
+        labels_file: str | None = None,
     ) -> None:
         """Load the catalogue; no frame is read yet.
 
@@ -85,12 +94,14 @@ class BDDClipSource(ClipSource):
                 extracted and how many frames each holds.
             scenes: The canary's classes, in label order.
             stored_fps: The frame rate the clips were extracted at, checked against every file read.
+            labels_file: BDD's attributes JSON, for the keyframes' objects (read only when they are asked for).
         """
         self.clips = sorted(load_catalogue(catalogue, manifest or Path(frames_dir) / "manifest.jsonl"), key=_name)
         self.stored_fps = float(stored_fps)
         self.scenes = tuple(scenes)
         self._frames_dir = Path(frames_dir)
         self._keyframes_dir = Path(keyframes_dir)
+        self._labels_file = Path(labels_file) if labels_file else None
         self._index: dict[str, _ClipIndex] = {}
         self._lock = threading.Lock()
 
@@ -139,6 +150,12 @@ class BDDClipSource(ClipSource):
     def keyframe(self, name: str) -> Image.Image:
         """The released keyframe, at its native size."""
         return Image.open(self._keyframes_dir / f"{name}.jpg").convert("RGB")
+
+    def keyframe_objects(
+        self, names: Sequence[str]
+    ) -> tuple[list[dict[str, int]] | None, list[list[tuple[str, float]]] | None]:
+        """See :meth:`ClipSource.keyframe_objects`."""
+        return (None, None) if self._labels_file is None else frame_objects(self._labels_file, names)
 
 
 def _pread(fd: int, size: int, offset: int) -> bytes:

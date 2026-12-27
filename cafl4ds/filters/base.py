@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import Any
 
 import torch
 
@@ -61,6 +62,15 @@ class Filter(ABC):
             batch, possibly empty).
         """
 
+    def state_dict(self) -> dict[str, Any]:
+        """What the filter carries between steps (:mod:`cafl4ds.drive_state`); empty for a stateless one."""
+        return {}
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        """Restore :meth:`state_dict`; refused by a class that keeps none, when the saved drive's kept some."""
+        if state:
+            raise ValueError(f"{type(self).__name__} keeps no state, but the saved drive's did.")
+
 
 class ReplayBuffer(ABC):
     """Stores incoming images and emits the batch the SSL update trains on (the replay role).
@@ -83,3 +93,12 @@ class ReplayBuffer(ABC):
             The training batch ``[M, C, H, W]`` — typically the incoming images plus a replay
             sample drawn from the buffer's stored history (``M >= K``).
         """
+
+    def state_dict(self) -> dict[str, Any]:
+        """What the buffer carries between steps (:mod:`cafl4ds.drive_state`); empty for a stateless one."""
+        return {}
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        """Restore :meth:`state_dict`; refused by a class that keeps none, when the saved drive's kept some."""
+        if state:
+            raise ValueError(f"{type(self).__name__} keeps no state, but the saved drive's did.")

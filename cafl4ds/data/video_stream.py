@@ -28,7 +28,7 @@ import torch
 from loguru import logger
 from PIL import Image
 
-from cafl4ds.data.attributes import as_float
+from cafl4ds.data.attributes import AttributedImages, as_float, rank_regimes
 from cafl4ds.data.catalogue import Clip, local_datetime, sun_elevation
 from cafl4ds.data.clips import ClipSource
 from cafl4ds.data.reservations import parse_request, reserve
@@ -346,17 +346,22 @@ class VideoStream:
 
     def describe(self) -> dict[str, Any]:
         """The stream's settings and two digests, for the run's record: what was held out, and what was streamed."""
-        digest = hashlib.sha256()
-        names = np.array([c.name for c in self._clips])
-        for part in (names[self.plan.clip].tobytes(), self.plan.frame.tobytes()):
-            digest.update(part)
         return {
             **self._settings,
             "clips": len(np.unique(self.plan.clip)),
             "dwells": len(self.walk.dwells),
             "reservations": self.reservations.digest(),
-            "digest": digest.hexdigest(),
+            "digest": self.frames_digest(len(self)),
         }
+
+    def frames_digest(self, steps: int) -> str:
+        """A digest of the first ``steps`` batches' frames, in order. A longer stream has its opening's."""
+        digest = hashlib.sha256()
+        names = np.array([c.name for c in self._clips])
+        rows = slice(0, steps * self.batch_size)
+        for part in (names[self.plan.clip[rows]].tobytes(), self.plan.frame[rows].tobytes()):
+            digest.update(part)
+        return digest.hexdigest()
 
     def split_fingerprint(self) -> dict[str, Any]:
         """What a start's own split must match (:func:`cafl4ds.warmup.check_split`): the reservations."""
@@ -374,8 +379,8 @@ class VideoStream:
 
     # ---- the labelled sets ----
 
-    def keyframe_set(self, name: str) -> EvalSet:
-        """A reserved set's keyframes, with their scene labels and, if stratified, their time of day.
+    def keyframe_set(self, name: str, grouped: bool = False) -> EvalSet:
+        """A reserved set's keyframes, with their scene labels and, if ``grouped``, their time of day.
 
         Raises:
             ValueError: If the set was not reserved, or holds a scene or a time of day the canary does not know.
@@ -388,7 +393,7 @@ class VideoStream:
         if bad := {str(c.scene) for c in clips} - set(self.source.scenes):
             raise ValueError(f"{name} holds scenes that are no canary class: {sorted(bad)}.")
         groups = None
-        if self.stratify_canary:
+        if grouped:
             if bad := {str(c.timeofday) for c in clips} - set(STRATA):
                 raise ValueError(f"{name} holds times of day that are no stratum: {sorted(bad)}.")
             groups = torch.tensor([STRATA.index(str(c.timeofday)) for c in clips], dtype=torch.long)
@@ -397,27 +402,70 @@ class VideoStream:
 
     def _keyframes(self, names: Iterable[str]) -> torch.Tensor:
         """The clips' keyframes at the input size, as float ``[N, 3, H, W]`` in ``[0, 1]``."""
+        return as_float(self._keyframe_bytes(names))
+
+    def _keyframe_bytes(self, names: Iterable[str]) -> torch.Tensor:
+        """The same as uint8, a quarter of the memory."""
 
         def load(name: str) -> np.ndarray:
             return fit(self.source.keyframe(name), self.input_size)
 
         with ThreadPoolExecutor(max(1, self.workers)) as pool:
             frames = list(pool.map(load, names))
-        return as_float(torch.from_numpy(np.stack(frames))) if frames else torch.empty(0, 3, *self.input_size)
+        empty = torch.empty(0, 3, *self.input_size, dtype=torch.uint8)
+        return torch.from_numpy(np.stack(frames)) if frames else empty
 
-    def _pair(self, name: str) -> EvalSets:
-        support, query = self.keyframe_set(f"{name}_support"), self.keyframe_set(f"{name}_query")
-        return EvalSets(support, query, group_names=dict(enumerate(STRATA)) if self.stratify_canary else {})
+    def _pair(self, name: str, grouped: bool = False) -> EvalSets:
+        support, query = (self.keyframe_set(f"{name}_{part}", grouped) for part in ("support", "query"))
+        return EvalSets(support, query, group_names=dict(enumerate(STRATA)) if grouped else {})
 
     @cached_property
     def eval_sets(self) -> EvalSets:
         """The canary: the monitor's probe support and query."""
-        return self._pair("canary")
+        return self._pair("canary", grouped=self.stratify_canary)
 
     @cached_property
     def selection_sets(self) -> EvalSets | None:
-        """The selection set (``None`` if none is reserved)."""
+        """The selection set (``None`` if none is reserved), pooled over the time of day as the keyframe stream's is.
+
+        Its cells are drawn by scene alone, so a few of its clips have no time-of-day label.
+        """
         return self._pair("selection") if "selection_support" in self.reservations.sets else None
+
+    def selection_frames(self) -> tuple[AttributedImages, int]:
+        """The selection set as a reader takes it: every label its keyframes have, support first (its size returned).
+
+        The labels are the catalogue's scene, time of day and weather, and the objects of the source's labels file. A
+        time of day outside the strata keeps its own name, in a stratum after them.
+
+        Raises:
+            ValueError: If no selection set is reserved.
+        """
+        sets = self.reservations.sets
+        if "selection_support" not in sets:
+            raise ValueError(f"no selection set is reserved; there are {sorted(sets)}.")
+        support = sets["selection_support"]
+        names = [*support, *sets["selection_query"]]
+        by_name = {c.name: c for c in self.source.clips}
+        clips = [by_name[n] for n in names]
+        times = [str(c.timeofday) for c in clips]
+        strata = [*STRATA, *sorted(set(times) - set(STRATA))]
+        kinds = [(t, str(c.weather)) for t, c in zip(times, clips, strict=True)]
+        order, regime_id, regime_names = rank_regimes(set(kinds))
+        categories, boxes = self.source.keyframe_objects(names)
+        frames = AttributedImages(
+            images=self._keyframe_bytes(names),
+            era_key=torch.tensor([regime_id[k] for k in kinds], dtype=torch.long),
+            canary=torch.tensor([self.source.scenes.index(str(c.scene)) for c in clips], dtype=torch.long),
+            regime_order=order,
+            regime_names=regime_names,
+            canary_names=dict(enumerate(self.source.scenes)),
+            object_categories=categories,
+            stratum=torch.tensor([strata.index(t) for t in times], dtype=torch.long),
+            stratum_names=dict(enumerate(strata)),
+            object_boxes=boxes,
+        )
+        return frames, len(support)
 
     def _settle_names(self) -> tuple[str, ...]:
         if "head_settle" not in self.reservations.sets:
