@@ -4,7 +4,8 @@ Quarto + reveal.js, on the [aidotse/quarto-pres](https://github.com/aidotse/quar
 docs site at <https://aidotse.github.io/cafl4ds/slides/p1-findings/> (see `slides/README.md`).
 
 The deck covers all of Phase 1 and grows with it: one section per study (P1.0 the loop, P1.1 reading degradation, P1.2
-adapt vs freeze so far), opened by a status slide and closed by trust / not yet and what comes next.
+adapt vs freeze, P1.3 gains and losses on a camera-like stream so far), opened by a status slide and closed by trust /
+not yet and what comes next.
 
 ## Preview and render (anywhere with Quarto)
 
@@ -57,6 +58,9 @@ only, so it runs on any checkout, and it names the source of every table.
     on val (`P1.2.5/layer_floors_val.json`, `P1.2.5/attribution_layers.json`), DINO's student floor
     (`P1.2.5/student_floor.json`) and the 40-label-draw fine-tunes (`P1.2.1/draws.json`, `P1.2.2/draws.json`,
     `P1.2.5/draws_9e-5.json`, `P1.2.5/draws_mae_je.json`, and P1.2.4's protected recipe from `P1.2.4/layers.json`).
+- P1.3.0's slides read its promoted artifacts: how long each video stream runs (`stream_capacity.json`), the smallest
+    detectable effects (`resolution_baseline.json`), the full-length drive and the encoder's rank over P1.2.5's drives
+    (`smoke_drive.json`), and the hours per drive (`cost_model.json`).
 
 ## Adding a study
 

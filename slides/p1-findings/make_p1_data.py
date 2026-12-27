@@ -847,6 +847,120 @@ def floors() -> None:
     write("floors", rows)
 
 
+# --- P1.3 ---------------------------------------------------------------------------------------------------------
+
+P13_ARMS = {
+    "dino_simsiam": "SimSiam (DINO-init)",
+    "mae_je": "JE (MAE-init)",
+    "dino_dino": "DINO (DINO-init)",
+    "mae": "MAE",
+}
+
+
+def video_streams() -> None:
+    """P1.3.0: how long each video stream can run without repeating a frame, against P1.3's target and P1.2's pass.
+
+    Source: P1.3.0/stream_capacity.json, at 5 frames per second, one clip per batch and P1.2.5-sized reservations.
+    """
+    names = {
+        "fleet_day": "A day in one city",
+        "fleet_day_reversed": "The same day, reversed",
+        "fleet_day_uneven": "The same day, uneven stays",
+        "weather_by_day": "Weather, by day then by night",
+        "weather_by_weather": "Weather by weather",
+        "place_nyc_bay": "New York, then the Bay Area",
+    }
+    caps = json.loads(art("P1.3.0/stream_capacity.json").read_text())
+    kept = {
+        r["path"]: r["frames"] for r in caps if (r["fps"], r["clips_per_batch"], r["reservation"]) == (5, 1, "today")
+    }
+    rows = [{"stream": label, "frames": kept[path]} for path, label in names.items()]
+    write("video_streams", [*rows, {"target": 512_000, "one_pass": FRAMES["end"]}])
+
+
+def detectable() -> None:
+    """P1.3.0: the smallest effect the referee detects at five seeds (linear rung, all val frames), and the one seen.
+
+    Source: P1.3.0/resolution_baseline.json (count-once test, two-sided 5%, 80% power), on P1.2.5's and P1.1.4's drives.
+    """
+    arms = load("P1.3.0/resolution_baseline.json")["arms"]
+    rows = []
+    for contrast in ("gain", "walk_minus_iid"):
+        for arm, label in P13_ARMS.items():
+            for key, e in arms[arm]["referee"].items():
+                c, task, rung, where = key.split("|")
+                if (c, rung, where) == (contrast, "linear", "pooled"):
+                    rows.append(
+                        {
+                            "contrast": contrast,
+                            "arm": label,
+                            "task": "scene" if task == "scene" else "traffic light",
+                            "mdd_pts": round(100 * e["at"]["5"]["mdd"], 1),
+                            "seen_pts": round(100 * e["observed"]["delta"], 1),
+                        }
+                    )
+    write("detectable", rows)
+
+
+def long_drive() -> None:
+    """P1.3.0's drive at the target horizon: the encoder's RankMe along it, and the referee's scene reads.
+
+    Source: P1.3.0/smoke_drive.json (one seed per arm; SimSiam at lr 9e-5, DINO at 1e-5).
+    """
+    arms = load("P1.3.0/smoke_drive.json")["arms"]
+    names = {"simsiam": P13_ARMS["dino_simsiam"], "dino": P13_ARMS["dino_dino"]}
+    steps = {"step00000": 0, "step07200": 7200, "final": 16000}
+    rows = []
+    for arm, label in names.items():
+        rows += [{"arm": label, "step": r["step"], "rankme": r["rankme"]} for r in arms[arm]["health"]]
+        for ck, step in steps.items():
+            for rung in ("knn", "linear"):
+                acc = arms[arm]["referee"][ck][f"scene|{rung}"]["accuracy"]
+                rows.append({"arm": label, "read_step": step, "rung": rung, "scene": acc})
+    write("long_drive", rows)
+
+
+def one_pass_rank() -> None:
+    """The encoder's RankMe over P1.2.5's one-pass drives of DINO-init SimSiam, mean and range over seeds.
+
+    Source: P1.3.0/smoke_drive.json `encoder_rankme_over_one_pass`.
+    """
+    t = load("P1.3.0/smoke_drive.json")["encoder_rankme_over_one_pass"]
+    rows = []
+    for key, e in t.items():
+        if not key.startswith("P1.2.5"):
+            continue
+        for step, mean, (lo, hi) in zip(t["steps"], e["mean"], e["min_max"], strict=True):
+            rows.append({"drive": key, "seeds": e["seeds"], "step": step, "rankme": mean, "lo": lo, "hi": hi})
+    write("one_pass_rank", rows)
+
+
+def drive_cost() -> None:
+    """P1.3.0's cost model: hours per 500,000-frame drive, training and health readings (batch 32, no memory saver).
+
+    Source: P1.3.0/cost_model.json (`steps` for the training, `drives` for the readings).
+    """
+    names = {"mae": "MAE", "simsiam_dino": "SimSiam", "dino": "DINO"}
+    sizes = {"224": "224 px", "224x400": "224 × 400", "384": "384 px"}
+    kept = {
+        (d["arm"], d["size"]): d
+        for d in load("P1.3.0/cost_model.json")["drives"]
+        if d["batch"] == 32 and d["saver"] == "none"
+    }
+    steps = {
+        (s["arm"], s["size"]): s["batches"]["32"]["step_s"]
+        for s in load("P1.3.0/cost_model.json")["steps"]
+        if s["saver"] == "none"
+    }
+    rows = []
+    for size, size_label in sizes.items():
+        for arm, label in names.items():
+            training = 500_000 / 32 * steps[arm, size] / 3600
+            readings = kept[arm, size]["health_reads_h"]
+            rows.append({"drive": f"{label}, {size_label}", "training": training, "readings": readings})
+    write("drive_cost", rows)
+
+
 if __name__ == "__main__":
     for fn in (
         status,
@@ -870,6 +984,11 @@ if __name__ == "__main__":
         protections,
         mae_decoder,
         f3,
+        video_streams,
+        detectable,
+        long_drive,
+        one_pass_rank,
+        drive_cost,
     ):
         fn()
     OUT.write_text(
