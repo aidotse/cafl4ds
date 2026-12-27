@@ -45,10 +45,11 @@ four arms. A per-arm read needs drive checkpoints.
 over the frozen start read at its output, and 3–4 scene points against its best layer
 ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors)). The first natural forgetting the referee confirms is
 smaller. The MAE-started JE walk sits 1.4–1.8 points below its shuffled control on daytime scenes, once daytime is
-behind it. It already trailed by 0.8 at step 100 and had closed that gap by step 846, so the late loss reopens an early
-gap ([P1.1.4](../P1.1/P1.1.4.md)). The referee resolves about 2 points, on its best rung and largest slices. Gain, loss
-and resolution are the same size. If the referee can only resolve losses as large as the gains, a "no degradation"
-result is uninformative, and a "degradation" result rests on one arm at the edge of noise.
+behind it. Averaged over ten probe fits, that is 0.8–1.3 points ([P1.3.1](P1.3.1.md#result-the-natural-loss)). It
+already trailed by 0.8 at step 100 and had closed that gap by step 846, so the late loss reopens an early gap
+([P1.1.4](../P1.1/P1.1.4.md)). The referee resolves about 2 points, on its best rung and largest slices. Gain, loss and
+resolution are the same size. If the referee can only resolve losses as large as the gains, a "no degradation" result is
+uninformative, and a "degradation" result rests on one arm at the edge of noise.
 
 **One pass is too short for what P1.3 is about.** Three findings from P1.2.5 say so.
 

@@ -79,10 +79,12 @@ label-free reader adds a channel, not a replacement. On the JE arms, labels are 
 
 **Where this leaves Phase 1: everything sits at the edge of resolution.** Adapting gains about 2–4 points over the
 frozen start (P1.2). The first natural forgetting the referee confirms on P1.3's setup is smaller. Once daytime is
-behind the stream, the MAE-started hybrid's walk sits 1.4–1.8 points below its shuffled control on daytime scenes. And
-the referee resolves about 2 points, on its best rung and largest slices. So after one pass at this horizon (frame
-count), gain, loss and resolution are the same size. One pass cannot separate a real loss from noise. Pulling them apart
-is P1.3's job, through a longer horizon, dense checkpoints, and held-out pools sized to the target in advance.
+behind the stream, the MAE-started hybrid's walk sits 1.4–1.8 points below its shuffled control on daytime scenes.
+Averaged over ten probe fits, that is 0.8–1.3 points, and clear only before the end of the pass
+([P1.3.1](../P1.3/P1.3.1.md#result-the-natural-loss)). And the referee resolves about 2 points, on its best rung and
+largest slices. So after one pass at this horizon (frame count), gain, loss and resolution are the same size. One pass
+cannot separate a real loss from noise. Pulling them apart is P1.3's job, through a longer horizon, dense checkpoints,
+and held-out pools sized to the target in advance.
 
 **What else P1.3, P1.4 and P1.6 inherit.**
 
