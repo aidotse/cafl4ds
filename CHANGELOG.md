@@ -5,6 +5,41 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.38.0 (2026-12-27)
+
+### Feat
+
+- **P1.3.0**: a switch that keeps the accelerator's generator when the view pair is drawn, so MAE's seeds get their own masks
+- **P1.3.0**: the reader takes the video stream's selection set
+- **P1.3.0**: a stopped drive goes on as the drive that was never stopped
+- **P1.3.0**: batch diversity at every step
+- **P1.3.0**: schedules that do not depend on the drive's length
+- **P1.3.0**: cost model: the search for the largest batch ends at 512
+- **P1.3.0**: cost model: look for the largest batch by trying, up to 1,024; a shorter grid
+- **P1.3.0**: cost model: the largest batch at full speed beside the largest that runs
+- **P1.3.0**: cost model: time deleting a checkpoint, longer data cells, one launcher per output folder
+- **P1.3.0**: the cost model's measurements, summary and unattended launcher
+- **P1.3.0**: run the ViT-B encoders at other input sizes, non-square ones included
+- **P1.3.0**: VICReg both ways, as terms on every arm and as the whole objective
+- **P1.3.0**: the video stream can deliver each frame's neighbour and a reserved statistics set
+- **P1.3.1**: ask whether the log-loss reads information or the probe's confidence (post hoc)
+- **P1.3.1**: tell an average that does not exist apart from a score that lost
+- **P1.3.1**: Question 1's analysis: does a continuous score detect smaller effects than right/wrong
+
+### Fix
+
+- **P1.3.0**: the mask check leaves loading the Gaudi package to torch, as every other script does
+- **P1.3.0**: every backbone's monitor takes the generator switch
+- **P1.3.0**: a resumed drive does not restart the accelerator's generator again
+- **harness**: record the commit when a drive runs from a git worktree
+- **P1.3.0**: cost model: health reads no longer hide a slow loader; the summary says where data limits a drive
+- **P1.3.0**: cost model: Gaudi's own out-of-memory messages, a batch search that holds near the limit, a stricter two-card test
+- **P1.3.1**: hold the simulated truth to a few percent when confidence varies between encoders
+
+### Refactor
+
+- **P1.3.0**: keep VICReg's edits to shared files off the long-drive branch's lines
+
 ## v0.37.0 (2026-12-26)
 
 ### Feat
