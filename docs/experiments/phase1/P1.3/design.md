@@ -289,7 +289,8 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
 *Applied from P1.3.2 on. The counts are fixed by P1.3.4's power read.*
 
 - *Three levels.* Stream, then seed, then checkpoint. The streams are fixed ([L1](#l1--a-set-of-camera-like-streams)).
-    Within each stream, the seed varies which frames of each clip are drawn, the augmentations and the settled heads.
+    Within each stream, the seed varies which clips are drawn, the augmentations, MAE's masks and the settled heads. The
+    masks need `monitor.keep_device_rng=true` ([P1.3.0](P1.3.0.md#on-a-card-maes-seeds-shared-their-masks)).
 
 - *Seed floors.* No choice and no claim rests on one seed. Every claim rests on at least 5 seeds per stream, IID drives
     and controls included. P1.3.3's discovery drives run at least 3 per stream and recipe. Band calibration uses 10
