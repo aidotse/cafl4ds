@@ -1902,7 +1902,7 @@
     }
   },
   "encoder_rankme_over_one_pass": {
-    "about": "DINO-init SimSiam with the protections, at the same steps; P1.2.5's logs",
+    "about": "DINO-init SimSiam, at the same steps; with the protections unless named; P1.2.5's logs",
     "steps": [
       0,
       425,
@@ -2038,14 +2038,14 @@
         ]
       ]
     },
-    "P1.2.5 shuffled, 3e-5 (seeds 1-3)": {
-      "seeds": 3,
+    "P1.2.5 shuffled, 3e-5": {
+      "seeds": 5,
       "mean": [
         276,
-        243,
-        210,
-        179,
-        153
+        242,
+        203,
+        173,
+        152
       ],
       "min_max": [
         [
@@ -2053,15 +2053,15 @@
           276
         ],
         [
-          240,
+          236,
           247
         ],
         [
-          205,
+          190,
           218
         ],
         [
-          166,
+          154,
           190
         ],
         [
@@ -2099,6 +2099,38 @@
         [
           210,
           224
+        ]
+      ]
+    },
+    "P1.2.5 walk, 3e-5, without the protections": {
+      "seeds": 5,
+      "mean": [
+        274,
+        112,
+        69,
+        48,
+        37
+      ],
+      "min_max": [
+        [
+          273,
+          276
+        ],
+        [
+          85,
+          134
+        ],
+        [
+          50,
+          93
+        ],
+        [
+          33,
+          65
+        ],
+        [
+          23,
+          48
         ]
       ]
     }

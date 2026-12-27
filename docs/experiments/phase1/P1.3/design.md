@@ -423,6 +423,9 @@ difference between instruments is read. Questions 4 and 8 run first, or alongsid
 chosen input resolution and batch, and P1.3.2's tuning needs both. The two are chosen together, since they share one
 memory budget.
 
+One check from P1.3.0 runs here too: how much MAE's shared masks narrowed the spread between its earlier seeds
+([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
+
 **The referee today** is [P1.2.0](../P1.2/P1.2.0.md)'s readout ladder, read on held-out BDD val at every checkpoint,
 sliced by regime (time of day × weather).
 

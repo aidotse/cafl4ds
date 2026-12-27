@@ -34,13 +34,13 @@ something, P1.3 says where, how much, and after how long.
 - **The labelled test can be made sharper at no cost in training.** It rests on a small classifier, fitted on a sample
     of labelled images. Averaging over ten samples instead of one lets it detect clearly smaller effects.
 
-- **The testbed runs at full length, and the old recipes may not.** On a first long drive, one run per model, one model
-    collapsed with the recipe carried over from P1.2. So the recipes are settled next, with collapse watched from the
-    start.
+- **The testbed runs at full length, and one old recipe does not.** On a first long drive, one run per model, one model
+    collapsed with the recipe carried over from P1.2. The usual linear test missed it. So the recipes are settled before
+    the long drives, with collapse watched from the start.
 
 No result on gains or forgetting exists yet: those come with the long drives.
 
 ## The one-line takeaway
 
-P1.3 first makes sure it can see the effects it is looking for; the streams and the yardstick are ready, and the recipes
-must be made to last before the long drives.
+P1.3 first makes sure it can see the effects it is looking for. The testbed is ready; the yardstick is being sharpened,
+and the recipes must be made to last before the long drives.
