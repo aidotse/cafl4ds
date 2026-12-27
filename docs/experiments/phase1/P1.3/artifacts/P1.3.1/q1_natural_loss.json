@@ -1,0 +1,180 @@
+{
+  "what": "MAE-init JE, daytime scene, linear rung: five walks minus ten IID drives (seeds 6-15), in points of balanced accuracy, per probe-fit subsample and on ten averaged",
+  "t00846": {
+    "per_fit": [
+      {
+        "points": -0.376,
+        "p_permutation": 0.4792,
+        "p_count_once": 0.5407
+      },
+      {
+        "points": -0.18,
+        "p_permutation": 0.7409,
+        "p_count_once": 0.803
+      },
+      {
+        "points": -0.723,
+        "p_permutation": 0.1059,
+        "p_count_once": 0.2129
+      },
+      {
+        "points": -1.128,
+        "p_permutation": 0.0443,
+        "p_count_once": 0.1162
+      },
+      {
+        "points": -0.1,
+        "p_permutation": 0.8628,
+        "p_count_once": 0.897
+      },
+      {
+        "points": -0.774,
+        "p_permutation": 0.022,
+        "p_count_once": 0.1568
+      },
+      {
+        "points": -0.525,
+        "p_permutation": 0.2574,
+        "p_count_once": 0.3777
+      },
+      {
+        "points": -0.518,
+        "p_permutation": 0.1635,
+        "p_count_once": 0.3494
+      },
+      {
+        "points": -0.486,
+        "p_permutation": 0.2997,
+        "p_count_once": 0.4992
+      },
+      {
+        "points": -0.911,
+        "p_permutation": 0.1808,
+        "p_count_once": 0.2778
+      }
+    ],
+    "ten_fits": {
+      "points": -0.572,
+      "p_permutation": 0.1129,
+      "p_count_once": 0.2099
+    }
+  },
+  "t01269": {
+    "per_fit": [
+      {
+        "points": -1.786,
+        "p_permutation": 0.005,
+        "p_count_once": 0.0063
+      },
+      {
+        "points": -1.14,
+        "p_permutation": 0.0779,
+        "p_count_once": 0.1093
+      },
+      {
+        "points": -0.481,
+        "p_permutation": 0.337,
+        "p_count_once": 0.4034
+      },
+      {
+        "points": -1.152,
+        "p_permutation": 0.0699,
+        "p_count_once": 0.0713
+      },
+      {
+        "points": -1.748,
+        "p_permutation": 0.005,
+        "p_count_once": 0.0101
+      },
+      {
+        "points": -1.129,
+        "p_permutation": 0.0909,
+        "p_count_once": 0.0885
+      },
+      {
+        "points": -1.161,
+        "p_permutation": 0.0093,
+        "p_count_once": 0.042
+      },
+      {
+        "points": -1.617,
+        "p_permutation": 0.013,
+        "p_count_once": 0.0392
+      },
+      {
+        "points": -0.839,
+        "p_permutation": 0.1459,
+        "p_count_once": 0.2026
+      },
+      {
+        "points": -1.74,
+        "p_permutation": 0.0013,
+        "p_count_once": 0.0036
+      }
+    ],
+    "ten_fits": {
+      "points": -1.279,
+      "p_permutation": 0.01,
+      "p_count_once": 0.0073
+    }
+  },
+  "end": {
+    "per_fit": [
+      {
+        "points": -1.44,
+        "p_permutation": 0.0003,
+        "p_count_once": 0.0112
+      },
+      {
+        "points": -0.968,
+        "p_permutation": 0.0902,
+        "p_count_once": 0.2242
+      },
+      {
+        "points": -0.261,
+        "p_permutation": 0.5148,
+        "p_count_once": 0.6335
+      },
+      {
+        "points": -0.677,
+        "p_permutation": 0.2238,
+        "p_count_once": 0.2709
+      },
+      {
+        "points": -0.902,
+        "p_permutation": 0.1149,
+        "p_count_once": 0.1788
+      },
+      {
+        "points": -0.306,
+        "p_permutation": 0.5285,
+        "p_count_once": 0.6034
+      },
+      {
+        "points": -0.767,
+        "p_permutation": 0.0892,
+        "p_count_once": 0.2719
+      },
+      {
+        "points": -1.95,
+        "p_permutation": 0.006,
+        "p_count_once": 0.0232
+      },
+      {
+        "points": -0.504,
+        "p_permutation": 0.2005,
+        "p_count_once": 0.3887
+      },
+      {
+        "points": -0.315,
+        "p_permutation": 0.4389,
+        "p_count_once": 0.5441
+      }
+    ],
+    "ten_fits": {
+      "points": -0.809,
+      "p_permutation": 0.027,
+      "p_count_once": 0.0729
+    }
+  }
+}

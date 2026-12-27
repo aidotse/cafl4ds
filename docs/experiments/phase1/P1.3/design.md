@@ -45,10 +45,11 @@ four arms. A per-arm read needs drive checkpoints.
 over the frozen start read at its output, and 3–4 scene points against its best layer
 ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors)). The first natural forgetting the referee confirms is
 smaller. The MAE-started JE walk sits 1.4–1.8 points below its shuffled control on daytime scenes, once daytime is
-behind it. It already trailed by 0.8 at step 100 and had closed that gap by step 846, so the late loss reopens an early
-gap ([P1.1.4](../P1.1/P1.1.4.md)). The referee resolves about 2 points, on its best rung and largest slices. Gain, loss
-and resolution are the same size. If the referee can only resolve losses as large as the gains, a "no degradation"
-result is uninformative, and a "degradation" result rests on one arm at the edge of noise.
+behind it. Averaged over ten probe fits, that is 0.8–1.3 points ([P1.3.1](P1.3.1.md#result-the-natural-loss)). It
+already trailed by 0.8 at step 100 and had closed that gap by step 846, so the late loss reopens an early gap
+([P1.1.4](../P1.1/P1.1.4.md)). The referee resolves about 2 points, on its best rung and largest slices. Gain, loss and
+resolution are the same size. If the referee can only resolve losses as large as the gains, a "no degradation" result is
+uninformative, and a "degradation" result rests on one arm at the edge of noise.
 
 **One pass is too short for what P1.3 is about.** Three findings from P1.2.5 say so.
 
@@ -289,7 +290,8 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
 *Applied from P1.3.2 on. The counts are fixed by P1.3.4's power read.*
 
 - *Three levels.* Stream, then seed, then checkpoint. The streams are fixed ([L1](#l1--a-set-of-camera-like-streams)).
-    Within each stream, the seed varies which frames of each clip are drawn, the augmentations and the settled heads.
+    Within each stream, the seed varies which clips are drawn, the augmentations, MAE's masks and the settled heads. The
+    masks need `monitor.keep_device_rng=true` ([P1.3.0](P1.3.0.md#on-a-card-maes-seeds-shared-their-masks)).
 
 - *Seed floors.* No choice and no claim rests on one seed. Every claim rests on at least 5 seeds per stream, IID drives
     and controls included. P1.3.3's discovery drives run at least 3 per stream and recipe. Band calibration uses 10
@@ -421,6 +423,9 @@ difference between instruments is read. Questions 4 and 8 run first, or alongsid
 chosen input resolution and batch, and P1.3.2's tuning needs both. The two are chosen together, since they share one
 memory budget.
 
+One check from P1.3.0 runs here too: how much MAE's shared masks narrowed the spread between its earlier seeds
+([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
+
 **The referee today** is [P1.2.0](../P1.2/P1.2.0.md)'s readout ladder, read on held-out BDD val at every checkpoint,
 sliced by regime (time of day × weather).
 
@@ -455,13 +460,12 @@ re-read from saved checkpoints with probabilities. Fine-tune rungs must be re-ru
 fit on one fixed subsample, which no interval resamples (P1.2 audit, A4). Resampling it is a second lever on the same
 rungs.
 
-**How it is decided.** Re-read the frozen rungs on P1.2.5's saved walk and IID checkpoints, with probabilities and with
-the probe fit resampled. Run P1.1.4 Part 4's power simulation on both scores, same slices, same test (max over
-checkpoints, Holm over slices). Compare the minimum detectable difference. Then decide whether to extend continuous
-scores to the fine-tune rungs.
-
-**A caveat to carry.** A continuous score changes the unit of the target. "2 points of accuracy" has no direct log-loss
-equivalent, so the target must be re-stated on the new score, or both read side by side.
+**How it is decided.** Re-read the frozen rungs on P1.2.5's and P1.1.4's saved checkpoints, with probabilities and with
+the probe fit resampled. No drive is needed. A continuous score has another unit than accuracy, so the two detectable
+effects cannot be compared directly. The yardstick is P1.1.4's injected damage: the better score is the one that detects
+the smaller dose, against the noise of healthy drives. The dose also restates the 2-point target on a score that has no
+points. The rule, fixed before the data, is in [P1.3.1](P1.3.1.md#question-1--score-each-image-continuously). Whether
+the fine-tune rungs follow is decided on the frozen rungs' result.
 
 ### Question 2 — which tasks the referee reads, per arm
 
@@ -803,6 +807,11 @@ The carried recipes are the starting points:
 | MAE | the paper's 512-d × 8 decoder plus the protections | [P1.2.2](../P1.2/P1.2.2.md) |
 | DINO-init DINO | the protections; lr to re-choose with the student-drift fix | [P1.2.5](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e) |
 
+- *Collapse.* The carried recipe for DINO-init SimSiam does not last. On P1.3.0's smoke drive (512,000 frames, one seed)
+    its encoder's RankMe fell from 276 to 2.4, and scene kNN by 16 points, while the linear read rose. P1.2.5's one-pass
+    drives already show the fall, on the walk and shuffled, and more slowly at lower learning rates
+    ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). So a short horizon can pass a recipe that collapses later, and
+    each cell's encoder RankMe is read beside its rungs.
 - *The rule.* Quality is judged on the linear and fine-tune rungs, with kNN as a constraint. A rate chosen on the linear
     rung spent the others unseen ([P1.2.5](../P1.2/P1.2.5.md)). The choice reads at least scene and traffic light. Gaps
     below the selection set's resolution count as ties, broken by a default stated in advance.
@@ -863,9 +872,13 @@ view separately.
     variance term. A larger statistics set eases this too. The keyframe set is disjoint from every reservation the
     referee and the monitor read.
 
-- *Our projector pins the variance.* Our SimSiam projector ends in a batch normalisation without learned scale
+- *Our projector hides the variance.* Our SimSiam projector ends in a batch normalisation without learned scale
     (`BatchNorm(affine=False)`), which sets every dimension's spread to 1 on each batch. A variance term on its output
-    is therefore satisfied by construction. So the term acts before that normalisation, or the VICReg variant drops it.
+    is therefore satisfied by construction. Acting before that last normalisation helps little: the projector's earlier
+    batch normalisations rescale whatever spread the encoder has left. Shrinking the settled start's spread 1,000-fold
+    leaves the spread there unchanged ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). So a term in the projector reacts to
+    a complete collapse, not to an encoder on its way there. A term on the encoder's own features sees both, and is the
+    first candidate for SimSiam.
 
 - *Consecutive frames as views.* The paper's views need not be augmentations of one image: it pairs images with
     captions, and raw audio with spectrograms. So neighbouring frames of a clip could serve as the two views, turning
@@ -876,20 +889,29 @@ view separately.
 - *An anchor against forgetting.* The two views need not share weights: VICReg trained well with different weights, and
     even different architectures, in each view (Table 5). So one view could come from the frozen start, or a slowly
     averaged copy of the arm, on the same image. The invariance term then anchors the adapted encoder to what it knew, a
-    protection against forgetting in VICReg's own terms. The paper did not test a frozen view, or forgetting. A
-    trainable projector could absorb the drift and weaken the anchor, so the anchor acts on the encoder's features or
-    through a fixed map.
+    protection against forgetting in VICReg's own terms. The paper did not test a frozen view, or forgetting. CaSSLe did
+    (Fini et al. 2022, [arXiv 2112.04215](https://arxiv.org/abs/2112.04215)): it ties the current encoder to a frozen
+    copy of its past self, with VICReg among its six methods, and keeps only the invariance term for the tie. It needed
+    a small trainable predictor between the two: without one, the three methods it checked lost 3–6 points (VICReg was
+    not among them). So the anchor itself is known. What is new here is the setting: a pretrained start, a camera-like
+    stream and no task boundaries. A trainable projector could absorb the drift and weaken the anchor, so the anchor
+    acts on the encoder's features or through a fixed map.
 
 - *A dormant guard rail.* With γ set to a fraction of the pretrained model's own spread per dimension, the variance term
     stays quiet on a healthy drive and acts only when a dimension's spread declines. The share of dimensions on which it
-    is active is then a cheap health signal in itself. The covariance term has no hinge, and is never quiet.
+    is active is then a cheap health signal in itself. It needs its statistics from the keyframe set: a batch of
+    neighbouring frames spreads less than the start did on independent ones, so on the batch it fires on a healthy arm,
+    on a share of dimensions that swings from step to step. The paper's fixed γ = 1 is far above what our starts have,
+    so there the term pushes the spread up instead of guarding it ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). The
+    covariance term has no hinge, and is never quiet.
 
 - *Per objective.* For the SimSiam arms, the variance term alone is the first candidate, since covariance cost a little
     with a stop-gradient in the paper. For DINO, the terms act at the head's bottleneck: a covariance over its ~65k
-    prototype outputs is infeasible. For MAE, the terms on the pooled encoder embedding are one form of the combined
-    objective that MAE's second pass lists (below). There is no invariance term there, and the MAE loss supplies the
-    learning signal, which is untested. The paper's projector, three layers of 8,192, is larger than ViT-B itself; a
-    narrower one cost it a few points, so its width is part of the variant.
+    prototype outputs is infeasible. DINO normalises the bottleneck's length afterwards, so there the variance term
+    could be satisfied by scale alone, which is untested. For MAE, the terms on the pooled encoder embedding are one
+    form of the combined objective that MAE's second pass lists (below). There is no invariance term there, and the MAE
+    loss supplies the learning signal, which is untested. The paper's projector, three layers of 8,192, is larger than
+    ViT-B itself; a narrower one cost it a few points, so its width is part of the variant.
 
 - *Coefficients.* As an added regulariser, the paper used μ = 1 (variance) and ν = 0.01 (covariance). As the whole
     objective, λ = μ = 25 and ν = 1. It was stable with λ ≈ μ and ν below μ. At our batch size, ν is scaled down, or the
@@ -931,9 +953,10 @@ it is re-chosen. The momentum schedule is chosen here, open-ended ([L2](#l2--a-h
 The arm is read against B5-DINO, with the released student as a second reference. On BDD's correlated frames, DINO's
 centred target goes near-uniform, and a camera-like stream makes the frames more alike still. The centre is a running
 mean of the teacher's outputs over about the last ten batches (momentum 0.9), so on a correlated stream it may follow
-the current regime. Whether that explains the near-uniform target is checked, and a slower centre is a cheap lever. So
-this arm's collapse watch starts with its first drive: the projector suite read against the walk's own healthy spread,
-backbone RankMe beside it, neither gating the other.
+the current regime. Whether that explains the near-uniform target is checked, and a slower centre is a cheap lever. At
+lr 1e-5 the target is near-uniform on most steps of P1.3.0's smoke drive too
+([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). So this arm's collapse watch starts with its first drive: the
+projector suite read against the walk's own healthy spread, backbone RankMe beside it, neither gating the other.
 
 **Settling heads.** Every new head is settled on the frozen encoder before adapting: a larger decoder, a combined
 objective, DINO's heads. Plateaus so far took 550 (JE), 1,430 (MAE, 64-d decoder) and 2,522 steps (MAE, 512-d). The stop

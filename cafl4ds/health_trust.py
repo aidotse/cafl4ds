@@ -75,9 +75,10 @@ class TrustEntry:
         }
 
 
-# DINO (P1.2.5) is a joint-embedding method; its two collapse switches name the method as the ablations do.
+# DINO (P1.2.5) is a joint-embedding method; its two collapse switches name the method as the ablations do. VICReg
+# (P1.3.0) is one too, but its loss optimises the variance and covariance readers, so on it they are no evidence.
 _JE_METHODS = frozenset(
-    {"simsiam", "simsiam_collapse", "barlow", "barlow_collapse", "dino", "dino_nocenter", "dino_nosharpen"}
+    {"simsiam", "simsiam_collapse", "barlow", "barlow_collapse", "dino", "dino_nocenter", "dino_nosharpen", "vicreg"}
 )
 
 

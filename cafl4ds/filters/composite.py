@@ -25,6 +25,7 @@ reverse (replaying, then deduping the replay) would be meaningless.
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Any
 
 import torch
 from loguru import logger
@@ -47,6 +48,20 @@ class CompositeSelector(Filter):
         """
         self.admission = list(admission or [])
         self.buffer = buffer
+
+    def state_dict(self) -> dict[str, Any]:
+        """Every stage's state, in order, and the buffer's."""
+        return {
+            "admission": [stage.state_dict() for stage in self.admission],
+            "buffer": self.buffer.state_dict() if self.buffer is not None else None,
+        }
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        """Restore :meth:`state_dict` into the same composition."""
+        for stage, saved in zip(self.admission, state["admission"], strict=True):
+            stage.load_state_dict(saved)
+        if self.buffer is not None:
+            self.buffer.load_state_dict(state["buffer"])
 
     def select(self, batch: StreamBatch, ctx: FilterContext) -> torch.Tensor:
         """Run the admission pipeline, then the buffer, and return the training batch.

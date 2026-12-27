@@ -26,6 +26,7 @@ bind-mounted into the Gaudi container).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import torch
@@ -57,6 +58,7 @@ class MAEPretrainedViTEncoder(TinyViTEncoder):
         num_heads: int = 12,
         mlp_ratio: float = 4.0,
         imagenet_norm: bool = True,
+        input_size: int | Sequence[int] | None = None,
     ) -> None:
         """Build the ViT-B encoder and load the MAE-pretrained weights.
 
@@ -64,8 +66,8 @@ class MAEPretrainedViTEncoder(TinyViTEncoder):
             state_dict_path: Path to the official MAE ViT-B ``.pth`` (``{"model": state_dict}``),
                 loaded offline. Built at ViT-B dims it loads strict-clean after the
                 ``patch_embed.proj`` remap.
-            img_size: The resolution the encoder operates at (224 for the ViT-B checkpoint — sets
-                ``num_patches`` and the ``pos_embed`` length; inputs are resized to this).
+            img_size: The resolution the weights were trained at (224 for the ViT-B checkpoint — sets
+                ``num_patches`` and the ``pos_embed`` length).
             patch_size: Patch side (16).
             embed_dim: Token width (768).
             depth: Number of transformer blocks (12).
@@ -73,10 +75,15 @@ class MAEPretrainedViTEncoder(TinyViTEncoder):
             mlp_ratio: MLP hidden-width multiple (4.0).
             imagenet_norm: Whether to ImageNet-normalize inputs (matches the pretraining
                 distribution; the host probe validated the well at 0.80 with normalization on).
+            input_size: The resolution the encoder is run at, a side or ``[height, width]``; inputs are resized to it
+                (``None`` = ``img_size``). At another size than ``img_size`` the position embeddings are interpolated
+                on every forward. The parameters keep the built size, so the released weights, the wells and any
+                drive checkpoint load at every ``input_size`` (P1.3.0).
 
         Raises:
             FileNotFoundError: If ``state_dict_path`` does not exist.
-            ValueError: If the checkpoint does not map cleanly onto the encoder parameters.
+            ValueError: If the checkpoint does not map cleanly onto the encoder parameters, or ``input_size`` is no
+                multiple of the patch size.
         """
         super().__init__(
             img_size=img_size,
@@ -86,11 +93,20 @@ class MAEPretrainedViTEncoder(TinyViTEncoder):
             num_heads=num_heads,
             mlp_ratio=mlp_ratio,
         )
-        self._input_size = img_size
+        size = img_size if input_size is None else input_size
+        height, width = (size, size) if isinstance(size, int) else (int(v) for v in size)
+        if min(height, width) < patch_size or height % patch_size or width % patch_size:
+            raise ValueError(f"input_size must be a multiple of patch_size ({patch_size}); got {input_size}.")
+        self._input_size = (height, width)
         self._imagenet_norm = imagenet_norm
         self._load_mae_weights(state_dict_path)  # load BEFORE registering norm buffers -> clean strict match
         self.register_buffer("_mean", torch.tensor(_IMAGENET_MEAN).view(1, 3, 1, 1))
         self.register_buffer("_std", torch.tensor(_IMAGENET_STD).view(1, 3, 1, 1))
+
+    @property
+    def input_size(self) -> tuple[int, int]:
+        """``(height, width)`` every input is resized to."""
+        return self._input_size
 
     def _load_mae_weights(self, state_dict_path: str) -> None:
         """Load the official MAE encoder weights, remapping ``patch_embed.proj.* -> patch_embed.*``."""
@@ -106,7 +122,7 @@ class MAEPretrainedViTEncoder(TinyViTEncoder):
         logger.info(f"loaded MAE-pretrained ViT-B/16 encoder from {path}")
 
     def _embed_patches(self, imgs: torch.Tensor, resize: bool = True) -> torch.Tensor:
-        """Resize to the ViT-B input size + ImageNet-normalize, then embed patches (base impl).
+        """Resize to the input size + ImageNet-normalize, then embed patches (base impl).
 
         Overrides the base so every path (``forward_encoder`` for masked training *and* ``embed``
         for the probes/drift) sees the pretraining input contract — the harness stays free to feed
@@ -114,7 +130,7 @@ class MAEPretrainedViTEncoder(TinyViTEncoder):
         so DINO's 96 px local crops run at their own resolution on interpolated positions.
         """
         imgs = imgs.to(self._mean.device)
-        if resize and (imgs.shape[-1] != self._input_size or imgs.shape[-2] != self._input_size):
+        if resize and (imgs.shape[-2], imgs.shape[-1]) != self._input_size:
             imgs = F.interpolate(imgs, size=self._input_size, mode="bilinear", align_corners=False)
         if self._imagenet_norm:
             imgs = (imgs - self._mean) / self._std

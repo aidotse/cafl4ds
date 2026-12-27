@@ -1,0 +1,15 @@
+# P1.3.0's cost model: what the referee's ladder costs per encoder (scripts/measure_cost.py --config-name cost_read). It is
+# the reader's config (read_adaptation.yaml) with a `cost` block, so it takes the reader's own overrides.
+defaults:
+  - read_adaptation
+  - _self_
+save_proba: true # P1.3's reads
+isolate_rng: true
+cost:
+  kind: read
+  out: outputs/p130/cost/trial/cells
+  note: ""
+  tag: ""
+  supervise: true
+  timeout_s: 3000
+  max_starts: 2

@@ -9,7 +9,8 @@ batches ahead. Each batch depends only on its step, so the batches are the same 
 (:mod:`cafl4ds.data.reservations`), and no frame of a reserved session is streamed. The probes read the reserved clips'
 keyframes. Set names carry a meaning here: ``canary_support`` and ``canary_query`` are the monitor's probes,
 ``selection_support`` and ``selection_query`` the selection set, and ``head_settle`` the pool a start is settled on
-(the harness's "well"). Any other set (a breadth pool) is only kept out of the stream.
+(the harness's "well"). ``statistics`` holds the keyframes VICReg's terms can take their statistics from. Any other set
+(a breadth pool) is only kept out of the stream.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ import torch
 from loguru import logger
 from PIL import Image
 
-from cafl4ds.data.attributes import as_float
+from cafl4ds.data.attributes import AttributedImages, as_float, rank_regimes
 from cafl4ds.data.catalogue import Clip, local_datetime, sun_elevation
 from cafl4ds.data.clips import ClipSource
 from cafl4ds.data.reservations import parse_request, reserve
@@ -73,6 +74,9 @@ class VideoBatch(StreamBatch):
     """A stream batch with a key per frame. The keys are for the record: the update reads only ``images``."""
 
     keys: tuple[FrameKey, ...] = ()
+    neighbours: torch.Tensor | None = (
+        None  # each frame's neighbour in its clip, shaped as ``images`` (``neighbour`` > 0)
+    )
 
 
 def fit(image: Image.Image, size: tuple[int, int]) -> np.ndarray:
@@ -105,6 +109,7 @@ class VideoStream:
         extracted_only: bool = False,
         workers: int = 8,
         prefetch: int = 16,
+        neighbour: int = 0,
     ) -> None:
         """Draw the reservations, plan the stream and check it. No frame is read yet.
 
@@ -134,6 +139,9 @@ class VideoStream:
                 extraction grows.
             workers: Reading and decoding threads (0 reads in the calling thread).
             prefetch: The most batches held or being read at once.
+            neighbour: Deliver beside each frame the one this many stream frames later in its clip, or earlier where
+                the clip ends (``VideoBatch.neighbours``; 0: none), for objectives that pair neighbouring frames. The
+                batches stay the same. A control pairs every frame as the walk does.
 
         Raises:
             FileNotFoundError: If a clip the stream needs is not extracted.
@@ -146,8 +154,10 @@ class VideoStream:
             raise ValueError(f"seed_draws must be one of {SEED_DRAWS}; got {seed_draws!r}.")
         if (n_frames is None) == (n_cycles is None):
             raise ValueError("give the stream's length as n_frames or as n_cycles, not both.")
-        if workers < 0 or prefetch < 1:
-            raise ValueError(f"workers must be >= 0 and prefetch >= 1; got {workers} and {prefetch}.")
+        if workers < 0 or prefetch < 1 or neighbour < 0:
+            raise ValueError(
+                f"workers and neighbour must be >= 0 and prefetch >= 1; got {workers}, {neighbour} and {prefetch}."
+            )
         self.source = source
         self.order = order
         self.batch_size = batch_size
@@ -156,6 +166,7 @@ class VideoStream:
         self.stratify_canary = stratify_canary
         self.workers = workers
         self.prefetch = prefetch
+        self.neighbour = neighbour
         self._generator = torch.Generator().manual_seed(seed)
 
         # The reservations see the whole catalogue, so they do not depend on the path, the seed or the extraction.
@@ -183,6 +194,7 @@ class VideoStream:
             self.walk if order == "walk" else plan_control(self.walk, self.sampling, order, seed, shuffle_span)
         )
         check_plan(self.plan, self.walk, self._clips, self.reservations.held_sessions, self.sampling, order)
+        self._beside = self._neighbour_frames() if neighbour else None
         self._settings = {
             "path": self.path.name,
             "order": order,
@@ -196,7 +208,17 @@ class VideoStream:
             "path_seed": path_seed,
             "shuffle_span": shuffle_span,
             "extracted_only": extracted_only,
+            "neighbour": neighbour,
         }
+
+    def _neighbour_frames(self) -> np.ndarray:
+        """Each delivered frame's neighbour in its clip: the next one at the gap, or the previous one at the end."""
+        gap = self.neighbour * self.sampling.stride
+        length = np.array([c.n_frames or 0 for c in self._clips])[self.plan.clip]
+        beside = np.where(self.plan.frame + gap < length, self.plan.frame + gap, self.plan.frame - gap)
+        if (beside < 0).any():
+            raise ValueError(f"{int((beside < 0).sum())} frames have no neighbour {self.neighbour} frames away.")
+        return beside
 
     # ---- iterating ----
 
@@ -216,7 +238,7 @@ class VideoStream:
                 yield self._batch(step, *self._read(step))
             return
         with ThreadPoolExecutor(self.workers, thread_name_prefix="clips") as pool:
-            pending: deque[tuple[int, Future[tuple[np.ndarray, list[float]]]]] = deque()
+            pending: deque[tuple[int, Future[tuple[np.ndarray, list[float], np.ndarray | None]]]] = deque()
             try:
                 for step in steps:
                     pending.append((step, pool.submit(self._read, step)))
@@ -230,26 +252,33 @@ class VideoStream:
                 for _, future in pending:
                     future.cancel()
 
-    def _read(self, step: int) -> tuple[np.ndarray, list[float]]:
-        """One batch's frames (uint8) and their times within their clips; runs in a worker thread."""
+    def _read(self, step: int) -> tuple[np.ndarray, list[float], np.ndarray | None]:
+        """One batch's frames (uint8), their times within their clips, and their neighbours; runs in a worker thread."""
         rows = slice(step * self.batch_size, (step + 1) * self.batch_size)
         clip, frame = self.plan.clip[rows], self.plan.frame[rows]
         images = np.empty((len(clip), 3, *self.input_size), dtype=np.uint8)
         times = [0.0] * len(clip)
+        beside = None if self._beside is None else self._beside[rows]
+        neighbours = None if beside is None else np.empty_like(images)
         for i in np.unique(clip):
             places = np.flatnonzero(clip == i)
-            places = places[np.argsort(frame[places])]
-            read = self.source.frames(self._clips[i].name, frame[places].tolist())
-            for place, (image, time) in zip(places, read, strict=True):
-                images[place] = fit(image, self.input_size)
-                times[place] = time
-        return images, times
+            wanted = np.unique(frame[places] if beside is None else np.concatenate([frame[places], beside[places]]))
+            read = self.source.frames(self._clips[i].name, wanted.tolist())
+            frames = {
+                int(k): (fit(image, self.input_size), time) for k, (image, time) in zip(wanted, read, strict=True)
+            }
+            for place in places:
+                images[place], times[place] = frames[int(frame[place])]
+                if beside is not None and neighbours is not None:
+                    neighbours[place] = frames[int(beside[place])][0]
+        return images, times, neighbours
 
-    def _batch(self, step: int, images: np.ndarray, times: list[float]) -> VideoBatch:
+    def _batch(self, step: int, images: np.ndarray, times: list[float], neighbours: np.ndarray | None) -> VideoBatch:
         rows = range(step * self.batch_size, (step + 1) * self.batch_size)
         keys = tuple(self._key(t, time) for t, time in zip(rows, times, strict=True))
         era = self.path.eras[keys[0].regime] if self.order == "walk" else 0
-        return VideoBatch(images=as_float(torch.from_numpy(images)), era=era, step=step, keys=keys)
+        beside = None if neighbours is None else as_float(torch.from_numpy(neighbours))
+        return VideoBatch(images=as_float(torch.from_numpy(images)), era=era, step=step, keys=keys, neighbours=beside)
 
     def _key(self, t: int, time_s: float) -> FrameKey:
         clip = self._clips[self.plan.clip[t]]
@@ -317,17 +346,22 @@ class VideoStream:
 
     def describe(self) -> dict[str, Any]:
         """The stream's settings and two digests, for the run's record: what was held out, and what was streamed."""
-        digest = hashlib.sha256()
-        names = np.array([c.name for c in self._clips])
-        for part in (names[self.plan.clip].tobytes(), self.plan.frame.tobytes()):
-            digest.update(part)
         return {
             **self._settings,
             "clips": len(np.unique(self.plan.clip)),
             "dwells": len(self.walk.dwells),
             "reservations": self.reservations.digest(),
-            "digest": digest.hexdigest(),
+            "digest": self.frames_digest(len(self)),
         }
+
+    def frames_digest(self, steps: int) -> str:
+        """A digest of the first ``steps`` batches' frames, in order. A longer stream has its opening's."""
+        digest = hashlib.sha256()
+        names = np.array([c.name for c in self._clips])
+        rows = slice(0, steps * self.batch_size)
+        for part in (names[self.plan.clip[rows]].tobytes(), self.plan.frame[rows].tobytes()):
+            digest.update(part)
+        return digest.hexdigest()
 
     def split_fingerprint(self) -> dict[str, Any]:
         """What a start's own split must match (:func:`cafl4ds.warmup.check_split`): the reservations."""
@@ -345,8 +379,8 @@ class VideoStream:
 
     # ---- the labelled sets ----
 
-    def keyframe_set(self, name: str) -> EvalSet:
-        """A reserved set's keyframes, with their scene labels and, if stratified, their time of day.
+    def keyframe_set(self, name: str, grouped: bool = False) -> EvalSet:
+        """A reserved set's keyframes, with their scene labels and, if ``grouped``, their time of day.
 
         Raises:
             ValueError: If the set was not reserved, or holds a scene or a time of day the canary does not know.
@@ -359,7 +393,7 @@ class VideoStream:
         if bad := {str(c.scene) for c in clips} - set(self.source.scenes):
             raise ValueError(f"{name} holds scenes that are no canary class: {sorted(bad)}.")
         groups = None
-        if self.stratify_canary:
+        if grouped:
             if bad := {str(c.timeofday) for c in clips} - set(STRATA):
                 raise ValueError(f"{name} holds times of day that are no stratum: {sorted(bad)}.")
             groups = torch.tensor([STRATA.index(str(c.timeofday)) for c in clips], dtype=torch.long)
@@ -368,27 +402,70 @@ class VideoStream:
 
     def _keyframes(self, names: Iterable[str]) -> torch.Tensor:
         """The clips' keyframes at the input size, as float ``[N, 3, H, W]`` in ``[0, 1]``."""
+        return as_float(self._keyframe_bytes(names))
+
+    def _keyframe_bytes(self, names: Iterable[str]) -> torch.Tensor:
+        """The same as uint8, a quarter of the memory."""
 
         def load(name: str) -> np.ndarray:
             return fit(self.source.keyframe(name), self.input_size)
 
         with ThreadPoolExecutor(max(1, self.workers)) as pool:
             frames = list(pool.map(load, names))
-        return as_float(torch.from_numpy(np.stack(frames))) if frames else torch.empty(0, 3, *self.input_size)
+        empty = torch.empty(0, 3, *self.input_size, dtype=torch.uint8)
+        return torch.from_numpy(np.stack(frames)) if frames else empty
 
-    def _pair(self, name: str) -> EvalSets:
-        support, query = self.keyframe_set(f"{name}_support"), self.keyframe_set(f"{name}_query")
-        return EvalSets(support, query, group_names=dict(enumerate(STRATA)) if self.stratify_canary else {})
+    def _pair(self, name: str, grouped: bool = False) -> EvalSets:
+        support, query = (self.keyframe_set(f"{name}_{part}", grouped) for part in ("support", "query"))
+        return EvalSets(support, query, group_names=dict(enumerate(STRATA)) if grouped else {})
 
     @cached_property
     def eval_sets(self) -> EvalSets:
         """The canary: the monitor's probe support and query."""
-        return self._pair("canary")
+        return self._pair("canary", grouped=self.stratify_canary)
 
     @cached_property
     def selection_sets(self) -> EvalSets | None:
-        """The selection set (``None`` if none is reserved)."""
+        """The selection set (``None`` if none is reserved), pooled over the time of day as the keyframe stream's is.
+
+        Its cells are drawn by scene alone, so a few of its clips have no time-of-day label.
+        """
         return self._pair("selection") if "selection_support" in self.reservations.sets else None
+
+    def selection_frames(self) -> tuple[AttributedImages, int]:
+        """The selection set as a reader takes it: every label its keyframes have, support first (its size returned).
+
+        The labels are the catalogue's scene, time of day and weather, and the objects of the source's labels file. A
+        time of day outside the strata keeps its own name, in a stratum after them.
+
+        Raises:
+            ValueError: If no selection set is reserved.
+        """
+        sets = self.reservations.sets
+        if "selection_support" not in sets:
+            raise ValueError(f"no selection set is reserved; there are {sorted(sets)}.")
+        support = sets["selection_support"]
+        names = [*support, *sets["selection_query"]]
+        by_name = {c.name: c for c in self.source.clips}
+        clips = [by_name[n] for n in names]
+        times = [str(c.timeofday) for c in clips]
+        strata = [*STRATA, *sorted(set(times) - set(STRATA))]
+        kinds = [(t, str(c.weather)) for t, c in zip(times, clips, strict=True)]
+        order, regime_id, regime_names = rank_regimes(set(kinds))
+        categories, boxes = self.source.keyframe_objects(names)
+        frames = AttributedImages(
+            images=self._keyframe_bytes(names),
+            era_key=torch.tensor([regime_id[k] for k in kinds], dtype=torch.long),
+            canary=torch.tensor([self.source.scenes.index(str(c.scene)) for c in clips], dtype=torch.long),
+            regime_order=order,
+            regime_names=regime_names,
+            canary_names=dict(enumerate(self.source.scenes)),
+            object_categories=categories,
+            stratum=torch.tensor([strata.index(t) for t in times], dtype=torch.long),
+            stratum_names=dict(enumerate(strata)),
+            object_boxes=boxes,
+        )
+        return frames, len(support)
 
     def _settle_names(self) -> tuple[str, ...]:
         if "head_settle" not in self.reservations.sets:
@@ -409,6 +486,10 @@ class VideoStream:
         known = {s: i for i, s in enumerate(self.source.scenes)}
         labels = torch.tensor([known.get(scene[n], -1) for n in names], dtype=torch.long)
         return EvalSet(self._keyframes(names), labels)
+
+    def statistics_frames(self) -> torch.Tensor:
+        """The keyframes reserved for VICReg's statistics (the ``statistics`` set; empty if none is reserved)."""
+        return self._keyframes(self.reservations.sets.get("statistics", ()))
 
     def stationary_batches(self) -> Iterator[StreamBatch]:
         """The settling pool's keyframes, shuffled anew on each call: the diet a start is settled on."""

@@ -26,6 +26,7 @@ import copy
 import json
 from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import Any
 
 import torch
 
@@ -38,7 +39,13 @@ class CheckpointingStream:
     """A stream wrapper that saves the full method before the batches at ``steps``, and at the end."""
 
     def __init__(
-        self, stream: Iterable[StreamBatch], method: SSLMethod, steps: Iterable[int], out_dir: str | Path
+        self,
+        stream: Iterable[StreamBatch],
+        method: SSLMethod,
+        steps: Iterable[int],
+        out_dir: str | Path,
+        saved: Iterable[dict[str, int | str]] = (),
+        seen: int = 0,
     ) -> None:
         """Wrap ``stream``.
 
@@ -48,12 +55,15 @@ class CheckpointingStream:
             steps: The steps to checkpoint *before* (e.g. the walk's leg-boundary steps).
             out_dir: Directory the ``step<NNNNN>.pt`` / ``final.pt`` checkpoints and their
                 ``index.json`` land in.
+            saved: The index entries the drive wrote before it was stopped (a full-state resume; P1.3.0).
+            seen: The batches it had delivered by then.
         """
         self.stream = stream
         self.method = method
         self.steps = sorted({int(s) for s in steps})
         self.out_dir = Path(out_dir)
-        self.saved: list[dict[str, int | str]] = []
+        self.saved: list[dict[str, int | str]] = [dict(entry) for entry in saved]
+        self.seen = seen
         self._iterated = False
 
     def __len__(self) -> int:
@@ -74,7 +84,7 @@ class CheckpointingStream:
     def _checkpointed(self) -> Iterator[StreamBatch]:
         """The checkpointing generator behind :meth:`__iter__` (writes the index however it stops)."""
         pending = set(self.steps)
-        seen = 0
+        seen = self.seen
         try:
             for batch in self.stream:
                 if batch.step in pending:
@@ -138,6 +148,17 @@ class AveragingStream:
         self.bias_correction = bias_correction
         self.shadow: SSLMethod | None = None
         self._folds = 0
+        self._resumed: dict[str, Any] | None = None
+
+    def state_dict(self) -> dict[str, Any]:
+        """The average so far and the batches folded into it (once iteration has begun)."""
+        if self.shadow is None:
+            raise RuntimeError("the average starts with the drive: there is no state to save before it.")
+        return {"shadow": self.shadow.state_dict(), "folds": self._folds}
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        """Continue a saved average, rather than start one from the method, when iteration begins."""
+        self._resumed = state
 
     def __len__(self) -> int:
         """The wrapped stream's batch count."""
@@ -147,6 +168,10 @@ class AveragingStream:
         """Yield the wrapped stream's batches, averaging after each and saving the average at the end."""
         self.shadow = shadow = copy.deepcopy(self.method)
         self._folds = 0
+        if self._resumed is not None:
+            shadow.load_state_dict(self._resumed["shadow"])
+            self._folds = int(self._resumed["folds"])
+            self._resumed = None
         for batch in self.stream:
             yield batch
             self._fold(shadow)

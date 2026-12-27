@@ -16,6 +16,7 @@ Phase-0 stream is untouched.
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Iterator
 from typing import Any
 
@@ -420,6 +421,7 @@ class RegimeStream:
         self._regime_order = requested
         self._order_stream = self._build_order(era_key, train_mask, requested, max_train_per_regime)
         walk_sizes, self._walk_batch_eras = _batches(self._order_stream, batch_size, drop_last)
+        self._batch_sizes = walk_sizes  # the same under either order
 
         # The delivered `(era, image_index)` stream and its batch chunking, per `order`. Only the final
         # batch can be dropped (`drop_last`), so the delivered frames are the order's first `sum(walk_sizes)`.
@@ -542,6 +544,12 @@ class RegimeStream:
             digest.update(",".join(map(str, part)).encode())
             digest.update(b"|")
         return {**self._split_params, "digest": digest.hexdigest()}
+
+    def frames_digest(self, steps: int) -> str:
+        """A digest of the first ``steps`` batches: which frames, in what order and sizes (P1.3.0's resume check)."""
+        sizes = self._batch_sizes[:steps]
+        frames = self._delivered[: sum(sizes)]
+        return hashlib.sha256(json.dumps([sizes, frames]).encode()).hexdigest()
 
     def labelled_pool(self, which: str, *, drive_disjoint: bool = False) -> EvalSet:
         """The well's or the drive's training frames with their canary labels — for supervised diagnostics.

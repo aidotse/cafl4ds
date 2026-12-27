@@ -1,0 +1,71 @@
+# P1.3.1, Question 1 — does scoring each image continuously let the referee detect smaller effects than right/wrong?
+# (scripts/analyze_p131_q1.py). Reads saved files only. The rule: docs/experiments/phase1/P1.3/P1.3.1.md.
+#
+#   uv run python scripts/analyze_p131_q1.py
+#   uv run python scripts/analyze_p131_q1.py mode=confidence
+#   uv run python scripts/analyze_p131_q1.py mode=validate
+root: outputs
+# analyze (the rule on the saved reads) | confidence (post hoc: is it information, or the probe's confidence?)
+# | validate (the rule and its intervals on simulated drives of known truth)
+mode: analyze
+reads: ${root}/p131/q1 # one folder per arm
+out: ${reads}/analysis
+workers: 4 # processes, one per arm (or per simulated case)
+
+n_seeds: 5 # drives per order the detectable effect is stated at
+n_boot: 2000
+level: 0.95
+seed: 0
+eps: 1.0e-6 # the log-loss clips the true class's probability here
+
+tasks: [scene, "presence_cell:traffic light"]
+rungs: [knn, linear]
+readouts: { mean: "", cls: "@cls" } # a rung's key suffix
+slices: { pooled: all, daytime: "tod:daytime", dawn_dusk: "tod:dawn/dusk", night: "tod:night" }
+min_per_class: 20
+
+# Per arm: P1.1.4's weight-noise doses, smallest first, and its re-init (read beside them, in no average).
+damage_seeds: [1, 2, 3]
+damage_step: t00846
+walk_seeds: [1, 2, 3, 4, 5]
+iid_seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+checkpoints: [t00100, t00212, t00423, t00846, t01269, end]
+arms:
+  dino_simsiam: { doses: [noise0p5, noise0p65, noise0p75, noise0p875], reinit: reinit4 }
+  mae_je: { doses: [noise0p3, noise0p4, noise0p5, noise0p65], reinit: reinit2 }
+  dino_dino: { doses: [noise0p3, noise0p5, noise0p65, noise0p75], reinit: reinit4 }
+  mae: { doses: [noise0p4, noise0p5, noise0p65, noise0p875], reinit: reinit2 }
+
+# The rule's own numbers, fixed before the data.
+rule:
+  arms: [dino_simsiam, mae_je]
+  doses: 2 # the smallest ones
+  readout: mean
+  slice: pooled
+  fit: 0
+  adopt_at: 1.1
+  fit_tolerance: 0.05 # the probe fits: how far their noise may raise the detectable effect
+  natural: { arm: mae_je, task: scene, rung: linear, slice: daytime } # walk minus IID, every seed on hand
+
+# What the accuracy path must reproduce (tracked).
+tracked:
+  baseline: docs/experiments/phase1/P1.3/artifacts/P1.3.0/resolution_baseline.json
+  damage: docs/experiments/phase1/P1.1/artifacts/P1.1.4/branches.json
+
+# mode=validate. Two arms, two tasks and two doses of simulated drives, through the same code. `kind` is what the
+# continuous scores are: `confidence` (Brier and log-loss of a probability that carries more than its sign), `noisy`
+# (accuracy plus noise), `equal` (three scores that carry the same information, each with noise of its own).
+# `calibration_sd` moves each encoder's confidence and not its accuracy: noise between drives in one score alone.
+validate:
+  n_sims: 300
+  n_boot: 400
+  per_class: { scene: [725, 337, 250], light: [370, 370] } # a quarter of val's; the doses are doubled to match
+  doses: { scene: [0.2, 0.4], light: [0.12, 0.25] } # in the margin's own SD
+  cases:
+    - { kind: equal, drive_sd: 0.0, flip_sd: 0.6, calibration_sd: 0.0 }
+    - { kind: equal, drive_sd: 0.08, flip_sd: 0.6, calibration_sd: 0.0 }
+    - { kind: noisy, drive_sd: 0.05, flip_sd: 0.6, calibration_sd: 0.0 }
+    - { kind: confidence, drive_sd: 0.0, flip_sd: 0.6, calibration_sd: 0.0 }
+    - { kind: confidence, drive_sd: 0.08, flip_sd: 0.6, calibration_sd: 0.0 }
+    - { kind: confidence, drive_sd: 0.05, flip_sd: 0.3, calibration_sd: 0.1 }
+    - { kind: confidence, drive_sd: 0.0, flip_sd: 0.6, calibration_sd: 0.2 }

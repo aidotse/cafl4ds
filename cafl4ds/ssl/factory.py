@@ -11,15 +11,12 @@ from __future__ import annotations
 
 from cafl4ds.models.heads import MAEDecoder, MLPHead
 from cafl4ds.models.vit import TinyViTEncoder
-from cafl4ds.ssl.augment import make_ssl_augment
+from cafl4ds.ssl.augment import make_ssl_augment, view_size
 from cafl4ds.ssl.barlow import BarlowTwins
 from cafl4ds.ssl.mae import MAE
 from cafl4ds.ssl.simsiam import SimSiam
-
-
-def _encoder_img_size(encoder: TinyViTEncoder) -> int:
-    """Reconstruct the square input side length the encoder was built for."""
-    return int(round(encoder.num_patches**0.5)) * encoder.patch_size
+from cafl4ds.ssl.vicreg import ANCHORED, VICReg, make_predictor, make_projector
+from cafl4ds.ssl.vicreg_terms import VICRegTerms
 
 
 def build_mae(
@@ -30,6 +27,7 @@ def build_mae(
     decoder_heads: int = 4,
     decoder_mlp_ratio: float = 2.0,
     norm_pix_loss: bool = True,
+    regulariser: VICRegTerms | None = None,
 ) -> MAE:
     """Build an :class:`~cafl4ds.ssl.mae.MAE` with a decoder sized to the encoder.
 
@@ -41,6 +39,7 @@ def build_mae(
         decoder_heads: Attention heads per decoder block (must divide ``decoder_dim``).
         decoder_mlp_ratio: Decoder MLP hidden width as a multiple of ``decoder_dim``.
         norm_pix_loss: Whether to per-patch normalize the reconstruction targets.
+        regulariser: VICReg's terms on the pooled encoder embedding (P1.3.0; ``None`` = off).
 
     Returns:
         The assembled MAE method.
@@ -55,7 +54,7 @@ def build_mae(
         num_heads=decoder_heads,
         mlp_ratio=decoder_mlp_ratio,
     )
-    return MAE(encoder, decoder, mask_ratio=mask_ratio, norm_pix_loss=norm_pix_loss)
+    return MAE(encoder, decoder, mask_ratio=mask_ratio, norm_pix_loss=norm_pix_loss, regulariser=regulariser)
 
 
 def build_simsiam(
@@ -68,6 +67,7 @@ def build_simsiam(
     stopgrad_beta: float = 1.0,
     aug_min_scale: float = 0.4,
     aug_jitter_strength: float = 1.0,
+    regulariser: VICRegTerms | None = None,
 ) -> SimSiam:
     """Build a :class:`~cafl4ds.ssl.simsiam.SimSiam` with heads sized to the encoder.
 
@@ -86,13 +86,14 @@ def build_simsiam(
             P0.2.x augmentation, and the P0.2.4 heavy-augmentation stressor lowers this.
         aug_jitter_strength: ColorJitter magnitude multiplier (``1.0`` = published strength); the
             P0.2.4 heavy-augmentation stressor raises this.
+        regulariser: VICReg's terms before the projector's last BatchNorm (P1.3.0; ``None`` = off).
 
     Returns:
         The assembled SimSiam method.
     """
     projector = MLPHead(encoder.embed_dim, proj_hidden, proj_dim, num_layers=3, last_bn=True)
     predictor = MLPHead(proj_dim, pred_hidden, proj_dim, num_layers=2, last_bn=False)
-    augment = make_ssl_augment(_encoder_img_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
+    augment = make_ssl_augment(view_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
     return SimSiam(
         encoder,
         projector,
@@ -101,6 +102,7 @@ def build_simsiam(
         anti_collapse=anti_collapse,
         collapse_alpha=collapse_alpha,
         stopgrad_beta=stopgrad_beta,
+        regulariser=regulariser,
     )
 
 
@@ -133,5 +135,58 @@ def build_barlow(
         The assembled Barlow Twins method.
     """
     projector = MLPHead(encoder.embed_dim, proj_hidden, proj_dim, num_layers=3, last_bn=True)
-    augment = make_ssl_augment(_encoder_img_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
+    augment = make_ssl_augment(view_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
     return BarlowTwins(encoder, projector, augment=augment, lambd=lambd, anti_collapse=anti_collapse)
+
+
+def build_vicreg(
+    encoder: TinyViTEncoder,
+    regulariser: VICRegTerms,
+    invariance: float = 25.0,
+    proj_hidden: int = 2048,
+    proj_dim: int = 2048,
+    proj_layers: int = 3,
+    views: str = "augment",
+    anchor_map: str = "none",
+    anchor_view: str = "other",
+    anchor_momentum: float = 0.999,
+    pred_hidden: int = 2048,
+    aug_min_scale: float = 0.4,
+    aug_jitter_strength: float = 1.0,
+) -> VICReg:
+    """Build a :class:`~cafl4ds.ssl.vicreg.VICReg` with its head sized to the encoder.
+
+    Args:
+        encoder: The shared backbone encoder.
+        regulariser: The variance and covariance terms, with their weights.
+        invariance: The invariance term's weight.
+        proj_hidden: The projector's hidden width (the paper's 8,192 x 3 has more weights than ViT-B).
+        proj_dim: The projector's output width.
+        proj_layers: The projector's linear layers.
+        views: Where the two views come from. See :class:`~cafl4ds.ssl.vicreg.VICReg`.
+        anchor_map: What stands between the live features and the anchor's. The projector is built for ``fixed``,
+            the predictor for ``predictor``, neither for ``none``.
+        anchor_view: Whether the anchor sees the live view's image or the other augmentation.
+        anchor_momentum: The averaged anchor's momentum.
+        pred_hidden: The predictor's hidden width (CaSSLe's 2,048).
+        aug_min_scale: Random-resized-crop lower area bound, as SimSiam's.
+        aug_jitter_strength: ColorJitter magnitude multiplier, as SimSiam's.
+
+    Returns:
+        The assembled VICReg method.
+    """
+    if views not in ANCHORED or anchor_map == "fixed":
+        head = make_projector(encoder.embed_dim, proj_hidden, proj_dim, proj_layers)
+    else:
+        head = make_predictor(encoder.embed_dim, pred_hidden) if anchor_map == "predictor" else None
+    return VICReg(
+        encoder,
+        head,
+        regulariser,
+        make_ssl_augment(view_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength),
+        invariance=invariance,
+        views=views,
+        anchor_map=anchor_map,
+        anchor_view=anchor_view,
+        anchor_momentum=anchor_momentum,
+    )

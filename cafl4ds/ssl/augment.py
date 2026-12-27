@@ -19,11 +19,32 @@ from torch import nn
 from torchvision.transforms import v2
 
 
-def make_ssl_augment(img_size: int, min_scale: float = 0.4, jitter_strength: float = 1.0) -> v2.Transform:
+def view_size(encoder: nn.Module) -> int | tuple[int, int]:
+    """The size a method's augmented views are cropped to: the encoder's input size, as a side when it is square."""
+    size = getattr(encoder, "input_size", None)
+    if size is None:  # an encoder with a fixed square grid (the torchvision ViT)
+        return int(round(encoder.num_patches**0.5)) * int(encoder.patch_size)
+    height, width = size
+    return height if height == width else (height, width)
+
+
+def _crop(size: int | tuple[int, int], scale: tuple[float, float]) -> v2.Transform:
+    """A random resized crop to ``size``, its aspect ratio drawn from 3/4–4/3 *relative to* that of ``size``.
+
+    So a crop is never stretched more than on a square input. On a square input this is torchvision's default.
+    """
+    aspect = 1.0 if isinstance(size, int) else size[1] / size[0]
+    ratio = (3.0 / 4.0 * aspect, 4.0 / 3.0 * aspect)
+    return v2.RandomResizedCrop(size=size, scale=scale, ratio=ratio, antialias=True)
+
+
+def make_ssl_augment(
+    img_size: int | tuple[int, int], min_scale: float = 0.4, jitter_strength: float = 1.0
+) -> v2.Transform:
     """Build a standard joint-embedding augmentation pipeline.
 
     Args:
-        img_size: Output image side length (square).
+        img_size: Output image side length, or ``(height, width)``.
         min_scale: Lower bound of the random-resized-crop area fraction. A *smaller* value crops
             more aggressively (stronger views).
         jitter_strength: Multiplier on the ColorJitter magnitudes (brightness/contrast/saturation
@@ -39,7 +60,7 @@ def make_ssl_augment(img_size: int, min_scale: float = 0.4, jitter_strength: flo
     hue = min(0.5, 0.1 * jitter_strength)  # ColorJitter caps hue at 0.5
     return v2.Compose(
         [
-            v2.RandomResizedCrop(size=img_size, scale=(min_scale, 1.0), antialias=True),
+            _crop(img_size, (min_scale, 1.0)),
             v2.RandomHorizontalFlip(p=0.5),
             v2.RandomApply([v2.ColorJitter(bcs, bcs, bcs, hue)], p=0.8),
             v2.RandomGrayscale(p=0.2),
@@ -47,11 +68,11 @@ def make_ssl_augment(img_size: int, min_scale: float = 0.4, jitter_strength: flo
     )
 
 
-def make_light_augment(img_size: int, min_scale: float = 0.6) -> v2.Transform:
+def make_light_augment(img_size: int | tuple[int, int], min_scale: float = 0.6) -> v2.Transform:
     """Build a light spatial augmentation pipeline (for MAE).
 
     Args:
-        img_size: Output image side length (square).
+        img_size: Output image side length, or ``(height, width)``.
         min_scale: Lower bound of the random-resized-crop area fraction.
 
     Returns:
@@ -59,8 +80,37 @@ def make_light_augment(img_size: int, min_scale: float = 0.6) -> v2.Transform:
     """
     return v2.Compose(
         [
-            v2.RandomResizedCrop(size=img_size, scale=(min_scale, 1.0), antialias=True),
+            _crop(img_size, (min_scale, 1.0)),
             v2.RandomHorizontalFlip(p=0.5),
+        ]
+    )
+
+
+def make_dino_crop(
+    size: int | tuple[int, int], scale: tuple[float, float], blur: float, solarize: float
+) -> v2.Transform:
+    """One of DINO's crops at any input size, a non-square one included (P1.3.0).
+
+    On a square size it is the crop of :mod:`cafl4ds.ssl.dino`. The blur's kernel follows the shorter side.
+
+    Args:
+        size: The crop's side, or ``(height, width)``.
+        scale: The range of the image's area a crop covers.
+        blur: The probability of a Gaussian blur.
+        solarize: The probability of a solarization.
+
+    Returns:
+        A transform of a float image batch in ``[0, 1]``.
+    """
+    side = size if isinstance(size, int) else min(size)
+    return v2.Compose(
+        [
+            _crop(size, scale),
+            v2.RandomHorizontalFlip(p=0.5),
+            v2.RandomApply([v2.ColorJitter(0.4, 0.4, 0.2, 0.1)], p=0.8),
+            v2.RandomGrayscale(p=0.2),
+            v2.RandomApply([v2.GaussianBlur(kernel_size=2 * (side // 20) + 1, sigma=(0.1, 2.0))], p=blur),
+            v2.RandomSolarize(threshold=0.5, p=solarize),
         ]
     )
 

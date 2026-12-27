@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
 import torch
 
 from cafl4ds.branch import ResumedStream, damage_top_blocks, recovery_batches, top_blocks
 from cafl4ds.data.attributes import SyntheticAttributeSource
 from cafl4ds.data.regime import RegimeStream
+from cafl4ds.data.streams import StreamBatch
 from cafl4ds.models.vit import TinyViTEncoder
 
 
@@ -47,6 +50,40 @@ def test_resumed_stream_rejects_a_negative_start() -> None:
     """Resumed stream rejects a negative start."""
     with pytest.raises(ValueError, match="start"):
         ResumedStream(_stream(), -1)
+
+
+def test_resumed_stream_can_stop_early() -> None:
+    """``stop`` cuts the drive short at a step of the original grid (``max_steps``), from the start or from a resume."""
+    full = list(_stream(seed=3))
+    for start, stop in ((0, 4), (2, 4), (2, 10_000), (4, 4)):
+        window = ResumedStream(_stream(seed=3), start, stop)
+        steps = [b.step for b in window]
+        assert steps == list(range(start, min(stop, len(full)))) and len(window) == len(steps)
+    with pytest.raises(ValueError, match="stop"):
+        ResumedStream(_stream(), 0, 0)
+
+
+def test_resumed_stream_reads_only_its_window_from_a_stream_that_can_start_late() -> None:
+    """The video stream decodes frames as it goes, so a resume must not read the thousands of batches it skips."""
+
+    class Late:
+        def __init__(self) -> None:
+            self.read: list[int] = []
+
+        def __len__(self) -> int:
+            return 9
+
+        def __iter__(self) -> Iterator[StreamBatch]:
+            return self.batches()
+
+        def batches(self, start: int = 0, stop: int | None = None) -> Iterator[StreamBatch]:
+            for step in range(start, 9 if stop is None else min(stop, 9)):
+                self.read.append(step)
+                yield StreamBatch(images=torch.zeros(1), era=0, step=step)
+
+    for stop, wanted in ((None, [6, 7, 8]), (8, [6, 7])):
+        stream = Late()
+        assert [b.step for b in ResumedStream(stream, 6, stop)] == wanted == stream.read
 
 
 def test_recovery_batches_draw_the_well_pool_and_wrap_passes() -> None:

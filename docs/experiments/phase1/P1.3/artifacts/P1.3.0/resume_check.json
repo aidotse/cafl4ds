@@ -1,0 +1,1223 @@
+{
+  "what": "largest absolute gap in the training loss between two drives on a card; state saved at step 100; a, a2: uninterrupted; b, b2: resumed from a; kill, kill2: killed and relaunched; noopt, norng: resumed without the optimizer / the random generators; fixed/: after commit d3ece93",
+  "pairs": [
+    {
+      "a": "dino/a",
+      "b": "dino/a2",
+      "steps_0_99": 2e-05,
+      "step_101": 2e-06,
+      "steps_100_109": 1e-05
+    },
+    {
+      "a": "dino/a",
+      "b": "dino/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "dino/a",
+      "b": "dino/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "dino/a",
+      "b": "dino/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "dino/a",
+      "b": "dino/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.0007,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "dino/a",
+      "b": "dino/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.002,
+      "steps_100_109": 0.2
+    },
+    {
+      "a": "dino/a",
+      "b": "fixed/dino/kill",
+      "steps_0_99": 1e-05,
+      "step_101": 3e-06,
+      "steps_100_109": 7e-06
+    },
+    {
+      "a": "dino/a2",
+      "b": "dino/b",
+      "steps_0_99": 2e-05,
+      "step_101": 2e-06,
+      "steps_100_109": 1e-05
+    },
+    {
+      "a": "dino/a2",
+      "b": "dino/b2",
+      "steps_0_99": 2e-05,
+      "step_101": 2e-06,
+      "steps_100_109": 1e-05
+    },
+    {
+      "a": "dino/a2",
+      "b": "dino/kill",
+      "steps_0_99": 2e-05,
+      "step_101": 2e-06,
+      "steps_100_109": 1e-05
+    },
+    {
+      "a": "dino/a2",
+      "b": "dino/noopt",
+      "steps_0_99": 2e-05,
+      "step_101": 0.0007,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "dino/a2",
+      "b": "dino/norng",
+      "steps_0_99": 2e-05,
+      "step_101": 0.002,
+      "steps_100_109": 0.2
+    },
+    {
+      "a": "dino/a2",
+      "b": "fixed/dino/kill",
+      "steps_0_99": 2e-05,
+      "step_101": 5e-06,
+      "steps_100_109": 6e-06
+    },
+    {
+      "a": "dino/b",
+      "b": "dino/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "dino/b",
+      "b": "dino/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "dino/b",
+      "b": "dino/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.0007,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "dino/b",
+      "b": "dino/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.002,
+      "steps_100_109": 0.2
+    },
+    {
+      "a": "dino/b",
+      "b": "fixed/dino/kill",
+      "steps_0_99": 1e-05,
+      "step_101": 3e-06,
+      "steps_100_109": 7e-06
+    },
+    {
+      "a": "dino/b2",
+      "b": "dino/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "dino/b2",
+      "b": "dino/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.0007,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "dino/b2",
+      "b": "dino/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.002,
+      "steps_100_109": 0.2
+    },
+    {
+      "a": "dino/b2",
+      "b": "fixed/dino/kill",
+      "steps_0_99": 1e-05,
+      "step_101": 3e-06,
+      "steps_100_109": 7e-06
+    },
+    {
+      "a": "dino/kill",
+      "b": "dino/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.0007,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "dino/kill",
+      "b": "dino/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.002,
+      "steps_100_109": 0.2
+    },
+    {
+      "a": "dino/kill",
+      "b": "fixed/dino/kill",
+      "steps_0_99": 1e-05,
+      "step_101": 3e-06,
+      "steps_100_109": 7e-06
+    },
+    {
+      "a": "dino/noopt",
+      "b": "dino/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.002,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "dino/noopt",
+      "b": "fixed/dino/kill",
+      "steps_0_99": 1e-05,
+      "step_101": 0.0007,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "dino/norng",
+      "b": "fixed/dino/kill",
+      "steps_0_99": 1e-05,
+      "step_101": 0.002,
+      "steps_100_109": 0.2
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "fixed/mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "fixed/mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "fixed/mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "fixed/mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "fixed/mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "fixed/mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "mae/a",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/a",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "fixed/mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "fixed/mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "fixed/mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "fixed/mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "fixed/mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "mae/a",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/a2",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "fixed/mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "fixed/mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "fixed/mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "fixed/mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "mae/a",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/b",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "fixed/mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "fixed/mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "fixed/mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "mae/a",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/b2",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "fixed/mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "fixed/mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "mae/a",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/kill",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "fixed/mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "mae/a",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/mae/noopt",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/norng",
+      "b": "mae/a",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/norng",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/norng",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/norng",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/norng",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.05,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/norng",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "fixed/mae/norng",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "fixed/simsiam/b",
+      "steps_0_99": 0.0,
+      "step_101": 2e-07,
+      "steps_100_109": 7e-07
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "fixed/simsiam/kill",
+      "steps_0_99": 0.006,
+      "step_101": 0.0009,
+      "steps_100_109": 0.006
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "fixed/simsiam/kill2",
+      "steps_0_99": 0.003,
+      "step_101": 0.003,
+      "steps_100_109": 0.004
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "simsiam/a",
+      "steps_0_99": 0.002,
+      "step_101": 0.0008,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "simsiam/a2",
+      "steps_0_99": 0.007,
+      "step_101": 0.002,
+      "steps_100_109": 0.008
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "simsiam/b",
+      "steps_0_99": 0.002,
+      "step_101": 0.0008,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "simsiam/b2",
+      "steps_0_99": 0.002,
+      "step_101": 0.0008,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.004,
+      "step_101": 0.004,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.002,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "fixed/simsiam/a",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.002,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "fixed/simsiam/kill",
+      "steps_0_99": 0.006,
+      "step_101": 0.0009,
+      "steps_100_109": 0.006
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "fixed/simsiam/kill2",
+      "steps_0_99": 0.003,
+      "step_101": 0.003,
+      "steps_100_109": 0.004
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "simsiam/a",
+      "steps_0_99": 0.002,
+      "step_101": 0.0008,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "simsiam/a2",
+      "steps_0_99": 0.007,
+      "step_101": 0.002,
+      "steps_100_109": 0.008
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "simsiam/b",
+      "steps_0_99": 0.002,
+      "step_101": 0.0008,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "simsiam/b2",
+      "steps_0_99": 0.002,
+      "step_101": 0.0008,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.004,
+      "step_101": 0.004,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.002,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "fixed/simsiam/b",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.002,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "fixed/simsiam/kill2",
+      "steps_0_99": 0.006,
+      "step_101": 0.002,
+      "steps_100_109": 0.006
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "simsiam/a",
+      "steps_0_99": 0.006,
+      "step_101": 9e-05,
+      "steps_100_109": 0.006
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "simsiam/a2",
+      "steps_0_99": 0.003,
+      "step_101": 0.003,
+      "steps_100_109": 0.007
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "simsiam/b",
+      "steps_0_99": 0.006,
+      "step_101": 9e-05,
+      "steps_100_109": 0.006
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "simsiam/b2",
+      "steps_0_99": 0.006,
+      "step_101": 9e-05,
+      "steps_100_109": 0.006
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.005,
+      "step_101": 0.003,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.006,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "fixed/simsiam/kill",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.006,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "fixed/simsiam/kill2",
+      "b": "simsiam/a",
+      "steps_0_99": 0.002,
+      "step_101": 0.002,
+      "steps_100_109": 0.005
+    },
+    {
+      "a": "fixed/simsiam/kill2",
+      "b": "simsiam/a2",
+      "steps_0_99": 0.008,
+      "step_101": 0.005,
+      "steps_100_109": 0.009
+    },
+    {
+      "a": "fixed/simsiam/kill2",
+      "b": "simsiam/b",
+      "steps_0_99": 0.002,
+      "step_101": 0.002,
+      "steps_100_109": 0.005
+    },
+    {
+      "a": "fixed/simsiam/kill2",
+      "b": "simsiam/b2",
+      "steps_0_99": 0.002,
+      "step_101": 0.002,
+      "steps_100_109": 0.005
+    },
+    {
+      "a": "fixed/simsiam/kill2",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.003,
+      "step_101": 0.001,
+      "steps_100_109": 0.008
+    },
+    {
+      "a": "fixed/simsiam/kill2",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.002,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "fixed/simsiam/kill2",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.002,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "mae/a",
+      "b": "mae/a2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "mae/a",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "mae/a",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "mae/a",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "mae/a",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "mae/a",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "mae/a2",
+      "b": "mae/b",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "mae/a2",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "mae/a2",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "mae/a2",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "mae/a2",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "mae/b",
+      "b": "mae/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 0.0
+    },
+    {
+      "a": "mae/b",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "mae/b",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "mae/b",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "mae/b2",
+      "b": "mae/kill",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "mae/b2",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.001,
+      "steps_100_109": 0.002
+    },
+    {
+      "a": "mae/b2",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "mae/kill",
+      "b": "mae/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.02,
+      "steps_100_109": 0.02
+    },
+    {
+      "a": "mae/kill",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.05,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "mae/noopt",
+      "b": "mae/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.1
+    },
+    {
+      "a": "simsiam/a",
+      "b": "simsiam/a2",
+      "steps_0_99": 0.007,
+      "step_101": 0.003,
+      "steps_100_109": 0.007
+    },
+    {
+      "a": "simsiam/a",
+      "b": "simsiam/b",
+      "steps_0_99": 0.0,
+      "step_101": 6e-08,
+      "steps_100_109": 9e-06
+    },
+    {
+      "a": "simsiam/a",
+      "b": "simsiam/b2",
+      "steps_0_99": 0.0,
+      "step_101": 0.0,
+      "steps_100_109": 9e-06
+    },
+    {
+      "a": "simsiam/a",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.003,
+      "step_101": 0.003,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "simsiam/a",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "simsiam/a",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "simsiam/a2",
+      "b": "simsiam/b",
+      "steps_0_99": 0.007,
+      "step_101": 0.003,
+      "steps_100_109": 0.007
+    },
+    {
+      "a": "simsiam/a2",
+      "b": "simsiam/b2",
+      "steps_0_99": 0.007,
+      "step_101": 0.003,
+      "steps_100_109": 0.007
+    },
+    {
+      "a": "simsiam/a2",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.006,
+      "step_101": 0.006,
+      "steps_100_109": 0.009
+    },
+    {
+      "a": "simsiam/a2",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.007,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "simsiam/a2",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.007,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "simsiam/b",
+      "b": "simsiam/b2",
+      "steps_0_99": 0.0,
+      "step_101": 6e-08,
+      "steps_100_109": 7e-07
+    },
+    {
+      "a": "simsiam/b",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.003,
+      "step_101": 0.003,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "simsiam/b",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "simsiam/b",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "simsiam/b2",
+      "b": "simsiam/kill",
+      "steps_0_99": 0.003,
+      "step_101": 0.003,
+      "steps_100_109": 0.01
+    },
+    {
+      "a": "simsiam/b2",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.0,
+      "step_101": 0.03,
+      "steps_100_109": 0.07
+    },
+    {
+      "a": "simsiam/b2",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "simsiam/kill",
+      "b": "simsiam/noopt",
+      "steps_0_99": 0.003,
+      "step_101": 0.02,
+      "steps_100_109": 0.06
+    },
+    {
+      "a": "simsiam/kill",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.003,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    },
+    {
+      "a": "simsiam/noopt",
+      "b": "simsiam/norng",
+      "steps_0_99": 0.0,
+      "step_101": 0.2,
+      "steps_100_109": 0.4
+    }
+  ]
+}

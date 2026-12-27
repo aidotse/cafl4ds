@@ -15,8 +15,9 @@ from torchvision.transforms import v2
 
 from cafl4ds.models.heads import MLPHead
 from cafl4ds.models.vit import TinyViTEncoder
-from cafl4ds.ssl.augment import TwoView, make_ssl_augment
+from cafl4ds.ssl.augment import TwoView, make_ssl_augment, view_size
 from cafl4ds.ssl.base import SSLMethod
+from cafl4ds.ssl.vicreg_terms import VICRegTerms, draw_views
 
 
 def _neg_cosine(p: torch.Tensor, z: torch.Tensor, stop_grad: bool = True) -> torch.Tensor:
@@ -74,6 +75,7 @@ class SimSiam(SSLMethod):
         anti_collapse: bool = True,
         collapse_alpha: float = 0.0,
         stopgrad_beta: float = 1.0,
+        regulariser: VICRegTerms | None = None,
     ) -> None:
         """Build the SimSiam method.
 
@@ -101,6 +103,10 @@ class SimSiam(SSLMethod):
                 single essential anti-collapse mechanism — a mechanistically distinct path to
                 collapse from ``collapse_alpha``. The two knobs are independent; P0.2.5 varies one
                 at a time.
+            regulariser: VICReg's terms (P1.3.0). They act on each view's projector output *before* its last
+                BatchNorm, which would satisfy the variance term by construction. The projector's hidden BatchNorms
+                come close to doing the same: they rescale any spread the encoder has left, so there the terms react
+                to a complete collapse but not to a shrinking encoder. ``surface="encoder"`` reads the encoder itself.
 
         Raises:
             ValueError: If either knob is outside ``[0, 1]``.
@@ -109,14 +115,13 @@ class SimSiam(SSLMethod):
             raise ValueError(f"collapse_alpha must be in [0, 1]; got {collapse_alpha}.")
         if not 0.0 <= stopgrad_beta <= 1.0:
             raise ValueError(f"stopgrad_beta must be in [0, 1]; got {stopgrad_beta}.")
-        super().__init__(encoder)
+        super().__init__(encoder, regulariser)
         self.projector = projector
         self.predictor = predictor
         self.anti_collapse = anti_collapse
         self.collapse_alpha = collapse_alpha
         self.stopgrad_beta = stopgrad_beta
-        img_size = int(round(encoder.num_patches**0.5)) * encoder.patch_size
-        base_augment = augment if augment is not None else make_ssl_augment(img_size)
+        base_augment = augment if augment is not None else make_ssl_augment(view_size(encoder))
         self.two_view = TwoView(base_augment)
 
     @property
@@ -178,8 +183,22 @@ class SimSiam(SSLMethod):
             The symmetrized SimSiam loss (scalar), in ``[-1, 1]`` (lower is better).
         """
         view_1, view_2 = self.two_view(imgs)
-        z1 = self.projector(self.encoder.embed(view_1))
-        z2 = self.projector(self.encoder.embed(view_2))
+        z1, at_1 = self._project(view_1)
+        z2, at_2 = self._project(view_2)
+        return self._regularised(self._objective(z1, z2), [at_1, at_2], imgs)
+
+    def _project(self, view: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """One view's projector output, and its embedding where VICReg's terms act (:meth:`statistics_surface`)."""
+        features = self.encoder.embed(view)
+        z, unnormalised = self.projector.with_unnormalised(features)
+        return z, features if self._terms_at_encoder() else unnormalised
+
+    def statistics_surface(self, frames: torch.Tensor) -> torch.Tensor:
+        """A fresh view of ``frames`` before the projector's last BatchNorm (or at the encoder's features)."""
+        return self._project(draw_views(frames, [self.two_view.augment]))[1]
+
+    def _objective(self, z1: torch.Tensor, z2: torch.Tensor) -> torch.Tensor:
+        """SimSiam's own loss on two projector outputs, with the ablations' switches (:meth:`training_step`)."""
         if not self.anti_collapse:
             # Forced-collapse PC (P0.2): predictor bypassed (p = z), stop-gradient off.
             return 0.5 * (_neg_cosine(z1, z2, stop_grad=False) + _neg_cosine(z2, z1, stop_grad=False))

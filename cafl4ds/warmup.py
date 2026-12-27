@@ -313,7 +313,9 @@ def save_well(method: SSLMethod, path: str | Path) -> Path:
     destination.parent.mkdir(parents=True, exist_ok=True)
     # CPU-move before serializing (device-agnostic on disk; avoids the Habana storage-copy bug).
     state = {k: v.detach().contiguous().cpu() for k, v in method.state_dict().items()}
-    torch.save(state, destination)
+    partial = destination.with_name(destination.name + ".tmp")
+    torch.save(state, partial)
+    partial.replace(destination)  # atomic: a kill mid-save leaves no half-written checkpoint
     logger.info(f"saved warm well (full method) to {destination}")
     return destination
 

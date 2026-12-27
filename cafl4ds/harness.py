@@ -39,8 +39,10 @@ from torch import optim
 from torch.optim.lr_scheduler import LRScheduler
 
 from cafl4ds.data.streams import StreamBatch
+from cafl4ds.drive_state import StateSaver, restore_rest
 from cafl4ds.eval import PerEraProbe
 from cafl4ds.filters.base import Filter
+from cafl4ds.leg_checkpoints import AveragingStream
 from cafl4ds.loop import StreamingLoop
 from cafl4ds.monitor import HealthMonitor
 from cafl4ds.run_log import RunLogger, read_run
@@ -106,6 +108,9 @@ def run_stream_arm(
     grad_clip: float | None = 1.0,
     device: str = "cpu",
     era_evaluator: PerEraProbe | None = None,
+    log_diversity: bool = False,
+    saver: StateSaver | None = None,
+    resumed: dict[str, Any] | None = None,
 ) -> Arm:
     """Run one stepped arm as a :class:`~cafl4ds.loop.StreamingLoop` and read its log back.
 
@@ -128,12 +133,17 @@ def run_stream_arm(
         grad_clip: Global grad-norm clip, or ``None`` to disable.
         device: Torch device.
         era_evaluator: Optional probe-on-past evaluator (unused by the smoke arms).
+        log_diversity: Log each step's batch diversity (:mod:`cafl4ds.batch_diversity`; P1.3.0).
+        saver: The wrapper in ``stream`` that saves the drive's full state (:mod:`cafl4ds.drive_state`; P1.3.0).
+        resumed: The full state this arm continues from. Its model is already in ``method`` and its drift reference in
+            ``monitor`` (:func:`cafl4ds.drive_state.restore_model`); everything else is put back here, and the state
+            is then emptied.
 
     Returns:
         The completed :class:`Arm`.
     """
     run_log_path = Path(out_dir) / f"{name}.jsonl"
-    run_logger = RunLogger(run_log_path, run_name=name)
+    run_logger = RunLogger(run_log_path, run_name=name, history=resumed["run_log"] if resumed is not None else "")
     loop = StreamingLoop(
         stream=stream,
         method=method,
@@ -147,7 +157,13 @@ def run_stream_arm(
         grad_clip=grad_clip,
         device=device,
         era_evaluator=era_evaluator,
+        log_diversity=log_diversity,
     )
+    if saver is not None:
+        saver.loop = loop
+    if resumed is not None:
+        restore_rest(loop, resumed, stream if isinstance(stream, AveragingStream) else None)
+        resumed.clear()  # a gigabyte or more for a ViT-B, which the drive no longer needs
     loop.run()
     return Arm(name=name, role=role, records=read_run(run_log_path))
 

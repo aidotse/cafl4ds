@@ -18,27 +18,34 @@ contaminates the starting point).
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
+from typing import Any
 
 import torch
 from loguru import logger
 from torch import nn
 
 from cafl4ds.models.vit import TinyViTEncoder
+from cafl4ds.ssl.vicreg_terms import VICRegTerms
 
 
 class SSLMethod(nn.Module, ABC):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
     """A self-supervised method: a shared encoder plus a training objective."""
 
-    def __init__(self, encoder: TinyViTEncoder) -> None:
-        """Store the shared backbone encoder.
+    default_surface = "head"  # where VICReg's terms act unless told otherwise (cafl4ds.ssl.vicreg_terms)
+
+    def __init__(self, encoder: TinyViTEncoder, regulariser: VICRegTerms | None = None) -> None:
+        """Store the shared backbone encoder, and VICReg's terms if the objective carries them.
 
         Args:
             encoder: The :class:`~cafl4ds.models.vit.TinyViTEncoder` backbone under study.
+            regulariser: VICReg's variance and covariance terms, added to the method's own loss (P1.3.0). ``None``
+                leaves the method as it was.
         """
         super().__init__()
         self.encoder = encoder
+        self.regulariser = regulariser
 
     @property
     @abstractmethod
@@ -69,11 +76,72 @@ class SSLMethod(nn.Module, ABC):  # type: ignore[misc]  # nn.Module is Any witho
         step a resumed branch continues from, so the schedule picks up where the drive left it.
         """
 
+    @property
+    def length_free(self) -> bool:
+        """Whether no schedule of the method's own depends on the drive's length (:meth:`set_horizon`)."""
+        return True
+
+    def drive_state(self) -> dict[str, Any]:
+        """What the method carries between steps beside its ``state_dict`` (:mod:`cafl4ds.drive_state`).
+
+        Kept out of ``state_dict`` so saved wells and checkpoints keep their keys. Plain values and tensors only.
+        """
+        return {}
+
+    def load_drive_state(self, state: dict[str, Any]) -> None:
+        """Restore :meth:`drive_state`, after ``load_state_dict`` and :meth:`set_horizon`."""
+
     def prime(self, batches: Iterable[torch.Tensor]) -> None:
         """Set state the start lacks from unlabelled frames, with no gradient, before step 0 — a no-op by default.
 
         DINO estimates its centre here when its checkpoint holds none; ``batches`` is consumed only if needed.
         """
+
+    # ---- VICReg's terms and the state a drive's start hands them (P1.3.0) ----
+
+    @property
+    def has_start_state(self) -> bool:
+        """Whether :meth:`begin` has anything to set."""
+        return self.regulariser is not None
+
+    def begin(
+        self,
+        reference: Iterable[torch.Tensor],
+        keyframes: Callable[[], torch.Tensor] | None,
+        frame_shape: Sequence[int],
+    ) -> None:
+        """Set the state that depends on a drive's start, before its first step (:meth:`VICRegTerms.start`).
+
+        Called once the start is in place, a settled one included; never on a resume, whose checkpoint holds the state.
+        """
+        if self.regulariser is not None:
+            self.regulariser.start(self, reference, keyframes, frame_shape)
+
+    def statistics_surface(self, frames: torch.Tensor) -> torch.Tensor:
+        """A fresh training view of ``frames``, encoded to where VICReg's terms act ``[N, d]``."""
+        raise NotImplementedError(f"{type(self).__name__} does not take VICReg's terms.")
+
+    def _terms_at_encoder(self) -> bool:
+        """Whether the terms act on the encoder's features rather than in the head."""
+        return self.regulariser is not None and (self.regulariser.surface or self.default_surface) == "encoder"
+
+    def _regularised(self, loss: torch.Tensor, surfaces: Sequence[torch.Tensor], imgs: torch.Tensor) -> torch.Tensor:
+        """``loss`` plus VICReg's terms on ``surfaces`` (one per live view); ``loss`` itself when they are off."""
+        return loss if self.regulariser is None else self.regulariser(loss, surfaces, imgs, self)
+
+    def step_log(self) -> dict[str, float]:
+        """What the last training step logs beside its loss: VICReg's terms; nothing when they are off."""
+        return {} if self.regulariser is None else self.regulariser.last()
+
+    def _load_from_state_dict(self, state_dict: dict[str, Any], prefix: str, *args: object) -> None:
+        """Load as usual, but let a method without VICReg's terms read a checkpoint that carries their state."""
+        if self.regulariser is None:
+            extra = [k for k in state_dict if k.startswith(f"{prefix}regulariser.")]
+            for key in extra:
+                del state_dict[key]  # load_state_dict works on its own copy
+            if extra:
+                logger.warning("the checkpoint carries VICReg's terms and this method does not: their state is dropped")
+        super()._load_from_state_dict(state_dict, prefix, *args)
 
     def per_sample_loss(self, imgs: torch.Tensor) -> torch.Tensor:
         """Return the *per-sample* self-supervised loss ``[B]`` (no gradient).
