@@ -65,6 +65,25 @@ def unpatchify(patches: torch.Tensor, patch_size: int, channels: int) -> torch.T
     return x.reshape(b, c, g * p, g * p)
 
 
+def interpolate_positions(pos: torch.Tensor, side: int, grid: tuple[int, int]) -> torch.Tensor:
+    """Patch position embeddings built for a square grid, bicubically interpolated to another grid (as DINO's ViT).
+
+    Args:
+        pos: Patch positions ``[1, side * side, d]``, without the ``cls`` token's.
+        side: Side of the grid they were built for.
+        grid: The ``(rows, columns)`` wanted.
+
+    Returns:
+        ``[1, rows * columns, d]`` in row-major order; ``pos`` itself when the grid is the built one.
+    """
+    if grid == (side, side):
+        return pos
+    resized = F.interpolate(
+        pos.reshape(1, side, side, -1).permute(0, 3, 1, 2), size=grid, mode="bicubic", align_corners=False
+    )
+    return resized.permute(0, 2, 3, 1).reshape(1, grid[0] * grid[1], -1)
+
+
 class Mlp(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
     """A two-layer MLP with GELU activation (transformer feed-forward block)."""
 
@@ -245,8 +264,8 @@ class TinyViTEncoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any witho
     def _embed_patches(self, imgs: torch.Tensor, resize: bool = True) -> torch.Tensor:
         """Convolutional patch embedding, adding the patch positional encodings.
 
-        An input whose patch grid differs from the built one (DINO's 96 px local crops, P1.2.5) gets the
-        positional encodings bicubically interpolated to its grid, as DINO's own ViT does.
+        An input whose patch grid differs from the built one (DINO's 96 px local crops, P1.2.5; another input
+        resolution, P1.3.0) gets the positional encodings bicubically interpolated to its grid, as DINO's own ViT does.
 
         Args:
             imgs: Images ``[B, C, H, W]``.
@@ -258,16 +277,7 @@ class TinyViTEncoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any witho
         """
         grid = self.patch_embed(imgs)  # [B, D, h, w]
         x = grid.flatten(2).transpose(1, 2)  # [B, N, D]
-        pos = self.pos_embed[:, 1:, :]
-        if x.shape[1] != self.num_patches:
-            side = self.grid_size
-            pos = F.interpolate(
-                pos.reshape(1, side, side, -1).permute(0, 3, 1, 2),
-                size=grid.shape[-2:],
-                mode="bicubic",
-                align_corners=False,
-            )
-            pos = pos.permute(0, 2, 3, 1).reshape(1, x.shape[1], -1)
+        pos = interpolate_positions(self.pos_embed[:, 1:, :], self.grid_size, (grid.shape[-2], grid.shape[-1]))
         return cast(torch.Tensor, x + pos)
 
     @staticmethod
@@ -356,6 +366,16 @@ class TinyViTEncoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any witho
     def grid_size(self) -> int:
         """Side length of the square patch grid (``num_patches = grid_size**2``)."""
         return int(round(self.num_patches**0.5))
+
+    @property
+    def input_size(self) -> tuple[int, int]:
+        """``(height, width)`` the encoder is run at — the size it was built for, unless a subclass resizes its inputs.
+
+        The SSL methods size their augmented views by it. ``num_patches`` and ``grid_size`` stay those of the built
+        position embeddings, so a checkpoint loads whatever the input size.
+        """
+        side = self.grid_size * self.patch_size
+        return side, side
 
     @torch.no_grad()  # type: ignore[misc]  # untyped decorator without torch stubs (mypy hook env)
     def attention_maps(self, imgs: torch.Tensor) -> list[torch.Tensor]:

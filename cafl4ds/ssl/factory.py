@@ -11,17 +11,12 @@ from __future__ import annotations
 
 from cafl4ds.models.heads import MAEDecoder, MLPHead
 from cafl4ds.models.vit import TinyViTEncoder
-from cafl4ds.ssl.augment import make_ssl_augment
+from cafl4ds.ssl.augment import make_ssl_augment, view_size
 from cafl4ds.ssl.barlow import BarlowTwins
 from cafl4ds.ssl.mae import MAE
 from cafl4ds.ssl.simsiam import SimSiam
 from cafl4ds.ssl.vicreg import ANCHORED, VICReg, make_predictor, make_projector
 from cafl4ds.ssl.vicreg_terms import VICRegTerms
-
-
-def _encoder_img_size(encoder: TinyViTEncoder) -> int:
-    """Reconstruct the square input side length the encoder was built for."""
-    return int(round(encoder.num_patches**0.5)) * encoder.patch_size
 
 
 def build_mae(
@@ -98,7 +93,7 @@ def build_simsiam(
     """
     projector = MLPHead(encoder.embed_dim, proj_hidden, proj_dim, num_layers=3, last_bn=True)
     predictor = MLPHead(proj_dim, pred_hidden, proj_dim, num_layers=2, last_bn=False)
-    augment = make_ssl_augment(_encoder_img_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
+    augment = make_ssl_augment(view_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
     return SimSiam(
         encoder,
         projector,
@@ -140,7 +135,7 @@ def build_barlow(
         The assembled Barlow Twins method.
     """
     projector = MLPHead(encoder.embed_dim, proj_hidden, proj_dim, num_layers=3, last_bn=True)
-    augment = make_ssl_augment(_encoder_img_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
+    augment = make_ssl_augment(view_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength)
     return BarlowTwins(encoder, projector, augment=augment, lambd=lambd, anti_collapse=anti_collapse)
 
 
@@ -188,7 +183,7 @@ def build_vicreg(
         encoder,
         head,
         regulariser,
-        make_ssl_augment(_encoder_img_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength),
+        make_ssl_augment(view_size(encoder), min_scale=aug_min_scale, jitter_strength=aug_jitter_strength),
         invariance=invariance,
         views=views,
         anchor_map=anchor_map,

@@ -17,7 +17,7 @@ from torchvision.transforms import v2
 
 from cafl4ds.models.heads import MAEDecoder
 from cafl4ds.models.vit import TinyViTEncoder, patchify
-from cafl4ds.ssl.augment import make_light_augment, make_ssl_augment
+from cafl4ds.ssl.augment import make_light_augment, make_ssl_augment, view_size
 from cafl4ds.ssl.base import SSLMethod
 from cafl4ds.ssl.vicreg_terms import VICRegTerms, draw_views
 
@@ -58,7 +58,7 @@ class MAE(SSLMethod):
         self.decoder = decoder
         self.mask_ratio = mask_ratio
         self.norm_pix_loss = norm_pix_loss
-        img_size = int(round(encoder.num_patches**0.5)) * encoder.patch_size
+        img_size = view_size(encoder)
         self.augment = augment if augment is not None else make_light_augment(img_size)
         # A heavier, still semantic-preserving augment used ONLY by the P0.5.2 read-only
         # alignment-under-stronger-aug instrument (via make_views_strong) — never in training.
@@ -102,7 +102,8 @@ class MAE(SSLMethod):
         views = self.augment(imgs)
         latent, mask, ids_restore = self.encoder.forward_encoder(views, mask_ratio=self.mask_ratio)
         assert mask is not None and ids_restore is not None  # noqa: S101 - guaranteed by mask_ratio > 0
-        pred = self.decoder(latent, ids_restore)
+        patch = self.encoder.patch_size
+        pred = self.decoder(latent, ids_restore, grid=(views.shape[-2] // patch, views.shape[-1] // patch))
         target = self._reconstruction_target(views)
         loss_per_patch = (pred - target).pow(2).mean(dim=-1)  # [B, N]
         return loss_per_patch, mask, latent

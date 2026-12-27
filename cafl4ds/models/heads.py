@@ -16,7 +16,7 @@ from typing import cast
 import torch
 from torch import nn
 
-from cafl4ds.models.vit import Block
+from cafl4ds.models.vit import Block, interpolate_positions
 
 
 class MLPHead(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)
@@ -108,6 +108,7 @@ class MAEDecoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any without t
         super().__init__()
         self.decoder_embed = nn.Linear(encoder_dim, decoder_dim)
         self.mask_token = nn.Parameter(torch.zeros(1, 1, decoder_dim))
+        self._side = int(round(num_patches**0.5))
         self.decoder_pos_embed = nn.Parameter(torch.zeros(1, 1 + num_patches, decoder_dim))
         self.blocks = nn.ModuleList([Block(decoder_dim, num_heads, mlp_ratio) for _ in range(depth)])
         self.norm = nn.LayerNorm(decoder_dim)
@@ -115,7 +116,16 @@ class MAEDecoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any without t
         nn.init.trunc_normal_(self.mask_token, std=0.02)
         nn.init.trunc_normal_(self.decoder_pos_embed, std=0.02)
 
-    def forward(self, latent: torch.Tensor, ids_restore: torch.Tensor) -> torch.Tensor:
+    def _positions(self, grid: tuple[int, int] | None) -> torch.Tensor:
+        """The position embeddings ``[1, 1 + N, d]`` for a patch grid (``None`` = the built one)."""
+        if grid is None or grid == (self._side, self._side):
+            return self.decoder_pos_embed
+        patches = interpolate_positions(self.decoder_pos_embed[:, 1:, :], self._side, grid)
+        return torch.cat([self.decoder_pos_embed[:, :1, :], patches], dim=1)
+
+    def forward(
+        self, latent: torch.Tensor, ids_restore: torch.Tensor, grid: tuple[int, int] | None = None
+    ) -> torch.Tensor:
         """Reconstruct per-patch pixels from the encoder's visible-token latent.
 
         Args:
@@ -123,6 +133,8 @@ class MAEDecoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any without t
             ids_restore: The ``[B, N]`` permutation from
                 :meth:`~cafl4ds.models.vit.TinyViTEncoder.random_masking` that undoes the
                 visible-patch shuffle.
+            grid: The input's patch grid ``(rows, columns)``, when it is not the built one: the position embeddings
+                are then interpolated to it, as the encoder's (P1.3.0).
 
         Returns:
             Predicted patches ``[B, N, p * p * C]`` in row-major patch order (``cls`` token
@@ -135,7 +147,7 @@ class MAEDecoder(nn.Module):  # type: ignore[misc]  # nn.Module is Any without t
         x_ = torch.cat([x[:, 1:, :], mask_tokens], dim=1)  # drop cls, append mask tokens
         x_ = torch.gather(x_, dim=1, index=ids_restore.unsqueeze(-1).expand(-1, -1, x.shape[2]))  # unshuffle
         x = torch.cat([x[:, :1, :], x_], dim=1)  # restore cls
-        x = x + self.decoder_pos_embed
+        x = x + self._positions(grid)
         for blk in self.blocks:
             x = blk(x)
         x = self.norm(x)

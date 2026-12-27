@@ -1,0 +1,43 @@
+# P1.3.0's cost model: what a training step, the data and a checkpoint cost (scripts/measure_cost.py). It is the drive's
+# config (deploy.yaml) with a `cost` block, so a group is built with the drive's own overrides (encoder=, backbone=,
+# stream=...). The ladder's half is cost_read.yaml. scripts/run_p130_cost.sh holds the grid.
+defaults:
+  - deploy
+  - _self_
+study: P1.3.0
+param_groups: # P1.3's drives run with the protections: they set the number of optimizer groups, so they cost time
+  layer_decay: 0.75
+  no_decay: true
+  decoder_pos_embed_no_decay: true
+optim:
+  lr: 1.0e-6 # the images are noise: small enough that nothing diverges. The rate does not change the cost
+cost:
+  kind: compute # compute | data | feed
+  out: outputs/p130/cost/trial/cells # one JSON per cell; a cell with a result is skipped
+  note: "" # written into every result (e.g. a busy machine)
+  tag: "" # tells two runs of one cell apart
+  supervise: true # run the group in a child process, so that a crash is recorded and the rest still runs
+  timeout_s: 1500 # a child that takes longer is killed, and its cell recorded as failed
+  max_starts: 10
+  # compute
+  arm: tiny # the arm's name in the results; encoder= and backbone= build it
+  saver: none # none | checkpoint (activations recomputed) | bf16 | checkpoint_bf16
+  local_size: null # DINO's local crops, [height, width] (null = 96 px at 224, scaled with the input)
+  batches: [32, 128]
+  warmup: 5 # steps before the steady state; kept in the result, left out of the averages
+  steps: 20 # at most this many steady steps ...
+  min_steps: 8 # ... at least this many ...
+  budget_s: 15 # ... and none started after this long
+  free_steps: 10 # at the first batch size, also this many steps without waiting for the device between them
+  phase_steps: 5 # steps timed phase by phase
+  storage: false # also write a model-only and a full-state checkpoint, and record their size
+  find_max: false # also look for the largest batch that fits
+  fit_steps: 3
+  max_tries: 9
+  max_batch: 512 # the search ends here, if this batch runs: twice the largest that P1.3.1 considers
+  # data and feed
+  rules: [walk1, walk4, iid] # one clip a batch, four clips a batch, frames shuffled within a cycle
+  sizes: [[224, 224], [384, 384], [224, 400]]
+  workers: [4, 8, 16]
+  data_batches: 200 # batches per data cell
+  health_reads: 2 # feed: health reads timed after the steps, beside the two the drive makes
