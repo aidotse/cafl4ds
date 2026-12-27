@@ -1,7 +1,6 @@
 """Independent check: which random numbers do MAE's masks get on the card, per seed, before and after the first health reading?"""
 import sys, torch
 sys.path.insert(0, "/workspace")
-import habana_frameworks.torch as ht  # noqa: F401
 from hydra import compose, initialize_config_dir
 from scripts.run_deploy_harness import _live_method
 from hydra.utils import instantiate
