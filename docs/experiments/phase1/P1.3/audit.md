@@ -352,8 +352,8 @@ The rest is wording and analysis on existing files.
 
     - **Issue.** The page says so, and does not over-read it. The gap remains: no second seed, and no shuffled twin at
         that length. P1.4 and the exit gate need the twin, since only it can show whether the *stream* is to blame.
-    - **Remediation.** `[defer → P1.3.2]` A second seed and the twin, at about 3 h each, if the user wants them earlier
-        than P1.4.
+    - **Remediation.** `[new runs]` The shuffled twin, at the same seed. `[defer → P1.3.2]` More seeds of both orders, at
+        about 3 h each.
     - **Conclusion.** *Open.*
 
 - **D2 — Seeds share much of the scarce footage.**
@@ -474,6 +474,10 @@ did not take part in the audit can carry on from here.
 - Dusk gets a limit on the sun's height, 10°, and P1.3.3's lengths are whole cycles (B6, C4). Both belong to P1.3.0,
     whose own drives stay as they ran.
 - B1's table, and the long drive's damage (C1), are takeaways of P1.3.0.
+- Each seed gets ten label draws of its own on the fine-tune rungs, shared by all its drives and checkpoints
+    ([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
+- The long SimSiam drive's shuffled twin runs in P1.3.0 (D1). How it is read was fixed before its results, in
+    `outputs/p130/smoke_long_iid/READING.md`.
 
 **How to work**
 
@@ -523,8 +527,10 @@ did not take part in the audit can carry on from here.
 | F1 `[wording + analysis]` | Its table, in every doc that cites a figure; re-run `scripts/plan_video_stream.py` and promote its output | P1.3.0; design notes | each figure's `verify_*.py` |
 | F2 `[analysis]` | Promote the missing scripts and outputs; restore the label in `cost_model.json` | `artifacts/P1.3.0/` | `verified.md` |
 | A2, Question 1 `[analysis]` | Re-read Question 1 by the rule: the number of fits, the choice of score, the natural loss; then restate B1's table | [P1.3.1](P1.3.1.md) | `outputs/p131/q1/` |
+| D1 `[new runs]` | Read the shuffled twin by its rule, then update the takeaway, the long drive, what the collapse says, and every level above. A second seed of both orders stays with P1.3.2 or P1.4 | P1.3.0; everywhere | `outputs/p130/smoke_long_iid/` |
+| Label draws `[engineering]` | A reader setting for which draws to use, so that each seed can have its own | `scripts/read_adaptation.py`, `cafl4ds/configs/read_adaptation.yaml` | `draw_schemes.json` |
 | A1 | Nothing to fix; close with the user | – | – |
 
 **Handed on, not worked here:** B2's variance *and* covariance test, C2's lever and E2's log go to P1.3.2; B5's
-frame-rate comparison to P1.3.3; D2's overlap to P1.3.4; D1's second seed and shuffled twin to P1.3.2 or P1.4. Each
-needs its line in the design notes before the point closes.
+frame-rate comparison to P1.3.3; D2's overlap to P1.3.4; D1's second seed to P1.3.2 or P1.4. Each needs its line in the
+design notes before the point closes.

@@ -573,8 +573,8 @@ own, firing at least 2 points below the healthy mean.
 
 **Options.**
 
-- More label draws, and each seed its own, which costs about a quarter of 40 shared ones for nearly the same precision
-    on a gain ([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
+- More label draws. Settled: ten per seed, each seed its own, which costs about a quarter of 40 shared ones for nearly
+    the same precision on a gain ([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
 - The fine-tune's batch size (Question 8).
 - A two-stage schedule: a linear probe, then the fine-tune. It avoids a random head's early gradients distorting the
     pretrained features (Kumar et al. 2022, cited in P1.2.0), a plausible noise source in a 150-step few-shot fine-tune.
