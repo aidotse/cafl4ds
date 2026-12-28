@@ -474,6 +474,8 @@ did not take part in the audit can carry on from here.
     frozen start, against the best frozen model at its best readout, and driving data against generic photos. The
     hand-off, with the fallout and the pending experiments, is `.notes/phase1/p12-tuned/handover.md` on the Gaudi node.
 - DINO-init DINO is a full fourth arm of P1.3, with a generic-photo control before any claim about driving data.
+- Scene is dropped as the benchmark for gains: with a tuned probe, a frozen model already matches one trained fully on
+    the labels. P1.3 carries tasks with room.
 - Dusk gets a limit on the sun's height, 10°, and P1.3.3's lengths are whole cycles (B6, C4). Both belong to P1.3.0,
     whose own drives stay as they ran.
 - B1's table, and the long drive's damage (C1), are takeaways of P1.3.0.
@@ -530,6 +532,7 @@ did not take part in the audit can carry on from here.
 | F1 `[wording + analysis]` | Its table, in every doc that cites a figure; re-run `scripts/plan_video_stream.py` and promote its output | P1.3.0; design notes | each figure's `verify_*.py` |
 | F2 `[analysis]` | Promote the missing scripts and outputs; restore the label in `cost_model.json` | `artifacts/P1.3.0/` | `verified.md` |
 | A2, Question 1 `[analysis]` | Re-read Question 1 by the rule: the number of fits, the choice of score, the natural loss; then restate B1's table | [P1.3.1](P1.3.1.md) | `outputs/p131/q1/` |
+| Benchmark tasks `[new runs + engineering]` | Tuned ceilings per task and regime first: today's are untuned lower bounds. Then give the canary a task with room, balance the reserved sets by it, and add its row to the tables of detectable effects. Ask whether scene stays as a damage read | `cafl4ds/configs/data/bdd_clips.yaml`, `cafl4ds/data/video_stream.py`, `cafl4ds/configs/stream/reservations/`; P1.3.0; design notes, Questions 2 and 5 | `handover.md`, section 5 |
 | D1 `[new runs]` | Read the shuffled twin by its rule, then update the takeaway, the long drive, what the collapse says, and every level above. A second seed of both orders stays with P1.3.2 or P1.4 | P1.3.0; everywhere | `outputs/p130/smoke_long_iid/` |
 | Label draws `[engineering]` | A reader setting for which draws to use, so that each seed can have its own | `scripts/read_adaptation.py`, `cafl4ds/configs/read_adaptation.yaml` | `draw_schemes.json` |
 | A1 | Nothing to fix; close with the user | – | – |
