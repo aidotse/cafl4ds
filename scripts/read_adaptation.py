@@ -25,6 +25,11 @@ The pool (``pool.kind``):
 token), and ``cls_rungs`` adds frozen rungs on the ``cls`` token beside it (P1.2.5). The per-patch task
 (``drivable``) is read on patch tokens (``patch.*``).
 
+``probe_strength`` sets how the linear rungs are read. ``rule: fixed`` reads every encoder at one C, as P1.2 ran.
+``rule: cv`` is P1.3.1's rule: each encoder, task, readout and layer gets its own C, chosen by cross-validation inside
+the probe's fit frames (:func:`cafl4ds.adaptation.choose_strength`) and used for every probe fit. The summary then
+holds each choice under ``probe_strength``.
+
 Modes: ``read`` (the ladder), ``select_lr`` (the few-shot learning-rate pick, on the first encoder —
 the frozen start — against a validation reservation from the fit pool) and ``screen`` (the task screen:
 headroom and overlap with the scene, and the pre-registered choice or panel).
@@ -50,7 +55,7 @@ from omegaconf import DictConfig, OmegaConf
 from threadpoolctl import threadpool_limits
 
 from cafl4ds import adaptation, warmup
-from cafl4ds.adaptation import FineTuneRecipe, HeldOutPool
+from cafl4ds.adaptation import FineTuneRecipe, HeldOutPool, StrengthRule
 from cafl4ds.data.attributes import AttributedImages
 from cafl4ds.data.video_stream import VideoStream
 from cafl4ds.models.vit import TinyViTEncoder
@@ -256,6 +261,16 @@ def _fit_seeds(config: DictConfig) -> list[int]:
     return [int(s) for s in seeds] if seeds else [int(config.pool.seed)]
 
 
+def _strength_rule(config: DictConfig) -> StrengthRule | None:
+    """P1.3.1's rule for the linear probe's strength (``probe_strength.rule: cv``), or ``None`` at a fixed C."""
+    ps = config.probe_strength
+    if str(ps.rule) not in ("fixed", "cv"):
+        raise ValueError(f"probe_strength.rule must be 'fixed' or 'cv'; got {ps.rule!r}.")
+    if str(ps.rule) == "fixed":
+        return None
+    return StrengthRule(tuple(float(c) for c in ps.candidates), int(ps.n_folds), int(ps.n_fits))
+
+
 def _block_features(config: DictConfig, read_as: torch.nn.Module, images: torch.Tensor) -> dict[str, np.ndarray]:
     """The per-block probes' features: ``@blockNN`` (patch-token mean) and, if asked, ``@cls@blockNN`` (class token)."""
     readouts = [str(r) for r in (config.get("block_readouts") or ["mean"])]
@@ -345,19 +360,32 @@ def _patch_setup(pool: HeldOutPool, fit: np.ndarray, query: np.ndarray, config: 
 
 def _read_patches(
     config: DictConfig, encoder: torch.nn.Module, pool: HeldOutPool, patch: dict[str, Any]
-) -> dict[str, np.ndarray]:
-    """The frozen per-patch rungs on one encoder (correct patches per class per query frame)."""
+) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
+    """The frozen per-patch rungs on one encoder, and the linear probe's chosen strength (empty at a fixed C).
+
+    Each rung holds correct patches per class per query frame, one row per probe-fit seed ``[F, frames, 2]``.
+    """
     tokens = adaptation.encode_patches(encoder, pool.images[patch["frames"]], str(config.device))
-    return adaptation.patch_correctness(
-        tokens,
-        patch["labels"],
-        patch["fit"],
-        patch["query"],
-        int(config.knn_k),
-        int(config.patch.per_class),
-        int(config.pool.seed),
-        rungs=("knn", "linear") if config.patch.knn else ("linear",),
-    )
+    seeds, per_class = _fit_seeds(config), int(config.patch.per_class)
+    rule, strength, chosen = _strength_rule(config), float(config.probe_strength.C), {}
+    if rule is not None:
+        choice = adaptation.choose_patch_strength(tokens, patch["labels"], patch["fit"], per_class, seeds, rule)
+        strength, chosen = float(choice["C"]), {"linear": choice}
+    fits = [
+        adaptation.patch_correctness(
+            tokens,
+            patch["labels"],
+            patch["fit"],
+            patch["query"],
+            int(config.knn_k),
+            per_class,
+            seed,
+            rungs=("knn", "linear") if config.patch.knn else ("linear",),
+            strength=strength,
+        )
+        for seed in seeds
+    ]
+    return {rung: np.stack([f[rung] for f in fits]) for rung in fits[0]}, chosen
 
 
 # A task's rungs: (key, (correctness [rows, N], probabilities [rows, N, C] or None)).
@@ -372,20 +400,28 @@ def _frozen_rows(
     fit: np.ndarray,
     query: np.ndarray,
     save_proba: bool,
-) -> Rows:
-    """The frozen kNN and linear rungs of one task, at every readout, one row per probe-fit subsample."""
+) -> tuple[Rows, dict[str, Any]]:
+    """The frozen kNN and linear rungs of one task, at every readout, one row per probe-fit subsample.
+
+    With them, the linear probe's chosen strength per linear rung (empty at a fixed C).
+    """
     n_classes = _num_classes(labels, fit, query)
     out: Rows = []
+    rule, chosen = _strength_rule(config), {}
     for at, feats in features.items():
         rows: dict[str, list[tuple[np.ndarray, np.ndarray | None]]] = {}
+        strength = float(config.probe_strength.C)
+        if rule is not None:
+            chosen[f"linear{at}"] = adaptation.choose_strength(feats, labels, subs, _fit_seeds(config), rule)
+            strength = float(chosen[f"linear{at}"]["C"])
         for sub in subs:
             if save_proba:
-                reads = adaptation.frozen_reads(feats, labels, sub, query, int(config.knn_k), n_classes)
+                reads = adaptation.frozen_reads(feats, labels, sub, query, int(config.knn_k), n_classes, strength)
                 for rung, (correct, proba) in reads.items():
                     rows.setdefault(rung, []).append((correct, proba))
             else:
                 for rung, correct in adaptation.frozen_correctness(
-                    feats, labels, sub, query, int(config.knn_k)
+                    feats, labels, sub, query, int(config.knn_k), strength
                 ).items():
                     rows.setdefault(rung, []).append((correct, None))
         for rung, pairs in rows.items():
@@ -396,7 +432,7 @@ def _frozen_rows(
                     (np.stack([c for c, _ in pairs]), np.stack(probas).astype(np.float16) if probas else None),
                 )
             )
-    return out
+    return out, chosen
 
 
 def _fine_tune_rows(
@@ -506,9 +542,11 @@ def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
             features |= _block_features(config, read_as, pool.images)
         arrays: dict[str, np.ndarray] = {}
         probas: dict[str, np.ndarray] = {}
+        strengths: dict[str, Any] = {}  # the linear probe's chosen C per task, readout and layer
         for task in tasks:
             subs = [_fit_subsample(labels[task], t_fit[task], config, s) for s in _fit_seeds(config)]
-            got = _frozen_rows(config, features, labels[task], subs, t_fit[task], t_query[task], save_proba)
+            got, chosen = _frozen_rows(config, features, labels[task], subs, t_fit[task], t_query[task], save_proba)
+            strengths |= {f"{task}|{rung}": choice for rung, choice in chosen.items()}
             if spec.get("fewshot", bool(config.fewshot.enabled)) and (ft_tasks is None or task in ft_tasks):
                 # the fine-tunes draw their label sets from the first probe-fit subsample
                 got += _fine_tune_rows(config, read_as, pool.images, labels[task], subs[0], t_query[task], save_proba)
@@ -517,8 +555,9 @@ def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
                 if proba is not None:
                     probas[f"{task}|{key}"] = proba
         if patch_tasks:
-            rungs = _read_patches(config, encoder, pool, patch)
-            arrays |= {f"{t}|{rung}": counts[None] for t in patch_tasks for rung, counts in rungs.items()}
+            rungs, chosen = _read_patches(config, encoder, pool, patch)
+            arrays |= {f"{t}|{rung}": counts for t in patch_tasks for rung, counts in rungs.items()}
+            strengths |= {f"{t}|{rung}": choice for t in patch_tasks for rung, choice in chosen.items()}
         np.savez_compressed(out_dir / f"{name.replace('/', '__')}.npz", **arrays)
         if probas:
             np.savez_compressed(out_dir / f"{name.replace('/', '__')}.proba.npz", **probas)
@@ -535,7 +574,11 @@ def read(config: DictConfig, out_dir: Path) -> dict[str, Any]:
                 for key, arr in arrays.items()
             },
             **({"score": _scores(probas, labels, t_query)} if probas else {}),
+            **({"probe_strength": strengths} if strengths else {}),
         }
+        at_edge = {key: choice["C"] for key, choice in strengths.items() if choice["edge"]}
+        if at_edge:
+            logger.warning(f"{name}: the linear probe's strength sits at the edge of its candidates: {at_edge}")
         logger.info(f"{name}: { {k: round(v['pooled'], 4) for k, v in summary['encoders'][name]['bacc'].items()} }")
         del encoder, read_as
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -628,7 +671,14 @@ def _screen_patch_task(
     counts = adaptation.patch_counts(labels[p_query])
     tokens = adaptation.encode_patches(encoder, pool.images[frames], str(config.device))
     frozen = adaptation.patch_correctness(
-        tokens, labels[frames], at_fit, at_query, int(config.knn_k), int(config.patch.per_class), seed
+        tokens,
+        labels[frames],
+        at_fit,
+        at_query,
+        int(config.knn_k),
+        int(config.patch.per_class),
+        seed,
+        strength=float(config.probe_strength.C),
     )
     context = torch.stack([pool.scene, pool.stratum], dim=1).numpy()[frames]
     onehot = np.concatenate(
@@ -682,8 +732,11 @@ def screen(config: DictConfig, out_dir: Path) -> dict[str, Any]:
     overlap with scene + time of day, and the headroom (ceiling − frozen linear). The per-patch task is read
     at patch level (:func:`_screen_patch_task`). The rule keeps the candidates with overlap ≤ ``max_overlap``
     and headroom ≥ ``min_headroom``, ranks them by headroom, and picks up to ``max_tasks`` (P1.2.0 picked one;
-    P1.2.5's panel takes up to four). The ``b5_*`` keys name the first encoder's reads, whatever it is.
+    P1.2.5's panel takes up to four). The ``b5_*`` keys name the first encoder's reads, whatever it is. Its linear reads
+    use the fixed C: the headroom bar was set on them.
     """
+    if _strength_rule(config) is not None:
+        raise ValueError("mode=screen reads its linear rung at a fixed C; run it with probe_strength.rule=fixed.")
     pool, fit, query = build_pool(config)
     spec = _encoder_specs(config)[0]
     encoder = load_encoder(config, spec).to(config.device)
@@ -703,7 +756,9 @@ def screen(config: DictConfig, out_dir: Path) -> dict[str, Any]:
         t_fit, t_query = (adaptation.task_indices(pool, task, idx, seed) for idx in (fit, query))
         sub = _fit_subsample(labels, t_fit, config)
         truth = labels[t_query]
-        frozen = adaptation.frozen_correctness(features, labels, sub, t_query, int(config.knn_k))
+        frozen = adaptation.frozen_correctness(
+            features, labels, sub, t_query, int(config.knn_k), float(config.probe_strength.C)
+        )
 
         k = int(config.fewshot.select_k)
         fewshot = [

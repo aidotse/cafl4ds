@@ -22,11 +22,13 @@ from __future__ import annotations
 
 import copy
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import torch
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from torch import nn
 
 from cafl4ds import measurements
@@ -340,7 +342,101 @@ def patch_counts(labels: np.ndarray) -> np.ndarray:
     return np.stack([(labels == c).sum(axis=1) for c in (0, 1)], axis=1).astype(np.float32)
 
 
-def patch_correctness(
+@dataclass(frozen=True)
+class StrengthRule:
+    """How the linear probe's strength C is chosen (P1.3.1): cross-validation inside the frames the probes fit on.
+
+    Attributes:
+        candidates: The values of C tried (a small C is a strong penalty).
+        n_folds: Folds per probe fit.
+        n_fits: The first probe fits the score is averaged over.
+    """
+
+    candidates: tuple[float, ...] = (1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1.0)
+    n_folds: int = 5
+    n_fits: int = 3
+
+    def __post_init__(self) -> None:
+        """Order the candidates, and refuse a rule with nothing to choose from."""
+        object.__setattr__(self, "candidates", tuple(sorted(float(c) for c in self.candidates)))
+        if not self.candidates or self.candidates[0] <= 0 or self.n_folds < 2 or self.n_fits < 1:
+            raise ValueError(f"a strength rule needs positive candidates, 2+ folds and 1+ fits; got {self}.")
+
+
+def choose_strength(
+    features: np.ndarray,
+    labels: np.ndarray,
+    fits: Sequence[np.ndarray],
+    seeds: Sequence[int],
+    rule: StrengthRule,
+    groups: np.ndarray | None = None,
+) -> dict[str, Any]:
+    """The linear probe's C for one encoder, task, readout and layer, chosen without any frame that scores it.
+
+    Each of the first ``rule.n_fits`` probe fits is split into class-stratified folds (seeded by the fit's own seed).
+    Each fold is scored by a probe fitted, and standardized, on that fit's other folds. The candidate with the highest
+    balanced accuracy, averaged over folds and fits, wins; a tie goes to the smaller C. Only ``fits``' rows are read.
+
+    Args:
+        features: Features ``[N, d]``.
+        labels: Labels ``[N]``.
+        fits: The row indices each probe fit trains on, one array per fit.
+        seeds: The fits' seeds, beside ``fits``.
+        rule: The candidates, folds and fits.
+        groups: Rows that must share a fold ``[N]`` (the per-patch task: a patch's frame).
+
+    Returns:
+        ``C``; ``edge`` (``"lowest"`` / ``"highest"`` if that candidate won, else ``None``); ``cv``, the score per
+        candidate, in ``candidates``' order.
+
+    Raises:
+        ValueError: If fewer than ``rule.n_fits`` fits are given.
+    """
+    if len(fits) < rule.n_fits or len(seeds) < rule.n_fits:
+        raise ValueError(f"the rule averages {rule.n_fits} probe fits; only {len(fits)} given (pool.fit_seeds).")
+    scores = np.zeros((rule.n_fits, rule.n_folds, len(rule.candidates)))
+    for i, (rows, seed) in enumerate(zip(fits[: rule.n_fits], seeds, strict=False)):
+        x, y = features[rows].astype(np.float32), labels[rows]
+        splitter = StratifiedKFold if groups is None else StratifiedGroupKFold
+        folds = splitter(rule.n_folds, shuffle=True, random_state=int(seed))
+        for j, (train, held) in enumerate(folds.split(x, y, None if groups is None else groups[rows])):
+            for k, c in enumerate(rule.candidates):
+                scores[i, j, k] = balanced_accuracy(linear_correctness(x, y, train, held, c), y[held])
+    mean = scores.mean(axis=(0, 1))
+    best = int(np.flatnonzero(mean >= mean.max() - 1e-9)[0])  # a tie up to rounding: the smaller C
+    edge = "lowest" if best == 0 else "highest" if best == len(rule.candidates) - 1 else None
+    return {"C": rule.candidates[best], "edge": edge, "cv": [float(v) for v in mean]}
+
+
+def linear_correctness(
+    features: np.ndarray, labels: np.ndarray, fit: np.ndarray, query: np.ndarray, strength: float = 1.0
+) -> np.ndarray:
+    """Per-query correctness ``[len(query)]`` of the frozen linear probe fit on ``fit`` at C = ``strength``."""
+    identity: Callable[[torch.Tensor], torch.Tensor] = lambda x: x  # noqa: E731 — features are pre-encoded
+    support = (torch.from_numpy(features[fit]), torch.from_numpy(labels[fit]))
+    target = (torch.from_numpy(features[query]), torch.from_numpy(labels[query]))
+    pred, truth = measurements.linear_predict(identity, support, target, C=strength)
+    return (pred == truth).astype(np.float32)
+
+
+def _patch_rows(
+    tokens: np.ndarray, labels: np.ndarray, fit: np.ndarray, per_class: int, seed: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The fit frames' patches as rows ``[P', d]``, their labels, and the rows one per-patch probe fits on."""
+    xs, ys = tokens[fit].reshape(-1, tokens.shape[-1]), labels[fit].reshape(-1)
+    return xs, ys, balanced_indices(ys, np.flatnonzero(ys >= 0), per_class, seed)
+
+
+def choose_patch_strength(
+    tokens: np.ndarray, labels: np.ndarray, fit: np.ndarray, per_class: int, seeds: Sequence[int], rule: StrengthRule
+) -> dict[str, Any]:
+    """:func:`choose_strength` for the per-patch task: a frame's patches share a fold, since they are alike."""
+    rows = [_patch_rows(tokens, labels, fit, per_class, seed) for seed in seeds[: rule.n_fits]]
+    frame = np.repeat(np.arange(fit.size), labels.shape[1])
+    return choose_strength(rows[0][0], rows[0][1], [keep for _, _, keep in rows], seeds, rule, groups=frame)
+
+
+def patch_correctness(  # noqa: PLR0913
     tokens: np.ndarray,
     labels: np.ndarray,
     fit: np.ndarray,
@@ -349,12 +445,14 @@ def patch_correctness(
     per_class: int,
     seed: int,
     rungs: tuple[str, ...] = ("knn", "linear"),
+    strength: float = 1.0,
 ) -> dict[str, np.ndarray]:
     """The frozen per-patch kNN and linear probes, fit on ``fit``'s patches, as correct-patch counts per query frame.
 
     The probes fit on up to ``per_class`` patches of each class drawn (``seed``) from the ``fit`` frames, and
     score every labelled patch of the ``query`` frames. ``tokens`` / ``labels`` are ``[N, P, d]`` / ``[N, P]``,
-    indexed by ``fit`` and ``query``. ``rungs`` picks the probes (the kNN over every query patch is the slow one).
+    indexed by ``fit`` and ``query``. ``rungs`` picks the probes (the kNN over every query patch is the slow one), and
+    ``strength`` is the linear probe's C.
 
     Returns:
         ``rung -> [len(query), 2]``, the correct patches of each class (0, 1) per query frame; with
@@ -365,10 +463,8 @@ def patch_correctness(
             f"{tokens.shape[1]} patch tokens per frame but {labels.shape[1]} patch labels: the label grid "
             "must be the encoder's patch grid (data.drivable_grid)."
         )
-    dim = tokens.shape[-1]
-    xs, ys = tokens[fit].reshape(-1, dim), labels[fit].reshape(-1)
-    keep = balanced_indices(ys, np.flatnonzero(ys >= 0), per_class, seed)
-    xq, yq = tokens[query].reshape(-1, dim), labels[query].reshape(-1)
+    xs, ys, keep = _patch_rows(tokens, labels, fit, per_class, seed)
+    xq, yq = tokens[query].reshape(-1, tokens.shape[-1]), labels[query].reshape(-1)
     valid = yq >= 0
     frame = np.repeat(np.arange(query.size), labels.shape[1])[valid]
     identity: Callable[[torch.Tensor], torch.Tensor] = lambda x: x  # noqa: E731 — features are pre-encoded
@@ -379,7 +475,7 @@ def patch_correctness(
         if rung == "knn":
             pred, truth = measurements.knn_predict(identity, support, target, k=knn_k)
         else:
-            pred, truth = measurements.linear_predict(identity, support, target)
+            pred, truth = measurements.linear_predict(identity, support, target, C=strength)
         counts = np.zeros((query.size, 2), dtype=np.float32)
         np.add.at(counts, (frame, truth), (pred == truth).astype(np.float32))
         out[rung] = counts
@@ -392,19 +488,25 @@ def patch_balanced_accuracy(correct: np.ndarray, counts: np.ndarray) -> float:
 
 
 def frozen_correctness(
-    features: np.ndarray, labels: np.ndarray, fit: np.ndarray, query: np.ndarray, knn_k: int
+    features: np.ndarray, labels: np.ndarray, fit: np.ndarray, query: np.ndarray, knn_k: int, strength: float = 1.0
 ) -> dict[str, np.ndarray]:
-    """Per-query correctness of the frozen kNN and linear probes (the canary's recipes) fit on ``fit``."""
+    """Per-query correctness of the frozen kNN and linear probes fit on ``fit`` (the linear one at C = ``strength``)."""
     identity: Callable[[torch.Tensor], torch.Tensor] = lambda x: x  # noqa: E731 — features are pre-encoded
     support = (torch.from_numpy(features[fit]), torch.from_numpy(labels[fit]))
     target = (torch.from_numpy(features[query]), torch.from_numpy(labels[query]))
     knn, yq = measurements.knn_predict(identity, support, target, k=knn_k)
-    linear, _ = measurements.linear_predict(identity, support, target)
-    return {"knn": (knn == yq).astype(np.float32), "linear": (linear == yq).astype(np.float32)}
+    linear = linear_correctness(features, labels, fit, query, strength)
+    return {"knn": (knn == yq).astype(np.float32), "linear": linear}
 
 
 def frozen_reads(
-    features: np.ndarray, labels: np.ndarray, fit: np.ndarray, query: np.ndarray, knn_k: int, num_classes: int
+    features: np.ndarray,
+    labels: np.ndarray,
+    fit: np.ndarray,
+    query: np.ndarray,
+    knn_k: int,
+    num_classes: int,
+    strength: float = 1.0,
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """:func:`frozen_correctness` with each probe's class probabilities (P1.3.0: a continuous score per image).
 
@@ -417,7 +519,7 @@ def frozen_reads(
     support = (torch.from_numpy(features[fit]), torch.from_numpy(labels[fit]))
     target = (torch.from_numpy(features[query]), torch.from_numpy(labels[query]))
     knn, yq, knn_proba = measurements.knn_predict_proba(identity, support, target, num_classes, k=knn_k)
-    linear, _, linear_proba = measurements.linear_predict_proba(identity, support, target, num_classes)
+    linear, _, linear_proba = measurements.linear_predict_proba(identity, support, target, num_classes, C=strength)
     return {
         "knn": ((knn == yq).astype(np.float32), knn_proba.astype(np.float32)),
         "linear": ((linear == yq).astype(np.float32), linear_proba.astype(np.float32)),

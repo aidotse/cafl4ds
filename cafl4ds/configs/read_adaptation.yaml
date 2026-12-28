@@ -37,14 +37,24 @@ pool:
   max_images: null # heldout: the first N attribute-valid frames
   fit_fraction: 0.4
   seed: 0 # the fit / query split, and the probe-fit subsample — fixed, so every encoder reads the same frames
-  # P1.3.0: the frozen probes fit on one subsample per seed listed here (null = [seed], P1.2 as run), stacked as the
-  # rung's leading axis; every encoder uses the same seeds, so the analysis resamples them jointly for arm and floor
-  # (per_draw). The fine-tunes draw their label sets from the first seed's subsample.
+  # P1.3.0: the frozen probes, per frame and per patch, fit on one subsample per seed listed here (null = [seed], P1.2
+  # as run), stacked as the rung's leading axis; every encoder uses the same seeds, so the analysis resamples them
+  # jointly for arm and floor (per_draw). The fine-tunes draw their label sets from the first seed's subsample.
   fit_seeds: null
 
 tasks: [scene] # scene | weather | presence(_cell):<category> | large_cell:<categories>:<min_area> | drivable (per patch)
 probe_per_class: 500 # each task's probes fit on this many fit-pool frames per class
 knn_k: 20
+# P1.3.1's rule for the linear probe's strength C, a logistic regression's inverse penalty. fixed = every linear rung at
+# `C` (P1.2 as run). cv = one C per encoder, task, readout and layer: cross-validation inside the fit frames, balanced
+# accuracy averaged over the first n_fits of pool.fit_seeds, ties to the smaller C; then that C for every fit. The
+# choices are saved in summary.json (encoders.<name>.probe_strength), with a flag when an end candidate wins.
+probe_strength:
+  rule: fixed # fixed | cv
+  C: 1.0 # the fixed value
+  candidates: [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0]
+  n_folds: 5
+  n_fits: 3
 blocks: null # P1.2.2's per-block probes: also read the frozen rungs after these encoder blocks (1-based)
 # P1.3.0: the per-block probes' token readouts: mean (the patch-token mean, keys @blockNN) and/or cls (the class token,
 # keys @cls@blockNN), both before the final norm.

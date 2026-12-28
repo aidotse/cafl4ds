@@ -1,0 +1,275 @@
+{
+  "candidates": [
+    0.0001,
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1.0
+  ],
+  "n_folds": 5,
+  "n_fits": 3,
+  "table": {
+    "frozen DINO": {
+      "scene": {
+        "C": [
+          0.003
+        ],
+        "edge": [
+          null
+        ],
+        "3_fits": {
+          "fixed": 63.86,
+          "rule": 71.33,
+          "best": 71.43,
+          "largest_loss": 0.1
+        },
+        "25_fits": {
+          "fixed": 63.59,
+          "rule": 71.25,
+          "best": 71.46,
+          "largest_loss": 0.2
+        }
+      },
+      "traffic light": {
+        "C": [
+          0.001
+        ],
+        "edge": [
+          null
+        ],
+        "3_fits": {
+          "fixed": 61.81,
+          "rule": 65.28,
+          "best": 65.75,
+          "largest_loss": 0.47
+        },
+        "25_fits": {
+          "fixed": 61.41,
+          "rule": 65.3,
+          "best": 65.64,
+          "largest_loss": 0.34
+        }
+      }
+    },
+    "frozen MAE": {
+      "scene": {
+        "C": [
+          0.003
+        ],
+        "edge": [
+          null
+        ],
+        "3_fits": {
+          "fixed": 63.53,
+          "rule": 71.73,
+          "best": 71.73,
+          "largest_loss": 0.0
+        },
+        "25_fits": {
+          "fixed": 63.49,
+          "rule": 71.31,
+          "best": 71.31,
+          "largest_loss": 0.0
+        }
+      },
+      "traffic light": {
+        "C": [
+          0.003
+        ],
+        "edge": [
+          null
+        ],
+        "3_fits": {
+          "fixed": 60.66,
+          "rule": 64.62,
+          "best": 64.62,
+          "largest_loss": 0.0
+        },
+        "25_fits": {
+          "fixed": 60.68,
+          "rule": 64.61,
+          "best": 64.61,
+          "largest_loss": 0.0
+        }
+      }
+    },
+    "DINO-init SimSiam": {
+      "scene": {
+        "C": [
+          0.1,
+          0.03,
+          0.01,
+          0.03,
+          0.03
+        ],
+        "edge": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "3_fits": {
+          "fixed": 68.32,
+          "rule": 71.88,
+          "best": 72.05,
+          "largest_loss": 0.45
+        },
+        "25_fits": {
+          "fixed": 68.15,
+          "rule": 71.7,
+          "best": 71.81,
+          "largest_loss": 0.44
+        }
+      },
+      "traffic light": {
+        "C": [
+          0.03,
+          0.03,
+          0.1,
+          0.1,
+          0.03
+        ],
+        "edge": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "3_fits": {
+          "fixed": 64.96,
+          "rule": 65.92,
+          "best": 66.11,
+          "largest_loss": 0.64
+        },
+        "25_fits": {
+          "fixed": 65.02,
+          "rule": 66.18,
+          "best": 66.29,
+          "largest_loss": 0.39
+        }
+      }
+    },
+    "MAE-init JE": {
+      "scene": {
+        "C": [
+          0.01,
+          0.03,
+          0.01,
+          0.03,
+          0.03
+        ],
+        "edge": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "3_fits": {
+          "fixed": 66.11,
+          "rule": 70.63,
+          "best": 70.73,
+          "largest_loss": 0.27
+        },
+        "25_fits": {
+          "fixed": 65.94,
+          "rule": 70.55,
+          "best": 70.59,
+          "largest_loss": 0.2
+        }
+      },
+      "traffic light": {
+        "C": [
+          0.03,
+          0.01,
+          0.03,
+          0.01,
+          0.03
+        ],
+        "edge": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "3_fits": {
+          "fixed": 63.12,
+          "rule": 65.51,
+          "best": 65.65,
+          "largest_loss": 0.37
+        },
+        "25_fits": {
+          "fixed": 63.65,
+          "rule": 65.81,
+          "best": 65.9,
+          "largest_loss": 0.24
+        }
+      }
+    },
+    "DINO-init DINO": {
+      "scene": {
+        "C": [
+          0.001,
+          0.003,
+          0.001,
+          0.001,
+          0.001
+        ],
+        "edge": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "3_fits": {
+          "fixed": 65.42,
+          "rule": 72.53,
+          "best": 72.67,
+          "largest_loss": 0.51
+        },
+        "25_fits": {
+          "fixed": 65.18,
+          "rule": 72.78,
+          "best": 72.85,
+          "largest_loss": 0.35
+        }
+      },
+      "traffic light": {
+        "C": [
+          0.003,
+          0.003,
+          0.003,
+          0.001,
+          0.003
+        ],
+        "edge": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "3_fits": {
+          "fixed": 62.71,
+          "rule": 66.86,
+          "best": 66.99,
+          "largest_loss": 0.69
+        },
+        "25_fits": {
+          "fixed": 62.41,
+          "rule": 66.84,
+          "best": 66.92,
+          "largest_loss": 0.43
+        }
+      }
+    }
+  }
+}
