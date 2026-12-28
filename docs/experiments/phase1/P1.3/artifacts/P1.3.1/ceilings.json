@@ -1,0 +1,101 @@
+{
+  "units": "points of balanced accuracy",
+  "tasks": {
+    "scene": {
+      "test_frames": 8347,
+      "ceiling": 73.9,
+      "picked_rate": 1e-05,
+      "best_frozen": 72.3,
+      "best_frozen_read": "@cls@block12",
+      "room": 1.6,
+      "margin_95": 1.0,
+      "bar": 4.0,
+      "enters": false,
+      "room_by_time_of_day": {
+        "daytime": 3.5,
+        "dawn/dusk": 1.1,
+        "night": 2.0
+      }
+    },
+    "presence_cell:traffic light": {
+      "test_frames": 4662,
+      "ceiling": 75.5,
+      "picked_rate": 3e-06,
+      "best_frozen": 69.3,
+      "best_frozen_read": "@cls",
+      "room": 6.3,
+      "margin_95": 1.2,
+      "bar": 4.0,
+      "enters": true,
+      "room_by_time_of_day": {
+        "daytime": 3.9,
+        "dawn/dusk": 3.5,
+        "night": 9.5
+      }
+    },
+    "weather": {
+      "test_frames": 6449,
+      "ceiling": 83.7,
+      "picked_rate": 1e-05,
+      "best_frozen": 80.2,
+      "best_frozen_read": "@cls@block10",
+      "room": 3.4,
+      "margin_95": 1.1,
+      "bar": 4.0,
+      "enters": false,
+      "room_by_time_of_day": {
+        "daytime": 2.5,
+        "dawn/dusk": 2.3,
+        "night": 5.2
+      }
+    },
+    "large_cell:car,bus,truck:0.02": {
+      "test_frames": 5356,
+      "ceiling": 91.9,
+      "picked_rate": 1e-05,
+      "best_frozen": 85.5,
+      "best_frozen_read": "@cls@block10",
+      "room": 6.3,
+      "margin_95": 0.8,
+      "bar": 4.0,
+      "enters": true,
+      "room_by_time_of_day": {
+        "daytime": 4.3,
+        "dawn/dusk": 8.0,
+        "night": 7.9
+      }
+    },
+    "presence_cell:bus": {
+      "test_frames": 2172,
+      "ceiling": 59.6,
+      "picked_rate": 3e-05,
+      "best_frozen": 59.7,
+      "best_frozen_read": "@cls@block11",
+      "room": -0.1,
+      "margin_95": 2.1,
+      "bar": 7.0,
+      "enters": false,
+      "room_by_time_of_day": {
+        "daytime": -0.8,
+        "dawn/dusk": -2.7,
+        "night": 2.7
+      }
+    },
+    "presence_cell:pedestrian": {
+      "test_frames": 4708,
+      "ceiling": 70.3,
+      "picked_rate": 1e-05,
+      "best_frozen": 68.6,
+      "best_frozen_read": "@cls",
+      "room": 1.7,
+      "margin_95": 1.2,
+      "bar": 4.0,
+      "enters": false,
+      "room_by_time_of_day": {
+        "daytime": 2.4,
+        "dawn/dusk": 3.7,
+        "night": -0.1
+      }
+    }
+  }
+}

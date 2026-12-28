@@ -1,0 +1,301 @@
+{
+  "units": "points of balanced accuracy",
+  "rows": [
+    {
+      "change": "day to night",
+      "task": "scene",
+      "test_frames": 3811,
+      "rarest_class": 275,
+      "labels_per_class": 220,
+      "fresh": 71.3,
+      "stale": 63.9,
+      "room": 7.5,
+      "margin_95": 2.3
+    },
+    {
+      "change": "day to night",
+      "task": "traffic light",
+      "test_frames": 3811,
+      "rarest_class": 1291,
+      "labels_per_class": 300,
+      "fresh": 76.5,
+      "stale": 69.6,
+      "room": 6.9,
+      "margin_95": 1.7
+    },
+    {
+      "change": "day to night",
+      "task": "large vehicle",
+      "test_frames": 3811,
+      "rarest_class": 1417,
+      "labels_per_class": 300,
+      "fresh": 85.2,
+      "stale": 77.2,
+      "room": 8.0,
+      "margin_95": 1.2
+    },
+    {
+      "change": "day to night",
+      "task": "pedestrian",
+      "test_frames": 3811,
+      "rarest_class": 834,
+      "labels_per_class": 300,
+      "fresh": 75.9,
+      "stale": 69.8,
+      "room": 6.2,
+      "margin_95": 1.7
+    },
+    {
+      "change": "night to day",
+      "task": "scene",
+      "test_frames": 4234,
+      "rarest_class": 700,
+      "labels_per_class": 275,
+      "fresh": 72.8,
+      "stale": 59.7,
+      "room": 13.1,
+      "margin_95": 1.7
+    },
+    {
+      "change": "night to day",
+      "task": "traffic light",
+      "test_frames": 4234,
+      "rarest_class": 2056,
+      "labels_per_class": 300,
+      "fresh": 74.3,
+      "stale": 65.9,
+      "room": 8.4,
+      "margin_95": 1.4
+    },
+    {
+      "change": "night to day",
+      "task": "large vehicle",
+      "test_frames": 4234,
+      "rarest_class": 1346,
+      "labels_per_class": 300,
+      "fresh": 88.0,
+      "stale": 80.7,
+      "room": 7.4,
+      "margin_95": 1.4
+    },
+    {
+      "change": "night to day",
+      "task": "pedestrian",
+      "test_frames": 4234,
+      "rarest_class": 1584,
+      "labels_per_class": 300,
+      "fresh": 72.4,
+      "stale": 68.2,
+      "room": 4.2,
+      "margin_95": 1.4
+    },
+    {
+      "change": "clear to rain, by day",
+      "task": "scene",
+      "test_frames": 389,
+      "rarest_class": 61,
+      "labels_per_class": 48,
+      "fresh": 67.8,
+      "stale": 65.7,
+      "room": 2.0,
+      "margin_95": 6.1
+    },
+    {
+      "change": "clear to rain, by day",
+      "task": "traffic light",
+      "test_frames": 389,
+      "rarest_class": 153,
+      "labels_per_class": 122,
+      "fresh": 70.0,
+      "stale": 65.7,
+      "room": 4.4,
+      "margin_95": 4.9
+    },
+    {
+      "change": "clear to rain, by day",
+      "task": "large vehicle",
+      "test_frames": 389,
+      "rarest_class": 90,
+      "labels_per_class": 72,
+      "fresh": 85.9,
+      "stale": 86.5,
+      "room": -0.7,
+      "margin_95": 4.3
+    },
+    {
+      "change": "clear to rain, by day",
+      "task": "pedestrian",
+      "test_frames": 389,
+      "rarest_class": 143,
+      "labels_per_class": 114,
+      "fresh": 71.7,
+      "stale": 65.9,
+      "room": 5.8,
+      "margin_95": 4.6
+    },
+    {
+      "change": "clear to snow, by day",
+      "task": "scene",
+      "test_frames": 416,
+      "rarest_class": 70,
+      "labels_per_class": 56,
+      "fresh": 70.7,
+      "stale": 69.6,
+      "room": 1.1,
+      "margin_95": 5.3
+    },
+    {
+      "change": "clear to snow, by day",
+      "task": "traffic light",
+      "test_frames": 416,
+      "rarest_class": 207,
+      "labels_per_class": 165,
+      "fresh": 74.0,
+      "stale": 71.6,
+      "room": 2.5,
+      "margin_95": 4.1
+    },
+    {
+      "change": "clear to snow, by day",
+      "task": "large vehicle",
+      "test_frames": 416,
+      "rarest_class": 123,
+      "labels_per_class": 98,
+      "fresh": 87.2,
+      "stale": 83.0,
+      "room": 4.2,
+      "margin_95": 4.0
+    },
+    {
+      "change": "clear to snow, by day",
+      "task": "pedestrian",
+      "test_frames": 416,
+      "rarest_class": 187,
+      "labels_per_class": 149,
+      "fresh": 68.7,
+      "stale": 69.4,
+      "room": -0.7,
+      "margin_95": 4.8
+    },
+    {
+      "change": "clear to rain, at night",
+      "task": "scene",
+      "test_frames": 278,
+      "rarest_class": 12,
+      "note": "too few frames"
+    },
+    {
+      "change": "clear to rain, at night",
+      "task": "traffic light",
+      "test_frames": 278,
+      "rarest_class": 83,
+      "labels_per_class": 66,
+      "fresh": 69.1,
+      "stale": 66.5,
+      "room": 2.6,
+      "margin_95": 6.5
+    },
+    {
+      "change": "clear to rain, at night",
+      "task": "large vehicle",
+      "test_frames": 278,
+      "rarest_class": 86,
+      "labels_per_class": 68,
+      "fresh": 81.2,
+      "stale": 79.6,
+      "room": 1.6,
+      "margin_95": 5.5
+    },
+    {
+      "change": "clear to rain, at night",
+      "task": "pedestrian",
+      "test_frames": 278,
+      "rarest_class": 70,
+      "labels_per_class": 56,
+      "fresh": 67.2,
+      "stale": 70.2,
+      "room": -3.0,
+      "margin_95": 6.3
+    },
+    {
+      "change": "clear to snow, at night",
+      "task": "scene",
+      "test_frames": 269,
+      "rarest_class": 30,
+      "note": "too few frames"
+    },
+    {
+      "change": "clear to snow, at night",
+      "task": "traffic light",
+      "test_frames": 269,
+      "rarest_class": 73,
+      "labels_per_class": 58,
+      "fresh": 70.9,
+      "stale": 70.9,
+      "room": 0.0,
+      "margin_95": 6.3
+    },
+    {
+      "change": "clear to snow, at night",
+      "task": "large vehicle",
+      "test_frames": 269,
+      "rarest_class": 89,
+      "labels_per_class": 71,
+      "fresh": 81.9,
+      "stale": 82.7,
+      "room": -0.8,
+      "margin_95": 4.7
+    },
+    {
+      "change": "clear to snow, at night",
+      "task": "pedestrian",
+      "test_frames": 269,
+      "rarest_class": 85,
+      "labels_per_class": 68,
+      "fresh": 75.9,
+      "stale": 70.5,
+      "room": 5.4,
+      "margin_95": 4.0
+    },
+    {
+      "change": "clear day to snowy night",
+      "task": "scene",
+      "test_frames": 269,
+      "rarest_class": 30,
+      "note": "too few frames"
+    },
+    {
+      "change": "clear day to snowy night",
+      "task": "traffic light",
+      "test_frames": 269,
+      "rarest_class": 73,
+      "labels_per_class": 58,
+      "fresh": 74.2,
+      "stale": 64.0,
+      "room": 10.2,
+      "margin_95": 7.9
+    },
+    {
+      "change": "clear day to snowy night",
+      "task": "large vehicle",
+      "test_frames": 269,
+      "rarest_class": 89,
+      "labels_per_class": 71,
+      "fresh": 82.7,
+      "stale": 73.5,
+      "room": 9.2,
+      "margin_95": 5.4
+    },
+    {
+      "change": "clear day to snowy night",
+      "task": "pedestrian",
+      "test_frames": 269,
+      "rarest_class": 85,
+      "labels_per_class": 68,
+      "fresh": 75.6,
+      "stale": 64.9,
+      "room": 10.6,
+      "margin_95": 6.0
+    }
+  ]
+}

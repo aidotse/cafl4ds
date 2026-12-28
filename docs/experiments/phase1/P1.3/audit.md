@@ -58,7 +58,7 @@ defects (A3) touch no reported number, but one would silently void a P1.3.2 cell
 
 **Remediation plan, before the rest of the audit's conclusions are drawn.**
 
-1. *A2 first.* Settle how the linear rung is read. The rule is in [P1.3.1](P1.3.1.md#the-probes-strength). No new
+1. *A2 first.* Settle how the linear rung is read. The rule is in [P1.3.1](P1.3.1.md#the-probes-regularization). No new
     drives.
 1. *C1 next,* the fine-tune rungs on the long SimSiam drive's three saved checkpoints.
 1. *A3,* before P1.3.2 configures a drive.
@@ -86,8 +86,8 @@ The rest is wording and analysis on existing files.
         start completely: it gets every fit frame right. An adapted encoder varies along fewer directions, so the same
         probe overfits it less. The rung therefore credits an encoder for being easier to regularise.
         - *On the long drive.* The page says the linear rung rises while the encoder collapses (scene +2.9). With each side
-            at the C that [P1.3.1's rule](P1.3.1.md#the-probes-strength) picks, it falls on scene by 3.3 ± 1.0 points. On
-            traffic light it does not clearly move (−0.5 ± 1.2). Read on the class token, frozen DINO's best output, it
+            at the C that [P1.3.1's rule](P1.3.1.md#the-probes-regularization) picks, it falls on scene by 3.3 ± 1.0 points.
+            On traffic light it does not clearly move (−0.5 ± 1.2). Read on the class token, frozen DINO's best output, it
             falls on both: by 6.6 and 2.4. The margins are 95% and count test frames only, since it is one drive
             (`smoke_twin.json`).
 
@@ -472,14 +472,20 @@ did not take part in the audit can carry on from here.
 
 **Decided by the user, not to be reopened**
 
-- The linear rung is read at a strength chosen per encoder, by the rule in [P1.3.1](P1.3.1.md#the-probes-strength).
+- The linear rung is read at a regularization, C, chosen per encoder, by the rule in
+    [P1.3.1](P1.3.1.md#the-probes-regularization).
 - P1.2's linear claims are re-read by that rule and corrected in place in P1.2's docs. There is no new substudy, and
     P1.3 does not wait for it. P1.2 takes the smaller claim, stated plainly on three points: against a model's own
     frozen start, against the best frozen model at its best readout, and driving data against generic photos. The
     hand-off, with the fallout and the pending experiments, is `.notes/phase1/p12-tuned/handover.md` on the Gaudi node.
 - DINO-init DINO is a full fourth arm of P1.3, with a generic-photo control before any claim about driving data.
-- Scene is dropped as the benchmark for gains: with a tuned probe, a frozen model already matches one trained fully on
-    the labels. P1.3 carries tasks with room.
+- On the all-conditions test, scene is dropped as the benchmark for gains: full training on the labels beats the best
+    frozen read by only 1.6 points. It stays there as a "must not lose" check.
+- P1.3's gain is read with labels from before a change only, the same for the frozen and the adapted encoder
+    ([design notes](design.md#the-gain-test-labels-from-before-the-change)). The spirit is agreed; the rule per stream
+    is open.
+- A gain worth having is at least max(2, ε), ε being the smallest gain the referee detects. A task needs room of twice
+    that.
 - Dusk gets a limit on the sun's height, 10°, and P1.3.3's lengths are whole cycles (B6, C4). Both belong to P1.3.0,
     whose own drives stay as they ran.
 - B1's table, and the long drive's damage (C1), are takeaways of P1.3.0.
@@ -509,7 +515,7 @@ did not take part in the audit can carry on from here.
 | Point | What landed |
 | -- | -- |
 | B1 | The takeaway, its table and its caveats, in P1.3.0's [handover](P1.3.0.md#what-limits-a-gain-and-what-sharpens-it); the old claim replaced everywhere; `reader_noise.py` and `.json` promoted |
-| A2, the rule | [P1.3.1](P1.3.1.md#the-probes-strength) |
+| A2, the rule | [P1.3.1](P1.3.1.md#the-probes-regularization) |
 | C1 | The table in P1.3.0's [long drive](P1.3.0.md#a-drive-at-the-target-horizon), the takeaway in its [handover](P1.3.0.md#the-long-drive-damages-the-encoder), and every level above; `smoke_finetune.py` and `.json` promoted |
 | Label draws | A recommendation for P1.3.1's Question 3, each seed its own draws, in P1.3.0's [handover](P1.3.0.md#to-p131--the-measurement-setup); `draw_schemes.py` and `.json` promoted |
 | A2, the reader | `probe_strength` in `scripts/read_adaptation.py`, off by default, with its tests; P1.2's linear reads made again, in P1.2's `artifacts/tuned_probe/` |
@@ -521,7 +527,7 @@ did not take part in the audit can carry on from here.
 | -- | -- | -- | -- |
 | A2, P1.2 `[analysis]` | Finish the re-read of P1.2's linear claims, check it with separate code, then correct P1.2's docs in place, with one methods paragraph on how the linear rung is read (the gates were fixed at C = 1). Before the docs lean on DINO-init DINO's fine-tune gains, check them with a learning rate chosen for each side. Raise any gate verdict that flips, and the state of the phase's exit gate, with the user | `P1.2/`, the phase index, the design notes' lines that quote P1.2's gains, the deck (three substudies' gains are typed into `make_p1_data.py`) | `.notes/phase1/p12-tuned/` (`handover.md` first, then `report.md`) |
 | D1 `[new runs]` | Read the shuffled twin by its rule. Read the tuned linear rung of both long drives in one pass, with the same reader. Then update the takeaway, the long drive, what the collapse says, and every level above. A second seed of both orders stays with P1.3.2 or P1.4 | P1.3.0; everywhere | `outputs/p130/smoke_long_iid/` |
-| Benchmark tasks `[engineering + new runs]` | Tuned ceilings per task and regime first: today's are untuned lower bounds, and the reader's screen needs a learning-rate grid, early stopping and per-frame results for it. Room is counted against the best frozen read, the class token included, and the entry bar is fixed before the results. Then give the canary a task with room, balance the reserved sets by it, and add its row to the tables of detectable effects. Ask whether scene stays as a damage read | `scripts/read_adaptation.py`; `cafl4ds/configs/data/bdd_clips.yaml`, `cafl4ds/data/video_stream.py`, `cafl4ds/configs/stream/reservations/`; P1.3.0; design notes, Questions 2 and 5 | `handover.md`, sections 5 and 7b |
+| Benchmark tasks `[decision + engineering]` | The ceilings are in: on the all-conditions test only traffic light and large vehicle have room ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). The main gain test takes labels from before a change only, agreed in spirit. Settle its rule per stream with the user, then the canary's tasks and the reserved sets by it, with labelled frames for rain, snow and place if those changes are to carry a claim. Then add the new tasks' row to the tables of detectable effects | [Design notes](design.md#the-gain-test-labels-from-before-the-change); `cafl4ds/configs/data/bdd_clips.yaml`, `cafl4ds/data/video_stream.py`, `cafl4ds/configs/stream/reservations/`; P1.3.0 | `artifacts/P1.3.1/` |
 | A2, P1.1.4 `[analysis]` | An ablation inside P1.1.4: its damage label leans first on the canary's linear read at C = 1. Re-read it with a tuned C at the saved checkpoints, change in place what moves, and carry it through the rest of P1.1. Before P1.3.1 | `P1.1/` | `cafl4ds/measurements.py`, `linear_predict` |
 | A2, C2, B2, B3, E2 `[wording]` | Rewrite the long drive in one pass. *A2:* the linear rung falls once tuned; drop "the probe rescales every feature" as the reason. *C2:* P1.2.5's drives had no schedule, so the rows compare; the video walk declines more slowly; "more clips per batch" is an open lever. *B2:* add its table; variance alone does not see the start. *B3:* DINO's head collapsed, its encoder held; add its table and the projector's RankMe on both arms; replace the "slower centre" question. *E2:* the top direction's share, as a lead | P1.3.0: opening table and bullets, long drive, what the collapse says, insights 1 and 7, handover to P1.3.2; everywhere. Design notes: P1.3.2's *Collapse*, *Our projector hides the variance*, *Per objective*, *DINO-init DINO*. Deck: the long-drive slides, the "cosine schedule" setup note, the plan-changes table | `verify_probe.py`, `verify_probe_curve.py` (A2); `verify_drives.py` (C2, E2); `verify_guard.py` (B2); `verify_dino_head.py` (B3) |
 | A3 `[engineering]` | Four fixes, each under a test that fails first: refuse a state whose `gamma` differs from the config; carry the weight average with `views=neighbour`; tie DINO's crops to the input size, or refuse a mismatch; add a RankMe trend to the harness's health check | `cafl4ds/ssl/vicreg_terms.py`, `cafl4ds/harness.py`, `cafl4ds/configs/backbone/dino.yaml` | `ssl/report.md` |

@@ -33,16 +33,16 @@ what the loop is for: does continuing to learn beat adapting once ([P1.2 audit](
 a stock selection filter moves the degradation, leg (c), is Phase 2's opening test. P1.3's drives give it its starting
 point ([Phase 1 handover](../index.md#handover-to-phase-2)).
 
-**The arms.** Three equal arms: DINO-init SimSiam (P1.2.5's carry-forward), MAE-init JE (the broadest linear gain) and
-MAE on its repaired recipe. DINO-init DINO is a fourth, explored arm ([P1.1.4](../P1.1/P1.1.4.md)). The arms are chosen
-between only after the long-horizon evidence, by a rule fixed in advance ([the claims](#the-claims-and-their-bars)).
-They share two frozen starts, the released DINO and MAE checkpoints. So a pilot on frozen weights reads two starts, not
-four arms. A per-arm read needs drive checkpoints.
+**The arms.** Four equal arms: DINO-init DINO (P1.2's best-supported gain, and the arm its carry-forward rule names),
+DINO-init SimSiam, MAE-init JE, and MAE on its repaired recipe. DINO-init DINO never had a generic-photo control, and
+gets one before any claim about driving data. The arms are chosen between only after the long-horizon evidence, by a
+rule fixed in advance ([the claims](#the-claims-and-their-bars)). They share two frozen starts, the released DINO and
+MAE checkpoints. So a pilot on frozen weights reads two starts, not four arms. A per-arm read needs drive checkpoints.
 
 ## Why the setup changes first
 
-**Every effect so far sits at the edge of resolution.** After one pass on P1.3's setup, adapting gains about 2–4 points
-over the frozen start read at its output, and 3–4 scene points against its best layer
+**Every effect so far sits at the edge of resolution.** After one pass, adapting gains one to two points over a model's
+own frozen start, and no arm beats the best frozen encoder at its best layer
 ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors)). The first natural forgetting the referee confirms is
 smaller. The MAE-started JE walk sits 1.4–1.8 points below its shuffled control on daytime scenes, once daytime is
 behind it. Averaged over ten probe fits, that is 0.8–1.3 points ([P1.3.1](P1.3.1.md#result-the-natural-loss)). It
@@ -53,11 +53,15 @@ uninformative, and a "degradation" result rests on one arm at the edge of noise.
 
 **One pass is too short for what P1.3 is about.** Three findings from P1.2.5 say so.
 
-- The claim arm's gain is still growing at the end of the pass: +2.4 scene points at step 423, +4.4 at the end
-    ([P1.2.5](../P1.2/P1.2.5.md#the-curve-b-time-to-payoff)). One pass captures about half of the headroom between the
-    frozen floor and the fine-tune ceiling, about 9 scene points.
-- Costs arrive in an order. Geometry (kNN) goes first, then trainability (the fine-tunes). Information (the linear read)
-    is never reached in one pass. Forgetting in the strict sense, information lost, lies beyond the horizon P1.2 ran.
+- DINO-init DINO's gains build through most of the pass, on both gate tasks
+    ([P1.2.5](../P1.2/P1.2.5.md#the-curve-b-time-to-payoff)). SimSiam's on DINO's weights peak early and shrink. One
+    pass cannot say where either ends.
+- Costs follow the recipe, not a fixed order. Without the fine-tuning protections, both SimSiam arms lose scene
+    information a linear probe can read within one pass, along with kNN and fine-tuning. With them, the linear read
+    holds ([P1.2.5](../P1.2/P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). So the
+    protections stay on every arm, and a loss of information is not reserved for a longer horizon.
+- The gain does not carry forward on the gate tasks. Before the stream reaches night, it sits in the daytime frames
+    ([P1.2.5](../P1.2/P1.2.5.md#insights)).
 - Traffic light pays late, at about three quarters of the pass, where it pays at all.
 
 P1.1.4 reached the same conclusion from the referee's side: one hypothesis for the narrow gains is that the drive is
@@ -519,6 +523,61 @@ pass every task.
 
 A selection rule is written before the candidates are scored. A composite over the chosen tasks is pre-registered as one
 read, and every task is also reported on its own.
+
+#### The gain test: labels from before the change
+
+**What today's test cannot show.** The referee fits its head on labels from every condition, night included. So the head
+does the adapting, and a frozen encoder looks fine. A deployed stream brings no new labels when conditions change. The
+all-conditions test also has little room. On scene, a model fully trained on the labels beats the best frozen DINO read
+by 1.6 points (73.9 against 72.3). No adaptation without labels can be expected to win much there.
+
+**The test.** The head is fitted on labels from *before* a change only, and scored on frames from *after* it. Both sides
+get the same labels and the same test frames. Only the encoder differs: frozen, or adapted on the unlabelled stream. A
+gain counts when the adapted encoder beats the best frozen read outright. The same frozen encoder with fresh labels is
+shown beside it. It is a reference for what new labels would buy, not a rival, because a stream does not provide them.
+
+**First evidence** (a pilot on P1.2.5's saved features, exploratory). Head fitted by day, scored on night frames:
+
+| Task | Frozen DINO, fresh labels | Frozen DINO, old labels | DINO-init DINO, old labels |
+| -- | -- | -- | -- |
+| scene | 70.4 | 62.7 | 62.2 |
+| traffic light | 70.0 | 64.1 | 62.9 |
+| large vehicle | 83.9 | 76.8 | **81.2** |
+
+Each cell is the better of the two outputs, patch mean and class token. Frozen DINO loses 6–8 points when its labels are
+out of date, on scene too. Adapting wins back part of it on one task of three. That gain is mostly there before the
+stream reaches night, so it looks like general robustness, not tracking.
+
+**The rule differs per stream.** What counts as "before" follows from the stream's own first change. A change can carry
+the test only if old labels fail there on frozen DINO. A screen of the changes our streams make, with no drive involved:
+
+| Change | Where it occurs | What frozen DINO loses with old labels |
+| -- | -- | -- |
+| day to night | fleet day, uneven day, weather paths | 6–8 points, on all four tasks tried |
+| night to day | reversed day | 4–13 points, on all four |
+| clear to rain or snow, same light | weather paths | not clear: up to 6 points, margins of 4–7 |
+| clear day to snowy night | weather paths, where both change at once | 9–11 points on three tasks, margins of 5–8 |
+
+- *Fleet day:* labels from day; read at dusk and at night. *Reversed:* labels from night; read by day.
+- *Uneven day:* labels from the first stay; read at the first entry into the other light. The later returns ask whether
+    the gain lasts.
+- *Weather paths:* labels from the first dwell. The change of light, alone or with the weather, can carry the test. The
+    weather alone cannot yet, because val holds only 270–420 rainy or snowy frames per light.
+- *Place path:* not screened. It needs labelled frames per city.
+
+**Fixed before any adapted encoder is read:** per stream, the labels' dwell, the change that carries the claim, the
+tasks and the frozen reads. A task enters on a stream if fresh minus old labels leaves room of at least twice max(2, ε),
+where ε is the smallest gain the referee detects there. A gain is worth having at max(2, ε) or more
+([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)). The all-conditions test stays beside it as a "must not
+lose" check. Its room, by the same bar and with tuned ceilings, is enough on traffic light (6.3 points) and large
+vehicle (6.3), and too small on weather (3.4), pedestrian (1.7), scene (1.6) and bus (none).
+
+*Open, to settle before P1.3.0's canary and reservations change:* the exact rule per stream; labelled train-side frames
+for rain, snow and place; and whether the canary carries this test live. In the screen the presence tasks are not
+balanced by scene, so its scores are not the referee's.
+
+**The bar for leg (a).** If no arm wins this test over the long horizon on the streams that can carry it, leg (a) fails
+on P1.3's setup, and the project plan's reframe applies.
 
 ### Question 3 — the fine-tune rung: its noise, its role, and the label
 
@@ -1132,7 +1191,9 @@ and the positive control are read beside every run, as Phase 1 requires). The co
 drives join as the discovery half where nothing changed after them. This substudy reads the plasticity side.
 
 - **Leg (a), re-established.** Does each arm beat its two floors, at their best readout, by the stated margin, on P1.3's
-    setup? Every rung is read at every checkpoint, so the time-to-payoff curve covers the whole horizon.
+    setup? The main read fits the head on labels from before each stream's change
+    ([Question 2](#the-gain-test-labels-from-before-the-change)); the all-conditions read must not lose. Every rung is
+    read at every checkpoint, so the time-to-payoff curve covers the whole horizon.
 - **Tracking.** While the stream is in a regime, does the arm gain on that regime against frozen, most of all on regimes
     far from its pretraining?
 - **Loss of plasticity.** Over the long horizon, does the speed of adapting to a newly entered regime decay? Read with
@@ -1167,9 +1228,10 @@ drives join as the discovery half where nothing changed after them. This substud
     version of the yardstick. If they recover BDD's gain, novelty does not explain it. With video frames, daytime BDD is
     no longer limited to 29k keyframes, so the drive can match the others in length. It has no night frames, so its
     night task is confounded, and is read descriptively.
-- **Pre-registered hypotheses, gain side** ([P1.2.5](../P1.2/P1.2.5.md)): MAE-init JE's three small-object gains
-    (pedestrian, sub-patch pedestrian, sub-patch truck); the 9e-5 recipe's 10-shot gain on night, from continuing and
-    from one refresh; freezing early beating continuing on pooled scene kNN.
+- **Pre-registered hypotheses, gain side** ([P1.2.5](../P1.2/P1.2.5.md)): the 9e-5 recipe's 10-shot gain on night, from
+    continuing and from one refresh; freezing early beating continuing on pooled scene kNN; and DINO-init DINO's
+    large-vehicle gain at night with labels from the day. No small-object gain is carried: none survives a correction
+    with a tuned probe.
 
 **A conditional ablation: the MAE ceiling test** (from P1.2.3). It runs only if MAE still does not pass its frozen start
 over the long horizon. MAE starts from a shrunk start, P1.5's shrink-and-perturb dial, and is read against its own
@@ -1423,6 +1485,10 @@ Each carries a recommendation. Only the work that depends on a decision waits fo
     reused.
 1. *How many streams, and which share a pool.* Settled with the budget. Recommended: three or four streams, most of them
     different orders of one shared pool, so that their IID controls are shared.
+1. *The gain test, per stream.* Agreed in spirit: labels from before a change only, the same for the frozen and the
+    adapted encoder. Open: the exact rule on each stream, and the extra labelled frames the weather and place paths
+    need ([Question 2](#the-gain-test-labels-from-before-the-change)). Recommended: the change of light carries the
+    claim on every stream that has one; weather and place are read beside it until they have the frames.
 
 ## Artifacts
 
