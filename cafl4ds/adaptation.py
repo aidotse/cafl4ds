@@ -664,7 +664,65 @@ def fine_tune_predict_proba(
     return logits.argmax(dim=1).numpy(), torch.softmax(logits, dim=1).numpy()
 
 
-def _fine_tune_logits(
+@dataclass
+class KeepBest:
+    """Early stopping for a fine-tune: the weights that score best on reserved frames are the ones it predicts with.
+
+    Attributes:
+        images: The reserved frames, in neither the training set nor the query.
+        labels: Their labels.
+        every: Steps between two scores; the last step is always scored.
+        curve: Filled by the run: the reserved frames' balanced accuracy per scored step.
+        best_step: Filled by the run: the step kept (the earliest of equals).
+    """
+
+    images: torch.Tensor
+    labels: np.ndarray
+    every: int
+    curve: dict[int, float] = field(default_factory=dict)
+    best_step: int = 0
+    _state: dict[str, torch.Tensor] = field(default_factory=dict, repr=False)
+
+    def look(self, model: nn.Module, step: int, device: str) -> None:
+        """Score ``model`` on the reserved frames, and keep its weights if no earlier step did as well."""
+        model.eval()
+        score = balanced_accuracy((_logits(model, self.images, device).argmax(1).numpy() == self.labels), self.labels)
+        model.train()
+        if not self.curve or score > max(self.curve.values()):
+            self.best_step, self._state = step, {k: v.detach().clone() for k, v in model.state_dict().items()}
+        self.curve[step] = score
+
+    def restore(self, model: nn.Module) -> None:
+        """Load the kept weights into ``model``, and let go of them."""
+        model.load_state_dict(self._state)
+        self._state = {}
+
+
+def fine_tune_keep_best(
+    encoder: nn.Module,
+    train_images: torch.Tensor,
+    train_labels: torch.Tensor,
+    query_images: torch.Tensor,
+    recipe: FineTuneRecipe,
+    keep: KeepBest,
+    *,
+    seed: int,
+    device: str,
+) -> np.ndarray:
+    """:func:`fine_tune_predict` (on its own RNG) from the step that scores best on ``keep``'s reserved frames."""
+    logits = _fine_tune_logits(
+        encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device, isolate_rng=True, keep=keep
+    )
+    return logits.argmax(dim=1).numpy()
+
+
+def _logits(model: nn.Module, images: torch.Tensor, device: str) -> torch.Tensor:
+    """``model``'s logits on ``images``, in chunks, on the CPU."""
+    with torch.no_grad():
+        return torch.cat([model(as_float(chunk).to(device)).float().cpu() for chunk in images.split(_ENCODE_CHUNK)])
+
+
+def _fine_tune_logits(  # noqa: PLR0913
     encoder: nn.Module,
     train_images: torch.Tensor,
     train_labels: torch.Tensor,
@@ -674,12 +732,21 @@ def _fine_tune_logits(
     seed: int,
     device: str,
     isolate_rng: bool,
+    keep: KeepBest | None = None,
 ) -> torch.Tensor:
     """The fine-tune behind :func:`fine_tune_predict`: the query's logits ``[N, C]`` on the CPU."""
     if isolate_rng:
         with torch.random.fork_rng(devices=[]):
             return _fine_tune_logits(
-                encoder, train_images, train_labels, query_images, recipe, seed=seed, device=device, isolate_rng=False
+                encoder,
+                train_images,
+                train_labels,
+                query_images,
+                recipe,
+                seed=seed,
+                device=device,
+                isolate_rng=False,
+                keep=keep,
             )
     generator = torch.Generator().manual_seed(seed)
     torch.manual_seed(seed)  # the head's init
@@ -717,14 +784,15 @@ def _fine_tune_logits(
         for _ in range(recipe.probe_steps):
             batch_step(head_only)
         model.encoder.requires_grad_(True)
-    for _ in range(recipe.steps):
+    for step in range(1, recipe.steps + 1):
         batch_step(optimizer)
         schedule.step()
+        if keep is not None and (step % keep.every == 0 or step == recipe.steps):
+            keep.look(model, step, device)
+    if keep is not None:
+        keep.restore(model)
     model.eval()
-    with torch.no_grad():
-        return torch.cat(
-            [model(as_float(chunk).to(device)).float().cpu() for chunk in query_images.split(_ENCODE_CHUNK)]
-        )
+    return _logits(model, query_images, device)
 
 
 class _PatchClassifier(nn.Module):  # type: ignore[misc]  # nn.Module is Any without torch stubs (mypy hook env)

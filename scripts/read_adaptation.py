@@ -31,8 +31,9 @@ the probe's fit frames (:func:`cafl4ds.adaptation.choose_strength`) and used for
 holds each choice under ``probe_strength``.
 
 Modes: ``read`` (the ladder), ``select_lr`` (the few-shot learning-rate pick, on the first encoder —
-the frozen start — against a validation reservation from the fit pool) and ``screen`` (the task screen:
-headroom and overlap with the scene, and the pre-registered choice or panel).
+the frozen start — against a validation reservation from the fit pool), ``screen`` (the task screen:
+headroom and overlap with the scene, and the pre-registered choice or panel) and ``ceiling`` (P1.3: the room each
+task leaves above the best frozen read, with the ceiling's learning rate and stopping step chosen on reserved frames).
 
 Example::
 
@@ -809,12 +810,124 @@ def screen(config: DictConfig, out_dir: Path) -> dict[str, Any]:
     return report
 
 
+def _group_reads(
+    pool: HeldOutPool, query: np.ndarray, truth: np.ndarray, reads: dict[str, np.ndarray]
+) -> dict[str, Any]:
+    """Each read's balanced accuracy per time of day and per regime, with the frames of the rarest class."""
+    out: dict[str, Any] = {}
+    for axis, ids, names in (
+        ("time of day", pool.stratum.numpy()[query], pool.stratum_names),
+        ("regime", pool.regime.numpy()[query], pool.regime_names),
+    ):
+        for g in np.unique(ids):
+            at = ids == g
+            classes, counts = np.unique(truth[at], return_counts=True)
+            if classes.size < np.unique(truth).size:
+                continue  # a class is missing here: no balanced accuracy
+            row = {name: adaptation.balanced_accuracy(np.asarray(c)[at], truth[at]) for name, c in reads.items()}
+            out[f"{axis}: {names.get(int(g), int(g))}"] = {"n": int(at.sum()), "rarest": int(counts.min()), **row}
+    return out
+
+
+def _best_frozen(
+    features: dict[str, np.ndarray], labels: np.ndarray, fits: list[np.ndarray], query: np.ndarray, rule: StrengthRule
+) -> tuple[str, dict[str, Any], np.ndarray]:
+    """The frozen linear read whose cross-validation inside the fit frames is best, over every readout and layer.
+
+    Returns:
+        The readout's key, every readout's choice of C with its query score, and the best one's correctness per query
+        frame, averaged over ``fits``.
+    """
+    seeds = list(range(len(fits)))
+    rows: dict[str, Any] = {}
+    correct: dict[str, np.ndarray] = {}
+    for at, feats in features.items():
+        choice = adaptation.choose_strength(feats, labels, fits, seeds, rule)
+        hits = [adaptation.linear_correctness(feats, labels, f, query, float(choice["C"])) for f in fits]
+        correct[at] = np.mean(hits, axis=0)
+        score = adaptation.balanced_accuracy(correct[at], labels[query])
+        rows[at or "output"] = {"C": choice["C"], "edge": choice["edge"], "cv": max(choice["cv"]), "query": score}
+    best = max(features, key=lambda at: float(rows[at or "output"]["cv"]))
+    return best or "output", rows, correct[best]
+
+
+def ceiling(config: DictConfig, out_dir: Path) -> dict[str, Any]:
+    """How much room each task leaves above the best frozen read, on the first encoder.
+
+    The ceiling is a full-label fine-tune. Its learning rate and its stopping step are chosen on frames reserved inside
+    the fit pool (``ceiling.val_per_class`` per class). The frozen side is the linear probe at the readout, layer and C
+    that cross-validate best inside the fit frames, at two label budgets: the referee's ``probe_per_class``, and the
+    ceiling's own training frames, so that a difference in labels is not taken for room. No query frame takes part in
+    a choice.
+    """
+    cc, seed = config.ceiling, int(config.pool.seed)
+    pool, fit, query = build_pool(config)
+    encoder = load_encoder(config, _encoder_specs(config)[0]).to(config.device)
+    read_as = _readout_encoder(config, encoder)
+    features = {**_frozen_features(config, encoder, pool.images), **_block_features(config, read_as, pool.images)}
+    rule = StrengthRule(tuple(float(c) for c in config.probe_strength.candidates), int(config.probe_strength.n_folds))
+    report: dict[str, Any] = {"encoder": _encoder_specs(config)[0], "readout": str(config.readout), "tasks": {}}
+    for task in map(str, config.tasks):
+        labels = adaptation.task_labels(pool, task).numpy()
+        t_fit, t_query = (adaptation.task_indices(pool, task, idx, seed) for idx in (fit, query))
+        reserved = adaptation.balanced_indices(labels, t_fit, int(cc.val_per_class), seed + 1)
+        rest, truth = np.setdiff1d(t_fit, reserved), labels[t_query]
+        train = adaptation.balanced_indices(labels, rest, int(cc.per_class), seed)
+        curves: dict[str, Any] = {}
+        hits: dict[str, np.ndarray] = {}
+        for lr in cc.lr_grid:
+            keep = adaptation.KeepBest(pool.images[reserved], labels[reserved], int(cc.eval_every))
+            pred = adaptation.fine_tune_keep_best(
+                read_as,
+                pool.images[train],
+                torch.from_numpy(labels[train]),
+                pool.images[t_query],
+                FineTuneRecipe(**{**_recipe(config, float(lr)).__dict__, "steps": int(cc.steps)}),
+                keep,
+                seed=seed,
+                device=str(config.device),
+            )
+            hits[str(lr)] = (pred == truth).astype(np.float32)
+            score = adaptation.balanced_accuracy(hits[str(lr)], truth)
+            curves[str(lr)] = {"best_step": keep.best_step, "reserved": keep.curve, "query": score}
+            logger.info(f"{task}, lr {lr}: kept step {keep.best_step}, reserved {max(keep.curve.values()):.4f}")
+        best_lr = max(curves, key=lambda k: max(curves[k]["reserved"].values()))
+        fits = [
+            adaptation.balanced_indices(labels, rest, int(config.probe_per_class), s) for s in range(int(cc.n_fits))
+        ]
+        few_at, few_rows, few = _best_frozen(features, labels, fits, t_query, rule)
+        full_rule = StrengthRule(rule.candidates, rule.n_folds, 1)
+        full_at, full_rows, full = _best_frozen(features, labels, [train], t_query, full_rule)
+        reads = {"ceiling": hits[best_lr], "frozen": few, "frozen, ceiling's labels": full}
+        scores = {name: adaptation.balanced_accuracy(c, truth) for name, c in reads.items()}
+        per_class = {str(c): int((labels[train] == c).sum()) for c in np.unique(truth)}
+        report["tasks"][task] = {
+            "n_query": int(t_query.size),
+            "train_per_class": per_class,
+            "best_lr": float(best_lr),
+            "lr_edge": best_lr in (str(cc.lr_grid[0]), str(cc.lr_grid[-1])),
+            "scores": scores,
+            "room": scores["ceiling"] - scores["frozen"],
+            "room at equal labels": scores["ceiling"] - scores["frozen, ceiling's labels"],
+            "frozen_readout": {"frozen": few_at, "frozen, ceiling's labels": full_at},
+            "groups": _group_reads(pool, t_query, truth, reads),
+            "fine_tunes": curves,
+            "frozen_reads": {"frozen": few_rows, "frozen, ceiling's labels": full_rows},
+        }
+        name = "".join(c if c.isalnum() else "_" for c in task)
+        arrays = {**{f"ceiling|{lr}": h for lr, h in hits.items()}, "frozen": few, "frozen_full": full}
+        np.savez_compressed(out_dir / f"{name}.npz", query=t_query, labels=truth, **arrays)
+        (out_dir / "ceiling.json").write_text(json.dumps(report, indent=2), encoding="utf-8")  # after every task
+        logger.info(f"{task}: done")
+    return report
+
+
 def run(config: DictConfig, out_dir: Path) -> dict[str, Any]:
     """Dispatch on ``mode`` (Hydra-free core, unit-testable on the synthetic source)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(int(config.seed))
     torch.set_num_threads(int(config.threads))
-    modes = {"read": read, "select_lr": select_lr, "screen": screen}
+    modes = {"read": read, "select_lr": select_lr, "screen": screen, "ceiling": ceiling}
     if str(config.mode) not in modes:
         raise ValueError(f"mode must be one of {sorted(modes)}; got {config.mode!r}.")
     with threadpool_limits(int(config.threads)):
