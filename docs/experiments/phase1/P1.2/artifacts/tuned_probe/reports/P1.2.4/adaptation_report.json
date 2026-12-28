@@ -1,0 +1,113 @@
+{
+  "mode": "p124",
+  "n_boot": 4000,
+  "attribution": {
+    "coco": {
+      "verdict": "STREAM-SPECIFIC",
+      "holm": {
+        "scene": false,
+        "presence_cell:traffic light": true
+      },
+      "max_upper": 0.023268199151607355,
+      "tasks": {
+        "scene": {
+          "delta": 0.003387301894902328,
+          "lo": -0.0054072115498591975,
+          "hi": 0.011918306390966927,
+          "p_one_sided": 0.23269182704323918,
+          "n_seeds": 3.0,
+          "n_seeds_second": 3.0,
+          "n_images": 5252.0,
+          "gain_bdd": -0.02250005695369406,
+          "gain_control": -0.025887358848596387,
+          "share_stream": -0.1505463698102418
+        },
+        "presence_cell:traffic light": {
+          "delta": 0.012905115801114753,
+          "lo": 0.002398016385701357,
+          "hi": 0.023268199151607355,
+          "p_one_sided": 0.0094976255936016,
+          "n_seeds": 3.0,
+          "n_seeds_second": 3.0,
+          "n_images": 2958.0,
+          "gain_bdd": 0.006031101885641488,
+          "gain_control": -0.006874013915473265,
+          "share_stream": 2.1397608672203887
+        }
+      }
+    },
+    "places365": {
+      "verdict": "MIXED",
+      "holm": {
+        "scene": false,
+        "presence_cell:traffic light": false
+      },
+      "max_upper": 0.022438696992170375,
+      "tasks": {
+        "scene": {
+          "delta": 0.009773695315336894,
+          "lo": -0.00015246093831192681,
+          "hi": 0.02000695452158683,
+          "p_one_sided": 0.026743314171457137,
+          "n_seeds": 3.0,
+          "n_seeds_second": 3.0,
+          "n_images": 5252.0,
+          "gain_bdd": -0.02250005695369406,
+          "gain_control": -0.03227375226903095,
+          "share_stream": -0.4343853589104915
+        },
+        "presence_cell:traffic light": {
+          "delta": 0.010682893468200172,
+          "lo": -0.0010006761660092357,
+          "hi": 0.022438696992170375,
+          "p_one_sided": 0.03699075231192202,
+          "n_seeds": 3.0,
+          "n_seeds_second": 3.0,
+          "n_images": 2958.0,
+          "gain_bdd": 0.006031101885641488,
+          "gain_control": -0.004651791582558684,
+          "share_stream": 1.771300447374867
+        }
+      }
+    }
+  },
+  "attribution_claim": "MIXED",
+  "vs_best_floor": {
+    "beats": false,
+    "holm": {
+      "scene": false,
+      "presence_cell:traffic light": false
+    },
+    "tasks": {
+      "scene": {
+        "floor": "b5",
+        "floor_reads": {
+          "b5": 0.7130535244941711,
+          "dino": 0.7125443816184998,
+          "sup": 0.7036631107330322
+        },
+        "delta": -0.0011127152776021498,
+        "lo": -0.009405368220065645,
+        "hi": 0.007449751201612943,
+        "p_one_sided": 0.5996000999750063,
+        "n_seeds": 5.0,
+        "n_images": 5252.0
+      },
+      "presence_cell:traffic light": {
+        "floor": "sup",
+        "floor_reads": {
+          "b5": 0.6460987329483032,
+          "dino": 0.653022289276123,
+          "sup": 0.6756998300552368
+        },
+        "delta": -0.016486815840731195,
+        "lo": -0.02993968928808311,
+        "hi": -0.0030233950188295936,
+        "p_one_sided": 0.9912521869532617,
+        "n_seeds": 5.0,
+        "n_images": 2958.0
+      }
+    }
+  },
+  "claim": null
+}

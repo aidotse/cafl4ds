@@ -1,0 +1,88 @@
+{
+  "units": "points of balanced accuracy",
+  "reserved_frames_score_per_rate": {
+    "frozen": {
+      "1e-06": 59.9,
+      "3e-06": 66.71,
+      "1e-05": 69.46,
+      "3e-05": 69.98
+    },
+    "adapted": {
+      "1e-06": 63.63,
+      "3e-06": 70.72,
+      "1e-05": 72.0,
+      "3e-05": 70.73
+    }
+  },
+  "picked": "3e-05 frozen, 1e-05 adapted",
+  "frozen_3e-5_over_1e-5": {
+    "mean": 0.52,
+    "se": 0.28
+  },
+  "gains": [
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "both at 1e-5": {
+        "delta": 4.94,
+        "lo": 3.47,
+        "hi": 6.45,
+        "p": 0.0002
+      },
+      "each at its own rate": {
+        "delta": 5.43,
+        "lo": 4.17,
+        "hi": 6.71,
+        "p": 0.0002
+      }
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "both at 1e-5": {
+        "delta": 1.43,
+        "lo": 0.5,
+        "hi": 2.36,
+        "p": 0.0022
+      },
+      "each at its own rate": {
+        "delta": 1.13,
+        "lo": 0.19,
+        "hi": 2.12,
+        "p": 0.0095
+      }
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "both at 1e-5": {
+        "delta": -0.05,
+        "lo": -1.04,
+        "hi": 0.89,
+        "p": 0.5231
+      },
+      "each at its own rate": {
+        "delta": 0.54,
+        "lo": -0.61,
+        "hi": 2.08,
+        "p": 0.1987
+      }
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "both at 1e-5": {
+        "delta": 1.64,
+        "lo": 0.34,
+        "hi": 2.88,
+        "p": 0.0062
+      },
+      "each at its own rate": {
+        "delta": 0.24,
+        "lo": -0.86,
+        "hi": 1.34,
+        "p": 0.3412
+      }
+    }
+  ]
+}
