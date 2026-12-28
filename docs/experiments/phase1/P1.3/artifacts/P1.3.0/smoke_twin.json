@@ -1,0 +1,495 @@
+{
+  "units": "points of balanced accuracy",
+  "rankme_mean_within_100_steps": {
+    "walk": {
+      "0": 276.2,
+      "800": 158.0,
+      "1600": 96.6,
+      "2400": 31.5,
+      "4000": 15.8,
+      "5300": 12.5,
+      "7200": 7.1,
+      "9600": 4.5,
+      "12800": 3.2,
+      "15999": 2.4
+    },
+    "shuffled": {
+      "0": 272.2,
+      "800": 179.4,
+      "1600": 139.1,
+      "2400": 107.5,
+      "4000": 58.8,
+      "5300": 45.4,
+      "7200": 33.7,
+      "9600": 21.6,
+      "12800": 12.8,
+      "15999": 12.6
+    }
+  },
+  "C_by_the_rule": {
+    "start": {
+      "scene|linear": 0.003,
+      "scene|linear@cls": 0.001,
+      "presence_cell:traffic light|linear": 0.001,
+      "presence_cell:traffic light|linear@cls": 0.0003
+    },
+    "walk_step07200": {
+      "scene|linear": 0.1,
+      "scene|linear@cls": 0.03,
+      "presence_cell:traffic light|linear": 0.3,
+      "presence_cell:traffic light|linear@cls": 0.01
+    },
+    "twin_step07200": {
+      "scene|linear": 0.1,
+      "scene|linear@cls": 0.01,
+      "presence_cell:traffic light|linear": 0.1,
+      "presence_cell:traffic light|linear@cls": 0.01
+    },
+    "walk_final": {
+      "scene|linear": 0.3,
+      "scene|linear@cls": 0.03,
+      "presence_cell:traffic light|linear": 0.3,
+      "presence_cell:traffic light|linear@cls": 0.1
+    },
+    "twin_final": {
+      "scene|linear": 0.3,
+      "scene|linear@cls": 0.03,
+      "presence_cell:traffic light|linear": 0.1,
+      "presence_cell:traffic light|linear@cls": 0.03
+    }
+  },
+  "rows": [
+    {
+      "task": "scene",
+      "rung": "knn",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 64.67,
+      "change": -15.59,
+      "margin_95_frames": 1.45
+    },
+    {
+      "task": "scene",
+      "rung": "knn",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 64.67,
+      "change": -16.38,
+      "margin_95_frames": 1.51
+    },
+    {
+      "task": "scene",
+      "rung": "knn",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 64.67,
+      "change": -4.16,
+      "margin_95_frames": 1.42
+    },
+    {
+      "task": "scene",
+      "rung": "knn",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 64.67,
+      "change": -9.4,
+      "margin_95_frames": 1.51
+    },
+    {
+      "task": "scene",
+      "rung": "linear",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 71.26,
+      "change": -3.66,
+      "margin_95_frames": 1.04
+    },
+    {
+      "task": "scene",
+      "rung": "linear",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 71.26,
+      "change": -3.27,
+      "margin_95_frames": 1.04
+    },
+    {
+      "task": "scene",
+      "rung": "linear",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 71.26,
+      "change": -1.22,
+      "margin_95_frames": 1.03
+    },
+    {
+      "task": "scene",
+      "rung": "linear",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 71.26,
+      "change": -1.96,
+      "margin_95_frames": 1.06
+    },
+    {
+      "task": "scene",
+      "rung": "knn@cls",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 68.63,
+      "change": -18.75,
+      "margin_95_frames": 1.47
+    },
+    {
+      "task": "scene",
+      "rung": "knn@cls",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 68.63,
+      "change": -20.28,
+      "margin_95_frames": 1.55
+    },
+    {
+      "task": "scene",
+      "rung": "knn@cls",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 68.63,
+      "change": -5.78,
+      "margin_95_frames": 1.28
+    },
+    {
+      "task": "scene",
+      "rung": "knn@cls",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 68.63,
+      "change": -10.85,
+      "margin_95_frames": 1.45
+    },
+    {
+      "task": "scene",
+      "rung": "linear@cls",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 73.2,
+      "change": -5.53,
+      "margin_95_frames": 1.15
+    },
+    {
+      "task": "scene",
+      "rung": "linear@cls",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 73.2,
+      "change": -6.61,
+      "margin_95_frames": 1.18
+    },
+    {
+      "task": "scene",
+      "rung": "linear@cls",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 73.2,
+      "change": -3.17,
+      "margin_95_frames": 1.14
+    },
+    {
+      "task": "scene",
+      "rung": "linear@cls",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 73.2,
+      "change": -4.98,
+      "margin_95_frames": 1.18
+    },
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 53.76,
+      "change": -13.63,
+      "margin_95_frames": 1.07
+    },
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 53.76,
+      "change": -12.48,
+      "margin_95_frames": 1.16
+    },
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 53.76,
+      "change": -4.62,
+      "margin_95_frames": 1.08
+    },
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 53.76,
+      "change": -6.29,
+      "margin_95_frames": 1.2
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 68.6,
+      "change": -8.52,
+      "margin_95_frames": 1.11
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 68.6,
+      "change": -19.65,
+      "margin_95_frames": 1.44
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 68.6,
+      "change": -1.71,
+      "margin_95_frames": 1.15
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 68.6,
+      "change": -8.33,
+      "margin_95_frames": 1.23
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 59.64,
+      "change": -3.48,
+      "margin_95_frames": 1.37
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 59.64,
+      "change": -3.16,
+      "margin_95_frames": 1.45
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 59.64,
+      "change": 0.94,
+      "margin_95_frames": 1.34
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 59.64,
+      "change": -1.1,
+      "margin_95_frames": 1.48
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 65.3,
+      "change": 0.07,
+      "margin_95_frames": 1.2
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 65.3,
+      "change": -0.49,
+      "margin_95_frames": 1.17
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 65.3,
+      "change": 0.49,
+      "margin_95_frames": 1.15
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 65.3,
+      "change": -0.61,
+      "margin_95_frames": 1.33
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn@cls",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 62.78,
+      "change": -5.05,
+      "margin_95_frames": 1.41
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn@cls",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 62.78,
+      "change": -5.68,
+      "margin_95_frames": 1.48
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn@cls",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 62.78,
+      "change": -1.23,
+      "margin_95_frames": 1.26
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn@cls",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 62.78,
+      "change": -2.68,
+      "margin_95_frames": 1.35
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear@cls",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 67.74,
+      "change": -2.0,
+      "margin_95_frames": 1.25
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear@cls",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 67.74,
+      "change": -2.39,
+      "margin_95_frames": 1.25
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear@cls",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 67.74,
+      "change": -1.25,
+      "margin_95_frames": 1.25
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "linear@cls",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 67.74,
+      "change": -2.5,
+      "margin_95_frames": 1.3
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 52.69,
+      "change": -0.91,
+      "margin_95_frames": 1.15
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 52.69,
+      "change": -3.3,
+      "margin_95_frames": 1.13
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 52.69,
+      "change": -0.57,
+      "margin_95_frames": 1.18
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 52.69,
+      "change": -5.1,
+      "margin_95_frames": 1.41
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "order": "walk",
+      "checkpoint": "step07200",
+      "start": 63.23,
+      "change": -2.46,
+      "margin_95_frames": 1.29
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "order": "walk",
+      "checkpoint": "final",
+      "start": 63.23,
+      "change": -4.81,
+      "margin_95_frames": 1.33
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "order": "shuffled",
+      "checkpoint": "step07200",
+      "start": 63.23,
+      "change": 0.03,
+      "margin_95_frames": 1.24
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "order": "shuffled",
+      "checkpoint": "final",
+      "start": 63.23,
+      "change": -1.9,
+      "margin_95_frames": 1.29
+    }
+  ]
+}
