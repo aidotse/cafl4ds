@@ -470,7 +470,10 @@ did not take part in the audit can carry on from here.
 
 - The linear rung is read at a strength chosen per encoder, by the rule in [P1.3.1](P1.3.1.md#the-probes-strength).
 - P1.2's linear claims are re-read by that rule and corrected in place in P1.2's docs. There is no new substudy, and
-    P1.3 does not wait for it.
+    P1.3 does not wait for it. P1.2 takes the smaller claim, stated plainly on three points: against a model's own
+    frozen start, against the best frozen model at its best readout, and driving data against generic photos. The
+    hand-off, with the fallout and the pending experiments, is `.notes/phase1/p12-tuned/handover.md` on the Gaudi node.
+- DINO-init DINO is a full fourth arm of P1.3, with a generic-photo control before any claim about driving data.
 - Dusk gets a limit on the sun's height, 10°, and P1.3.3's lengths are whole cycles (B6, C4). Both belong to P1.3.0,
     whose own drives stay as they ran.
 - B1's table, and the long drive's damage (C1), are takeaways of P1.3.0.
@@ -509,7 +512,7 @@ did not take part in the audit can carry on from here.
 
 | Point | To do | Where | Evidence |
 | -- | -- | -- | -- |
-| A2, P1.2 `[analysis]` | Finish the re-read of P1.2's linear claims, check it with separate code, then correct P1.2's docs in place. Raise any gate verdict that flips, and the state of the phase's exit gate, with the user | `P1.2/`, the phase index, the design notes' lines that quote P1.2's gains | `.notes/phase1/p12-tuned/` (`brief.md`, `report.md`) |
+| A2, P1.2 `[analysis]` | Finish the re-read of P1.2's linear claims, check it with separate code, then correct P1.2's docs in place. Raise any gate verdict that flips, and the state of the phase's exit gate, with the user | `P1.2/`, the phase index, the design notes' lines that quote P1.2's gains | `.notes/phase1/p12-tuned/` (`handover.md` first, then `report.md`) |
 | A2, reader `[engineering]` | Bring the tuned linear rung into `scripts/read_adaptation.py`, with its tests; today's fixed C stays the default for reproducing old reads | the P1.2 re-read builds it, in its own worktree | as above |
 | A2, C2, B2, B3, E2 `[wording]` | Rewrite the long drive in one pass. *A2:* the linear rung falls once tuned; drop "the probe rescales every feature" as the reason. *C2:* P1.2.5's drives had no schedule, so the rows compare; the video walk declines more slowly; "more clips per batch" is an open lever. *B2:* add its table; variance alone does not see the start. *B3:* DINO's head collapsed, its encoder held; add its table and the projector's RankMe on both arms; replace the "slower centre" question. *E2:* the top direction's share, as a lead | P1.3.0: opening table and bullets, long drive, what the collapse says, insights 1 and 7, handover to P1.3.2; everywhere. Design notes: P1.3.2's *Collapse*, *Our projector hides the variance*, *Per objective*, *DINO-init DINO*. Deck: the long-drive slides, the "cosine schedule" setup note, the plan-changes table | `verify_probe.py`, `verify_probe_curve.py` (A2); `verify_drives.py` (C2, E2); `verify_guard.py` (B2); `verify_dino_head.py` (B3) |
 | A3 `[engineering]` | Four fixes, each under a test that fails first: refuse a state whose `gamma` differs from the config; carry the weight average with `views=neighbour`; tie DINO's crops to the input size, or refuse a mismatch; add a RankMe trend to the harness's health check | `cafl4ds/ssl/vicreg_terms.py`, `cafl4ds/harness.py`, `cafl4ds/configs/backbone/dino.yaml` | `ssl/report.md` |
