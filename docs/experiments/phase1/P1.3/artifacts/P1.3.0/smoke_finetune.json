@@ -1,0 +1,228 @@
+{
+  "units": "points of balanced accuracy",
+  "start_equals_certified_floor": true,
+  "rows": [
+    {
+      "task": "scene",
+      "rung": "knn",
+      "checkpoint": "step00000",
+      "score": 63.64,
+      "change": 0.0,
+      "margin_95_frames": 0.0,
+      "change_per_draw": [
+        0.0
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "knn",
+      "checkpoint": "step07200",
+      "score": 48.37,
+      "change": -15.28,
+      "margin_95_frames": 2.04,
+      "change_per_draw": [
+        -15.28
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "knn",
+      "checkpoint": "final",
+      "score": 48.48,
+      "change": -15.16,
+      "margin_95_frames": 2.08,
+      "change_per_draw": [
+        -15.16
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "checkpoint": "step00000",
+      "score": 53.76,
+      "change": 0.0,
+      "margin_95_frames": 0.0,
+      "change_per_draw": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "checkpoint": "step07200",
+      "score": 40.13,
+      "change": -13.63,
+      "margin_95_frames": 1.07,
+      "change_per_draw": [
+        -14.83,
+        -10.52,
+        -15.53
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "ft10",
+      "checkpoint": "final",
+      "score": 41.28,
+      "change": -12.48,
+      "margin_95_frames": 1.16,
+      "change_per_draw": [
+        -9.92,
+        -9.71,
+        -17.8
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "checkpoint": "step00000",
+      "score": 68.6,
+      "change": 0.0,
+      "margin_95_frames": 0.0,
+      "change_per_draw": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "checkpoint": "step07200",
+      "score": 60.08,
+      "change": -8.52,
+      "margin_95_frames": 1.11,
+      "change_per_draw": [
+        -7.81,
+        -8.58,
+        -9.18
+      ]
+    },
+    {
+      "task": "scene",
+      "rung": "ft100",
+      "checkpoint": "final",
+      "score": 48.95,
+      "change": -19.65,
+      "margin_95_frames": 1.44,
+      "change_per_draw": [
+        -17.81,
+        -14.53,
+        -26.61
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn",
+      "checkpoint": "step00000",
+      "score": 59.74,
+      "change": 0.0,
+      "margin_95_frames": 0.0,
+      "change_per_draw": [
+        0.0
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn",
+      "checkpoint": "step07200",
+      "score": 55.68,
+      "change": -4.06,
+      "margin_95_frames": 2.2,
+      "change_per_draw": [
+        -4.06
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "knn",
+      "checkpoint": "final",
+      "score": 56.39,
+      "change": -3.35,
+      "margin_95_frames": 2.19,
+      "change_per_draw": [
+        -3.35
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "checkpoint": "step00000",
+      "score": 52.69,
+      "change": 0.0,
+      "margin_95_frames": 0.0,
+      "change_per_draw": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "checkpoint": "step07200",
+      "score": 51.78,
+      "change": -0.91,
+      "margin_95_frames": 1.15,
+      "change_per_draw": [
+        -1.89,
+        -2.77,
+        1.93
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "checkpoint": "final",
+      "score": 49.39,
+      "change": -3.3,
+      "margin_95_frames": 1.13,
+      "change_per_draw": [
+        -4.09,
+        -2.57,
+        -3.25
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "checkpoint": "step00000",
+      "score": 63.23,
+      "change": 0.0,
+      "margin_95_frames": 0.0,
+      "change_per_draw": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "checkpoint": "step07200",
+      "score": 60.77,
+      "change": -2.46,
+      "margin_95_frames": 1.29,
+      "change_per_draw": [
+        -2.1,
+        -1.05,
+        -4.23
+      ]
+    },
+    {
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "checkpoint": "final",
+      "score": 58.42,
+      "change": -4.81,
+      "margin_95_frames": 1.33,
+      "change_per_draw": [
+        -5.78,
+        -1.05,
+        -7.61
+      ]
+    }
+  ]
+}

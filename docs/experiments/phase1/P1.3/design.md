@@ -445,8 +445,10 @@ not ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
 **The baseline every option is judged against** comes from P1.3.0: what today's referee and canary can detect, per rung,
 task and slice ([P1.3.0](P1.3.0.md#the-resolution-baseline)). An option is judged by how far it moves that table, and no
 difference smaller than its entry is read as an effect. At five seeds the two main contrasts have different limits. A
-gain against the floor is limited by the referee's frames, so a larger labelled pool or a better score per image
-sharpens it, and more seeds barely do. Walk against IID is read on shared frames, so there more seeds help.
+gain against the floor is limited mostly by the reader's own luck, one probe fit and three label draws, so more fits and
+draws sharpen it, then more labelled frames, and more seeds barely do. Walk against IID is read on shared frames. There
+more fits help most on the linear rung, and label draws and seeds alike on the 100-shot rung
+([P1.3.0](P1.3.0.md#what-limits-a-gain-and-what-sharpens-it)).
 
 ### Question 1 — score each image continuously
 
@@ -571,7 +573,8 @@ own, firing at least 2 points below the healthy mean.
 
 **Options.**
 
-- More label draws.
+- More label draws, and each seed its own, which costs about a quarter of 40 shared ones for nearly the same precision
+    on a gain ([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
 - The fine-tune's batch size (Question 8).
 - A two-stage schedule: a linear probe, then the fine-tune. It avoids a random head's early gradients distorting the
     pretrained features (Kumar et al. 2022, cited in P1.2.0), a plausible noise source in a 150-step few-shot fine-tune.

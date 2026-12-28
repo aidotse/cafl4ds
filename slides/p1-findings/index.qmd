@@ -1592,9 +1592,9 @@ Deck.chart("ch-detect", (el) => {
 
 ::: {.column width="38%" .side}
 
-- **Gains are limited by labelled test frames,** 95% of the noise (median). Ten seeds instead of five help by only 3–4%.
-    So P1.3.1 sharpens the test
-- **The cost of correlation is limited by seeds.** Both orders share their test frames, so that noise mostly cancels. At
+- **Gains are limited by the luck of one probe fit.** Ten seeds instead of five help by only 3%. **25 fits halve** the
+    smallest gain we detect (2.3 → 1.2 points), with no new label. Rare slices, such as dusk, still need labels
+- **The cost of correlation needs repeats and seeds.** Both orders share their test frames, so that noise mostly cancels. At
     five seeds, **none** of the 128 differences read was large enough
 - **"Too small" is not "zero":** a repeat could easily miss it
 - **A seed does not pin a drive.** Run twice, it can disagree with itself on as many frames as two seeds do. We compare
@@ -1722,7 +1722,8 @@ Deck.chart("ch-onepass", (el) => {
 - P1.2.5's logs show the same encoder **losing directions** over one pass of still images. So it does
     **not take video**, and one pass was too short to see where it leads
 - **Protections slow it** (126 against 37). So do a **lower rate** and **shuffling**. None stops it within the pass
-- **Something to guard against:** damage nobody injected, invisible to the usual test, followed by a label-free signal
+- **Something to guard against:** damage nobody injected (the 100-shot scene fine-tune loses **20 points**), invisible
+    to the usual test, followed by a label-free signal
 - **Not yet shown: that the correlated stream causes it.** The walk ends lower than its shuffled twin at both rates, a
     hint. That test is P1.4's
 - **First job of P1.3.2:** a recipe that lasts (learning rate, VICReg on the encoder's features, more clips per batch)
@@ -1793,8 +1794,8 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 
 | We found… | …so P1.3 |
 | :--- | :--- |
-| Gains are limited by **labelled test frames**, not by seeds | Sharpens the test before running more drives (**P1.3.1**): repeated probe fits, more tasks, larger inputs |
-| The cost of correlation is limited by **seeds**; five were too few | Sizes seeds and streams to the effect, in advance (**P1.3.4**) |
+| Gains are limited by **the luck of one probe fit**, not by seeds | Repeats the test before running more drives (**P1.3.1**): 25 probe fits, more label draws, then more tasks and larger inputs |
+| The cost of correlation needs **repeats and seeds**; five seeds were too few | Sizes seeds and streams to the effect, in advance (**P1.3.4**) |
 | A recipe that wins over one pass can **collapse** later, unseen by the linear probe | Opens **P1.3.2** with it: learning rate, VICReg on the encoder's features, clips per batch, judged with kNN and rank beside the linear probe |
 | DINO's own objective gets a **near-flat training signal** on driving frames | Checks its centring and its rate before any long DINO drive (**P1.3.2**) |
 | On the card, all seeds of an **MAE** drive **shared their masks** | Fixed for new drives; **P1.3.1** measures how far it narrowed the earlier spreads |

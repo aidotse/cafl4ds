@@ -25,8 +25,9 @@ something, P1.3 says where, how much, and after how long.
 - **The testbed stands on certified ground.** The new software image reproduces P1.2's findings, and a drive that does
     not learn returns its starting model exactly.
 
-- **The limits of our instruments are known.** Gains are limited by the number of labelled test images. The cost of a
-    correlated stream is limited by the number of seeds. At P1.2's size, five seeds were too few to see that cost.
+- **The limits of our instruments are known.** A gain is blurred mostly by the luck of a single test fit, so repeating
+    the test sharpens it, without new labels or new drives. Rare conditions still need more labelled images. The cost of
+    a correlated stream needs more repeats and more seeds: at P1.2's size, five were too few to see it.
 
 - **The video streams are built.** They cover gradual and abrupt change, with matched shuffled controls and labelled
     images kept apart from the training footage.
@@ -35,8 +36,10 @@ something, P1.3 says where, how much, and after how long.
     of labelled images. Averaging over ten samples instead of one lets it detect clearly smaller effects.
 
 - **The testbed runs at full length, and one old recipe does not.** On a first long drive, one run per model, one model
-    collapsed with the recipe carried over from P1.2. The usual linear test missed it. So the recipes are settled before
-    the long drives, with collapse watched from the start.
+    collapsed with the recipe carried over from P1.2. The usual linear test missed it, but the model had become much
+    worse at learning from labelled examples: real damage, which P1.2's shorter drives had hardly shown. Whether the
+    stream's correlation is to blame is still open. So the recipes are settled before the long drives, with collapse
+    watched from the start.
 
 No result on gains or forgetting exists yet: those come with the long drives.
 
