@@ -857,14 +857,17 @@ def ceiling(config: DictConfig, out_dir: Path) -> dict[str, Any]:
     The ceiling is a full-label fine-tune. Its learning rate and its stopping step are chosen on frames reserved inside
     the fit pool (``ceiling.val_per_class`` per class). The frozen side is the linear probe at the readout, layer and C
     that cross-validate best inside the fit frames, at two label budgets: the referee's ``probe_per_class``, and the
-    ceiling's own training frames, so that a difference in labels is not taken for room. No query frame takes part in
+    ceiling's own training frames (as many of each class as the rarest has), so that a difference in labels is not taken
+    for room. No query frame takes part in
     a choice.
     """
     cc, seed = config.ceiling, int(config.pool.seed)
     pool, fit, query = build_pool(config)
     encoder = load_encoder(config, _encoder_specs(config)[0]).to(config.device)
     read_as = _readout_encoder(config, encoder)
-    features = {**_frozen_features(config, encoder, pool.images), **_block_features(config, read_as, pool.images)}
+    features = _frozen_features(config, encoder, pool.images)
+    if config.blocks:
+        features |= _block_features(config, read_as, pool.images)
     rule = StrengthRule(tuple(float(c) for c in config.probe_strength.candidates), int(config.probe_strength.n_folds))
     report: dict[str, Any] = {"encoder": _encoder_specs(config)[0], "readout": str(config.readout), "tasks": {}}
     for task in map(str, config.tasks):
@@ -897,7 +900,11 @@ def ceiling(config: DictConfig, out_dir: Path) -> dict[str, Any]:
         ]
         few_at, few_rows, few = _best_frozen(features, labels, fits, t_query, rule)
         full_rule = StrengthRule(rule.candidates, rule.n_folds, 1)
-        full_at, full_rows, full = _best_frozen(features, labels, [train], t_query, full_rule)
+        # the fine-tune draws balanced batches; the probe has no such weighting, so it fits as many frames of each class
+        even = adaptation.balanced_indices(
+            labels, train, int(np.unique(labels[train], return_counts=True)[1].min()), seed
+        )
+        full_at, full_rows, full = _best_frozen(features, labels, [even], t_query, full_rule)
         reads = {"ceiling": hits[best_lr], "frozen": few, "frozen, ceiling's labels": full}
         scores = {name: adaptation.balanced_accuracy(c, truth) for name, c in reads.items()}
         per_class = {str(c): int((labels[train] == c).sum()) for c in np.unique(truth)}

@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import numpy as np
 import pytest
@@ -174,3 +175,48 @@ def test_the_ceiling_mode_reports_room_and_uses_no_query_frame_to_choose(
     assert adaptation.balanced_accuracy(hits, saved["labels"]) == pytest.approx(row["scores"]["ceiling"])
     assert json.loads((tmp_path / "ceiling.json").read_text())["tasks"]["scene"]["n_query"] == calls[0][2]
     assert any(k.startswith("time of day") for k in row["groups"])
+
+
+def test_the_ceiling_mode_runs_without_blocks_and_balances_the_frozen_fit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No inner layer asked for, none read; the frozen probe at the ceiling's labels sees each class alike."""
+    reader = _reader()
+    seen: list[np.ndarray] = []
+    real = reader._best_frozen
+
+    def watched(
+        features: dict[str, np.ndarray],
+        labels: np.ndarray,
+        fits: list[np.ndarray],
+        query: np.ndarray,
+        rule: StrengthRule,
+    ) -> tuple[str, dict[str, Any], np.ndarray]:
+        seen.append(np.unique(labels[fits[0]], return_counts=True)[1])
+        out: tuple[str, dict[str, Any], np.ndarray] = real(features, labels, fits, query, rule)
+        return out
+
+    monkeypatch.setattr(reader, "_best_frozen", watched)
+    skewed = adaptation.balanced_indices
+
+    def uneven(labels: np.ndarray, candidates: np.ndarray, per_class: int, seed: int) -> np.ndarray:
+        """The ceiling's training set loses half of class 0."""
+        rows = skewed(labels, candidates, per_class, seed)
+        zero = rows[labels[rows] == 0]
+        return np.setdiff1d(rows, zero[: zero.size // 2]) if per_class == 16 else rows
+
+    monkeypatch.setattr(adaptation, "balanced_indices", uneven)
+    options = [
+        "mode=ceiling",
+        "tasks=[scene]",
+        "threads=1",
+        "readout=mean",
+        "probe_per_class=12",
+        "ceiling.lr_grid=[1e-3]",
+    ]
+    options += ["probe_strength.candidates=[0.01,1.0]", "probe_strength.n_folds=2", "ceiling.per_class=16"]
+    options += ["ceiling.val_per_class=4", "ceiling.steps=2", "ceiling.eval_every=2"]
+    row = reader.run(_compose(options), tmp_path)["tasks"]["scene"]
+    assert set(row["frozen_reads"]["frozen"]) == {"output"}
+    assert len(set(row["train_per_class"].values())) > 1  # the training set is skewed ...
+    assert len(seen) == 2 and np.unique(seen[1]).size == 1  # ... and the frozen fit is not
