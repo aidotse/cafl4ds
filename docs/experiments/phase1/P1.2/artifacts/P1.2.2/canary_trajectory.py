@@ -2,7 +2,8 @@
 
 Each confirmation drive (the repaired MAE recipe, 5 seeds) logged the canary's train-side scene reads every 25 steps
 in its ``health`` series. This keeps the seed mean and range of the linear and kNN reads per logged step, which back
-the detail doc's "still recovering at the end of the pass" paragraph. Writes canary_trajectory.json beside this file;
+the detail doc's canary-trajectory paragraph. The linear read is at C = 1; ``mae_late_pass.py`` reads the same recipe at
+a tuned C. Writes canary_trajectory.json beside this file;
 run from the repo root:
 
     uv run python docs/experiments/phase1/P1.2/artifacts/P1.2.2/canary_trajectory.py

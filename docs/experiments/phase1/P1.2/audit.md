@@ -22,12 +22,11 @@ not shown to beat the best frozen encoder, or to need driving data. Every report
 digit or to float noise. The splits are disjoint, the labels are right, and every gate bar was fixed before its data
 (three later records do not match their docs, B2–B3).
 
-**The setting that decides the linear rung is one this audit did not question.** P1.2 fitted every linear probe at one
-regularization, C = 1. That overfits a frozen encoder more than an adapted one, so it credits adaptation with part of
-the difference. The audit checked that C was the same for every encoder, and took that as fair. The P1.3.0 audit found
-the flaw ([A2](../P1.3/audit.md#a-code-validity)). P1.2's docs read each encoder at a C of its own
-([how](P1.2.0.md#how-the-linear-rung-is-read)). Below, an *Issue* quotes linear reads at C = 1, as it found them. The
-*Conclusions* and the Disposition read them with the tuned C.
+**One setting of the linear rung is outside this audit's checks: the probe's regularization, C.** One value for every
+probe, C = 1, overfits a frozen encoder more than an adapted one, so it credits adaptation with part of the difference.
+This audit checks that C is the same for every encoder, not whether one value is fair to all. That is the P1.3.0 audit's
+point ([A2](../P1.3/audit.md#a-code-validity)). An *Issue* below quotes linear reads at C = 1. The *Conclusions* and the
+Disposition quote them at a C chosen for each encoder, as P1.2's docs do ([how](P1.2.0.md#how-the-linear-rung-is-read)).
 
 Three things weaken what was found, in decreasing order of weight.
 
@@ -51,10 +50,10 @@ cannot be told apart, so P1.2's claim is in-domain adaptation, as its docs alrea
 student too, a proxy for its drift control (A2, B6). With both sides read at their best layers, its traffic-light gain
 stays clear and its scene gain does not. No arm beats the best frozen encoder at its best layer (B1). DINO-init SimSiam
 passes at 3e-5 and is inconclusive at 9e-5. The MAE-started hybrid gains on traffic light only, and P1.2.1's recipe is
-borderline. P1.2.4 earns no claim level (B2). P1.2.2's FAIL holds on firm ground once re-read with 40 label draws, the
-draw noise counted (A3). Of the secondary fine-tune effects, re-read the same way, one does not survive the draw noise,
-two gains that three draws hid appear (P1.2.4's 10-shot rungs), and the protected repeat's fading by the end holds. P1.2
-closes ✅\*, with three qualifiers (Disposition).*
+borderline. P1.2.4 earns no claim level (B2). P1.2.2's FAIL holds on firm ground at 40 label draws, the draw noise
+counted (A3). Of the secondary fine-tune effects, read the same way, one does not survive the draw noise, two gains that
+three draws hide appear (P1.2.4's 10-shot rungs), and the protected repeat's fading by the end holds. P1.2 closes ✅\*,
+with three qualifiers (Disposition).*
 
 ## Strengths
 
@@ -124,8 +123,8 @@ The rest of the audit is wording and analysis on existing artifacts.
         - *The reproduction:* as in Strengths. The P1.2.1 gate table was also recomputed from the per-image files.
     - **Remediation.** None for correctness.
     - **Conclusion.** *Resolved — strengthens the ✅.* Nothing needed fixing for correctness. After the A3, A5 and A6
-        fixes, every report re-runs from the raw outputs to its promoted report. What the check could not see is whether
-        one fixed C is a fair setting for the linear probe (Verdict).
+        fixes, every report re-runs from the raw outputs to its promoted report. Whether one fixed C is a fair setting for
+        the linear probe is outside this check (Verdict).
 
 - **A2 — DINO-init DINO's read encoder drifts to DINO's released student, whatever the learning rate.**
 
@@ -177,22 +176,21 @@ The rest of the audit is wording and analysis on existing artifacts.
         recipe's floor, walks and IID ends. `[decision]` P1.2.2's verdict of record follows the re-read: more draws is the
         same pre-registered measurement with less noise, and the draw-aware interval corrects a gap found before the
         answer was known. Its INCONCLUSIVE remedy, five more seeds, would not narrow draw noise.
-    - **Conclusion.** *Resolved — strengthens the ✅.* Re-read with 40 label draws, the draw noise counted, P1.2.2's FAIL
-        holds on every rung, with room to spare ([P1.2.2](P1.2.2.md#the-fine-tune-rungs-and-their-label-draw-noise)).
-        Re-scored draw-aware at three draws, P1.2.1's MAE FAIL and the hybrid's walk − IID scene 10-shot cost survived
-        only narrowly, and the hybrid's *k* = 100 effects did not. So P1.2.1's ladders and the 9e-5 recipe were re-read
-        with 40 draws too. MAE's FAIL now holds with room to spare. The hybrid's walk − IID 10-shot cost holds, and its
-        *k* = 100 effects return: a scene cost and a traffic-light gain of about one point each
-        ([P1.2.1](P1.2.1.md#the-fine-tune-rungs-at-40-label-draws)). The 9e-5 recipe's scene fine-tune costs hold on both
-        rungs; its traffic-light 100-shot gain does not
-        ([P1.2.5](P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). P1.2.4's protected recipe was
-        re-read the same way: all four fine-tune gains over B5 clear, the 10-shot ones for the first time
-        ([P1.2.4](P1.2.4.md#the-confirmation-bdd-val-5-seeds)). P1.2.5's repeat of that recipe, re-read the same way at
-        every checkpoint, keeps its scene fine-tune gains mid-drive and loses them by the end, so that fading is not draw
-        noise ([P1.2.5, G3](P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). In every re-read
-        the first three draws repeat the original read exactly. The bootstrap carries a draw level, behind a flag that
-        P1.3 switches on; P1.2's reports reproduce as run. P1.3.1 takes the instrument lesson: a 10-shot rung needs tens
-        of draws.
+    - **Conclusion.** *Resolved — strengthens the ✅.* At 40 label draws, the draw noise counted, P1.2.2's FAIL holds on
+        every rung, with room to spare ([P1.2.2](P1.2.2.md#the-fine-tune-rungs-and-their-label-draw-noise)). Scored
+        draw-aware at three draws, P1.2.1's MAE FAIL and the hybrid's walk − IID scene 10-shot cost survive only narrowly,
+        and the hybrid's *k* = 100 effects do not. At 40 draws, MAE's FAIL holds with room to spare. The hybrid's walk −
+        IID 10-shot cost holds, and its *k* = 100 effects clear zero: a scene cost and a traffic-light gain of about one
+        point each ([P1.2.1](P1.2.1.md#the-fine-tune-rungs-at-40-label-draws)). Read the same way, the 9e-5 recipe's scene
+        fine-tune costs hold on both rungs; its traffic-light 100-shot gain does not
+        ([P1.2.5](P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). For P1.2.4's protected
+        recipe, all four fine-tune gains over B5 clear at that count, and the 10-shot ones only there
+        ([P1.2.4](P1.2.4.md#the-confirmation-bdd-val-5-seeds)). P1.2.5's repeat of that recipe, read the same way at every
+        checkpoint, keeps its scene fine-tune gains mid-drive and loses them by the end, so that fading is not draw noise
+        ([P1.2.5, G3](P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). In every one of these
+        reads the first three draws repeat the three-draw read exactly. The bootstrap carries a draw level, behind a flag
+        that P1.3 switches on; P1.2's reports reproduce as run. P1.3.1 takes the instrument lesson: a 10-shot rung needs
+        tens of draws.
 
 - **A4 — Smaller choices in the statistics.**
 
@@ -289,9 +287,9 @@ The rest of the audit is wording and analysis on existing artifacts.
         index rows. `[defer → Phase-1]` P1.3 pre-registers a layer-chosen floor.
 
     - **Conclusion.** *Corrected — claim downgraded.* With both sides' layers chosen out of sample, no arm keeps a scene
-        gain over its own frozen start. On traffic light six of ten recipes do, by one to two points. Against the best
-        frozen encoder at its best layer, no arm gains on either task. Most kNN comparisons with the floor are scoped to
-        its output readout. P1.3 pre-registers one out-of-sample layer rule for every encoder. See
+        gain over its own frozen start. On traffic light eight of ten recipes do, six of them by one to two points.
+        Against the best frozen encoder at its best layer, no arm gains on either task. Most kNN comparisons with the
+        floor are scoped to its output readout. P1.3 pre-registers one out-of-sample layer rule for every encoder. See
         [P1.2.5](P1.2.5.md#the-gain-against-layer-chosen-floors) and its [attribution](P1.2.5.md#attribution-d),
         [P1.2.4](P1.2.4.md#every-read-at-each-encoders-best-layer) and
         [P1.2.2](P1.2.2.md#the-repaired-recipe-read-per-block).
@@ -417,9 +415,10 @@ The rest of the audit is wording and analysis on existing artifacts.
         - The summary calls P1.2.2's FAIL "a No-Go for adapting MAE"; the detail doc says No-Go was only the design-time
             meaning, and MAE stays in the programme. A3 may move the FAIL itself.
     - **Remediation.** `[wording]` Scene-scoped, "about half", linear-scoped; the summary takes the detail doc's framing.
-    - **Conclusion.** *Corrected — claim downgraded.* MAE's loss is scoped to scene, "most of the loss in the first
-        hundred steps" reads "about half", and "early blocks intact" is scoped to the linear rung. The summary takes
-        P1.2.2's framing: a FAIL, not a No-Go, and MAE stays in the programme.
+    - **Conclusion.** *Corrected — claim downgraded.* MAE loses on every scene rung, and on traffic light on every rung
+        but kNN (its fine-tunes read at 40 draws). More than half of the scene loss comes in the first hundred steps. The
+        loss is smaller in the early blocks, not absent. The summary takes P1.2.2's framing: a FAIL, not a No-Go, and MAE
+        stays in the programme.
 
 - **B9 — The off-domain controls are not as clean as their names.**
 
@@ -446,10 +445,9 @@ The rest of the audit is wording and analysis on existing artifacts.
             intervals stale by 0.001–0.002.
         - *P1.2.2:* "traffic light +0.031 to +0.048 from block 8 on" (block 9 +0.022); a JE-linear repeat used as the noise
             yardstick for MAE fine-tune arms.
-        - *P1.2.4 and P1.2.1:* "five of the eight rungs" under the protections recipe is six; (a three-draw count; at 40
-            label draws all eight gain, see A3) "kNN and few-shot turn positive" (10-shot crosses zero; traffic-light
-            100-shot was already positive); "only one lever beat P1.2.1's recipe" (interpolation did too); 0.607 (0.606);
-            B1's SDs are population SDs, unstated.
+        - *P1.2.4 and P1.2.1:* "five of the eight rungs" under the protections recipe is six; "kNN and few-shot turn
+            positive" (10-shot crosses zero; traffic-light 100-shot was already positive); "only one lever beat P1.2.1's
+            recipe" (interpolation did too); 0.607 (0.606); B1's SDs are population SDs, unstated.
         - *P1.2.5:* "scene peaks mid-drive on both passing arms" (MAE-init JE's highest read is at the end); "where a gain
             appears it appears early" (MAE-init JE's traffic light pays at 1,269); "no night gain while in night" (two panel
             windows do); "weather … at the edge" (p 0.13); the selection set "read on every panel task" (scene only);
@@ -513,7 +511,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         student read) to P1.1.4's and P1.3's owners, as evidence bearing on the fourth arm. This audit does not edit
         P1.1.4's decision.
     - **Conclusion.** *Clarified — no verdict change.* P1.2's docs record P1.1.4's decision: DINO-init DINO is P1.3's
-        fourth explored arm. A2's read, which supports it, is flagged to P1.1.4 and P1.3.
+        fourth arm. A2's read, which supports it, is flagged to P1.1.4 and P1.3.
 
 ## D. Structural gaps
 
@@ -603,7 +601,10 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[wording]` Reword to the within-walk contrast it measured, with a pointer to P1.1.4's
         walk-minus-IID loss; chase through the distillate, summary and index row.
     - **Conclusion.** *Corrected — claim downgraded.* The sentence reads the within-walk contrast it measured, with a
-        pointer to P1.1.4's walk − IID loss on the past regime. That loss was read at C = 1, and P1.1.4 owns its re-read.
+        pointer to P1.1.4's walk − IID read on the past regime. That read shows a loss at C = 1 only. At a C of each
+        encoder's own none is established
+        ([P1.1.4](../P1.1/P1.1.4.md#how-much-the-reads-depend-on-the-probes-regularization)). So P1.2's drives show no
+        clear past-regime loss on the linear rung against their control.
 
 - **F2 — Stale citations and handovers, carried from the P1.1 audit.**
 
@@ -657,11 +658,11 @@ bug, and every report re-runs from its documented command.
 What landed:
 
 - **Code (A1, A5, A6, and the engineering in A2 and A3).** The latent defects are fixed, each under a test, with P1.2's
-    behaviour as run kept as the default wherever a fix would move a read. Analysis no longer overwrites promoted
+    behaviour as run kept as the default wherever a fix would move a read. Analysis refuses to overwrite promoted
     reports. The bootstrap carries a label-draw level. DINO's student starts as a copy of the teacher, certified at zero
     rate.
-- **The three result-moving reads (A2, A3, B1).** The student floor, the 40-draw re-read and the layer-chosen floors.
-    Each sharpened what its gate verdict means.
+- **The three result-moving reads (A2, A3, B1).** The student floor, the 40-draw read and the layer-chosen floors. Each
+    sharpened what its gate verdict means.
 - **Two small analyses (B2, C1).** P1.2.1's recipe floor-tested with an interval, and P1.2's walk − IID costs read by
     the logic of P1.1.4's label.
 - **The claims, narrowed to what they earn (B3–B10, C2, D2, E2, F1–F3).**
@@ -682,7 +683,7 @@ asterisk carries three qualifiers:
 
 Decided while the audit was worked:
 
-- **P1.2.2's record follows the 40-draw re-read (A3).** More draws is the same measurement with less noise.
+- **P1.2.2's record follows the 40-draw read (A3).** More draws is the same measurement with less noise.
 - **P1.1.4's label is the rule of record for P1.2 too (C1).** The 9e-5 recipe's costs are recipe costs, and it stays.
 - **Adapt-once is a pre-registered P1.3.5 ablation (D1),** not a new substudy.
 - **P1.2 records the fourth arm; P1.1.4 owns it (C3).**
@@ -700,7 +701,8 @@ Carried forward:
         the isolated fine-tune RNG and the cap after the scene filter (A3, A5).
     - Run "continuing vs adapting once or a few times" as a pre-registered ablation, its schedule and split fixed first
         (D1). P1.2's read of it is exploratory.
-    - Run DINO-objective drives with the student-copy fix, now certified, and read DINO-init DINO without the drift (A2).
+    - Run DINO-objective drives with the student-copy fix, which is certified, and read DINO-init DINO without the drift
+        (A2).
     - Check fidelity to the reference before the first read: frozen features against the released implementation's, recipe
         defaults against the reference recipe, deliberate deviations recorded (A5).
     - Read the fine-tune rungs on IID drives too, so the label can tell geometry from its second route (C1).

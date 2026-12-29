@@ -13,7 +13,7 @@ The project assumes that a backbone living on a data stream should keep learning
 the selection filter, the health monitor, the controller that re-aims selection — exists to make that learning safe. So
 the first question is blunt: does continued self-supervised training on the stream beat freezing a good off-the-shelf
 encoder? If not, a deployment should freeze and skip the loop, and the project reframes to *selection for efficiency*.
-This is the first of the Phase-1 exit gate's three tests.
+This is the first of the Phase-1 exit gate's two tests.
 
 The test is built to be fair. Adapted and frozen encoders start from identical weights. The encoder trains on a
 correlated "walk" through driving conditions (day, rain, dusk, night), as a car's camera sees them. It is scored on
@@ -36,9 +36,9 @@ is a hybrid, not an independent model. P1.2.5 then adapted an independent, stron
 - **P1.2.0 — the tools, and a hidden artifact.** A readout ladder scores an encoder three ways: a nearest-neighbour read
     (the *geometry* the selection filter uses), a linear probe (the *information* a simple classifier can read) and a
     short fine-tune (how well it trains on a few labels). The early dip in earlier continued-training runs came mostly
-    from randomly initialized training heads, so heads now train first on the frozen encoder. The scene label turned out
-    to have little room: a linear probe on the frozen encoder already matches a model fine-tuned on far more labels. So
-    a second task joined it, whether a traffic light is present, where there is clear room.
+    from randomly initialized training heads, so heads train first on the frozen encoder. The scene label turned out to
+    have little room: a linear probe on the frozen encoder already matches a model fine-tuned on far more labels. So a
+    second task joined it, whether a traffic light is present, where there is clear room.
 - **P1.2.1 — the gate: JE is borderline, MAE fails.** After one pass over ~56,000 new frames, JE reads traffic lights
     about a point better than its frozen start. Whether that clears the bar depends on the random numbers behind the
     interval. On scene it loses about two points. MAE reads worse on every scene measure.
@@ -63,7 +63,7 @@ is a hybrid, not an independent model. P1.2.5 then adapted an independent, stron
 
 |  | Scene | Traffic light |
 | -- | -- | -- |
-| Does adapting beat the model's own frozen start? | At the output, yes for two of ten recipes. With each side at its best layer, none | Yes, by one to two points, for six of ten recipes at best layers |
+| Does adapting beat the model's own frozen start? | At the output, yes for two of ten recipes. With each side at its best layer, none | Yes for eight of ten recipes at best layers: six by one to two points, two by just under one |
 | Does it beat the best frozen encoder? | No | No |
 | Does driving data help more than generic photos? | No | By about a point; not clear for every recipe |
 
@@ -77,7 +77,7 @@ clearly on both tasks. The gain is small, about 1.5 points, and measured against
 side at its best layer, only the traffic-light gain stays clear. The scene gain sits in the daytime frames. By P1.2.5's
 table the claim is "Qualified": adapting on in-domain driving data beats a strong frozen start, on some tasks.
 
-**Status: P1.2 closes ✅\*.** The substudies keep their status as completed work. The asterisk carries three qualifiers:
+**Status: P1.2 closes ✅\*.** Each substudy is completed work. The asterisk carries three qualifiers:
 
 - the claim is in-domain adaptation, on a fixed domain, not yet continuous learning;
 - it covers pretrained starts only; the lightly pretrained start is P1.5's;
@@ -111,8 +111,8 @@ table the claim is "Qualified": adapting on in-domain driving data beats a stron
     offline adaptation. In a first, exploratory read, continuing into a new driving regime pays on no recipe's linear
     probe. After a correction for the many windows read, only a 10-shot gain on one recipe stands, at a cost to its
     geometry. P1.3 runs the question as a pre-registered ablation over its longer, shifting horizon.
-- **Readers moved on.** Label-side reading of degradation on every P1.3 arm is [P1.1.4](../P1.1/P1.1.4-summary.md)'s;
-    the label-free readers a deployment needs are P1.6's.
+- **The readers belong to other studies.** Label-side reading of degradation on every P1.3 arm is
+    [P1.1.4](../P1.1/P1.1.4-summary.md)'s; the label-free readers a deployment needs are P1.6's.
 - **The numbers are bound to their software image.** Every P1.2 run used the Gaudi image retired after P1.2 (Ubuntu
     22.04, PyTorch 2.10). P1.3 runs on its successor, which gives different numbers at the same seed and settings. So
     P1.2's verdicts carry forward, but its gains, floors and bands are not baselines to subtract from a P1.3 number:
