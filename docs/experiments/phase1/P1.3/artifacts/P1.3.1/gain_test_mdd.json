@@ -1,0 +1,642 @@
+{
+  "day to night|scene|DINO-init DINO": {
+    "frames": 2295,
+    "rarest_class": 153,
+    "labels_per_class": 289,
+    "mdd_3_seeds": 2.31,
+    "mdd_5_seeds": 2.11,
+    "mdd_10_seeds": 2.01,
+    "mdd_5_seeds_holm4": 2.53,
+    "mdd_10_seeds_holm4": 2.39,
+    "interval_5": [
+      1.81,
+      3.57
+    ],
+    "sd_frames": 0.69,
+    "sd_seeds": 0.29
+  },
+  "day to night|scene|DINO-init SimSiam 9e-5": {
+    "frames": 2295,
+    "rarest_class": 153,
+    "labels_per_class": 289,
+    "mdd_3_seeds": 9.53,
+    "mdd_5_seeds": 5.74,
+    "mdd_10_seeds": 4.09,
+    "mdd_5_seeds_holm4": 7.66,
+    "mdd_10_seeds_holm4": 5.0,
+    "interval_5": [
+      3.9,
+      16.53
+    ],
+    "sd_frames": 1.0,
+    "sd_seeds": 1.45
+  },
+  "day to night|scene|DINO-init SimSiam 3e-5": {
+    "frames": 2295,
+    "rarest_class": 153,
+    "labels_per_class": 289,
+    "mdd_3_seeds": 5.33,
+    "mdd_5_seeds": 3.71,
+    "mdd_10_seeds": 2.98,
+    "mdd_5_seeds_holm4": 4.69,
+    "mdd_10_seeds_holm4": 3.59,
+    "interval_5": [
+      2.83,
+      9.78
+    ],
+    "sd_frames": 0.89,
+    "sd_seeds": 0.83
+  },
+  "day to night|scene|MAE-init JE": {
+    "frames": 2295,
+    "rarest_class": 153,
+    "labels_per_class": 289,
+    "mdd_3_seeds": 5.51,
+    "mdd_5_seeds": 3.9,
+    "mdd_10_seeds": 3.17,
+    "mdd_5_seeds_holm4": 4.91,
+    "mdd_10_seeds_holm4": 3.81,
+    "interval_5": [
+      3.01,
+      10.15
+    ],
+    "sd_frames": 0.97,
+    "sd_seeds": 0.85
+  },
+  "day to night|scene|MAE": {
+    "frames": 2295,
+    "rarest_class": 153,
+    "labels_per_class": 289,
+    "mdd_3_seeds": 2.15,
+    "mdd_5_seeds": 2.04,
+    "mdd_10_seeds": 1.99,
+    "mdd_5_seeds_holm4": 2.44,
+    "mdd_10_seeds_holm4": 2.37,
+    "interval_5": [
+      1.86,
+      2.93
+    ],
+    "sd_frames": 0.7,
+    "sd_seeds": 0.19
+  },
+  "day to night|traffic light|DINO-init DINO": {
+    "frames": 1258,
+    "rarest_class": 629,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 1.83,
+    "mdd_5_seeds": 1.81,
+    "mdd_10_seeds": 1.8,
+    "mdd_5_seeds_holm4": 2.16,
+    "mdd_10_seeds_holm4": 2.14,
+    "interval_5": [
+      1.71,
+      1.92
+    ],
+    "sd_frames": 0.65,
+    "sd_seeds": 0.0
+  },
+  "day to night|traffic light|DINO-init SimSiam 9e-5": {
+    "frames": 1258,
+    "rarest_class": 629,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 3.74,
+    "mdd_5_seeds": 2.99,
+    "mdd_10_seeds": 2.63,
+    "mdd_5_seeds_holm4": 3.66,
+    "mdd_10_seeds_holm4": 3.15,
+    "interval_5": [
+      2.55,
+      6.74
+    ],
+    "sd_frames": 0.87,
+    "sd_seeds": 0.54
+  },
+  "day to night|traffic light|DINO-init SimSiam 3e-5": {
+    "frames": 1258,
+    "rarest_class": 629,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 3.0,
+    "mdd_5_seeds": 2.68,
+    "mdd_10_seeds": 2.51,
+    "mdd_5_seeds_holm4": 3.22,
+    "mdd_10_seeds_holm4": 2.99,
+    "interval_5": [
+      2.44,
+      4.87
+    ],
+    "sd_frames": 0.88,
+    "sd_seeds": 0.35
+  },
+  "day to night|traffic light|MAE-init JE": {
+    "frames": 1258,
+    "rarest_class": 629,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.31,
+    "mdd_5_seeds": 2.25,
+    "mdd_10_seeds": 2.2,
+    "mdd_5_seeds_holm4": 2.68,
+    "mdd_10_seeds_holm4": 2.63,
+    "interval_5": [
+      2.15,
+      2.37
+    ],
+    "sd_frames": 0.8,
+    "sd_seeds": 0.0
+  },
+  "day to night|traffic light|MAE": {
+    "frames": 1258,
+    "rarest_class": 629,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 3.95,
+    "mdd_5_seeds": 2.52,
+    "mdd_10_seeds": 1.89,
+    "mdd_5_seeds_holm4": 3.28,
+    "mdd_10_seeds_holm4": 2.29,
+    "interval_5": [
+      1.8,
+      7.05
+    ],
+    "sd_frames": 0.49,
+    "sd_seeds": 0.63
+  },
+  "day to night|large vehicle|DINO-init DINO": {
+    "frames": 1566,
+    "rarest_class": 783,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 1.5,
+    "mdd_5_seeds": 1.45,
+    "mdd_10_seeds": 1.41,
+    "mdd_5_seeds_holm4": 1.73,
+    "mdd_10_seeds_holm4": 1.68,
+    "interval_5": [
+      1.36,
+      1.95
+    ],
+    "sd_frames": 0.5,
+    "sd_seeds": 0.12
+  },
+  "day to night|large vehicle|DINO-init SimSiam 9e-5": {
+    "frames": 1566,
+    "rarest_class": 783,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 8.74,
+    "mdd_5_seeds": 4.84,
+    "mdd_10_seeds": 3.16,
+    "mdd_5_seeds_holm4": 6.75,
+    "mdd_10_seeds_holm4": 3.94,
+    "interval_5": [
+      3.02,
+      14.3
+    ],
+    "sd_frames": 0.58,
+    "sd_seeds": 1.27
+  },
+  "day to night|large vehicle|DINO-init SimSiam 3e-5": {
+    "frames": 1566,
+    "rarest_class": 783,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 4.72,
+    "mdd_5_seeds": 2.99,
+    "mdd_10_seeds": 2.23,
+    "mdd_5_seeds_holm4": 3.9,
+    "mdd_10_seeds_holm4": 2.7,
+    "interval_5": [
+      2.13,
+      8.4
+    ],
+    "sd_frames": 0.59,
+    "sd_seeds": 0.73
+  },
+  "day to night|large vehicle|MAE-init JE": {
+    "frames": 1566,
+    "rarest_class": 783,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.22,
+    "mdd_5_seeds": 1.88,
+    "mdd_10_seeds": 1.72,
+    "mdd_5_seeds_holm4": 2.28,
+    "mdd_10_seeds_holm4": 2.05,
+    "interval_5": [
+      1.66,
+      3.84
+    ],
+    "sd_frames": 0.59,
+    "sd_seeds": 0.28
+  },
+  "day to night|large vehicle|MAE": {
+    "frames": 1566,
+    "rarest_class": 783,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 1.72,
+    "mdd_5_seeds": 1.66,
+    "mdd_10_seeds": 1.63,
+    "mdd_5_seeds_holm4": 1.98,
+    "mdd_10_seeds_holm4": 1.94,
+    "interval_5": [
+      1.56,
+      2.23
+    ],
+    "sd_frames": 0.58,
+    "sd_seeds": 0.14
+  },
+  "day to night|pedestrian|DINO-init DINO": {
+    "frames": 994,
+    "rarest_class": 497,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.14,
+    "mdd_5_seeds": 2.06,
+    "mdd_10_seeds": 2.01,
+    "mdd_5_seeds_holm4": 2.46,
+    "mdd_10_seeds_holm4": 2.4,
+    "interval_5": [
+      1.91,
+      2.8
+    ],
+    "sd_frames": 0.71,
+    "sd_seeds": 0.19
+  },
+  "day to night|pedestrian|DINO-init SimSiam 9e-5": {
+    "frames": 994,
+    "rarest_class": 497,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 3.15,
+    "mdd_5_seeds": 2.7,
+    "mdd_10_seeds": 2.47,
+    "mdd_5_seeds_holm4": 3.26,
+    "mdd_10_seeds_holm4": 2.95,
+    "interval_5": [
+      2.38,
+      5.39
+    ],
+    "sd_frames": 0.85,
+    "sd_seeds": 0.41
+  },
+  "day to night|pedestrian|DINO-init SimSiam 3e-5": {
+    "frames": 994,
+    "rarest_class": 497,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 3.12,
+    "mdd_5_seeds": 2.65,
+    "mdd_10_seeds": 2.42,
+    "mdd_5_seeds_holm4": 3.21,
+    "mdd_10_seeds_holm4": 2.89,
+    "interval_5": [
+      2.34,
+      5.38
+    ],
+    "sd_frames": 0.82,
+    "sd_seeds": 0.43
+  },
+  "day to night|pedestrian|MAE-init JE": {
+    "frames": 994,
+    "rarest_class": 497,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.54,
+    "mdd_5_seeds": 2.33,
+    "mdd_10_seeds": 2.21,
+    "mdd_5_seeds_holm4": 2.79,
+    "mdd_10_seeds_holm4": 2.64,
+    "interval_5": [
+      2.15,
+      3.9
+    ],
+    "sd_frames": 0.79,
+    "sd_seeds": 0.24
+  },
+  "day to night|pedestrian|MAE": {
+    "frames": 994,
+    "rarest_class": 497,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.14,
+    "mdd_5_seeds": 1.96,
+    "mdd_10_seeds": 1.86,
+    "mdd_5_seeds_holm4": 2.34,
+    "mdd_10_seeds_holm4": 2.22,
+    "interval_5": [
+      1.79,
+      3.27
+    ],
+    "sd_frames": 0.64,
+    "sd_seeds": 0.26
+  },
+  "night to day|scene|DINO-init DINO": {
+    "frames": 2545,
+    "rarest_class": 411,
+    "labels_per_class": 122,
+    "mdd_3_seeds": 1.64,
+    "mdd_5_seeds": 1.41,
+    "mdd_10_seeds": 1.3,
+    "mdd_5_seeds_holm4": 1.7,
+    "mdd_10_seeds_holm4": 1.55,
+    "interval_5": [
+      1.26,
+      2.78
+    ],
+    "sd_frames": 0.44,
+    "sd_seeds": 0.22
+  },
+  "night to day|scene|DINO-init SimSiam 9e-5": {
+    "frames": 2545,
+    "rarest_class": 411,
+    "labels_per_class": 122,
+    "mdd_3_seeds": 5.99,
+    "mdd_5_seeds": 3.78,
+    "mdd_10_seeds": 2.82,
+    "mdd_5_seeds_holm4": 4.95,
+    "mdd_10_seeds_holm4": 3.42,
+    "interval_5": [
+      2.69,
+      10.66
+    ],
+    "sd_frames": 0.73,
+    "sd_seeds": 0.94
+  },
+  "night to day|scene|DINO-init SimSiam 3e-5": {
+    "frames": 2545,
+    "rarest_class": 411,
+    "labels_per_class": 122,
+    "mdd_3_seeds": 2.57,
+    "mdd_5_seeds": 1.99,
+    "mdd_10_seeds": 1.72,
+    "mdd_5_seeds_holm4": 2.45,
+    "mdd_10_seeds_holm4": 2.06,
+    "interval_5": [
+      1.66,
+      4.71
+    ],
+    "sd_frames": 0.57,
+    "sd_seeds": 0.38
+  },
+  "night to day|scene|MAE-init JE": {
+    "frames": 2545,
+    "rarest_class": 411,
+    "labels_per_class": 122,
+    "mdd_3_seeds": 6.53,
+    "mdd_5_seeds": 3.88,
+    "mdd_10_seeds": 2.74,
+    "mdd_5_seeds_holm4": 5.21,
+    "mdd_10_seeds_holm4": 3.36,
+    "interval_5": [
+      2.6,
+      11.24
+    ],
+    "sd_frames": 0.64,
+    "sd_seeds": 0.99
+  },
+  "night to day|scene|MAE": {
+    "frames": 2545,
+    "rarest_class": 411,
+    "labels_per_class": 122,
+    "mdd_3_seeds": 3.51,
+    "mdd_5_seeds": 2.31,
+    "mdd_10_seeds": 1.78,
+    "mdd_5_seeds_holm4": 2.98,
+    "mdd_10_seeds_holm4": 2.16,
+    "interval_5": [
+      1.7,
+      6.35
+    ],
+    "sd_frames": 0.48,
+    "sd_seeds": 0.57
+  },
+  "night to day|traffic light|DINO-init DINO": {
+    "frames": 1458,
+    "rarest_class": 729,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.38,
+    "mdd_5_seeds": 2.15,
+    "mdd_10_seeds": 2.03,
+    "mdd_5_seeds_holm4": 2.58,
+    "mdd_10_seeds_holm4": 2.42,
+    "interval_5": [
+      1.97,
+      3.74
+    ],
+    "sd_frames": 0.7,
+    "sd_seeds": 0.3
+  },
+  "night to day|traffic light|DINO-init SimSiam 9e-5": {
+    "frames": 1458,
+    "rarest_class": 729,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 4.27,
+    "mdd_5_seeds": 3.22,
+    "mdd_10_seeds": 2.73,
+    "mdd_5_seeds_holm4": 3.99,
+    "mdd_10_seeds_holm4": 3.28,
+    "interval_5": [
+      2.63,
+      7.84
+    ],
+    "sd_frames": 0.88,
+    "sd_seeds": 0.64
+  },
+  "night to day|traffic light|DINO-init SimSiam 3e-5": {
+    "frames": 1458,
+    "rarest_class": 729,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.9,
+    "mdd_5_seeds": 2.55,
+    "mdd_10_seeds": 2.37,
+    "mdd_5_seeds_holm4": 3.07,
+    "mdd_10_seeds_holm4": 2.83,
+    "interval_5": [
+      2.31,
+      4.8
+    ],
+    "sd_frames": 0.82,
+    "sd_seeds": 0.37
+  },
+  "night to day|traffic light|MAE-init JE": {
+    "frames": 1458,
+    "rarest_class": 729,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.8,
+    "mdd_5_seeds": 2.45,
+    "mdd_10_seeds": 2.28,
+    "mdd_5_seeds_holm4": 2.95,
+    "mdd_10_seeds_holm4": 2.72,
+    "interval_5": [
+      2.22,
+      4.66
+    ],
+    "sd_frames": 0.79,
+    "sd_seeds": 0.33
+  },
+  "night to day|traffic light|MAE": {
+    "frames": 1458,
+    "rarest_class": 729,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 1.95,
+    "mdd_5_seeds": 1.91,
+    "mdd_10_seeds": 1.88,
+    "mdd_5_seeds_holm4": 2.27,
+    "mdd_10_seeds_holm4": 2.24,
+    "interval_5": [
+      1.81,
+      2.32
+    ],
+    "sd_frames": 0.67,
+    "sd_seeds": 0.1
+  },
+  "night to day|large vehicle|DINO-init DINO": {
+    "frames": 1614,
+    "rarest_class": 807,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 1.77,
+    "mdd_5_seeds": 1.65,
+    "mdd_10_seeds": 1.59,
+    "mdd_5_seeds_holm4": 1.98,
+    "mdd_10_seeds_holm4": 1.9,
+    "interval_5": [
+      1.52,
+      2.56
+    ],
+    "sd_frames": 0.55,
+    "sd_seeds": 0.19
+  },
+  "night to day|large vehicle|DINO-init SimSiam 9e-5": {
+    "frames": 1614,
+    "rarest_class": 807,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 3.44,
+    "mdd_5_seeds": 2.36,
+    "mdd_10_seeds": 1.87,
+    "mdd_5_seeds_holm4": 3.0,
+    "mdd_10_seeds_holm4": 2.25,
+    "interval_5": [
+      1.79,
+      6.3
+    ],
+    "sd_frames": 0.56,
+    "sd_seeds": 0.52
+  },
+  "night to day|large vehicle|DINO-init SimSiam 3e-5": {
+    "frames": 1614,
+    "rarest_class": 807,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 2.0,
+    "mdd_5_seeds": 1.73,
+    "mdd_10_seeds": 1.6,
+    "mdd_5_seeds_holm4": 2.09,
+    "mdd_10_seeds_holm4": 1.9,
+    "interval_5": [
+      1.54,
+      3.39
+    ],
+    "sd_frames": 0.56,
+    "sd_seeds": 0.24
+  },
+  "night to day|large vehicle|MAE-init JE": {
+    "frames": 1614,
+    "rarest_class": 807,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 4.43,
+    "mdd_5_seeds": 2.9,
+    "mdd_10_seeds": 2.23,
+    "mdd_5_seeds_holm4": 3.74,
+    "mdd_10_seeds_holm4": 2.7,
+    "interval_5": [
+      2.13,
+      8.0
+    ],
+    "sd_frames": 0.62,
+    "sd_seeds": 0.7
+  },
+  "night to day|large vehicle|MAE": {
+    "frames": 1614,
+    "rarest_class": 807,
+    "labels_per_class": 500,
+    "mdd_3_seeds": 1.74,
+    "mdd_5_seeds": 1.64,
+    "mdd_10_seeds": 1.58,
+    "mdd_5_seeds_holm4": 1.96,
+    "mdd_10_seeds_holm4": 1.89,
+    "interval_5": [
+      1.52,
+      2.44
+    ],
+    "sd_frames": 0.56,
+    "sd_seeds": 0.16
+  },
+  "night to day|pedestrian|DINO-init DINO": {
+    "frames": 1728,
+    "rarest_class": 864,
+    "labels_per_class": 337,
+    "mdd_3_seeds": 1.3,
+    "mdd_5_seeds": 1.2,
+    "mdd_10_seeds": 1.15,
+    "mdd_5_seeds_holm4": 1.44,
+    "mdd_10_seeds_holm4": 1.37,
+    "interval_5": [
+      1.11,
+      1.95
+    ],
+    "sd_frames": 0.4,
+    "sd_seeds": 0.14
+  },
+  "night to day|pedestrian|DINO-init SimSiam 9e-5": {
+    "frames": 1728,
+    "rarest_class": 864,
+    "labels_per_class": 337,
+    "mdd_3_seeds": 4.39,
+    "mdd_5_seeds": 2.82,
+    "mdd_10_seeds": 2.14,
+    "mdd_5_seeds_holm4": 3.66,
+    "mdd_10_seeds_holm4": 2.59,
+    "interval_5": [
+      2.04,
+      7.86
+    ],
+    "sd_frames": 0.58,
+    "sd_seeds": 0.69
+  },
+  "night to day|pedestrian|DINO-init SimSiam 3e-5": {
+    "frames": 1728,
+    "rarest_class": 864,
+    "labels_per_class": 337,
+    "mdd_3_seeds": 3.16,
+    "mdd_5_seeds": 2.41,
+    "mdd_10_seeds": 2.07,
+    "mdd_5_seeds_holm4": 2.98,
+    "mdd_10_seeds_holm4": 2.48,
+    "interval_5": [
+      2.0,
+      5.8
+    ],
+    "sd_frames": 0.67,
+    "sd_seeds": 0.48
+  },
+  "night to day|pedestrian|MAE-init JE": {
+    "frames": 1728,
+    "rarest_class": 864,
+    "labels_per_class": 337,
+    "mdd_3_seeds": 1.86,
+    "mdd_5_seeds": 1.58,
+    "mdd_10_seeds": 1.44,
+    "mdd_5_seeds_holm4": 1.91,
+    "mdd_10_seeds_holm4": 1.72,
+    "interval_5": [
+      1.4,
+      3.19
+    ],
+    "sd_frames": 0.5,
+    "sd_seeds": 0.24
+  },
+  "night to day|pedestrian|MAE": {
+    "frames": 1728,
+    "rarest_class": 864,
+    "labels_per_class": 337,
+    "mdd_3_seeds": 3.02,
+    "mdd_5_seeds": 1.95,
+    "mdd_10_seeds": 1.48,
+    "mdd_5_seeds_holm4": 2.53,
+    "mdd_10_seeds_holm4": 1.8,
+    "interval_5": [
+      1.42,
+      5.43
+    ],
+    "sd_frames": 0.39,
+    "sd_seeds": 0.48
+  }
+}

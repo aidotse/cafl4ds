@@ -29,9 +29,9 @@ Keep the two axes separate, and **establish the link between them** — that lin
     forget or overspecialize **without** collapse, so health is **multivariate** (rank + drift + forgetting), never
     collapse alone. Trustworthy only after the positive control (PC) has validated the instruments.
 
-- **Validating (payoff) `[STD]`.** Downstream quality (frozen linear probe + kNN, vs. **B5**) and forgetting (per-era
-    probe → **Backward Transfer** / **Forgetting Measure**). A config "wins" only if a diagnostic advantage **translates
-    here**. For N-E/N-G: closed-loop must beat **B-open** on this axis.
+- **Validating (payoff) `[STD]`.** Downstream quality (frozen linear probe, its regularization chosen per encoder, +
+    kNN, vs. **B5**) and forgetting (per-era probe → **Backward Transfer** / **Forgetting Measure**). A config "wins"
+    only if a diagnostic advantage **translates here**. For N-E/N-G: closed-loop must beat **B-open** on this axis.
 
 > **The link `[NEW]` (leading-indicator test).** Does the diagnostic axis predict the validating axis with usable lead
 > time — a rank drop or rising drift *before* forgetting shows in the probe? This is what licenses a label-free signal
