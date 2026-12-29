@@ -14,11 +14,9 @@
     muted: "#8a9bab", text: "#cecece", white: "#ffffff",
   };
   const ARM = {
-    "JE (MAE-init)": C.blue,
-    "JE (MAE-init), unprotected (P1.2.1)": "#90CAF9",
-    "SimSiam (DINO-init), 9e-5": C.yellow,
-    "SimSiam (DINO-init), 3e-5": "#FFE082",
-    "DINO (DINO-init)": C.green,
+    "MAE-init JE": C.blue,
+    "DINO-init SimSiam": C.yellow,
+    "DINO-init DINO": C.green,
     MAE: C.orange,
   };
   const FONT = { tick: 19, name: 21, legend: 20, title: 22, note: 18 };
