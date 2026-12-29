@@ -195,7 +195,8 @@ placeholders that P1.3.3 settles:
 - *a fleet day* (blocks of light): NYC, from day through dusk to night. The time-of-day label sets the regimes, as it
     does val's slices, with the sun's height logged on every frame. The sun's position orders the clips, not the clock:
     they come from 59 dates between February and October, and it predicts their light better
-    ([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls));
+    ([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls)). Before P1.3.3's drives, dusk gets a limit on the sun's
+    height, 10°, so that the light does not jump back to midday after the day;
 - *the same day reversed:* starting at night, so a different regime is left behind;
 - *the same day with uneven stays:* short and long ones, and jumps straight between day and night;
 - *weather crossed with time of day* (abrupt), in two orders, within NYC in March, since nearly all of BDD's snow was

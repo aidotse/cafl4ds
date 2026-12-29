@@ -1585,7 +1585,8 @@ Deck.chart("ch-streams", (el) => {
 
 - P1.2 streamed **one still per video**, for one pass. P1.3 streams **the videos themselves**: neighbouring frames look
     alike, as they do for a camera
-- **Room to gain,** if a longer horizon helps: P1.2's one pass could not say. Every stream holds the 0.5M frames P1.3 aims
+- **Room to gain,** if a longer horizon helps: P1.2's one pass could not say. It is more frames, not more scenes: 512,000 frames come from 2,767 videos, against
+    about 54,000 in P1.2's pass. Every stream holds the 0.5M frames P1.3 aims
     for
 - **Room to forget:** each stream runs in blocks of one condition (day, dusk, night; clear, rain, snow), leaves it
     behind, and comes back to it

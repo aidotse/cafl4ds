@@ -356,8 +356,8 @@ The rest is wording and analysis on existing files.
 
     - **Issue.** The page says so, and does not over-read it. The gap remains: no second seed, and no shuffled twin at
         that length. P1.4 and the exit gate need the twin, since only it can show whether the *stream* is to blame.
-    - **Remediation.** `[new runs]` The shuffled twin, at the same seed. `[defer → P1.3.2]` More seeds of both orders, at
-        about 3 h each.
+    - **Remediation.** `[new runs]` The shuffled twin, at the same seed. `[defer → P1.4]` More seeds of both orders, at
+        about 3 h for a walk and 5 h for a shuffled drive.
     - **Conclusion.** *Open.*
 
 - **D2 — Seeds share much of the scarce footage.**
@@ -477,7 +477,8 @@ did not take part in the audit can carry on from here.
 - P1.2's linear claims are re-read by that rule and corrected in place in P1.2's docs. There is no new substudy, and
     P1.3 does not wait for it. P1.2 takes the smaller claim, stated plainly on three points: against a model's own
     frozen start, against the best frozen model at its best readout, and driving data against generic photos. The
-    hand-off, with the fallout and the pending experiments, is `.notes/phase1/p12-tuned/handover.md` on the Gaudi node.
+    hand-off, with the fallout and the pending experiments, is `.notes/phase1/p12-tuned/handover-background.md` on the
+    Gaudi node.
 - DINO-init DINO is a full fourth arm of P1.3, with a generic-photo control before any claim about driving data.
 - On the all-conditions test, scene is dropped as the benchmark for gains: full training on the labels beats the best
     frozen read by only 1.6 points. It stays there as a "must not lose" check.
@@ -490,6 +491,11 @@ did not take part in the audit can carry on from here.
 - Dusk gets a limit on the sun's height, 10°, and P1.3.3's lengths are whole cycles (B6, C4). Both belong to P1.3.0,
     whose own drives stay as they ran.
 - B1's table, and the long drive's damage (C1), are takeaways of P1.3.0.
+- P1.3 reads forgetting on DINO-init SimSiam, MAE-init JE and DINO-init DINO, with the averaged linear rung and the
+    100-shot fine-tune as a pair. No stream drifts slowly.
+- The canary reads at a C of each encoder's own, averaged over ten splits of its frames.
+- More seeds of the long drive belong to P1.4. JE's walk at lr 1e-4 gets no run. MAE's first lever is picked in P1.3.2's
+    plan.
 - Each seed gets ten label draws of its own on the fine-tune rungs, shared by all its drives and checkpoints
     ([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
 - The long SimSiam drive's shuffled twin runs in P1.3.0 (D1). How it is read was fixed before its results, in
@@ -531,7 +537,9 @@ did not take part in the audit can carry on from here.
 | B3, the logging | The entropy of DINO's target and of its student's output, at every step of the log and in the health readings |
 | The deck, P1.3.0 and P1.1.4 | Every slide on the tuned reads: the natural loss, the smallest effect, the long drives with the shuffled twin, DINO's head and the variance term, the costs |
 | B7 | The 16-bit statement narrowed to the loss's softmax, the fine-tune's memory, the peak column: P1.3.0's [costs](P1.3.0.md#what-everything-costs), its handover, and the deck |
-| B6 and C4, the decisions | Agreed; the work is below |
+| B6, the decision | 10°, in the design notes' [L1](design.md#l1--a-set-of-camera-like-streams); the path itself is below |
+| F1 | Every figure in place in P1.3.0, the only page that cites them; the stream lengths from a new run of `scripts/plan_video_stream.py` on the finished extraction; `clip_facts` promoted. One path also fits the target at 1 fps |
+| A5, D5, F2, B7, what was left | The switches the runs left off, the drift anchors, the repeats' commit, the masks' check, the fine-tune's memory, and the pinned checkouts the launchers need, in P1.3.0 |
 | B6, B5, D2, the wording | The fleet day as blocks, clips beside frames, the room to gain as an assumption, and the clips two seeds share at 512,000 frames and in the scarcest regimes: P1.3.0's [streams](P1.3.0.md#the-video-stream-and-its-controls), [what the video stream is for](P1.3.0.md#what-the-video-stream-is-for) and its handover, the summaries, and L1, L2 and P1.3.3 in the [design notes](design.md#p133--the-horizon), with the comparison of two frame rates; `stream_checks` and `batch_diversity` promoted |
 | C4 | The condition on the three rules, in P1.3.0's [streams](P1.3.0.md#the-video-stream-and-its-controls) and the design notes' L1 and L2; the lengths in [P1.3.3](design.md#p133--the-horizon) |
 | C5, D3, the tables | One cost per save, and three tables: the hours to read a drive, the storage per drive, the hours at batch 128, in P1.3.0's [costs](P1.3.0.md#what-everything-costs); `cost_tables` promoted |
@@ -546,14 +554,13 @@ did not take part in the audit can carry on from here.
 | Point | To do | Where | Evidence |
 | -- | -- | -- | -- |
 | Benchmark tasks `[decision + engineering]` | The ceilings are in: on the all-conditions test only traffic light and large vehicle have room ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). The main gain test takes labels from before a stream's first change of light. Its rule, its bar and its 9,000 extra clips are settled. Left: the canary's tasks and whether it carries this test live, then the reserved sets as a config. Then add the new tasks' row to the tables of detectable effects | [Design notes](design.md#the-gain-test-labels-from-before-the-change); `cafl4ds/configs/data/bdd_clips.yaml`, `cafl4ds/data/video_stream.py`, `cafl4ds/configs/stream/reservations/`; P1.3.0 | `artifacts/P1.3.1/` |
-| B6 `[engineering]` | After the reserved sets are settled. A fleet-day path with a limit on dusk's sun, and its reverse and uneven versions. The limit is 10°. The day ends at −6°, so check whether its lower bound should rise to match, or the light still jumps back up at dusk. Recompute lengths, overlap and brightness gaps | `cafl4ds/configs/stream/path/`; P1.3.0, the streams; `stream_capacity.json` | `sun_limit.py`, `verify_data.py` |
+| B6 `[engineering]` | A fleet-day path with a limit on dusk's sun, and its reverse and uneven versions. The limit is 10°. The day ends at −6°, so check whether its lower bound should rise to match, or the light still jumps back up at dusk. Recompute lengths, overlap and brightness gaps | `cafl4ds/configs/stream/path/`; P1.3.0, the streams; `stream_capacity.json` | `sun_limit.py`, `verify_data.py` |
 | C5 `[analysis]`, what is left | The shuffled twin took 1.8 times as long as its walk, at a constant pace, though the cost cells time both orders alike: find out why, since every calibration drive is shuffled | P1.3.0: what everything costs | `smoke_twin_check.json`, `cost_model.json` |
 | B4 `[engineering]`, what is left | Run the inner-layer canary once on a card (needs the user's agreement for the card) | P1.3.0: what the testbed can carry | none needed |
-| F1 `[wording + analysis]` | After the reserved sets are settled. Its table, in every doc that cites a figure; re-run `scripts/plan_video_stream.py` and promote its output | P1.3.0; design notes | each figure's `verify_*.py` |
 | Label draws `[engineering]` | A reader setting for which draws to use, so that each seed can have its own | `scripts/read_adaptation.py`, `cafl4ds/configs/read_adaptation.yaml` | `draw_schemes.json` |
 | A3, A4, B3, what is left `[engineering]` | On a card, before P1.3.2 (needs the user's agreement): DINO's step time with the entropies, one DINO drive at 384 px, and a resumed drive with a weight average and `views=neighbour`. Beside the drives: assertions for the reviewers' other surviving breaks | `tests/unit/` | "mutants" in each `report.md` |
 | A1 | Nothing to fix; close with the user | – | – |
 
 **Handed on, not worked here:** B2's variance *and* covariance test, C2's lever and E2's log go to P1.3.2; B5's
-frame-rate comparison to P1.3.3; D2's overlap to P1.3.4; D1's second seed to P1.3.2 or P1.4. All of them have their
-lines in the design notes.
+frame-rate comparison to P1.3.3; D2's overlap to P1.3.4; D1's further seeds to P1.4. All of them have their lines in the
+design notes.
