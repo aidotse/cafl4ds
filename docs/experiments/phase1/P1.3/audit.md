@@ -22,11 +22,11 @@ match as written, and none of those moves a conclusion.
 
 **What the page concludes from those numbers is weaker in five places,** in decreasing order of weight.
 
-- **The linear rung is read with an untuned classifier (A2).** Its strength is fixed at one value for every encoder. At
-    that value it overfits a frozen encoder much more than an adapted one. So "the linear rung does not see the
-    collapse" is wrong: tuned, it falls on scene. The same flaw reaches P1.2's central claim. With a tuned classifier,
-    neither arm trained with SimSiam's objective keeps a linear gain on scene, and only MAE-init JE keeps a clear one on
-    traffic light. DINO-init DINO gains on both.
+- **The linear rung is read with an untuned classifier (A2).** Its regularization is fixed at one value for every
+    encoder. At that value it overfits a frozen encoder much more than an adapted one. So "the linear rung does not see
+    the collapse" is wrong: tuned, it falls on scene. The same flaw reaches P1.2's central claim. With a tuned
+    classifier, neither arm trained with SimSiam's objective keeps a linear gain on scene, and only MAE-init JE keeps a
+    clear one on traffic light. DINO-init DINO gains on both.
 - **The limit on a gain is misread (B1).** Most of the noise blamed on the test frames comes from fitting the classifier
     once, and from three label draws. More fits and draws remove it, on the same frames.
 - **The guard recommended against the collapse stays silent while it starts (B2).**
@@ -52,8 +52,8 @@ match as written, and none of those moves a conclusion.
 The code audit ran first, in the five parts named above. Unit tests in scope pass: 66 (statistics), 191 (data), 111
 (drives), 174 (objectives) and 85 (cost), with some overlap.
 
-**Assessment of affected claims.** One finding of method changes results: the linear rung's fixed strength (A2). It
-touches every statement P1.3.0 makes about the linear read of the long drive, and P1.2's linear gains. The latent
+**Assessment of affected claims.** One finding of method changes results: the linear rung's fixed regularization (A2).
+It touches every statement P1.3.0 makes about the linear read of the long drive, and P1.2's linear gains. The latent
 defects (A3) touch no reported number, but one would silently void a P1.3.2 cell.
 
 **Remediation plan, before the rest of the audit's conclusions are drawn.**
@@ -79,12 +79,12 @@ The rest is wording and analysis on existing files.
     - **Remediation.** None for correctness.
     - **Conclusion.** *Open.*
 
-- **A2 — The linear rung uses one fixed strength, and that flatters adapted encoders.**
+- **A2 — The linear rung uses one fixed regularization, and that flatters adapted encoders.**
 
-    - **Issue.** The linear probe is a logistic regression. Its strength, C, sets how closely it fits its training frames.
-        It is fixed at 1 for every encoder. With 768 features and about 1,500 fit frames, that overfits the frozen DINO
-        start completely: it gets every fit frame right. An adapted encoder varies along fewer directions, so the same
-        probe overfits it less. The rung therefore credits an encoder for being easier to regularise.
+    - **Issue.** The linear probe is a logistic regression. Its regularization, C, sets how closely it fits its training
+        frames. It is fixed at 1 for every encoder. With 768 features and about 1,500 fit frames, that overfits the frozen
+        DINO start completely: it gets every fit frame right. An adapted encoder varies along fewer directions, so the
+        same probe overfits it less. The rung therefore credits an encoder for being easier to regularise.
         - *On the long drive.* The page says the linear rung rises while the encoder collapses (scene +2.9). With each side
             at the C that [P1.3.1's rule](P1.3.1.md#the-probes-regularization) picks, it falls on scene by 3.3 ± 1.0 points.
             On traffic light it does not clearly move (−0.5 ± 1.2). Read on the class token, frozen DINO's best output, it
@@ -175,7 +175,7 @@ The rest is wording and analysis on existing files.
     - **Conclusion.** **Corrected — net favourable.** Repeating the labelled test sharpens a gain more than new drives do,
         on the labels there are; small slices still need more labels. Landed in P1.3.0's
         [handover](P1.3.0.md#what-limits-a-gain-and-what-sharpens-it), and at every level above it. P1.3.1 restates the
-        table once the probe is tuned.
+        table with each encoder's probe at a C of its own.
 
 - **B2 — VICReg's variance term would not see the collapse begin.**
 
@@ -482,8 +482,9 @@ did not take part in the audit can carry on from here.
 - On the all-conditions test, scene is dropped as the benchmark for gains: full training on the labels beats the best
     frozen read by only 1.6 points. It stays there as a "must not lose" check.
 - P1.3's gain is read with labels from before a change only, the same for the frozen and the adapted encoder
-    ([design notes](design.md#the-gain-test-labels-from-before-the-change)). The spirit is agreed; the rule per stream
-    is open.
+    ([design notes](design.md#the-gain-test-labels-from-before-the-change)). Each stream is tested on its own first
+    change of light. About 9,000 more labelled clips are set aside for it, and a win is at least max(2, ε) on one of
+    four tasks with no clear loss.
 - A gain worth having is at least max(2, ε), ε being the smallest gain the referee detects. A task needs room of twice
     that.
 - Dusk gets a limit on the sun's height, 10°, and P1.3.3's lengths are whole cycles (B6, C4). Both belong to P1.3.0,
@@ -520,35 +521,39 @@ did not take part in the audit can carry on from here.
 | Label draws | A recommendation for P1.3.1's Question 3, each seed its own draws, in P1.3.0's [handover](P1.3.0.md#to-p131--the-measurement-setup); `draw_schemes.py` and `.json` promoted |
 | A2, the reader | `probe_strength` in `scripts/read_adaptation.py`, off by default, with its tests; P1.2's linear reads made again, in P1.2's `artifacts/tuned_probe/` |
 | A2, P1.2 | Every linear claim re-read, checked with separate code, and corrected in P1.2's docs, its audit and the phase index |
+| D1, the twin | Read by its rule ("in between"), with both drives' tuned linear rung; its table in P1.3.0's [long drive](P1.3.0.md#a-drive-at-the-target-horizon), and every level above; `smoke_twin_check.py` and `.json` promoted |
+| A2, B2, B3, C2, E2, the docs | P1.3.0's long drive, what the collapse says, insights and handover, and every level above; P1.3.2 and the readout rule in the [design notes](design.md#p132--recipes); `smoke_rankme`, `smoke_spread` and `smoke_dino_head` promoted, each with its script |
+| A2, P1.2's slides | Every P1.2 slide on the tuned reads, its data from tracked files |
+| A2, P1.1.4 | The damage label's linear panel and the referee, both at a C of each encoder's own: a section in [P1.1.4](../P1.1/P1.1.4.md#how-much-the-reads-depend-on-the-probes-regularization), carried through P1.1, its audit and the phase index; `tuned_canary`, `tuned_referee` and `tuned_natural_check` promoted |
+| A2, Question 1 | The score, the 25 fits and the natural loss by the rule, in [P1.3.1](P1.3.1.md#result-the-score); the detectable effects restated in P1.3.0's [tables](P1.3.0.md#what-todays-instruments-can-detect) and its handover; `tuned_q1` and `resolution_tuned` promoted |
+| A3 | A state whose regulariser differs is refused, the weight average is carried behind any view, DINO's crops follow the input size, and a drive warns when its RankMe falls below a third of its start; each under a test |
+| A4 | The four assertions, in the tests of the probe fits, the video plan, the resolution module and the cost model |
+| B3, the logging | The entropy of DINO's target and of its student's output, at every step of the log and in the health readings |
+| The deck, P1.3.0 and P1.1.4 | Every slide on the tuned reads: the natural loss, the smallest effect, the long drives with the shuffled twin, DINO's head and the variance term, the costs |
+| B7 | The 16-bit statement narrowed to the loss's softmax, the fine-tune's memory, the peak column: P1.3.0's [costs](P1.3.0.md#what-everything-costs), its handover, and the deck |
 | B6 and C4, the decisions | Agreed; the work is below |
+| B6, B5, D2, the wording | The fleet day as blocks, clips beside frames, the room to gain as an assumption, and the clips two seeds share at 512,000 frames and in the scarcest regimes: P1.3.0's [streams](P1.3.0.md#the-video-stream-and-its-controls), [what the video stream is for](P1.3.0.md#what-the-video-stream-is-for) and its handover, the summaries, and L1, L2 and P1.3.3 in the [design notes](design.md#p133--the-horizon), with the comparison of two frame rates; `stream_checks` and `batch_diversity` promoted |
+| C4 | The condition on the three rules, in P1.3.0's [streams](P1.3.0.md#the-video-stream-and-its-controls) and the design notes' L1 and L2; the lengths in [P1.3.3](design.md#p133--the-horizon) |
+| C5, D3, the tables | One cost per save, and three tables: the hours to read a drive, the storage per drive, the hours at batch 128, in P1.3.0's [costs](P1.3.0.md#what-everything-costs); `cost_tables` promoted |
+| B4, the wording | "Met, except part of one", with the four gaps, in P1.3.0's verdict and [what the testbed can carry](P1.3.0.md#what-the-testbed-can-carry) |
+| C3 | The test against five seeds, and the kNN hint, in P1.3.0's [repeats](P1.3.0.md#what-changes-when-a-drive-is-repeated); `new_image_check` promoted |
+| D4, E1 | What the two checks can and cannot show, and the read by driving session, in P1.3.0's [test](P1.3.0.md#what-todays-instruments-can-detect); `count_once_support` promoted |
+| A5, D5, E3 | The two launches with uncommitted files, and the exceptions in the CPU tests, in P1.3.0's [run hygiene](P1.3.0.md#run-hygiene) and [stopped drive](P1.3.0.md#a-stopped-drive-goes-on-as-if-it-had-never-stopped); the caution on MAE's rows under both [tables](P1.3.0.md#what-todays-instruments-can-detect); MAE-init JE's falling RankMe in the [handover to P1.3.2](P1.3.0.md#to-p132--the-recipes), from `smoke_rankme` |
+| F2 | Promoted, each with its output: `verify_streams`, `stream_checks`, `sun_or_clock`, `batch_diversity`, `bn_spread`, and B7's two card trials with `card_trials.txt`; the arm each health reading was timed on is back in `cost_model.json` |
 
 **Open, in the suggested order**
 
 | Point | To do | Where | Evidence |
 | -- | -- | -- | -- |
-| A2, the deck `[wording]` | P1.2's slides still show the C = 1 reads. Three substudies' gains are typed into `make_p1_data.py`; the rest comes from the older JSONs | `slides/p1-findings/` | P1.2's `artifacts/tuned_probe/` |
-| D1 `[new runs]` | Read the shuffled twin by its rule. Read the tuned linear rung of both long drives in one pass, with the same reader. Then update the takeaway, the long drive, what the collapse says, and every level above. A second seed of both orders stays with P1.3.2 or P1.4 | P1.3.0; everywhere | `outputs/p130/smoke_long_iid/` |
-| Benchmark tasks `[decision + engineering]` | The ceilings are in: on the all-conditions test only traffic light and large vehicle have room ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). The main gain test takes labels from before a change only, agreed in spirit. Settle its rule per stream with the user, then the canary's tasks and the reserved sets by it, with labelled frames for rain, snow and place if those changes are to carry a claim. Then add the new tasks' row to the tables of detectable effects | [Design notes](design.md#the-gain-test-labels-from-before-the-change); `cafl4ds/configs/data/bdd_clips.yaml`, `cafl4ds/data/video_stream.py`, `cafl4ds/configs/stream/reservations/`; P1.3.0 | `artifacts/P1.3.1/` |
-| A2, P1.1.4 `[analysis]` | An ablation inside P1.1.4: its damage label leans first on the canary's linear read at C = 1. Re-read it with a tuned C at the saved checkpoints, change in place what moves, and carry it through the rest of P1.1. Before P1.3.1 | `P1.1/` | `cafl4ds/measurements.py`, `linear_predict` |
-| A2, C2, B2, B3, E2 `[wording]` | Rewrite the long drive in one pass. *A2:* the linear rung falls once tuned; drop "the probe rescales every feature" as the reason. *C2:* P1.2.5's drives had no schedule, so the rows compare; the video walk declines more slowly; "more clips per batch" is an open lever. *B2:* add its table; variance alone does not see the start. *B3:* DINO's head collapsed, its encoder held; add its table and the projector's RankMe on both arms; replace the "slower centre" question. *E2:* the top direction's share, as a lead | P1.3.0: opening table and bullets, long drive, what the collapse says, insights 1 and 7, handover to P1.3.2; everywhere. Design notes: P1.3.2's *Collapse*, *Our projector hides the variance*, *Per objective*, *DINO-init DINO*. Deck: the long-drive slides, the "cosine schedule" setup note, the plan-changes table | `verify_probe.py`, `verify_probe_curve.py` (A2); `verify_drives.py` (C2, E2); `verify_guard.py` (B2); `verify_dino_head.py` (B3) |
-| A3 `[engineering]` | Four fixes, each under a test that fails first: refuse a state whose `gamma` differs from the config; carry the weight average with `views=neighbour`; tie DINO's crops to the input size, or refuse a mismatch; add a RankMe trend to the harness's health check | `cafl4ds/ssl/vicreg_terms.py`, `cafl4ds/harness.py`, `cafl4ds/configs/backbone/dino.yaml` | `ssl/report.md` |
-| A4 `[engineering]` | Assert that probe fits differ (`pool.fit_seeds`), that a control's shuffle follows the seed, the count-once interval, and the health readings' hours in the cost summary | `tests/unit/test_p130.py`; the tests of the video plan, the resolution module and the cost model | "mutants" in each `report.md` |
-| B3 `[engineering]` | Log the entropy of DINO's target and of the student's output | DINO's objective and the drive's log | `verify_dino_head.py` |
+| Benchmark tasks `[decision + engineering]` | The ceilings are in: on the all-conditions test only traffic light and large vehicle have room ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). The main gain test takes labels from before a stream's first change of light. Its rule, its bar and its 9,000 extra clips are settled. Left: the canary's tasks and whether it carries this test live, then the reserved sets as a config. Then add the new tasks' row to the tables of detectable effects | [Design notes](design.md#the-gain-test-labels-from-before-the-change); `cafl4ds/configs/data/bdd_clips.yaml`, `cafl4ds/data/video_stream.py`, `cafl4ds/configs/stream/reservations/`; P1.3.0 | `artifacts/P1.3.1/` |
 | B6 `[engineering]` | After the reserved sets are settled. A fleet-day path with a limit on dusk's sun, and its reverse and uneven versions. The limit is 10°. The day ends at −6°, so check whether its lower bound should rise to match, or the light still jumps back up at dusk. Recompute lengths, overlap and brightness gaps | `cafl4ds/configs/stream/path/`; P1.3.0, the streams; `stream_capacity.json` | `sun_limit.py`, `verify_data.py` |
-| B6, B5, D2 `[wording]` | The fleet day is blocks of day, dusk and night, not a slow change; clips beside frames wherever length is claimed, and the room to gain as an assumption; the clips two seeds share at 512,000 frames and in the scarcest regime | P1.3.0: the streams, the video stream and its controls, what the video stream is for; the summary ("slow change"); the study summary ("gradual"); design notes L1 | `verify_data.py`, `data/report.md` |
-| C4 `[wording]` | "Over whole cycles" on the three stream rules; the lengths above, in the design notes for P1.3.3 | P1.3.0: the streams, the video stream and its controls; design notes L2 and P1.3.3 | `verify_data.py` |
-| B7 `[wording]` | Drop "the fine-tune fills the card at 384 px"; narrow the 16-bit statement to the loss's softmax; call the memory column a peak | P1.3.0: what everything costs, handover to P1.3.1; deck, the cost slide | `card/ft_memory.py`, `card/dino_bf16.py`, `card/card1.log` |
-| C5, D3 `[wording + analysis]` | Budget on the measured drives (2.9 h and 5.2 h per 500,000 frames) and one cost per save; three small tables: hours to read a drive, storage per drive, hours at batch 128 | P1.3.0: opening table, what everything costs; deck, the cost slide | `verify_cost.py`, `cost_model.json` |
-| B4 `[wording + engineering]` | "Met, except …" with the full list; run the inner-layer canary once on a card (needs the user's agreement for the card) | P1.3.0: verdict, what the testbed can carry | none needed |
-| C3 `[wording]` | Replace "no further than a repeat does" with the test against five seeds, and give the kNN hint | P1.3.0: what changes when a drive is repeated | `verify_stats3.py` |
-| D4, E1 `[wording]` | What the two validations can and cannot show; frames of one session behave as independent frames | P1.3.0: the count-once test, why it decides | `verify_rides.py` |
-| A5, D5, E3 `[wording]` | The two arms launched with uncommitted files, and exceptions rather than `SIGKILL` in the CPU tests; a caution on MAE's rows; MAE-init JE already loses directions | P1.3.0: certification, the stopped drive, both tables of detectable effects, handover to P1.3.2 | `verified.md` |
+| C5 `[analysis]`, what is left | The shuffled twin took 1.8 times as long as its walk, at a constant pace, though the cost cells time both orders alike: find out why, since every calibration drive is shuffled | P1.3.0: what everything costs | `smoke_twin_check.json`, `cost_model.json` |
+| B4 `[engineering]`, what is left | Run the inner-layer canary once on a card (needs the user's agreement for the card) | P1.3.0: what the testbed can carry | none needed |
 | F1 `[wording + analysis]` | After the reserved sets are settled. Its table, in every doc that cites a figure; re-run `scripts/plan_video_stream.py` and promote its output | P1.3.0; design notes | each figure's `verify_*.py` |
-| F2 `[analysis]` | Promote the missing scripts and outputs; restore the label in `cost_model.json` | `artifacts/P1.3.0/` | `verified.md` |
-| A2, Question 1 `[analysis]` | Re-read Question 1 by the rule: the number of fits, the choice of score, the natural loss; then restate B1's table | [P1.3.1](P1.3.1.md) | `outputs/p131/q1/` |
 | Label draws `[engineering]` | A reader setting for which draws to use, so that each seed can have its own | `scripts/read_adaptation.py`, `cafl4ds/configs/read_adaptation.yaml` | `draw_schemes.json` |
+| A3, A4, B3, what is left `[engineering]` | On a card, before P1.3.2 (needs the user's agreement): DINO's step time with the entropies, one DINO drive at 384 px, and a resumed drive with a weight average and `views=neighbour`. Beside the drives: assertions for the reviewers' other surviving breaks | `tests/unit/` | "mutants" in each `report.md` |
 | A1 | Nothing to fix; close with the user | – | – |
 
 **Handed on, not worked here:** B2's variance *and* covariance test, C2's lever and E2's log go to P1.3.2; B5's
-frame-rate comparison to P1.3.3; D2's overlap to P1.3.4; D1's second seed to P1.3.2 or P1.4. Each needs its line in the
-design notes before the point closes.
+frame-rate comparison to P1.3.3; D2's overlap to P1.3.4; D1's second seed to P1.3.2 or P1.4. All of them have their
+lines in the design notes.

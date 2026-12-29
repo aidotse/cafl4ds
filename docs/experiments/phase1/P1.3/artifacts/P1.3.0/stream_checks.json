@@ -1,0 +1,237 @@
+{
+  "about": "5 fps, one clip per batch, P1.2.5-sized reservations; seeds: mean over the ten pairs of five drive seeds",
+  "length": {
+    "fleet_day": {
+      "cycle_frames": 102400,
+      "clips_at": {
+        "409600": 2216,
+        "512000": 2767
+      },
+      "longest": {
+        "frames": 1369600,
+        "clips": 7409
+      },
+      "clips_at_half_the_rate": {
+        "512000": 5590
+      }
+    },
+    "fleet_day_uneven": {
+      "cycle_frames": 179200,
+      "clips_at": {
+        "537600": 2904
+      },
+      "longest": {
+        "frames": 2419200,
+        "clips": 13074
+      }
+    },
+    "weather_by_day": {
+      "cycle_frames": 96000,
+      "clips_at": {
+        "384000": 2247,
+        "480000": 2802,
+        "512000": 2986,
+        "576000": 3367
+      },
+      "longest": {
+        "frames": 832000,
+        "clips": 4862
+      }
+    },
+    "weather_by_weather": {
+      "cycle_frames": 96000,
+      "clips_at": {
+        "512000": 2993
+      },
+      "longest": {
+        "frames": 816000,
+        "clips": 4762
+      }
+    },
+    "place_nyc_bay": {
+      "cycle_frames": 102400,
+      "clips_at": {
+        "409600": 2200,
+        "512000": 2751
+      },
+      "longest": {
+        "frames": 2611200,
+        "clips": 14005
+      }
+    }
+  },
+  "seeds": {
+    "fleet_day": {
+      "409600": {
+        "all": 0.1,
+        "by_regime": {
+          "day": 0.036,
+          "dusk": 0.282,
+          "night": 0.041
+        }
+      },
+      "512000": {
+        "all": 0.125,
+        "by_regime": {
+          "day": 0.045,
+          "dusk": 0.353,
+          "night": 0.051
+        }
+      }
+    },
+    "fleet_day_uneven": {
+      "537600": {
+        "all": 0.079,
+        "by_regime": {
+          "day": 0.054,
+          "dusk": 0.206,
+          "night": 0.06
+        }
+      }
+    },
+    "weather_by_day": {
+      "384000": {
+        "all": 0.284,
+        "by_regime": {
+          "clear_day": 0.389,
+          "clear_night": 0.099,
+          "rain_day": 0.392,
+          "rain_night": 0.459,
+          "snow_day": 0.164,
+          "snow_night": 0.202
+        }
+      },
+      "480000": {
+        "all": 0.352,
+        "by_regime": {
+          "clear_day": 0.483,
+          "clear_night": 0.128,
+          "rain_day": 0.489,
+          "rain_night": 0.561,
+          "snow_day": 0.2,
+          "snow_night": 0.251
+        }
+      },
+      "512000": {
+        "all": 0.396,
+        "by_regime": {
+          "clear_day": 0.578,
+          "clear_night": 0.128,
+          "rain_day": 0.588,
+          "rain_night": 0.561,
+          "snow_day": 0.2,
+          "snow_night": 0.251
+        }
+      },
+      "576000": {
+        "all": 0.423,
+        "by_regime": {
+          "clear_day": 0.578,
+          "clear_night": 0.157,
+          "rain_day": 0.588,
+          "rain_night": 0.673,
+          "snow_day": 0.244,
+          "snow_night": 0.299
+        }
+      }
+    },
+    "place_nyc_bay": {
+      "409600": {
+        "all": 0.092,
+        "by_regime": {
+          "bay": 0.163,
+          "nyc": 0.021
+        }
+      },
+      "512000": {
+        "all": 0.116,
+        "by_regime": {
+          "bay": 0.205,
+          "nyc": 0.028
+        }
+      }
+    }
+  },
+  "cycles": {
+    "fleet_day_control_against_the_opening_of_the_long_one": {
+      "iid": {
+        "800": {
+          "whole_cycles": false,
+          "same_frames": 0.249,
+          "same_order": false
+        },
+        "3200": {
+          "whole_cycles": true,
+          "same_frames": 1.0,
+          "same_order": true
+        },
+        "7200": {
+          "whole_cycles": false,
+          "same_frames": 0.917,
+          "same_order": false
+        },
+        "12800": {
+          "whole_cycles": true,
+          "same_frames": 1.0,
+          "same_order": true
+        }
+      },
+      "iid_clips": {
+        "800": {
+          "whole_cycles": false,
+          "same_frames": 0.259,
+          "same_order": false
+        },
+        "3200": {
+          "whole_cycles": true,
+          "same_frames": 1.0,
+          "same_order": true
+        },
+        "7200": {
+          "whole_cycles": false,
+          "same_frames": 0.913,
+          "same_order": false
+        },
+        "12800": {
+          "whole_cycles": true,
+          "same_frames": 1.0,
+          "same_order": true
+        }
+      }
+    },
+    "two_weather_orders_at_512000_frames": {
+      "same_frames": 0.969,
+      "same_control": {
+        "iid": false,
+        "iid_clips": false
+      }
+    },
+    "two_weather_orders_at_480000_frames": {
+      "same_control": {
+        "iid": true,
+        "iid_clips": true
+      }
+    }
+  },
+  "light_on_the_fleet_day": {
+    "sun_at_the_last_day_clip_and_the_first_dusk_clip": [
+      -2.6,
+      54.2
+    ],
+    "dusk_clips_with_the_sun_above_20_degrees": 0.14,
+    "brightness_gap_grey_levels": {
+      "day": {
+        "neighbours": 16.8,
+        "any_two_of_the_dwell": 18.4
+      },
+      "dusk": {
+        "neighbours": 17.6,
+        "any_two_of_the_dwell": 23.3
+      },
+      "night": {
+        "neighbours": 16.1,
+        "any_two_of_the_dwell": 16.1
+      }
+    }
+  }
+}

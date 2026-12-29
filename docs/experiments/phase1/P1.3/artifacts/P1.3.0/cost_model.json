@@ -1,5 +1,5 @@
 {
-  "about": "P1.3.0 cost model. Card: Gaudi2, 101.6 GB. Largest batch tried: 512. Steps without a stream; drives scaled to 500,000 frames, one health read per 800 frames; frozen_fits_s: one probe fit of two tasks at two readouts.",
+  "about": "P1.3.0 cost model. Card: Gaudi2, 101.6 GB. Largest batch tried: 512. Steps without a stream; drives scaled to 500,000 frames, one health read per 800 frames; frozen_fits_s: one probe fit of two tasks at two readouts. health_reads_timed_on: the arm whose reading was timed at that input size; where it is not the row's own arm, the hours are a stand-in.",
   "commit": "ea9226993ec5be6ba7ade566de6a65becaa8bec8",
   "steps": [
     {
@@ -970,7 +970,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 1.41,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -978,7 +979,8 @@
       "saver": "none",
       "batch": 128,
       "training_h": 1.12,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -986,7 +988,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 1.57,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -994,7 +997,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 1.34,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1002,7 +1006,8 @@
       "saver": "bf16",
       "batch": 32,
       "training_h": 1.18,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1010,7 +1015,8 @@
       "saver": "bf16",
       "batch": 128,
       "training_h": 0.92,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1018,7 +1024,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 2.3,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1026,7 +1033,8 @@
       "saver": "none",
       "batch": 128,
       "training_h": 2.01,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1034,7 +1042,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 2.74,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1042,7 +1051,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 2.51,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1050,7 +1060,8 @@
       "saver": "bf16",
       "batch": 32,
       "training_h": 1.98,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1058,7 +1069,8 @@
       "saver": "bf16",
       "batch": 128,
       "training_h": 1.72,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1066,7 +1078,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 3.74,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1074,7 +1087,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 4.65,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1082,7 +1096,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 4.32,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_dino",
@@ -1090,7 +1105,8 @@
       "saver": "bf16",
       "batch": 32,
       "training_h": 3.23,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "simsiam_mae",
@@ -1098,7 +1114,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 1.32,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "dino",
@@ -1106,7 +1123,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 2.71,
-      "health_reads_h": 1.54
+      "health_reads_h": 1.54,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1114,7 +1132,8 @@
       "saver": "none",
       "batch": 128,
       "training_h": 2.36,
-      "health_reads_h": 1.54
+      "health_reads_h": 1.54,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1122,7 +1141,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 3.16,
-      "health_reads_h": 1.54
+      "health_reads_h": 1.54,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1130,7 +1150,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 2.81,
-      "health_reads_h": 1.54
+      "health_reads_h": 1.54,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1138,7 +1159,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 4.7,
-      "health_reads_h": 2.98
+      "health_reads_h": 2.98,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1146,7 +1168,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 5.66,
-      "health_reads_h": 2.98
+      "health_reads_h": 2.98,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1154,7 +1177,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 5.28,
-      "health_reads_h": 2.98
+      "health_reads_h": 2.98,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1162,7 +1186,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 7.85,
-      "health_reads_h": 5.26
+      "health_reads_h": 5.26,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1170,7 +1195,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 9.37,
-      "health_reads_h": 5.26
+      "health_reads_h": 5.26,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "dino",
@@ -1178,7 +1204,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 9.02,
-      "health_reads_h": 5.26
+      "health_reads_h": 5.26,
+      "health_reads_timed_on": "dino"
     },
     {
       "arm": "mae",
@@ -1186,7 +1213,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 0.9,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "mae"
     },
     {
       "arm": "mae",
@@ -1194,7 +1222,8 @@
       "saver": "none",
       "batch": 128,
       "training_h": 0.5,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "mae"
     },
     {
       "arm": "mae",
@@ -1202,7 +1231,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 0.95,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "mae"
     },
     {
       "arm": "mae",
@@ -1210,7 +1240,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 0.57,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "mae"
     },
     {
       "arm": "mae",
@@ -1218,7 +1249,8 @@
       "saver": "bf16",
       "batch": 32,
       "training_h": 0.8,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "mae"
     },
     {
       "arm": "mae",
@@ -1226,7 +1258,8 @@
       "saver": "bf16",
       "batch": 128,
       "training_h": 0.45,
-      "health_reads_h": 1.01
+      "health_reads_h": 1.01,
+      "health_reads_timed_on": "mae"
     },
     {
       "arm": "mae",
@@ -1234,7 +1267,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 1.18,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1242,7 +1276,8 @@
       "saver": "none",
       "batch": 128,
       "training_h": 0.85,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1250,7 +1285,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 1.52,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1258,7 +1294,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 1.06,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1266,7 +1303,8 @@
       "saver": "bf16",
       "batch": 32,
       "training_h": 1.14,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1274,7 +1312,8 @@
       "saver": "bf16",
       "batch": 128,
       "training_h": 0.79,
-      "health_reads_h": 1.93
+      "health_reads_h": 1.93,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1282,7 +1321,8 @@
       "saver": "none",
       "batch": 32,
       "training_h": 1.79,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1290,7 +1330,8 @@
       "saver": "none",
       "batch": 128,
       "training_h": 1.42,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1298,7 +1339,8 @@
       "saver": "checkpoint",
       "batch": 32,
       "training_h": 2.14,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1306,7 +1348,8 @@
       "saver": "checkpoint",
       "batch": 128,
       "training_h": 1.76,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1314,7 +1357,8 @@
       "saver": "bf16",
       "batch": 32,
       "training_h": 1.74,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     },
     {
       "arm": "mae",
@@ -1322,7 +1366,8 @@
       "saver": "bf16",
       "batch": 128,
       "training_h": 1.28,
-      "health_reads_h": 3.37
+      "health_reads_h": 3.37,
+      "health_reads_timed_on": "simsiam_dino"
     }
   ],
   "stream_alone": [

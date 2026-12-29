@@ -1,0 +1,392 @@
+{
+  "catalogue": {
+    "info_files": 100000,
+    "train_clips": 70000,
+    "usable": 69977,
+    "clips_that_differ_by_field": {},
+    "largest_gap_in_the_suns_height_degrees": 0.0072,
+    "pairs_of_rides_in_one_car": 16,
+    "pairs_by_split": {
+      "train-train": 5,
+      "test-train": 7,
+      "train-val": 3,
+      "test-val": 1
+    }
+  },
+  "streams": {
+    "failures": 0,
+    "whole_cycles_at_every_length": true,
+    "built": [
+      {
+        "path": "fleet_day",
+        "fps": 5,
+        "clips_per_batch": 1,
+        "frames": 512000,
+        "clips": 2767,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day",
+        "fps": 5,
+        "clips_per_batch": 4,
+        "frames": 512000,
+        "clips": 2660,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day",
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "frames": 512000,
+        "clips": 5590,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day",
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "frames": 512000,
+        "clips": 5524,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day_reversed",
+        "fps": 5,
+        "clips_per_batch": 1,
+        "frames": 512000,
+        "clips": 2767,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day_reversed",
+        "fps": 5,
+        "clips_per_batch": 4,
+        "frames": 512000,
+        "clips": 2660,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day_reversed",
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "frames": 512000,
+        "clips": 5590,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day_reversed",
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "frames": 512000,
+        "clips": 5524,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "fleet_day_uneven",
+        "fps": 5,
+        "clips_per_batch": 1,
+        "frames": 537600,
+        "clips": 2904,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.505,
+          "iid_clips": 0.505
+        }
+      },
+      {
+        "path": "fleet_day_uneven",
+        "fps": 5,
+        "clips_per_batch": 4,
+        "frames": 537600,
+        "clips": 2793,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.505,
+          "iid_clips": 0.505
+        }
+      },
+      {
+        "path": "fleet_day_uneven",
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "frames": 537600,
+        "clips": 5842,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.505,
+          "iid_clips": 0.505
+        }
+      },
+      {
+        "path": "fleet_day_uneven",
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "frames": 537600,
+        "clips": 5781,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.505,
+          "iid_clips": 0.505
+        }
+      },
+      {
+        "path": "weather_by_day",
+        "fps": 5,
+        "clips_per_batch": 1,
+        "frames": 576000,
+        "clips": 3367,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "weather_by_day",
+        "fps": 5,
+        "clips_per_batch": 4,
+        "frames": 576000,
+        "clips": 3250,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "weather_by_day",
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "frames": 384000,
+        "clips": 4638,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "weather_by_day",
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "frames": 384000,
+        "clips": 4465,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.509
+        }
+      },
+      {
+        "path": "weather_by_weather",
+        "fps": 5,
+        "clips_per_batch": 1,
+        "frames": 576000,
+        "clips": 3367,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "weather_by_weather",
+        "fps": 5,
+        "clips_per_batch": 4,
+        "frames": 576000,
+        "clips": 3250,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "weather_by_weather",
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "frames": 384000,
+        "clips": 4638,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.509
+        }
+      },
+      {
+        "path": "weather_by_weather",
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "frames": 384000,
+        "clips": 4465,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "place_nyc_bay",
+        "fps": 5,
+        "clips_per_batch": 1,
+        "frames": 512000,
+        "clips": 2751,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "place_nyc_bay",
+        "fps": 5,
+        "clips_per_batch": 4,
+        "frames": 512000,
+        "clips": 2644,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "place_nyc_bay",
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "frames": 512000,
+        "clips": 5538,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      },
+      {
+        "path": "place_nyc_bay",
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "frames": 512000,
+        "clips": 5483,
+        "failures": [],
+        "share_of_places_equal_in_a_controls_opening_between_whole_cycles": {
+          "iid": 0.508,
+          "iid_clips": 0.508
+        }
+      }
+    ],
+    "two_orders_of_one_pool": [
+      {
+        "orders": [
+          "fleet_day",
+          "fleet_day_reversed"
+        ],
+        "fps": 5,
+        "clips_per_batch": 1,
+        "same_frames": true,
+        "same_controls": true
+      },
+      {
+        "orders": [
+          "fleet_day",
+          "fleet_day_reversed"
+        ],
+        "fps": 5,
+        "clips_per_batch": 4,
+        "same_frames": true,
+        "same_controls": true
+      },
+      {
+        "orders": [
+          "fleet_day",
+          "fleet_day_reversed"
+        ],
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "same_frames": true,
+        "same_controls": true
+      },
+      {
+        "orders": [
+          "fleet_day",
+          "fleet_day_reversed"
+        ],
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "same_frames": true,
+        "same_controls": true
+      },
+      {
+        "orders": [
+          "weather_by_day",
+          "weather_by_weather"
+        ],
+        "fps": 5,
+        "clips_per_batch": 1,
+        "same_frames": true,
+        "same_controls": true
+      },
+      {
+        "orders": [
+          "weather_by_day",
+          "weather_by_weather"
+        ],
+        "fps": 5,
+        "clips_per_batch": 4,
+        "same_frames": true,
+        "same_controls": true
+      },
+      {
+        "orders": [
+          "weather_by_day",
+          "weather_by_weather"
+        ],
+        "fps": 2.5,
+        "clips_per_batch": 1,
+        "same_frames": true,
+        "same_controls": true
+      },
+      {
+        "orders": [
+          "weather_by_day",
+          "weather_by_weather"
+        ],
+        "fps": 2.5,
+        "clips_per_batch": 4,
+        "same_frames": true,
+        "same_controls": true
+      }
+    ]
+  }
+}

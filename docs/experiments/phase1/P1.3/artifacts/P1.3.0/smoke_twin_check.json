@@ -1,0 +1,40 @@
+{
+  "settings_that_differ": {
+    "stream.order": [
+      "walk",
+      "iid"
+    ]
+  },
+  "commit": {
+    "walk": "ea9226993ec5be6ba7ade566de6a65becaa8bec8",
+    "shuffled": "ea9226993ec5be6ba7ade566de6a65becaa8bec8"
+  },
+  "start_tensors": 176,
+  "start_tensors_that_differ": [],
+  "rebuilt_stream_is_the_drives_own": {
+    "walk": true,
+    "shuffled": true
+  },
+  "frames": 512000,
+  "no_frame_repeats": true,
+  "same_frames": true,
+  "same_frames_in_every_cycle": true,
+  "walk": {
+    "batches": 16000,
+    "clips_per_batch": 1.0,
+    "regimes_per_batch": 1.0,
+    "effective_images_per_batch": 1.8,
+    "resumed_at": [
+      5000
+    ],
+    "hours_step_0_to_15200": 2.85
+  },
+  "shuffled": {
+    "batches": 16000,
+    "clips_per_batch": 31.1,
+    "regimes_per_batch": 3.0,
+    "effective_images_per_batch": 9.0,
+    "resumed_at": [],
+    "hours_step_0_to_15200": 5.03
+  }
+}

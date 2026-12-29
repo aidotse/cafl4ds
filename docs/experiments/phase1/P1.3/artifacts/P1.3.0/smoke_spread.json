@@ -1,0 +1,106 @@
+{
+  "about": "192 val keyframes, mean readout, one drive per order",
+  "features": 768,
+  "drives": {
+    "walk": {
+      "step00000": {
+        "rankme": 81.2,
+        "median_spread_against_start": 1.0,
+        "features_below_half_their_start_percent": 0.0,
+        "covariance_term": 0.49,
+        "top_direction_share_percent": 18.8,
+        "top_direction_correlation_with_brightness": 0.88
+      },
+      "step00800": {
+        "rankme": 50.5,
+        "median_spread_against_start": 1.65,
+        "features_below_half_their_start_percent": 0.1,
+        "covariance_term": 96.0,
+        "top_direction_share_percent": 79.1,
+        "top_direction_correlation_with_brightness": 0.03
+      },
+      "step01600": {
+        "rankme": 35.0,
+        "median_spread_against_start": 1.49,
+        "features_below_half_their_start_percent": 1.3,
+        "covariance_term": 69.0,
+        "top_direction_share_percent": 82.7,
+        "top_direction_correlation_with_brightness": 0.1
+      },
+      "step02400": {
+        "rankme": 12.9,
+        "median_spread_against_start": 1.18,
+        "features_below_half_their_start_percent": 12.4,
+        "covariance_term": 43.0,
+        "top_direction_share_percent": 92.9,
+        "top_direction_correlation_with_brightness": 0.94
+      },
+      "step07200": {
+        "rankme": 4.5,
+        "median_spread_against_start": 0.61,
+        "features_below_half_their_start_percent": 41.0,
+        "covariance_term": 4.2,
+        "top_direction_share_percent": 95.7,
+        "top_direction_correlation_with_brightness": 0.84
+      },
+      "final": {
+        "rankme": 2.0,
+        "median_spread_against_start": 0.2,
+        "features_below_half_their_start_percent": 94.0,
+        "covariance_term": 0.029,
+        "top_direction_share_percent": 88.8,
+        "top_direction_correlation_with_brightness": 0.75
+      }
+    },
+    "shuffled": {
+      "step00000": {
+        "rankme": 81.2,
+        "median_spread_against_start": 1.0,
+        "features_below_half_their_start_percent": 0.0,
+        "covariance_term": 0.49,
+        "top_direction_share_percent": 18.8,
+        "top_direction_correlation_with_brightness": 0.88
+      },
+      "step00800": {
+        "rankme": 59.2,
+        "median_spread_against_start": 2.8,
+        "features_below_half_their_start_percent": 0.0,
+        "covariance_term": 210.0,
+        "top_direction_share_percent": 42.9,
+        "top_direction_correlation_with_brightness": 0.88
+      },
+      "step01600": {
+        "rankme": 48.3,
+        "median_spread_against_start": 3.53,
+        "features_below_half_their_start_percent": 0.0,
+        "covariance_term": 600.0,
+        "top_direction_share_percent": 45.5,
+        "top_direction_correlation_with_brightness": 0.29
+      },
+      "step02400": {
+        "rankme": 38.5,
+        "median_spread_against_start": 3.28,
+        "features_below_half_their_start_percent": 0.0,
+        "covariance_term": 420.0,
+        "top_direction_share_percent": 47.1,
+        "top_direction_correlation_with_brightness": 0.84
+      },
+      "step07200": {
+        "rankme": 14.8,
+        "median_spread_against_start": 1.76,
+        "features_below_half_their_start_percent": 0.7,
+        "covariance_term": 47.0,
+        "top_direction_share_percent": 51.3,
+        "top_direction_correlation_with_brightness": 0.81
+      },
+      "final": {
+        "rankme": 7.7,
+        "median_spread_against_start": 1.34,
+        "features_below_half_their_start_percent": 4.8,
+        "covariance_term": 35.0,
+        "top_direction_share_percent": 64.4,
+        "top_direction_correlation_with_brightness": 0.5
+      }
+    }
+  }
+}
