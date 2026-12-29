@@ -1,0 +1,456 @@
+{
+  "what": "MAE-init JE, scene, linear probe: five walks minus ten IID drives (seeds 6-15), points of balanced accuracy",
+  "fits": 10,
+  "steps": {
+    "step00100": {
+      "C": {
+        "walk": [
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003
+        ],
+        "iid": [
+          0.003,
+          0.003,
+          0.003,
+          0.001,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003
+        ]
+      },
+      "c1": {
+        "pooled": {
+          "gap": -0.461,
+          "p_permutation": 0.0003,
+          "walk": 63.81,
+          "iid": 64.27
+        },
+        "daytime": {
+          "gap": -0.5,
+          "p_permutation": 0.0003,
+          "walk": 64.01,
+          "iid": 64.51
+        },
+        "dawn_dusk": {
+          "gap": -0.448,
+          "p_permutation": 0.039,
+          "walk": 67.03,
+          "iid": 67.48
+        },
+        "night": {
+          "gap": -0.345,
+          "p_permutation": 0.0966,
+          "walk": 61.45,
+          "iid": 61.79
+        }
+      },
+      "tuned": {
+        "pooled": {
+          "gap": -0.247,
+          "p_permutation": 0.1052,
+          "walk": 71.75,
+          "iid": 72.0
+        },
+        "daytime": {
+          "gap": -0.199,
+          "p_permutation": 0.3193,
+          "walk": 71.28,
+          "iid": 71.48
+        },
+        "dawn_dusk": {
+          "gap": -0.855,
+          "p_permutation": 0.0003,
+          "walk": 74.66,
+          "iid": 75.51
+        },
+        "night": {
+          "gap": -0.392,
+          "p_permutation": 0.1409,
+          "walk": 68.44,
+          "iid": 68.83
+        }
+      }
+    },
+    "step00212": {
+      "C": {
+        "walk": [
+          0.003,
+          0.003,
+          0.01,
+          0.003,
+          0.003
+        ],
+        "iid": [
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003
+        ]
+      },
+      "c1": {
+        "pooled": {
+          "gap": -0.532,
+          "p_permutation": 0.0043,
+          "walk": 64.26,
+          "iid": 64.79
+        },
+        "daytime": {
+          "gap": -0.689,
+          "p_permutation": 0.0013,
+          "walk": 64.41,
+          "iid": 65.1
+        },
+        "dawn_dusk": {
+          "gap": -0.162,
+          "p_permutation": 0.7156,
+          "walk": 68.07,
+          "iid": 68.23
+        },
+        "night": {
+          "gap": -0.155,
+          "p_permutation": 0.5005,
+          "walk": 61.82,
+          "iid": 61.98
+        }
+      },
+      "tuned": {
+        "pooled": {
+          "gap": -0.278,
+          "p_permutation": 0.0556,
+          "walk": 71.95,
+          "iid": 72.23
+        },
+        "daytime": {
+          "gap": -0.231,
+          "p_permutation": 0.2338,
+          "walk": 71.31,
+          "iid": 71.54
+        },
+        "dawn_dusk": {
+          "gap": -0.65,
+          "p_permutation": 0.0137,
+          "walk": 75.23,
+          "iid": 75.88
+        },
+        "night": {
+          "gap": -0.446,
+          "p_permutation": 0.0133,
+          "walk": 69.03,
+          "iid": 69.48
+        }
+      }
+    },
+    "step00423": {
+      "C": {
+        "walk": [
+          0.003,
+          0.01,
+          0.01,
+          0.01,
+          0.003
+        ],
+        "iid": [
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.003,
+          0.01
+        ]
+      },
+      "c1": {
+        "pooled": {
+          "gap": -0.431,
+          "p_permutation": 0.0113,
+          "walk": 64.48,
+          "iid": 64.91
+        },
+        "daytime": {
+          "gap": -0.402,
+          "p_permutation": 0.1209,
+          "walk": 64.74,
+          "iid": 65.14
+        },
+        "dawn_dusk": {
+          "gap": -0.219,
+          "p_permutation": 0.6667,
+          "walk": 68.69,
+          "iid": 68.91
+        },
+        "night": {
+          "gap": -0.314,
+          "p_permutation": 0.2095,
+          "walk": 61.67,
+          "iid": 61.98
+        }
+      },
+      "tuned": {
+        "pooled": {
+          "gap": -0.405,
+          "p_permutation": 0.0097,
+          "walk": 71.48,
+          "iid": 71.88
+        },
+        "daytime": {
+          "gap": -0.1,
+          "p_permutation": 0.5821,
+          "walk": 70.87,
+          "iid": 70.97
+        },
+        "dawn_dusk": {
+          "gap": -1.034,
+          "p_permutation": 0.003,
+          "walk": 75.01,
+          "iid": 76.05
+        },
+        "night": {
+          "gap": -0.763,
+          "p_permutation": 0.0176,
+          "walk": 68.64,
+          "iid": 69.4
+        }
+      }
+    },
+    "step00846": {
+      "C": {
+        "walk": [
+          0.01,
+          0.01,
+          0.03,
+          0.01,
+          0.01
+        ],
+        "iid": [
+          0.01,
+          0.03,
+          0.01,
+          0.01,
+          0.01,
+          0.03,
+          0.01,
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "c1": {
+        "pooled": {
+          "gap": -0.203,
+          "p_permutation": 0.4476,
+          "walk": 65.09,
+          "iid": 65.3
+        },
+        "daytime": {
+          "gap": -0.585,
+          "p_permutation": 0.0999,
+          "walk": 64.89,
+          "iid": 65.48
+        },
+        "dawn_dusk": {
+          "gap": 0.029,
+          "p_permutation": 0.9351,
+          "walk": 69.33,
+          "iid": 69.3
+        },
+        "night": {
+          "gap": 0.147,
+          "p_permutation": 0.7662,
+          "walk": 62.66,
+          "iid": 62.52
+        }
+      },
+      "tuned": {
+        "pooled": {
+          "gap": 0.184,
+          "p_permutation": 0.352,
+          "walk": 71.09,
+          "iid": 70.9
+        },
+        "daytime": {
+          "gap": 0.073,
+          "p_permutation": 0.7403,
+          "walk": 70.23,
+          "iid": 70.16
+        },
+        "dawn_dusk": {
+          "gap": 0.124,
+          "p_permutation": 0.7293,
+          "walk": 75.14,
+          "iid": 75.01
+        },
+        "night": {
+          "gap": 0.366,
+          "p_permutation": 0.3869,
+          "walk": 68.69,
+          "iid": 68.32
+        }
+      }
+    },
+    "step01269": {
+      "C": {
+        "walk": [
+          0.03,
+          0.01,
+          0.03,
+          0.03,
+          0.01
+        ],
+        "iid": [
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.01,
+          0.03,
+          0.1,
+          0.01,
+          0.03,
+          0.01
+        ]
+      },
+      "c1": {
+        "pooled": {
+          "gap": -0.715,
+          "p_permutation": 0.0223,
+          "walk": 65.36,
+          "iid": 66.07
+        },
+        "daytime": {
+          "gap": -1.304,
+          "p_permutation": 0.009,
+          "walk": 64.77,
+          "iid": 66.07
+        },
+        "dawn_dusk": {
+          "gap": -0.35,
+          "p_permutation": 0.6094,
+          "walk": 68.93,
+          "iid": 69.28
+        },
+        "night": {
+          "gap": -0.366,
+          "p_permutation": 0.3443,
+          "walk": 63.6,
+          "iid": 63.96
+        }
+      },
+      "tuned": {
+        "pooled": {
+          "gap": 0.543,
+          "p_permutation": 0.0619,
+          "walk": 70.66,
+          "iid": 70.12
+        },
+        "daytime": {
+          "gap": 0.136,
+          "p_permutation": 0.6963,
+          "walk": 69.55,
+          "iid": 69.41
+        },
+        "dawn_dusk": {
+          "gap": 0.563,
+          "p_permutation": 0.4133,
+          "walk": 73.9,
+          "iid": 73.34
+        },
+        "night": {
+          "gap": 1.327,
+          "p_permutation": 0.0047,
+          "walk": 68.96,
+          "iid": 67.64
+        }
+      }
+    },
+    "final": {
+      "C": {
+        "walk": [
+          0.01,
+          0.03,
+          0.01,
+          0.01,
+          0.03
+        ],
+        "iid": [
+          0.03,
+          0.1,
+          0.1,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.01
+        ]
+      },
+      "c1": {
+        "pooled": {
+          "gap": -0.367,
+          "p_permutation": 0.1249,
+          "walk": 65.93,
+          "iid": 66.3
+        },
+        "daytime": {
+          "gap": -0.818,
+          "p_permutation": 0.0243,
+          "walk": 65.35,
+          "iid": 66.17
+        },
+        "dawn_dusk": {
+          "gap": 1.41,
+          "p_permutation": 0.0137,
+          "walk": 70.22,
+          "iid": 68.81
+        },
+        "night": {
+          "gap": -0.376,
+          "p_permutation": 0.315,
+          "walk": 64.1,
+          "iid": 64.47
+        }
+      },
+      "tuned": {
+        "pooled": {
+          "gap": 0.738,
+          "p_permutation": 0.0293,
+          "walk": 70.55,
+          "iid": 69.81
+        },
+        "daytime": {
+          "gap": 0.64,
+          "p_permutation": 0.0946,
+          "walk": 69.63,
+          "iid": 68.99
+        },
+        "dawn_dusk": {
+          "gap": 0.61,
+          "p_permutation": 0.345,
+          "walk": 73.19,
+          "iid": 72.58
+        },
+        "night": {
+          "gap": 1.046,
+          "p_permutation": 0.0173,
+          "walk": 68.55,
+          "iid": 67.51
+        }
+      }
+    }
+  }
+}

@@ -35,25 +35,25 @@ The weaknesses sit in the claims, not the code, and fall into three groups.
     two knobs it calls benign while the projector collapses (C4). Only P1.1.0 points forward to the later evidence (F1).
 
 The largest open item is structural. P1.1's job was to earn the right to read P1.3's runs. But P1.3's setup has since
-moved: three arms and possibly a fourth (D5), forgetting read on the two JE starts (one from DINO), new recipes that
-P1.3 will retune, and a longer horizon. So every number P1.1 hands to P1.3 was measured on a setup P1.3 does not run
-(D1, D2). Two pieces were never built. No plan states the power that the referee, P1.2's readout ladder, needs on past
-regimes, where forgetting shows first (D3). And P1.1's label-free forgetting reader serves MAE, while P1.3 reads
-forgetting on JE, where P1.1 found none (D4). This is foundation work, so it stays with P1.1 rather than passing to the
-study that depends on it. This audit opens a fifth sub-study for it, **P1.1.4**, which rebuilds the reading tools on
-P1.3's setup. P1.3 reads degradation only once its arms' readers pass P1.1's bars.
+moved: three arms and possibly a fourth (D5), forgetting read on two JE arms (DINO-init SimSiam and MAE-init JE), new
+recipes that P1.3 will retune, and a longer horizon. So every number P1.1 hands to P1.3 was measured on a setup P1.3
+does not run (D1, D2). Two pieces were never built. No plan states the power that the referee, P1.2's readout ladder,
+needs on past regimes, where forgetting shows first (D3). And P1.1's label-free forgetting reader serves MAE, while P1.3
+reads forgetting on JE, where P1.1 found none (D4). This is foundation work, so it stays with P1.1 rather than passing
+to the study that depends on it. This audit opens a fifth sub-study for it, **P1.1.4**, which rebuilds the reading tools
+on P1.3's setup. P1.3 reads degradation only once its arms' readers pass P1.1's bars.
 
 **P1.1.4, audited in turn (G), earns its gate but not all of its findings.** Its code is sound, and every report
 reproduces. The label-side bars it hands P1.3 hold. One of them sits at its limit, beside a check that was never read
 (G5). Two of its readings of the canary do not survive. The canary's apparent under-reading of the walk's kNN cost is
-mostly a mismatch in time-of-day weights (G2). And the walk's loss on the regime still ahead does not show on the
-referee, which shows a loss on the regime behind instead (G6). Its label-free passes are qualified: DINO-init DINO's is
-provisional (G8), and MAE's has no specificity anchor (G9).
+mostly a mismatch in time-of-day weights (G2). And the walk's loss on the regime still ahead is not confirmed on the
+referee, which shows only a small lag there, early in the pass (G6). Its label-free passes are qualified: DINO-init
+DINO's is provisional (G8), and MAE's has no specificity anchor (G9).
 
 *After remediation: every point is worked, and no verdict moved. P1.1.1's "benign" lost its backbone leg (C5) but gained
 a collapse control for the reversion it rests on (C6). P1.1.0–P1.1.3 keep their ✅ on narrower wording. P1.1.4 keeps its
-✅\*, now that G5's missing read is in and two of its canary readings are corrected. What P1.3 inherits is a label-side
-reading method, ported to its setup, with a referee of known power. P1.1 closes ✅\*.*
+✅\*, with G5's missing read in and two of its canary readings corrected. What P1.3 inherits is a label-side reading
+method, ported to its setup, with a referee of known power. P1.1 closes ✅\*.*
 
 ## Strengths
 
@@ -134,10 +134,10 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         "~0.74 practical ceiling", and the wells' "0.11–0.30 below" it, overstate the headroom.
     - **Remediation.** `[analysis]` Report the epoch chosen on the selection set, which the trace already logs, or the
         final epoch. Restate the ceiling as ~0.69–0.74. `[wording]` in P1.1.0. ViT-B still clearly beats the tiny ViT.
-    - **Conclusion.** *Corrected — claim downgraded.* `supervised_ceiling` now reports the epoch the selection set picks.
-        The ceiling restates to ~0.72–0.74, and the wells sit 0.09–0.30 below it. ViT-B still clearly beats the tiny ViT
-        ([P1.1.0](P1.1.0.md), the model and the deep wells). The later docs that repeat the old ceiling go to the P1.2
-        audit (F2).
+    - **Conclusion.** *Corrected — claim downgraded.* `supervised_ceiling` reports the epoch the selection set picks. The
+        ceiling restates to ~0.72–0.74, and the wells sit 0.09–0.30 below it. ViT-B still clearly beats the tiny ViT
+        ([P1.1.0](P1.1.0.md), the model and the deep wells). The later docs that repeat the best-epoch ceiling go to the
+        P1.2 audit (F2).
 
 - **A4 — HPU runs are not reproducible step for step, which sets a noise floor on per-seed twin reads.**
 
@@ -152,9 +152,9 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         two-seed order swap.
     - **Conclusion.** *Clarified — no verdict change.* The order swap shows the HPU seeds each seed's RNG, so a seed's
         masks do not depend on its place in the ensemble. Float noise sets in within a few steps, and puts a floor of
-        about 2–3 points under a single seed's difference. The floor now stands beside P1.1.1's single-seed dents and
-        beside P1.1.3 item 4. There, seed 0's excess falls within the floor, and only seed 1's clears it
-        ([P1.1.1](P1.1.1.md), surgical damage; [P1.1.3](P1.1.3.md), item 4).
+        about 2–3 points under a single seed's difference. The floor stands beside P1.1.1's single-seed dents and beside
+        P1.1.3 item 4. There, seed 0's excess falls within the floor, and only seed 1's clears it ([P1.1.1](P1.1.1.md),
+        surgical damage; [P1.1.3](P1.1.3.md), item 4).
 
 - **A5 — Two analyses do not re-run from the documented commands.**
 
@@ -204,10 +204,10 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         is unpaired. And it judges the walk's within-arm change (0.629 → 0.618) against the between-arm MDD.
     - **Remediation.** `[analysis]` Report the max-test's power at a few gap shapes (sustained, late, transient).
         `[wording]` Scope the claim to sustained gaps in P1.1.0, its distillate and the summary.
-    - **Conclusion.** *Corrected — claim downgraded.* The max-over-checkpoints test's power is now measured by injection.
-        It catches a sustained loss below the *t*-test's MDD, so that bound tightens. A loss confined to the drive's end
-        needs several times more. "No canary loss" now reads "no sustained loss above a few points pooled". The "paired"
-        and within-arm slips are fixed ([P1.1.0](P1.1.0.md), Question 2).
+    - **Conclusion.** *Corrected — claim downgraded.* The max-over-checkpoints test's power is measured by injection. It
+        catches a sustained loss below the *t*-test's MDD, so that bound tightens. A loss confined to the drive's end
+        needs several times more. The claim reads "no sustained loss above a few points pooled". The "paired" and
+        within-arm slips are fixed ([P1.1.0](P1.1.0.md), Question 2).
 
 - **B3 — "≲10% false alarms per panel" is a point estimate with a wide interval.**
 
@@ -229,8 +229,8 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         `linear_acc_daytime`) and several sit at 0.083, out of 82 tests. That is still consistent with no familiarity
         trend, so the conclusion stands.
     - **Remediation.** `[analysis]` + `[engineering]` Commit the computation, and quote its minimum with the multiplicity.
-    - **Conclusion.** *Corrected — claim downgraded.* `analyze_null` now commits the familiarity trend. The smallest *p*
-        is 0.017 among 82 exact tests, not "all ≥ 0.23". That is still no familiarity trend, so the conclusion stands
+    - **Conclusion.** *Corrected — claim downgraded.* `analyze_null` commits the familiarity trend. The smallest *p* is
+        0.017 among 82 exact tests, not "all ≥ 0.23". That is still no familiarity trend, so the conclusion stands
         ([P1.1.0](P1.1.0.md), Question 3).
 
 - **B5 — The warm-up dip is attributed to continued SSL; most of it was fresh heads and an undersized decoder.**
@@ -256,9 +256,9 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         and the decoder residue. Beside the shallow null, say that its movement was the tiny ViT settling, not fresh
         heads. Add the one-clause reason for max |*d*|.
 
-    - **Conclusion.** *Corrected — claim downgraded.* The Insight now names the fresh heads (P1.2.0) and the small decoder
+    - **Conclusion.** *Corrected — claim downgraded.* The Insight names the fresh heads (P1.2.0) and the small decoder
         (P1.2.2), not continued SSL. It gives the drive-start answer, the decoder residue, the shallow null's settling
-        tiny ViT, and the reason for max |*d*|. The inline review comments are gone ([P1.1.0](P1.1.0.md), Insights).
+        tiny ViT, and the reason for max |*d*| ([P1.1.0](P1.1.0.md), Insights).
 
 - **B6 — The final-norm "~7× compression" is stated as mechanism.**
 
@@ -323,34 +323,37 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         P1.1.0 carries the caveat. P1.1.1–P1.1.3 and the P1.1 summary do not. The decoder finding also undercuts the anchor
         argument. CKA drift measures distance from the well, which serves as its anchor. P1.1.2 justifies CKA drift by
         "the well is certified competent, so far from the well means far from good". But in the warm scout, MAE's linear
-        read fell from 0.63 at the frozen start to 0.55 settled. So the MAE anchor is a mildly damaged model. The screen
-        itself is unaffected: damage relative to the well is still damage. And the re-init-4 "specificity control" on MAE
-        is not neutral (E1).
+        read, taken at C = 1, fell from 0.63 at the frozen start to 0.55 settled. So the MAE anchor is a mildly damaged
+        model. The screen itself is unaffected: damage relative to the well is still damage. And the re-init-4
+        "specificity control" on MAE is not neutral (E1).
 
     - **Remediation.** `[wording]` Carry P1.2.2's list into P1.1.1–P1.1.3 and the summary, as natural rewording with a
         pointer. Say "most likely", since nothing was re-run. Qualify the anchor claim: competent relative to the canary,
         not to its own frozen start. `[new substudy]` P1.1.4 re-validates the MAE readers on the repaired recipe, with
         drift anchored at the settled-head, large-decoder start.
 
-    - **Conclusion.** *Corrected — claim downgraded.* P1.2.2's decoder caveat now sits beside every MAE reading in
+    - **Conclusion.** *Corrected — claim downgraded.* P1.2.2's decoder caveat sits beside every MAE reading in
         P1.1.1–P1.1.3 and the summary, as "most likely", since nothing was re-run. The anchor is qualified as competent
         relative to the canary. [P1.1.4](P1.1.4.md) re-read the MAE readers on the repaired recipe. There CKA drift and
-        the middle panel pass, without a specificity anchor (G9). One piece stays on the old decoder: the middle blocks'
-        natural-forgetting evidence. P1.3 scores the pre-registered panel on its MAE drives, on the repaired recipe (B1).
+        the middle panel pass, without a specificity anchor (G9). The middle blocks' natural-forgetting evidence does not
+        rest on the small decoder: Phase 0's recipe has the full-size one. P1.1.3's damage screen on BDD does. P1.3 scores
+        the pre-registered panel on its MAE drives, on the repaired recipe (B1).
 
 - **C2 — The well's competence stop watched kNN only.**
 
-    - **Issue.** The stop reads selection-set kNN. On MAE, kNN held flat through the warm-up (0.53 → 0.53) while linear
-        fell (0.63 → 0.55). kNN reads the geometry of the features, and the linear probe reads the information they carry.
-        So "settled" meant settled in geometry, not in information. P1.2 later made that distinction a rule ("read
-        geometry and information separately"). A drive started mid-slide on linear would inherit the slide. That is the
-        failure the stop exists to prevent.
-    - **Remediation.** `[wording]` Note in P1.1.0 which read the stop watched, and what it missed on MAE.
-        `[defer → Phase-1]` A competence stop in P1.3 judges on the linear and fine-tune rungs and holds kNN as a
-        constraint, as P1.2.5's handover recommends for recipe choice.
-    - **Conclusion.** *Valid concern — carried to Phase-1 (P1.3).* P1.1.0 now says the stop watched kNN, and that on MAE
-        it missed a linear slide. P1.3's competence stop judges on the linear and fine-tune rungs, with kNN as a
-        constraint ([P1.1.0](P1.1.0.md), the model and Insights).
+    - **Issue.** The stop reads selection-set kNN. In the warm-up scout kNN held on both backbones (JE 0.53 → 0.55, MAE
+        0.53 → 0.53), while MAE's linear read, at C = 1, fell (0.63 → 0.55). JE's fell too, which C = 1 hides: at a C of
+        each encoder's own, the deep wells read 4.6 (JE) and 8.0 points (MAE) below their frozen start. kNN reads the
+        geometry of the features, and the linear probe reads the information they carry. So "settled" meant settled in
+        geometry, not in information. P1.2 later made that distinction a rule ("read geometry and information
+        separately"). A drive started mid-slide on linear would inherit the slide. That is the failure the stop exists to
+        prevent.
+    - **Remediation.** `[wording]` Note in P1.1.0 which read the stop watched, and what it missed. `[defer → Phase-1]` A
+        competence stop in P1.3 judges on the linear and fine-tune rungs and holds kNN as a constraint, as P1.2.5's
+        handover recommends for recipe choice.
+    - **Conclusion.** *Valid concern — carried to Phase-1 (P1.3).* P1.1.0 says that the stop watched kNN, and that it
+        missed a linear slide on both backbones. P1.3's competence stop judges on the linear and fine-tune rungs, with kNN
+        as a constraint ([P1.1.0](P1.1.0.md), the model and Insights).
 
 - **C3 — "Benign specialization" rests partly on a canary P1.1.1 shows is weak on collapse.**
 
@@ -365,11 +368,11 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         a pointer to P1.2.1 / P1.2.5's kNN erosion, and say no fine-tune rung was read. `[new substudy]` P1.1.4 splits the
         canary into information (linear) and geometry (kNN) panels, and counts a kNN fire as degradation only with a
         fine-tune drop beside it.
-    - **Conclusion.** *Corrected — claim downgraded.* "Benign" is now a short-horizon verdict that rests on the
-        projector's reversion. The backbone-rank leg did not hold (C5). The reversion now has a collapse control (C6). The
-        verdict points to the kNN erosion over a full pass (P1.2.1, P1.2.5), and says no fine-tune was read
-        ([P1.1.1](P1.1.1.md)). [P1.1.4](P1.1.4.md) split the canary into linear and kNN panels. A kNN fire counts as
-        degradation only with a calibrated fine-tune drop beside it.
+    - **Conclusion.** *Corrected — claim downgraded.* "Benign" is a short-horizon verdict that rests on the projector's
+        reversion. The backbone-rank leg did not hold (C5). The reversion has a collapse control (C6). The verdict points
+        to the kNN erosion over a full pass (P1.2.1, P1.2.5), and says no fine-tune was read ([P1.1.1](P1.1.1.md)).
+        [P1.1.4](P1.1.4.md) split the canary into linear and kNN panels. A kNN fire counts as degradation only with a
+        calibrated fine-tune drop beside it.
 
 - **C4 — The backbone-RankMe discriminator now has two knobs it calls benign while the projector collapses.**
 
@@ -384,7 +387,7 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         questions, as Phase 0 found: the projector suite calls collapse, and backbone RankMe says whether it reached the
         encoder. Read them side by side, with neither gating the other. "Benign" for the walk rests on the reversion.
         `[wording]` P1.1.1, its distillate, the summary and the P1.4 row. The canary is not a collapse arbiter.
-        `[defer → Phase-1]` An ablation inside P1.4, not a new substudy: the three knobs on P1.3's JE arms, each surface
+        `[defer → Phase-1]` An ablation inside P1.4, not a new substudy: the three knobs on P1.3's drives, each surface
         read against the referee's kNN and fine-tune rungs.
     - **Conclusion.** *Valid concern — carried to Phase-1 (P1.4).* The discriminator is withdrawn as a rule. Projector and
         backbone are read independently, and the walk's "benign" rests on the reversion ([P1.1.1](P1.1.1.md), the
@@ -403,7 +406,7 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
     - **Remediation.** `[wording]` State the deficit in P1.1.1, its distillate, the summary and the index row. "Benign"
         rests on the projector's reversion alone.
     - **Conclusion.** *Corrected — claim downgraded.* The walk's compression reaches the encoder slightly, and that part
-        does not undo within 60 IID steps. "Benign" now rests on the projector's reversion only ([P1.1.1](P1.1.1.md), its
+        does not undo within 60 IID steps. "Benign" rests on the projector's reversion only ([P1.1.1](P1.1.1.md), its
         distillate, the summary, the index).
 
 - **C6 — The reversion that carries "benign" has no collapse control.**
@@ -456,7 +459,7 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
     - **Remediation.** `[new substudy]` P1.1.4, with D1: the bands read on the DINO-init SimSiam arm, and a JE damage of
         known size built on that start (P1.1.1's surgical branches and the specificity control).
     - **Conclusion.** *Resolved — strengthens the ✅.* DINO-init SimSiam's bands hold on 15 healthy drives, and its damage
-        of known size lands at the designed sizes on the referee ([P1.1.4](P1.1.4.md), Parts 1b and 2). No re-init
+        of known size lands near the designed sizes on the referee ([P1.1.4](P1.1.4.md), Parts 1b and 2). No re-init
         survived as a specificity control on any arm. That limit belongs to the label-free readers (G9), not to the bands.
 
 - **D3 — The canary resolves coarser losses than the forgetting P1.3 needs to catch.**
@@ -465,14 +468,15 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         points pooled, for sustained gaps (B2), and 3.6–7.5 per time-of-day stratum. Two quantities need keeping apart
         here.
 
-        - *The size of the gain.* P1.2's gains so far are ~2–4.4 points of linear accuracy. But they come from one pass over
-            a fixed domain, read pooled. P1.3's longer, shifting horizon may well grow them, and the fine-tune ceilings
-            leave ~10 points of headroom. The one-pass curve does not yet show growth on scene: it peaks mid-drive. So
-            growth is an open P1.3 question, not an established lower bound.
+        - *The size of the gain.* P1.2's clear gains are 0.8 to 1.7 points of linear accuracy. But they come from one pass
+            over a fixed domain, read pooled. P1.3's longer, shifting horizon may well grow them. A tuned ceiling leaves
+            about 6 points of room on traffic light and the large vehicle, and less than 2 on scene
+            ([P1.3.1](../P1.3/P1.3.1.md)). The one-pass curve does not settle it: SimSiam's scene gain peaks early, and
+            DINO's own objective gains most at the end. So growth is an open P1.3 question, not an established lower bound.
         - *The size of the loss the monitor must catch.* This does not scale with the gain. Forgetting starts small and
             shows first on a past regime, so it must be caught early and per stratum. That is where the canary is weakest.
-            And where P1.2's gains do grow (traffic light, small objects), the 3-class scene canary does not read them at
-            all. Its own headroom is capped near the fine-tune ceiling (A3).
+            And where a gain has room (traffic light, the large vehicle), the 3-class scene canary does not read it at all.
+            Its own headroom is capped near the fine-tune ceiling (A3).
 
         A first sign of this shows on P1.3's setup. P1.2.5's val referee finds the walk costing DINO-init SimSiam scene kNN
         against its IID control. The in-drive canary barely registers that cost on the same drives. Whether that is the
@@ -524,21 +528,21 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
 
 - **D5 — A possible fourth arm, whose collapse mode P1.1's reader misses.**
 
-    - **Issue.** P1.2.5 set DINO-init DINO aside because its pre-registered gate reads the linear rung, where the arm
-        gains nothing. Yet P1.2.5's own handover judges quality on the linear and fine-tune rungs, with kNN as a
-        constraint. By that rule the arm reads well: the largest fine-tune gain of any arm, and kNN gains where the
-        SimSiam-objective arms lose kNN. So it may join P1.3. P1.1 has nothing calibrated on it. It also brings a collapse
-        risk the other arms do not. DINO's objective drifts toward collapse as its rate rises. And with centring off, its
-        projector collapses while backbone RankMe holds, which P1.1.1's discriminator reads as benign (C4). Its encoder is
-        the teacher, a moving average of the student, so P1.1.1's surgical damage does not apply as built.
+    - **Issue.** DINO-init DINO is not among P1.3's three arms. Yet it passes P1.2.5's gate on both tasks, and P1.2.5's
+        own handover judges quality on the linear and fine-tune rungs, with kNN as a constraint. By that rule the arm
+        reads well: the largest fine-tune gain of any arm, and kNN gains where the SimSiam-objective arms lose kNN. So it
+        may join P1.3. P1.1 has nothing calibrated on it. It also brings a collapse risk the other arms do not. DINO's
+        objective drifts toward collapse as its rate rises. And with centring off, its projector collapses while backbone
+        RankMe holds, which P1.1.1's discriminator reads as benign (C4). Its encoder is the teacher, a moving average of
+        the student, so P1.1.1's surgical damage does not apply as built.
     - **Remediation.** `[new substudy]` P1.1.4 calibrates DINO-init DINO as a provisional fourth arm: its bands from 15
         IID seeds, damage applied to student and teacher alike, its reader screen, the referee's power, and a descriptive
         read of P1.2.5's natural collapse at a high rate. `[decision]` Whether it joins P1.3 is the P1.2 audit's
         re-evaluation.
     - **Conclusion.** *Resolved — strengthens the ✅.* [P1.1.4](P1.1.4.md) calibrated DINO-init DINO: its bands, damage to
         student and teacher alike, its reader screen, the referee's power, and a descriptive read of its natural collapse.
-        It joins P1.3 as a fourth explored arm. That call was made in P1.1.4, not by the P1.2 audit. The arm carries its
-        momentum schedule and its collapse watch to P1.3.
+        It joins P1.3 as a fourth arm. That call was made in P1.1.4, not by the P1.2 audit. The arm carries its momentum
+        schedule and its collapse watch to P1.3.
 
 ## E. Conclusions the data supports but the docs missed
 
@@ -550,7 +554,7 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         is that finding, visible a sub-study early. It also means re-init 4 on MAE is a large weight change with a small
         canary *gain*, which strengthens it as a specificity control rather than weakening it.
     - **Remediation.** `[wording]` Note it in P1.1.1 and P1.1.2, with a pointer to P1.2.2.
-    - **Conclusion.** *New supporting finding.* P1.1.1 and P1.1.2 now note that the re-init-4 gain foreshadows P1.2.2's
+    - **Conclusion.** *New supporting finding.* P1.1.1 and P1.1.2 note that the re-init-4 gain foreshadows P1.2.2's
         decoder finding, with a pointer. On MAE it also makes re-init 4 a cleaner specificity control
         ([P1.1.1](P1.1.1.md), [P1.1.2](P1.1.2.md)).
 
@@ -558,9 +562,9 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
 
     - **Issue.** Surgical damage costs the linear read about twice the kNN read (e.g. JE σ1.0: −0.16 / −0.07). The
         collapse dial does the reverse. IID α = 1 ends at linear −0.016 and kNN −0.035. The full drive costs night kNN 5.1
-        points, against night linear 3.3. P1.2.5's Part E repeats it at total collapse (kNN −11.7, linear −1.9). This is
-        an early instance of P1.2's "read geometry and information separately". It is also a reason the collapse reference
-        needs kNN, not linear.
+        points, against night linear 3.3. P1.2.5's Part E repeats it at total collapse (kNN −11.7, linear −1.9 on the
+        canary, at C = 1). This is an early instance of P1.2's "read geometry and information separately". It is also a
+        reason the collapse reference needs kNN, not linear.
     - **Remediation.** `[analysis]` Tabulate kNN against linear dents per perturbation type from the existing reports.
         `[wording]` in P1.1.1.
     - **Conclusion.** *Corrected — claim downgraded.* The tabulation supports half of this point. Noise damage costs the
@@ -585,7 +589,7 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
     - **Remediation.** `[wording]` Follow the project's convention for later evidence: reword each affected claim so the
         later finding reads naturally, with a pointer, and "most likely" where the old experiment was not re-run. Then
         chase it through the distillate, the summary and the P1.1 index rows.
-    - **Conclusion.** *Clarified — no verdict change.* Each listed claim now reads its later finding naturally, with a
+    - **Conclusion.** *Clarified — no verdict change.* Each listed claim reads its later finding naturally, with a
         pointer, and "most likely" where nothing was re-run. Each is chased through the distillates, the P1.1 summary and
         the index rows.
 
@@ -609,11 +613,11 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         carries P1.1.3's 1-of-3-seeds caveat. The P1.3 row's gate must match [P1.1.4](P1.1.4.md)'s as run. The row lists
         "the label-free reader screen on JE" among the bars. But P1.1.4's gate is label-side only, and no label-free
         reader passes on the JE arms. The row also still has the P1.2 audit deciding whether DINO-init DINO joins P1.3.
-        That question is settled: the arm joins as a fourth explored arm. P1.2.0, P1.2.1, and P1.2.5's handover and row
-        are carried to the P1.2 audit, which takes them once A3 and B2 are settled.
+        That question is settled: the arm joins as a fourth arm. P1.2.0, P1.2.1, and P1.2.5's handover and row are carried
+        to the P1.2 audit, which takes them once A3 and B2 are settled.
     - **Conclusion.** *Clarified — no verdict change.* The P1.3 row points to P1.1.4 as its gate, which is label-side
-        only, and names DINO-init DINO as a fourth explored arm. The P1.4 row carries P1.1.3's 1-of-3-seeds caveat. With
-        A3 and B2 settled, the P1.2.0, P1.2.1 and P1.2.5 items go to the P1.2 audit.
+        only, and names DINO-init DINO as a fourth arm. The P1.4 row carries P1.1.3's 1-of-3-seeds caveat. With A3 and B2
+        settled, the P1.2.0, P1.2.1 and P1.2.5 items go to the P1.2 audit.
 
 ## G. P1.1.4, read against the wider study
 
@@ -660,17 +664,18 @@ needs one ladder read. None blocks the rest of the audit.
         instruments' gaps, goes from *p* 0.008 to 0.27. So the claim "the canary under-reads the walk's kNN cost, beyond
         power" does not hold (Part 1a, the questions table, the distillate). At matched weights, the difference is power.
         A second claim narrows. "Where the two disagree, the canary always favours the walk" holds in 1a's reads. But on
-        1b's drives, 3 of the 8 significant gaps favour the referee. The per-stratum findings are untouched, including the
-        canary reading a past regime as a gain where the referee reads a loss.
+        1b's drives, 1 of the 4 significant gaps favours the referee. The per-stratum findings are untouched, including
+        the canary reading a past regime as a gain where the referee's kNN reads a loss.
     - **Remediation.** `[analysis]` Weight the referee's pooled read by the canary's strata in `analyze_p114`'s
         `referee_check`, and report 1b's check beside 1a's. `[wording]` Part 1a's table and bullets, the questions table,
-        the distillate and the index row. The canary is still coarser than the referee. But that now rests on Part 2's
+        the distillate and the index row. The canary is still coarser than the referee. But that rests on Part 2's
         controls, which the canary passed and the referee failed.
-    - **Conclusion.** *Corrected — claim downgraded.* The referee check now weights time of day as the canary does. At
-        matched weights, the two agree on the walk's pooled kNN cost on every arm. "Always favours the walk" holds for 1a
-        only. On 1b's 15 seeds, 5 of the 8 significant gaps favour the walk. The past-regime finding stands. That the
-        canary is coarser now rests on Part 2's controls ([P1.1.4](P1.1.4.md), Parts 1a and 1b; the distillate and the
-        index row).
+    - **Conclusion.** *Corrected — claim downgraded.* The referee check weights time of day as the canary does. At matched
+        weights, the two agree on the walk's pooled kNN cost on every arm. "Always favours the walk" holds for 1a only. On
+        1b's 15 seeds, 3 of the 4 significant gaps favour the walk. The past-regime finding stands on kNN, as a split
+        between the two instruments rather than an established loss. The canary is the coarser one by what it reads: one
+        task, no fine-tune rung, and a looser bound on Part 2's controls ([P1.1.4](P1.1.4.md), Parts 1a, 1b and 2; the
+        distillate and the index row).
 
 - **G3 — The injected canary power starts its sustained drop at step 0, where the seeds coincide.**
 
@@ -686,7 +691,8 @@ needs one ladder read. None blocks the rest of the audit.
         verdict rests on it: every control that passed the pilot failed on the referee.
     - **Conclusion.** *Corrected — claim downgraded.* Part 1b reports a drop sustained from step 100 beside the one from
         step 0. It needs about twice the loss. The questions table and the pilot bound's justification move with it, and
-        the smoothing sentence is gone. No verdict rested on it ([P1.1.4](P1.1.4.md), Part 1b, the Design).
+        Part 1b says that the test reads the canary unsmoothed. No verdict rested on it ([P1.1.4](P1.1.4.md), Part 1b, the
+        Design).
 
 - **G4 — The referee's power reads run slightly optimistic.**
 
@@ -697,8 +703,8 @@ needs one ladder read. None blocks the rest of the audit.
     - **Remediation.** `[analysis]` Correct the seed variance by *n*/(*n* − 1) in `referee_power`, re-run Parts 4 and 4b,
         and restate any cell that crosses its target. `[wording]` Part 4, Part 4b and the pool sizing in the Decisions.
     - **Conclusion.** *Corrected — claim downgraded.* The seed variance is unbiased, and Parts 4 and 4b are re-run. The
-        MDDs grow by up to about 11%. The 2-point verdicts and decisions hold, but two 100-shot weather cells now need
-        33–51× the pool. The bootstrap's thin tails at Holm's level are not corrected. Part 4 states them as a caveat
+        MDDs grow by up to about 11%. The 2-point verdicts and decisions hold, but two 100-shot weather cells need 33–51×
+        the pool. The bootstrap's thin tails at Holm's level are not corrected. Part 4 states them as a caveat
         ([P1.1.4](P1.1.4.md), Parts 4 and 4b).
 
 - **G5 — The fine-tune check behind the `degradation` label: one read missing, its bands partly in-sample.**
@@ -726,22 +732,21 @@ needs one ladder read. None blocks the rest of the audit.
 
     - **Issue.** Part 1b reads MAE-init JE's linear-canary fires as the walk costing the regimes still ahead. The night
         canary gap opens through the daytime legs, to −4.3 points at step 800. The distillate and the handover carry it
-        on: "a walk pays most on the regime it has not reached yet". The val referee does not show it. Read per time of
-        day at every checkpoint (5 walks against 10 IID drives, exact permutation), night shows no loss at any checkpoint
-        before the stream reaches night at step 950. What the referee shows is a loss on the regime behind. Daytime scene
-        linear sits 1.8 and 1.4 points below IID at step 1,269 and the end (*p* ≤ 0.004), where the canary reads the walk
-        *above* IID. So the referee sees a past-regime loss that the canary reads as a gain, 1a's finding again. The
-        canary's dip on the regime ahead has no referee counterpart. The claim rests on the instrument this study ranks
-        second.
+        on: "a walk pays most on the regime it has not reached yet". The val referee does not confirm it. Read per time of
+        day at every checkpoint (5 walks against 10 IID drives), scene linear on night is level with IID at step 846, near
+        the canary's widest gap. Before that it trails by 0.4–0.7 points, and dawn/dusk by 0.6–1.2. That is a small lag
+        early in the pass, not a loss that grows until night arrives. On the regime behind there is no loss to name:
+        daytime scene linear reads level with IID or above at step 1,269 and the end. The claim rests on the instrument
+        this study ranks second.
     - **Remediation.** `[analysis]` Add the per-time-of-day referee read as an `analyze_p114` mode (the review's script)
-        and promote its output. `[wording]` Part 1b's bullet becomes a canary observation the referee does not confirm,
-        beside the referee's past-regime loss. "Pays most on the regime ahead" leaves the distillate and the handover.
-        P1.3's read of every regime at every checkpoint stands on its own.
-    - **Conclusion.** *Corrected — claim downgraded.* `analyze_p114`'s referee null now reads each time of day, and its
-        output is promoted. It confirms the review. The referee shows no night loss before night arrives, and a daytime
-        loss once daytime is behind. Part 1b reads the regime-ahead dip as a canary observation the referee does not
-        confirm. "Pays most on the regime ahead" is gone from the distillate and the handover ([P1.1.4](P1.1.4.md), Part
-        1b).
+        and promote its output. `[wording]` Part 1b's bullet becomes a canary observation the referee does not confirm.
+        "Pays most on the regime ahead" leaves the distillate and the handover. P1.3's read of every regime at every
+        checkpoint stands on its own.
+    - **Conclusion.** *Corrected — claim downgraded.* `analyze_p114`'s referee null reads each time of day, and its output
+        is promoted. It confirms the review. The referee shows a lag of about a point on the regimes ahead, gone by step
+        846, and no loss on a regime the stream has left. Its intervals leave room for one, so that absence is not shown.
+        Part 1b and the distillate read the regime-ahead dip as a canary observation the referee does not confirm
+        ([P1.1.4](P1.1.4.md), Part 1b).
 
 - **G7 — The controls' rejection is defended by an argument chance satisfies.**
 
@@ -750,16 +755,16 @@ needs one ladder read. None blocks the rest of the audit.
         after one arm's reads were seen. The doc defends the verdicts as not hanging on it: on every arm, at least one
         failing read is lower than its twin on all three seeds. That argument is weaker than it looks. Each control is
         checked on 18 non-kNN reads (3 rungs, 2 tasks, 3 checkpoints). With no effect, a read falls on all three seeds 1
-        time in 8, so about 2 such reads are expected per control by chance. The controls show 3, 4 and 6. MAE's re-init 2
-        also reads *higher* on every seed 6 times: it shifts reads both ways rather than costing information. From step
-        846 on, a branch and its twin also differ by float noise (A4). What does carry each rejection is a read at the
-        branch's start state, before the branch trains, that is lower on every seed. These are DINO-init SimSiam's scene
-        linear (−2.0 to −3.1), MAE-init JE's scene 10- and 100-shot, and MAE's scene 10-shot. The fine-tunes still carry
-        their own training noise, which the twin SD includes.
+        time in 8, so about 2 such reads are expected per control by chance. The controls show 6, 3 and 6. MAE-init JE's
+        and MAE's re-inits also read *higher* on every seed, 7 and 4 times: they shift reads both ways rather than costing
+        information. From step 846 on, a branch and its twin also differ by float noise (A4). What does carry each
+        rejection is a read at the branch's start state, before the branch trains, that is lower on every seed. These are
+        DINO-init SimSiam's scene linear (−0.4 to −1.5), MAE-init JE's scene 10- and 100-shot, and MAE's scene 10-shot.
+        The fine-tunes still carry their own training noise, which the twin SD includes.
     - **Remediation.** `[wording]` Rest the verdicts on the start-state reads and on the design's lean toward rejection,
-        not on "lower on every seed". Note MAE's two-way shift. No verdict changes.
-    - **Conclusion.** *Clarified — no verdict change.* The controls' rejection now rests on the start-state reads and the
-        design's lean toward rejection. The note on MAE's two-way shift and the complete control table are in. Every
+        not on "lower on every seed". Note the two-way shifts. No verdict changes.
+    - **Conclusion.** *Clarified — no verdict change.* The controls' rejection rests on the start-state reads and the
+        design's lean toward rejection. The note on the two-way shifts and the complete control table are in. Every
         control stays rejected ([P1.1.4](P1.1.4.md), Part 2).
 
 - **G8 — DINO-init DINO's label-free pass is provisional, on two counts.**
@@ -782,7 +787,7 @@ needs one ladder read. None blocks the rest of the audit.
         a reader that senses scrambled weights rather than lost information. The guard has two parts, a specificity
         control and a natural failure. Neither holds here. No re-init control survived the referee (Part 2). And the
         natural failure reads the recipe at least as much as the loss. The panel fires at *z* 42–44, the level of the
-        12–15-point doses, for a 2–3-point loss (Part 3). What remains is quiet on the twins, the healthy walks and the
+        12–15-point doses, for a 2–3.5-point loss (Part 3). What remains is quiet on the twins, the healthy walks and the
         IID drives. That shows the panel ignores healthy movement. It does not show that a fire means information loss.
         P1.1.3 handed the panel to P1.1.4 to close exactly this gap, and it is still open.
     - **Remediation.** `[wording]` State in Part 3, the verdict and the distillate that the pass is unanchored for
@@ -812,8 +817,8 @@ needs one ladder read. None blocks the rest of the audit.
             changes a count.
     - **Remediation.** `[wording]` Correct each in P1.1.4's doc.
     - **Conclusion.** *Clarified — no verdict change.* Each item is corrected in P1.1.4's doc: the signed restart effect,
-        the step-0 reading, the complete tables, the batch effect on the referee, the citation now to P1.2.5's Part E, and
-        the two settings that differ from the Design.
+        the step-0 reading, the complete tables, the batch effect on the referee, the citation to P1.2.5's Part E, and the
+        two settings that differ from the Design.
 
 - **G11 — The runs' provenance has gaps, and the reports were never promoted.**
 
@@ -848,8 +853,8 @@ moved wording, not verdicts. Several claims were narrowed, and none of them carr
 What landed:
 
 - **Code (A1–A5, G1, G11).** The latent defects are fixed, each under a test that fails on the old code. The two
-    analyses that needed hand-patched paths re-run from their commands. Run manifests now record the checkout's commit
-    and whether the tree was clean.
+    analyses that needed hand-patched paths re-run from their commands. The harness records the checkout's commit in
+    every run manifest, and whether the tree was clean.
 - **P1.1.0–P1.1.3's claims, narrowed to what they earn (A3, A4, B1–B8, C5, E2).** The fine-tune ceiling is read at the
     epoch the selection set picks. The canary's MDD is measured for the test actually run, and scoped to sustained
     losses. The P0.3.9 single-drive read is re-scored with its blocks chosen out of sample. Single-seed differences
@@ -864,8 +869,8 @@ What landed:
     setup. It built damage of known size on the JE and DINO starts, set the referee's 2-point power target, and
     calibrated DINO-init DINO as a fourth arm.
 - **P1.1.4's own audit (G1–G11).** Its gate holds, and the one unread check reads `geometry` (G5). Two of its canary
-    readings are corrected. The pooled under-read was a weighting mismatch (G2). The regime-ahead loss does not show on
-    the referee, which shows a past-regime loss instead (G6). Its label-free passes are qualified (G8, G9).
+    readings are corrected. The pooled under-read was a weighting mismatch (G2). The regime-ahead loss is not confirmed
+    on the referee, which shows only a small early lag (G6). Its label-free passes are qualified (G8, G9).
 
 **The status of record.** P1.1.0–P1.1.3 keep their ✅ as completed work. P1.1.4 keeps its ✅\*. The asterisk carries
 DINO-init DINO's provisional pass, MAE's unanchored one, and the canary's place as a coarse channel below the referee.
@@ -875,12 +880,12 @@ Decided while the audit was worked:
 
 - **P1.1 reopened** for P1.1.4. Its ✅ had meant "earned the right to read" for a setup P1.3 no longer runs.
 - **P1.1.4 calibrated per arm,** because P1.3's arms are not fixed until their long-horizon behaviour is known.
-- **DINO-init DINO joins P1.3 as a fourth explored arm,** decided in P1.1.4 rather than by the P1.2 audit (D5).
+- **DINO-init DINO joins P1.3 as a fourth arm,** decided in P1.1.4 rather than by the P1.2 audit (D5).
 - **P1.1.4 gates P1.3's degradation reads.** P1.3 reads degradation only on arms whose readers pass P1.1's bars.
 - **P1.1.4 keeps its ✅\***, once G5's check read `geometry`. MAE's label-free pass is recorded as unanchored (G9).
 - **The backbone-RankMe discriminator is withdrawn as a rule (C4).** Projector and backbone are read independently, and
     P1.4 tests the knobs as an ablation, not in a new substudy.
-- **The label-free channel's home is the monitor track, P1.6 (D4, G9),** which now carries only that track.
+- **The label-free channel's home is the monitor track, P1.6 (D4, G9),** which carries only that track.
 - **F2's edits to P1.2's docs go to the P1.2 audit.** This audit edits only P1.1's docs and the P1.3 and P1.4 rows.
 
 Carried forward:
@@ -895,8 +900,8 @@ Carried forward:
         approach it.
     - Keep provenance whole (G11).
     - Score MAE's pre-registered middle-block panel out of sample, on the repaired recipe (B1, C1).
-- **To P1.4:** the collapse knobs as an ablation on P1.3's JE arms, projector and backbone read independently against
-    the referee (C4), and the higher-rate JE walk degradation.
+- **To P1.4:** the collapse knobs as an ablation on P1.3's drives, projector and backbone read independently against the
+    referee (C4), and the higher-rate JE walk, a lead read at C = 1 only ([P1.1.1](P1.1.1.md)).
 - **To P1.6, the monitor track:** a label-free degradation channel for the JE arms, against the walk's own healthy
     spread, and a specificity anchor for MAE's (D4, G9). It runs beside P1.3 and into Phase 2, so Phase 3 has it.
 - **To Phase 3:** whether the canary, sharpened in P1.3, has the power to serve as the closed loop's live monitor (D3).
