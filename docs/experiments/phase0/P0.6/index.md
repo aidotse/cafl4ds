@@ -22,7 +22,9 @@ so it doesn't. A good thermometer must light up on the first and stay quiet on t
 
 Setup that actually induces forgetting. Only a far-away new task triggers it — teaching the model satellite imagery
 (EuroSAT) after everyday photos (Imagenette) craters the old skill; a near task (CIFAR) doesn't budge it. Even then the
-damage is shallow and seed-fragile (fires on ~4–5 of 5 random seeds, never a landslide).
+damage is shallow and seed-fragile (fires on ~4–5 of 5 random seeds, never a landslide). It is read by one simple
+classifier at one fixed setting, and the models were not saved, so it cannot be read again another way. A check on other
+saved models says the setting is an unlikely cause.
 
 **P0.6.0 (A1)** — success, but not the reader we expected. We thought the projector's collapse-detectors (the P0.2
 geometry suite) would double as forgetting-detectors. They don't — they're tuned for a different failure. One of the

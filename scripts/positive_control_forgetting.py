@@ -1024,16 +1024,17 @@ def _evaluate_forgetting_gate(config: DictConfig, pc: dict[str, Any], healthy: d
     # retained. Positive ⇒ the PC held task-A reconstruction worse than the replay arm.
     recon_gap = pc["recon_a_rise"] - healthy["recon_a_rise"]
 
+    tie = 1e-9  # a drop of exactly the bar counts, though a difference of two accuracies can miss it by rounding
     checks = {
         "pc_learned_A": pc["task_a_learned"] >= g.learn_min,
-        "pc_bwt_fires": pc_bwt is not None and pc_bwt <= -g.bwt_fire,
-        "pc_fm_fires": pc_fm is not None and pc_fm >= g.fm_fire,
+        "pc_bwt_fires": pc_bwt is not None and pc_bwt <= -g.bwt_fire + tie,
+        "pc_fm_fires": pc_fm is not None and pc_fm >= g.fm_fire - tie,
         # One-sided: "holds" means the healthy arm did not FORGET (BWT ≥ −bwt_quiet). A POSITIVE BWT is
         # not a failure — it is task A *improving*, the opposite of forgetting, and the A-only healthy arm
         # (P0.6.0: phase B = task A only) routinely over-improves off a shallow well (e.g. +0.05). A
         # symmetric |BWT| ≤ bwt_quiet would spuriously fail those seeds; it also contradicts P0.3.9's own
         # "over-improvement still holds" reading (its shallow-well control reports a +0.043 hold).
-        "healthy_holds": h_bwt is not None and h_bwt >= -g.bwt_quiet,
+        "healthy_holds": h_bwt is not None and h_bwt >= -g.bwt_quiet - tie,
         "contrast": forget_ratio >= g.min_forget_ratio,
     }
     reported: dict[str, Any] = {

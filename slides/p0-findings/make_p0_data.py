@@ -218,8 +218,8 @@ def collapse_margin() -> None:
 
 
 def _bwt(path: str) -> tuple[float, float, dict[str, Any]]:
-    g = load(path)
-    return g["gate"]["pc_backward_transfer"], g["gate"]["healthy_backward_transfer"], g
+    g = load(path)  # rounded far below one image, so that a drop of exactly the bar is on it
+    return round(g["gate"]["pc_backward_transfer"], 9), round(g["gate"]["healthy_backward_transfer"], 9), g
 
 
 def forgetting_hunt() -> None:

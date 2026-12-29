@@ -160,7 +160,7 @@ TRUST_MAP: dict[tuple[Backbone, str], tuple[TrustEntry, ...]] = {
         _e(
             FailureMode.FORGETTING,
             TrustStatus.CANDIDATE,
-            "regime-level 2nd reader: co-separates 5/5 but reads the far-shift regime, not forgetting magnitude",
+            "regime-level 2nd reader: co-separates 5/5 in one run, 2/5 in the next; reads the shift, not its magnitude",
             "P0.6.0",
         ),
     ),
