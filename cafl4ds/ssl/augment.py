@@ -28,6 +28,14 @@ def view_size(encoder: nn.Module) -> int | tuple[int, int]:
     return height if height == width else (height, width)
 
 
+def local_crop_size(encoder: nn.Module) -> int | tuple[int, int]:
+    """DINO's local crops at the encoder's input size: 96/224 of each side, the released share, in whole patches."""
+    size, patch = view_size(encoder), int(encoder.patch_size)
+    sides = (size, size) if isinstance(size, int) else size
+    height, width = (max(1, round(side * 96 / 224 / patch)) * patch for side in sides)
+    return height if height == width else (height, width)
+
+
 def _crop(size: int | tuple[int, int], scale: tuple[float, float]) -> v2.Transform:
     """A random resized crop to ``size``, its aspect ratio drawn from 3/4–4/3 *relative to* that of ``size``.
 
@@ -89,9 +97,9 @@ def make_light_augment(img_size: int | tuple[int, int], min_scale: float = 0.6) 
 def make_dino_crop(
     size: int | tuple[int, int], scale: tuple[float, float], blur: float, solarize: float
 ) -> v2.Transform:
-    """One of DINO's crops at any input size, a non-square one included (P1.3.0).
+    """One of DINO's crops (flip, colour jitter, grayscale, blur, solarization), at any size, a non-square one included.
 
-    On a square size it is the crop of :mod:`cafl4ds.ssl.dino`. The blur's kernel follows the shorter side.
+    The blur's kernel follows the shorter side.
 
     Args:
         size: The crop's side, or ``(height, width)``.

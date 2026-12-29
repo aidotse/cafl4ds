@@ -19,6 +19,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from loguru import logger
+
 from cafl4ds.harness import Arm, all_finite
 from cafl4ds.health_trust import Backbone, annotate, canary_base
 
@@ -38,7 +40,17 @@ DEFAULT_TIER_B_THRESHOLDS: dict[str, float] = {
     "rankme_hi": 1000.0,  # ... and bounded (not blown up to a degenerate value)
     "min_final_drift": 0.0,  # representation drift must accumulate off zero
     "canary_margin": 0.0,  # the mean canary must clear chance by at least this
+    # Warn when the encoder's RankMe falls under this share of its own first reading. RankMe also falls on drives that
+    # learn, so the line sits where Phase 1's drives part. Of the 139 from a pretrained start on BDD (the corpora under
+    # outputs/p121 to p125 and p130), 33 fell under a third of their start, and the canary's kNN ended lower on 32 of
+    # them. None had its lowest reading between 0.31 and 0.39 of the start.
+    "rankme_warn_share": 0.33,
 }
+
+# What a method logs at every step beside its loss that the corpus carries too: how even DINO's target and its student's
+# output are (cafl4ds.ssl.dino). The names start like no canary probe and end like no projector signal, so a reader that
+# goes by a column's name takes them for label-free signals without a Phase-0 verdict, which they are.
+_STEP_SIGNALS = ("target_entropy", "student_entropy")
 
 
 def _finite_series(health: list[dict[str, Any]], key: str) -> list[float]:
@@ -51,6 +63,22 @@ def _finite_series(health: list[dict[str, Any]], key: str) -> list[float]:
         if math.isfinite(float(value)):
             out.append(float(value))
     return out
+
+
+def _rankme_fall(health: list[dict[str, Any]], key: str, warn_share: float) -> dict[str, float | None]:
+    """The first RankMe reading, the lowest as a share of it, and the first step under ``warn_share`` of it.
+
+    A fixed range cannot see a collapse on its way: P1.3.0's long SimSiam drive went from 276 to 2.4 inside it.
+    """
+    readings = [(float(r["step"]), value) for r in health for value in _finite_series([r], key)]
+    start = readings[0][1] if readings else 0.0
+    if start <= 0:
+        return {"rankme_start": None, "rankme_lowest_share": None, "rankme_fell_at_step": None}
+    return {
+        "rankme_start": start,
+        "rankme_lowest_share": min(value for _, value in readings) / start,
+        "rankme_fell_at_step": next((step for step, value in readings if value < warn_share * start), None),
+    }
 
 
 def tier_b_report(
@@ -72,17 +100,20 @@ def tier_b_report(
     and the projector drift accumulates fine; the canary is the one that needs the aggregate floor —
     audit P1.0 B1 / C2). Downstream studies can tighten the thresholds as their diets bite harder.
 
+    One check only *warns*, and is no part of ``passed``: the encoder's RankMe against its own first reading
+    (``rankme_warn_share``). It is logged and stands under ``warnings``; no reading and no verdict changes.
+
     Args:
         live_health: The live arm's (projected) health records.
         canary_chance: Random-guess accuracy for the canary probe (``1 / #canary classes``).
         thresholds: Overrides for :data:`DEFAULT_TIER_B_THRESHOLDS` (``rankme_lo`` / ``rankme_hi`` /
-            ``min_final_drift`` / ``canary_margin``).
+            ``min_final_drift`` / ``canary_margin`` / ``rankme_warn_share``).
         canary_key: The labelled-probe key averaged for the above-chance check.
         rankme_key: The RankMe key range-checked (the backbone surface, logged for both families).
 
     Returns:
-        The Tier-B report: per-criterion booleans, the reported aggregates, the thresholds, and the
-        overall ``passed``.
+        The Tier-B report: per-criterion booleans, the warnings, the reported aggregates, the thresholds, and
+        the overall ``passed``.
     """
     t = {**DEFAULT_TIER_B_THRESHOLDS, **(thresholds or {})}
     rankme = _finite_series(live_health, rankme_key)
@@ -100,6 +131,15 @@ def tier_b_report(
     canary_mean = (sum(canary) / len(canary)) if canary else None
     canary_above_chance = canary_mean is not None and canary_mean > canary_chance + t["canary_margin"]
 
+    fall = _rankme_fall(live_health, rankme_key, t["rankme_warn_share"])
+    fell = fall["rankme_fell_at_step"] is not None
+    if fell:
+        logger.warning(
+            f"the encoder's {rankme_key} fell to {fall['rankme_lowest_share']:.1%} of its start "
+            f"({fall['rankme_start']:.1f}), and was first under {t['rankme_warn_share']:.0%} of it at step "
+            f"{fall['rankme_fell_at_step']:.0f}: read this drive as a possible collapse, whatever Tier B says."
+        )
+
     return {
         "passed": bool(rankme_in_range and drift_accumulated and canary_above_chance),
         "checks": {
@@ -107,9 +147,11 @@ def tier_b_report(
             "drift_accumulated": bool(drift_accumulated),
             "canary_above_chance": bool(canary_above_chance),
         },
+        "warnings": {"rankme_fell": fell},
         "reported": {
             "rankme_min": min(rankme) if rankme else None,
             "rankme_max": max(rankme) if rankme else None,
+            **fall,
             "drift_key": drift_key,
             "final_drift": drift_final,
             "canary_key": canary_key,
@@ -178,6 +220,34 @@ def with_grad_norm(arm: Arm) -> list[dict[str, Any]]:
             window_max = norms[i][1] if window_max is None else max(window_max, norms[i][1])
             i += 1
         out.append({**record, "grad_norm": window_max} if window_max is not None else dict(record))
+    return out
+
+
+def with_step_signals(arm: Arm, health: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """``health`` with the per-step signals of :data:`_STEP_SIGNALS` joined on, when the arm's method logs them.
+
+    Each checkpoint gets the **mean** over the steps since the previous one (its own included), since a single batch's
+    value is noisy. The per-step values stay in the run log's ``terms`` series.
+
+    Args:
+        arm: A completed harness arm.
+        health: Its health records, in checkpoint order.
+
+    Returns:
+        New health records; ``health`` itself for a method that logs none of these signals.
+    """
+    logged = sorted((r for r in arm.terms if any(s in r for s in _STEP_SIGNALS)), key=lambda r: int(r["step"]))
+    if not logged:
+        return health
+    out: list[dict[str, Any]] = []
+    i = 0
+    for record in health:
+        window: list[dict[str, Any]] = []
+        while i < len(logged) and int(logged[i]["step"]) <= int(record["step"]):
+            window.append(logged[i])
+            i += 1
+        means = {s: sum(float(r[s]) for r in window) / len(window) for s in _STEP_SIGNALS} if window else {}
+        out.append({**record, **means})
     return out
 
 
@@ -258,7 +328,7 @@ def build_deploy_report(
         The deploy-corpus dict, ready to serialize.
     """
     arms = [a for a in (live, pc, b5) if a is not None]
-    projected = {a.role: project_health(with_grad_norm(a), log_signals) for a in arms}
+    projected = {a.role: project_health(with_step_signals(a, with_grad_norm(a)), log_signals) for a in arms}
     live_health = projected[live.role]
 
     signals = emitted_signals(live_health)

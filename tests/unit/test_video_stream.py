@@ -447,6 +447,30 @@ def test_a_control_delivers_the_walks_frames_and_batch_sizes(clips_per_batch: in
     assert {x.era for x in b} == {0} and control.num_eras == 1 and control.leg_boundary_steps == walk.leg_boundary_steps
 
 
+@pytest.mark.parametrize("span", ["stream", "cycle"])
+@pytest.mark.parametrize("order", ["iid", "iid_clips"])
+def test_a_controls_shuffle_follows_the_drives_seed(order: str, span: str) -> None:
+    """The seeds of a control are its repeats: over the very same frames, each must deliver another order."""
+    options: dict[str, Any] = {"seed_draws": "frames", "clips_per_batch": 2, "n_cycles": 2}
+    walks = [_delivered(_stream(seed=s, **options)) for s in (1, 2)]
+    assert walks[0] == walks[1]  # at the stored rate the seed moves nothing in the walk, so the shuffle alone can
+    one, other, again = (_delivered(_stream(order=order, shuffle_span=span, seed=s, **options)) for s in (1, 2, 1))
+    assert one != other and sorted(one) == sorted(other)
+    assert one == again
+
+
+def test_a_controls_cycles_are_shuffled_apart() -> None:
+    """Two cycles of as many frames, each shuffled within itself: the second does not repeat the first's permutation."""
+    plan = _stream(order="iid", shuffle_span="cycle", n_cycles=2).plan
+    frames = list(zip(plan.clip.tolist(), plan.frame.tolist(), strict=True))
+    half = len(frames) // 2
+    moved = []
+    for cycle in (frames[:half], frames[half:]):
+        rank = {frame: i for i, frame in enumerate(sorted(cycle))}
+        moved.append([rank[frame] for frame in cycle])
+    assert sorted(moved[0]) == sorted(moved[1]) == list(range(half)) and moved[0] != moved[1]
+
+
 @pytest.mark.parametrize("clips_per_batch", RULES)
 def test_the_clip_shuffle_keeps_each_clips_frames_in_order(clips_per_batch: int) -> None:
     """Whole clips move; inside a clip nothing does, and the batch rule still holds."""

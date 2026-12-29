@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import math
 import random
 from collections.abc import Callable
 from pathlib import Path
@@ -18,17 +19,20 @@ from typing import Any, BinaryIO
 import numpy as np
 import pytest
 import torch
+import torch.nn.functional as F  # noqa: N812 - conventional alias
 from hydra import compose, initialize_config_dir
 from hydra.core.global_hydra import GlobalHydra
 from omegaconf import DictConfig
 
-from cafl4ds import drive_state
+from cafl4ds import drive_state, harness
 from cafl4ds.data.streams import StreamBatch
 from cafl4ds.filters.accept_all import AcceptAll
 from cafl4ds.filters.base import FilterContext
 from cafl4ds.loop import StreamingLoop, UpdateStats
 from cafl4ds.models.vit import TinyViTEncoder
+from cafl4ds.null_envelope import read_corpus, seed_matrix, signal_columns
 from cafl4ds.ssl.dino import DINO, build_dino, momentum_at
+from cafl4ds.ssl.factory import build_simsiam
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _CONFIG_DIR = _REPO_ROOT / "cafl4ds" / "configs"
@@ -231,6 +235,95 @@ def test_a_killed_and_relaunched_drive_is_the_uninterrupted_one(
     assert trained == list(range(_STOP, _STEPS))  # it did go on from the state
     assert _differs(_outcome(whole(arm, stream)), _outcome(tmp_path)) == []
     assert json.loads((left / "resumes.json").read_text())[0]["step"] == _STOP
+
+
+def test_a_relaunched_drive_keeps_its_weight_average_behind_the_neighbour_feed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``views=neighbour`` wraps the averaging stream in a feed, and the saved average must still reach it."""
+    command = [*_STREAMS["video"], *_COMMON, *_OPEN, *_STATES, f"max_steps={_STEPS}", "stream.neighbour=1"]
+    command += ["backbone=vicreg", "ssl.proj_hidden=32", "ssl.proj_dim=16", "ssl.views=neighbour", "ema=0.9"]
+    wanted = _outcome(_drive(tmp_path / "whole", command))
+    with monkeypatch.context() as patch:
+        _kill_at(patch, 8)
+        with pytest.raises(_KilledError):
+            _drive(tmp_path / "killed", command)
+    got = _outcome(_drive(tmp_path / "killed", command))
+    assert "checkpoints/s1/ema_final.pt" in wanted
+    assert _differs(wanted, got) == []
+
+
+def test_a_saved_average_that_nothing_would_continue_is_refused(tmp_path: Path) -> None:
+    """Dropping it in silence would leave a drive whose average starts in the middle, or has none."""
+    method = build_simsiam(TinyViTEncoder(img_size=16, patch_size=8, embed_dim=12, depth=1, num_heads=2))
+    with pytest.raises(ValueError, match="weight average"):
+        harness.run_stream_arm(
+            name="resumed",
+            role="live",
+            method=method,
+            stream=[StreamBatch(torch.rand(4, 3, 16, 16), 0, 5)],
+            optimizer=torch.optim.SGD(method.parameters(), lr=0.1),
+            selection_filter=AcceptAll(),
+            monitor=None,  # type: ignore[arg-type]  # refused before anything is read
+            out_dir=tmp_path,
+            resumed={"run_log": "", "averaging": {"shadow": method.state_dict(), "folds": 5}},
+        )
+
+
+def _dino_step_as_run(self: DINO, imgs: torch.Tensor) -> torch.Tensor:
+    """DINO's training step as P1.2.5 and P1.3.0 ran it, which logged nothing, written out apart from ours."""
+    views = self.crops(imgs)
+    with torch.no_grad():
+        teacher = self.teacher_head(self._cls(self.encoder, torch.cat(views[:2])))
+    targets = F.softmax((teacher - self.center) / self.teacher_temp, dim=-1).chunk(2)
+    student, _ = self._student_logits(views)
+    total = torch.zeros(())
+    for i, q in enumerate(targets):
+        for v, logits in enumerate(student):
+            if v != i:
+                total = total + torch.sum(-q * F.log_softmax(logits / self.student_temp, dim=-1), dim=-1).mean()
+    with torch.no_grad():
+        self.center.mul_(self.center_momentum).add_(teacher.mean(0, keepdim=True), alpha=1.0 - self.center_momentum)
+    return total / (2 * len(student) - 2)
+
+
+def test_logging_dinos_entropies_leaves_the_drive_as_it_was(
+    whole: Callable[..., Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same weights, optimizer, random draws, losses and readings, bit for bit, as the step that logged nothing."""
+    logged = _outcome(whole("dino", "video"))
+    monkeypatch.setattr(DINO, "training_step", _dino_step_as_run)
+    blind = _outcome(_drive(tmp_path, _command("dino", "video")))
+    mine, plain = logged[_FINAL], blind[_FINAL]
+    for piece in ("method", "optimizer", "rng", "schedules", "monitor", "averaging"):
+        assert _differs(mine[piece], plain[piece]) == [], piece
+
+    lines = [[json.loads(line) for line in s["run_log"].splitlines()] for s in (mine, plain)]
+    assert [r for r in lines[0] if r["series"] != "terms"] == lines[1]  # the lines there were, unchanged and in order
+    terms = [r for r in lines[0] if r["series"] == "terms"]
+    assert [r["step"] for r in terms] == list(range(_STEPS))
+    assert all(0.0 < r[k] <= math.log(32) + 1e-5 for r in terms for k in ("target_entropy", "student_entropy"))
+
+
+def test_dinos_entropies_reach_the_corpus_and_its_readers_take_them(whole: Callable[..., Path]) -> None:
+    """One value per health reading, the mean over the steps since the last; the other columns are as without them."""
+    out = whole("dino", "video")
+    rows = read_corpus(out / "corpus" / "health.csv")
+    (log,) = out.glob("*_live.jsonl")
+    terms = [r for r in map(json.loads, log.read_text().splitlines()) if r["series"] == "terms"]
+    assert [int(r["step"]) for r in rows] == [0, 3, 6, 9, 11]
+    for key in ("target_entropy", "student_entropy"):
+        assert key in signal_columns(rows)
+        means = [
+            np.mean([r[key] for r in terms if a <= r["step"] <= b])
+            for a, b in ((0, 0), (1, 3), (4, 6), (7, 9), (10, 11))
+        ]
+        assert seed_matrix(rows, key)[0] == pytest.approx(means)
+    others = read_corpus(whole("simsiam", "video") / "corpus" / "health.csv")
+    assert set(rows[0]) - set(others[0]) == {"target_entropy", "student_entropy"}
+    manifest = json.loads((out / "corpus" / "manifest.json").read_text())
+    assert {"target_entropy", "student_entropy"} <= set(manifest["channels"]["label_free"])
+    assert not {"target_entropy", "student_entropy"} & set(manifest["channels"]["canary"])
 
 
 def _zeroth(state: dict[str, Any], start: dict[str, Any], *path: str) -> None:

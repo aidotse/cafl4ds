@@ -277,6 +277,11 @@ def test_the_reader_saves_probabilities_resampled_fits_and_both_block_readouts(t
     assert {"scene|knn@cls@block02", "scene|ft2"} <= set(new.files) and set(proba.files) == set(new.files)
     assert new["scene|linear"].shape[0] == 3 and new["scene|ft2"].shape[0] == 2  # fit seeds; label draws
     assert np.array_equal(new["scene|linear"][0], old["scene|linear"][0])  # fit seed 0 is the P1.2 subsample
+    fits = proba["scene|linear"]  # each seed fits its own subsample, so no two fits give the same probabilities
+    assert not any(np.array_equal(fits[a], fits[b]) for a, b in ((0, 1), (0, 2), (1, 2)))
+    script.run(_compose("read_adaptation", [*read, "save_proba=true", "pool.fit_seeds=[1]"]), tmp_path / "seed1")
+    alone = np.load(tmp_path / "seed1" / "b5.proba.npz")["scene|linear"]
+    assert alone.shape[0] == 1 and np.array_equal(fits[1], alone[0])  # row 1 is the fit that seed 1 gives by itself
     assert np.array_equal(new["scene|knn@block01"][0], old["scene|knn@block01"][0])  # the mean path is unchanged
     n_query = new["scene|linear"].shape[1]
     assert proba["scene|linear"].shape[:2] == (3, n_query) and proba["scene|linear"].dtype == np.float16

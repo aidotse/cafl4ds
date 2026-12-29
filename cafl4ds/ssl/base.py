@@ -130,7 +130,7 @@ class SSLMethod(nn.Module, ABC):  # type: ignore[misc]  # nn.Module is Any witho
         return loss if self.regulariser is None else self.regulariser(loss, surfaces, imgs, self)
 
     def step_log(self) -> dict[str, float]:
-        """What the last training step logs beside its loss: VICReg's terms; nothing when they are off."""
+        """What the last training step logs beside its loss: VICReg's terms when they are on. DINO adds its own."""
         return {} if self.regulariser is None else self.regulariser.last()
 
     def _load_from_state_dict(self, state_dict: dict[str, Any], prefix: str, *args: object) -> None:
