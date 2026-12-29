@@ -239,6 +239,18 @@ def test_the_example_paths_parse(path: Path) -> None:
         assert 512_000 <= -(-512_000 // spec.cycle_frames) * spec.cycle_frames <= 1.2 * 512_000
 
 
+@pytest.mark.parametrize("name", ["fleet_day_10deg", "fleet_day_10deg_reversed", "fleet_day_10deg_uneven"])
+def test_the_10_degree_day_hands_over_to_dusk_at_one_height_of_the_sun(name: str) -> None:
+    """Every clip of the day has a sun of 10 degrees or more, every dusk clip one below it, and the pools match."""
+    folder = _CONFIG_DIR / "stream" / "path"
+    where, base = (
+        {k: v["where"] for k, v in OmegaConf.to_container(OmegaConf.load(folder / f"{n}.yaml"))["regimes"].items()}
+        for n in (name, "fleet_day_10deg")
+    )
+    assert where == base  # the same clips in every version: only the order and the stays differ
+    assert where["day"]["sun_elevation"] == {"min": 10} and where["dusk"]["sun_elevation"] == {"min": -12, "max": 10}
+
+
 # ---- the batch rule ----
 
 
