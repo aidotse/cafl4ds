@@ -43,8 +43,9 @@ the seed-replication (C1) **refutes over-read #1** *as found*: at the P0.3.6 ope
 of 5 seeds** (min-across-seed PC BWT −0.010 vs the −0.05 bar), so the forgetting-mode ✅ was **downgraded to 🟡**. The
 recommended rescue (D1, preserve a deep R00) was then run — its first design (freeze the encoder through *all* of phase
 A) proved **warming-confounded**, so it was redone; the corrected *decoder-first* D1 fixes the control (healthy holds
-5/5) and shows that **well depth deepens the forgetting arm's crater but not its gap to the twin** (a deep, consolidated
-R00 ≈ 0.84 fires **3/5** vs a shallow well's 2/5 under the gate's rule, reversed when counted two-sided) but still
+5/5). It shows that **well depth does not grow the crater's gap to the twin**. That depth deepens the forgetting arm's
+own crater is a lead: a deep, consolidated R00 ≈ 0.84 fires **3/5** vs a shallow well's 2/5 under the gate's rule,
+reversed when counted two-sided, and the difference in crater depth is not clear over five seeds. The deep well still
 misses min-across-N (worst −0.042). The lever hunt then found the last inch: **phase-B pressure, not more well.** At the
 fixed deep well, doubling the phase-B dwell (`epochs_b` 20 → 40) fires a **seed-stable 5/5 two-sided fire** (worst PC
 BWT −0.065, healthy holds 5/5) — resolving C1's downgrade cause, so **the forgetting mode is restored to ✅\*** for the
@@ -121,10 +122,10 @@ worked through and propagated.
 - **Conclusion** — *corrected — claim downgraded.* The "monotone in LR / strengthens through 4e-4" claim was wrong on
     the artifact (PC BWT +0.012 → −0.020 → −0.062 → −0.048: non-monotone, deepest at 3e-4, *failing* at 4e-4). P0.3.6.md
     and the distillate now read "a single firing LR flanked by non-fires, with crater depth confounded by R00 variance."
-    The confound is confirmed empirically in [P0.3.9](P0.3.9.md): crater depth tracks R00 (the one firing seed is the
-    deepest-R00 draw), and a matched-`epochs_a` shallow-vs-deep control isolates it — a deep consolidated well fires 3/5
-    vs a shallow well's 2/5, so R00 well-depth is a genuine driver of crater depth the LR dose-response did not control
-    for.
+    [P0.3.9](P0.3.9.md) tests the confound. The one firing seed is the deepest-R00 draw. In a matched-`epochs_a`
+    shallow-vs-deep control, a deep consolidated well fires 3/5 vs a shallow well's 2/5, and its deeper mean crater is
+    not clear over five seeds. So the LR dose-response did not control for R00 well-depth, and that depth drives crater
+    depth is a lead.
 
 **A4 — The recon gap "corroborates" but does not track forgetting; it is a replay-exposure differential.**
 
@@ -233,17 +234,17 @@ the fragile exception.**
 - **Conclusion** — *valid concern — carried to Phase-1.* Now flagged as the mode's *defining* open risk, not folded into
     a ✅: `index.md` states "the genuine (deep/permanent, savings ≈ 0) MAE pole is unreached — no deep crater formed even
     under a structure-destroying shift (P0.3.8) or a deep consolidated well (D1)." D1's corrected read *refines* this: a
-    deeper, trained-in well (R00 ≈ 0.84) deepens the forgetting arm's own crater (3/5 vs a shallow well's 2/5 under the
-    gate's rule) — but not enough (worst −0.042, short of the −0.05 bar), and the replay-preventable differential stays
-    ~0.05 regardless of depth (counted two-sided, the shallow well even fires more, 4/5 vs 2/5). So the deep two-sided
-    pole is not reachable by this *cheap toy well-depth lever* alone. Hand-off, stated as such: deep-MAE-crater
-    permanence is uncalibrated → Phase-1 (correlation × horizon). D3's from-scratch floor (~0.40) gives that Phase-1
-    probe a concrete "near-total loss" reference. **Sharpened again by the P0.3.9 phase-B-dwell lever:** doubling the
-    *toy* horizon (`epochs_b` 20 → 40) deepens BWT to a seed-stable fire, yet the deepest crater (−0.085) is still
-    ~fully recoverable (bottom 0.742 ≫ the ~0.40 floor, savings ≈ 1.0) — severity ≠ permanence holds for the horizon
-    lever too. So neither a deeper toy *well* nor a doubled toy *dwell* reaches the genuine pole; the missing axis is
-    **correlation / real scale**, not more toy horizon — a tighter, empirically-bounded hand-off than "correlation ×
-    horizon" alone. Pointer: [P0.3.9](P0.3.9.md).
+    deeper, trained-in well (R00 ≈ 0.84) may deepen the forgetting arm's own crater, a lead (3/5 vs a shallow well's 2/5
+    under the gate's rule). It does not reach the bar on every seed (worst −0.042, short of −0.05), and the
+    replay-preventable differential stays ~0.05 regardless of depth (counted two-sided, the shallow well even fires
+    more, 4/5 vs 2/5). So the deep two-sided pole is not reachable by this *cheap toy well-depth lever* alone. Hand-off,
+    stated as such: deep-MAE-crater permanence is uncalibrated → Phase-1 (correlation × horizon). D3's from-scratch
+    floor (~0.40) gives that Phase-1 probe a concrete "near-total loss" reference. **Sharpened again by the P0.3.9
+    phase-B-dwell lever:** doubling the *toy* horizon (`epochs_b` 20 → 40) deepens BWT to a seed-stable fire, yet the
+    deepest crater (−0.085) is still ~fully recoverable (bottom 0.742 ≫ the ~0.40 floor, savings ≈ 1.0) — severity ≠
+    permanence holds for the horizon lever too. So neither a deeper toy *well* nor a doubled toy *dwell* reaches the
+    genuine pole; the missing axis is **correlation / real scale**, not more toy horizon — a tighter,
+    empirically-bounded hand-off than "correlation × horizon" alone. Pointer: [P0.3.9](P0.3.9.md).
 
 **C3 — The reader set presupposes retained task-A data, which a *transient* stream denies.**
 
@@ -304,13 +305,14 @@ the fragile exception.**
     of *when* the transient is measured (the per-epoch trajectory shows the dip-and-recover). The redo — a
     **decoder-first** warm-up (`decoder_warmup_epochs`) that pays the transient inside phase A — settles a deep,
     *trained-in* R00 ≈ 0.84 whose control **holds 5/5**, and a matched-`epochs_a` shallow-vs-deep control shows that
-    **well depth deepens the forgetting arm's crater but not its gap to the twin** (deep fires 3/5 vs shallow 2/5,
-    deeper mean crater; reversed when counted two-sided). It still misses min-across-N (3/5, worst −0.042). The lever
-    hunt then closed the last inch: the replay-preventable differential is depth-invariant, so **more well cannot reach
-    5/5 — more phase-B pressure can.** At the fixed deep well, doubling the phase-B dwell (`epochs_b` 20 → 40) fires a
-    **seed-stable 5/5** (worst −0.065, healthy holds) → **restores the mode to ✅\*** for the two-sided instrument
-    calibration; the deepest crater is still recoverable (savings ≈ 1.0), so the permanence caveat is carried by C2.
-    Full tables + trajectories in [P0.3.9](P0.3.9.md); this *sharpens* (does not merely confirm) C2.
+    **well depth does not grow the crater's gap to the twin**. That it deepens the crater itself is a lead (deep fires
+    3/5 vs shallow 2/5, reversed when counted two-sided; the deeper mean crater is not clear over five seeds). The deep
+    well still misses min-across-N (3/5, worst −0.042). The lever hunt then closed the last inch: the replay-preventable
+    differential is depth-invariant, so **more well cannot reach 5/5 — more phase-B pressure can.** At the fixed deep
+    well, doubling the phase-B dwell (`epochs_b` 20 → 40) fires a **seed-stable 5/5** (worst −0.065, healthy holds) →
+    **restores the mode to ✅\*** for the two-sided instrument calibration; the deepest crater is still recoverable
+    (savings ≈ 1.0), so the permanence caveat is carried by C2. Full tables + trajectories in [P0.3.9](P0.3.9.md); this
+    *sharpens* (does not merely confirm) C2.
 
 **D2 — The rigor is inverted: the supervised sanity-check is a *more complete* calibration than the actual target.**
 
@@ -450,9 +452,9 @@ five seeds (max |BWT| 0.015) — it is the fire limb that is seed-fragile.
 
 **The label-free reader looks worse, not better, after replication.** The recon gap is flat (~+0.04) across all five
 seeds, "corroborating" the four non-fires as strongly as the one fire (A4) — so the lone surviving label-free reader
-would have *rubber-stamped a fire that is not seed-stable*. Crater depth tracks R00, and the one firing seed is the
-deepest-well draw (A3), confirming the LR "dose-response" was partly a well-depth lottery. The deep/permanent MAE pole
-(C2) remains uncalibrated, and the two rigorous calibrations (P0.3.4/P0.3.5) are still on the supervised objective (D2).
+would have *rubber-stamped a fire that is not seed-stable*. The one firing seed is the deepest-well draw (A3), so the LR
+"dose-response" may be partly a well-depth lottery. The deep/permanent MAE pole (C2) remains uncalibrated, and the two
+rigorous calibrations (P0.3.4/P0.3.5) are still on the supervised objective (D2).
 
 **The rescue was tried, corrected, and — via the right lever — recovers the ✅.** D1's as-found design — freeze the
 encoder through *all* of phase A to preserve R00 ≈ 0.89 — was built and run at N = 5, giving a seed-stable 5/5 PC crater
@@ -460,18 +462,18 @@ but **0/5 gates** because the *healthy* control craterred too. That turned out *
 checkpoint pairs with a fresh decoder, and freezing defers the decoder's warm-up transient into phase B on both arms
 (the per-epoch trajectory shows the dip-and-recover). The redo — a **decoder-first** warm-up that pays the transient
 inside phase A — settles a deep, *trained-in* R00 ≈ 0.84 whose control **holds 5/5**, and a matched-`epochs_a`
-shallow-vs-deep control shows that **well depth deepens the forgetting arm's crater but not its gap to the twin** (deep
-fires 3/5 vs shallow 2/5, reversed when counted two-sided) — the deep well still misses min-across-N (3/5, worst
-−0.042), and its replay-preventable differential stays ~0.05 regardless of depth. That depth-invariance is the clue: the
-differential is set by **how hard phase B overwrites task A**, not the well. Doubling the phase-B dwell at the fixed
-deep well (`epochs_b` 20 → 40) deepens the PC crater to a **seed-stable 5/5 two-sided fire** (worst −0.065, mean −0.074;
-healthy holds 5/5) — the extra epochs are *asymmetric* because replay refreshes task A per-epoch. C1's seed-fragility
-cause is resolved, so **the forgetting mode is restored to ✅\*** for the two-sided BWT/FM instrument calibration. **But
-seed-stable is not permanent:** the deepest crater (−0.085) is still ~fully recoverable (bottom 0.742 ≫ the ~0.40
-from-scratch floor, savings ≈ 1.0) — severity, not permanence — so a *doubled toy horizon* does not reach the genuine
-deep/**permanent** pole (C2). The corrected lesson: well-depth matters but is not the last inch (phase-B pressure is),
-and a seed-stable *instrument* fire is reachable at toy scale while the *permanent phenomenon* still needs the
-real-scale **correlation** regime.
+shallow-vs-deep control shows that **well depth does not grow the crater's gap to the twin**. That it deepens the crater
+itself is a lead (deep fires 3/5 vs shallow 2/5, reversed when counted two-sided). The deep well still misses
+min-across-N (3/5, worst −0.042), and its replay-preventable differential stays ~0.05 regardless of depth. That
+depth-invariance is the clue: the differential is set by **how hard phase B overwrites task A**, not the well. Doubling
+the phase-B dwell at the fixed deep well (`epochs_b` 20 → 40) deepens the PC crater to a **seed-stable 5/5 two-sided
+fire** (worst −0.065, mean −0.074; healthy holds 5/5) — the extra epochs are *asymmetric* because replay refreshes task
+A per-epoch. C1's seed-fragility cause is resolved, so **the forgetting mode is restored to ✅\*** for the two-sided
+BWT/FM instrument calibration. **But seed-stable is not permanent:** the deepest crater (−0.085) is still ~fully
+recoverable (bottom 0.742 ≫ the ~0.40 from-scratch floor, savings ≈ 1.0) — severity, not permanence — so a *doubled toy
+horizon* does not reach the genuine deep/**permanent** pole (C2). The corrected lesson: well-depth may matter to the
+crater, but it is not the last inch (phase-B pressure is), and a seed-stable *instrument* fire is reachable at toy scale
+while the *permanent phenomenon* still needs the real-scale **correlation** regime.
 
 **Hand-off.** The as-found 🟡 downgrade, the 🟡 → ✅\* restore, and every wording correction are **propagated**: the
 corrected claims land in-place in [phase index](../index.md), P0.3.6, P0.3.8, and the substudy summary, and the C1/D1
