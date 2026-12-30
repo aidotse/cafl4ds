@@ -452,9 +452,15 @@ long-horizon drive support, and VICReg both ways.
 resolution baseline, the cost table, and the reader upgrades tested. Track B's exit: a smoke drive at the target horizon
 runs end to end on a candidate stream, logging everything P1.3.3–P1.3.6 read.
 
+*Exit, for both: the evaluation rehearsed once.* The reading rules settled so far (a regularization per encoder, 25
+probe fits, ten label draws of its own per seed, the count-once test) are built and run together on saved encoders. The
+rehearsal finds damage of known size, stays quiet on identical encoders, and gives the same answer when repeated. It
+also checks ten label draws of its own per seed against 40 shared ones.
+
 ## P1.3.1 — The measurement setup
 
-`[analysis + new runs]` *Needs P1.3.0's reader upgrades and resolution baseline, not its stream. Runs beside P1.3.2.*
+`[analysis + new runs]` *Needs P1.3.0's reader upgrades and resolution baseline, not its stream. Closes before P1.3.2
+chooses a recipe.*
 
 Its aim is to raise the referee's resolution: the smallest loss it can tell from noise, one to two points on its best
 rung today ([P1.1.4](../P1.1/P1.1.4.md), Part 4). It runs no main drives. Its work is pilots on frozen weights and on
@@ -464,7 +470,7 @@ saved checkpoints, plus the smallest new runs a question needs. Questions 1–4 
 
 Pilots that compare instruments on the same checkpoints can use P1.1.4's and P1.2.5's saved checkpoints, since only the
 difference between instruments is read. Questions 4 and 8 run first, or alongside Question 1. The others are read at the
-chosen input resolution and batch, and P1.3.2's tuning needs both. The two are chosen together, since they share one
+chosen input resolution and batch, and P1.3.2's drives need both. The two are chosen together, since they share one
 memory budget.
 
 One check from P1.3.0 runs here too: how much MAE's shared masks narrowed the spread between its earlier seeds
@@ -1005,9 +1011,14 @@ tasks, score, layers and reservation, and why it disagreed with the referee; the
 and the floors per arm; who decides a branch is damaged; the reader's batch, and the batch candidates for the drives,
 with the scout's read.
 
+**The evaluation is frozen here.** No recipe is chosen before P1.3.1 closes, and no reading rule changes after it. P1.2
+shows why: its linear probe took a regularization per encoder only after the recipes were chosen, and one choice came
+out differently with it ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). If a fault forces a
+change later, every read already made is made again by the new rule before any comparison.
+
 ## P1.3.2 — Recipes
 
-`[new runs]` *Needs P1.3.0's stream and P1.3.1's input resolution. Hands P1.3.3 two recipes per arm.*
+`[new runs]` *Needs P1.3.0's stream and P1.3.1's frozen evaluation. Hands P1.3.3 two recipes per arm.*
 
 P1.2 leaves recipe tuning to this substudy. It runs at a short horizon, one to two passes' worth of frames, on the new
 stream: a grid at the full horizon would cost a campaign per cell. The catch: a short horizon favours the recipe that
