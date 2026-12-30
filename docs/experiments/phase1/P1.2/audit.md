@@ -26,8 +26,9 @@ do not match their docs, B2–B3).
 **One setting of the linear rung is outside this audit's checks: the probe's regularization, C.** One value for every
 probe, C = 1, overfits a frozen encoder more than an adapted one, so it credits adaptation with part of the difference.
 This audit checks that C is the same for every encoder, not whether one value is fair to all. That is the P1.3.0 audit's
-point ([A2](../P1.3/audit.md#a-code-validity)). An *Issue* below quotes linear reads at C = 1. The *Conclusions* and the
-Disposition quote them at a C chosen for each encoder, as P1.2's docs do ([how](P1.2.0.md#how-the-linear-rung-is-read)).
+point ([A2](../P1.3/audit.md#points-on-the-standard)). An *Issue* below quotes linear reads at C = 1. The *Conclusions*
+and the Disposition quote them at a C chosen for each encoder, as P1.2's docs do
+([how](P1.2.0.md#how-the-linear-rung-is-read)).
 
 Three things weaken what was found, in decreasing order of weight.
 

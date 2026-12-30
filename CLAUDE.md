@@ -142,6 +142,12 @@ sub-study group goes in that study's `audit.md`.
     *file* relatively; link an artifact *folder* by its GitHub tree URL
     (`https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/...`), since a folder has no page on the docs site.
 
+- `<study ID>/design.md` (e.g. `phase1/P1.3/design.md`) - the design notes: what a study plans to do, with one section
+    per substudy. Each section opens with a subsection **What we already know**: findings from earlier work that this
+    substudy has to pick up. Each finding gives its key numbers, a link to its evidence, whether it is a result or only
+    a lead (and why), and the question it leaves open. The substudy that made the finding keeps one sentence and a link.
+    When a substudy's detail doc is created, its *What we already know* moves there.
+
 - `<study ID>/audit.md` - the study's audit, see *Writing audits* below.
 
 - `slides/` - slide decks, one deck / presentation for every phase of the project. Here we keep the highest level
