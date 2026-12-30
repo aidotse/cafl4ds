@@ -1556,6 +1556,10 @@ P1.3 itself depends on none of P1.4–P1.6. Its drives provide:
 
 - checkpoints at a steady cadence, with per-block features: P1.6's walk-referenced JE reader is built on them;
 - optimizer and RNG state: P1.4's collapse ablation branches from them;
+- the collapse watch's record, and one rule left for P1.4 to fix before it reads a drive: what to call it when the
+    encoder's RankMe falls while the projector's is level. The projector calls a collapse, so by the method as it stands
+    this case goes uncalled. It happens: on P1.1.1's collapse dial the encoder fell first
+    ([P1.1.1](../P1.1/P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob));
 - the full health vector, projector and backbone surfaces both;
 - the VICReg variant, as P1.4's anti-collapse contrast;
 - a stream set with a stream that can be held out, for P1.6's test on streams nobody ran before
