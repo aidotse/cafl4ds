@@ -2,8 +2,8 @@
 
 Working notes for [P1.6](../index.md), the health-monitor track. They are a brainstorm, not a design. They collect what
 the study must weigh before it is broken into sub-studies. The track's three deliverables stay as the
-[Phase 1 overview](../index.md) states them: the walk-referenced JE reader, MAE's specificity anchor, and lead time.
-This note adds a fourth problem that sits under all three.
+[Phase 1 overview](../index.md) states them: the walk-referenced JE reader, a specificity anchor for the passing readers
+of MAE and DINO-init DINO, and lead time. This note adds a fourth problem that sits under all three.
 
 ## The problem: every reference so far needs the stream in advance
 
@@ -24,9 +24,12 @@ This note adds a fourth problem that sits under all three.
 
 ## Why it bites
 
-- **The walk already breaks the IID reference on our own streams.** On the JE arms, a healthy correlated walk moves the
-    representation as far from the IID bands as injected damage does ([P1.1.4](../P1.1/P1.1.4.md), Parts 2 and 3).
-    Deployment is one step further: no IID control exists at all.
+- **The walk already breaks the IID reference on our own streams.** On the JE arms, a healthy correlated walk already
+    leaves the IID bands. On DINO-init SimSiam it goes as far as injected damage does. On MAE-init JE the damage goes
+    further: per-block CKA drift peaks at *z* 10.2–10.4 on the five healthy walks, and starts at 12.0–22.4 on the 12
+    damaged branches. So a threshold set on walks could tell the two apart there, a lead for deliverable 1 that was read
+    after the fact ([P1.1.4](../P1.1/P1.1.4.md), Parts 2 and 3). Deployment is one step further: no IID control exists
+    at all.
 - **The bands are tied to the recipe.** The healthy spread depends more on the learning rate than on the starting model,
     so P1.1.4's bands are certified for the handover recipes only, and a retuned recipe has its bands re-fitted.
 - **In deployment the stream's regimes, order and length are unknown.** A stream entering a new regime should move the
@@ -53,7 +56,8 @@ bars fixed in advance, judged on the referee) plus the transfer test below.
     - Calibrate its false-alarm rate on many healthy walks, not on IID shuffles.
     - This is deliverable 1's "own path" option made concrete.
     - Risks: slow damage may look like healthy drift, and a regime change or an optimizer restart looks like a jolt
-        ([P1.1.3](../P1.1/P1.1.3.md): on MAE the restart jolt lasts 1–2 readings).
+        ([P1.1.3](../P1.1/P1.1.3.md): on MAE the restart jolt lasts 1–2 readings, though on two of six twins the alarm
+        still fires at the third or fourth).
 1. **Index the bands on what the monitor knows at runtime.**
     - Instead of "checkpoint k on this stream": the step count, the learning-rate schedule, the frames seen, and the
         novelty of the incoming batch (how far the new frames' features sit from the recent past).

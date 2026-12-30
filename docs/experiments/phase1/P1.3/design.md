@@ -48,12 +48,12 @@ MAE checkpoints. So a pilot on frozen weights reads two starts, not four arms. A
 ## Why the setup changes first
 
 **Every effect so far sits at the edge of resolution.** After one pass, adapting gains one to two points over a model's
-own frozen start, and no arm beats the best frozen encoder at its best layer
+own frozen start, and on the linear probe no arm beats the best frozen encoder at its best layer
 ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors)). Forgetting itself is real: after a task switch
-without replay, MAE loses 6.5–8.5 points on the old task, on all five seeds and at any regularization of the probe, and
-its middle blocks show it ([P1.1.3](../P1.1/P1.1.3.md)). What is not established is forgetting caused by the driving
-stream, on P1.2's drives. On the linear rung, no arm's walk clearly loses on a regime the stream has left, against its
-shuffled control
+without replay, MAE loses about 7 points on the old task. The loss is there on all five seeds and at any regularization
+of the probe, and its middle blocks show it ([P1.1.3](../P1.1/P1.1.3.md)). What is not established is forgetting caused
+by the driving stream, on P1.2's drives. On the linear rung, no arm's walk clearly loses on a regime the stream has
+left, against its shuffled control
 ([P1.1.4](../P1.1/P1.1.4.md#1b-mae-init-jes-walks-the-canary-dips-on-the-regime-ahead-the-referee-does-not-confirm-it)).
 The closest look is at MAE-init JE's daytime scenes, once daytime is behind it. The walk reads level there: +0.3 points
 (−0.5, +1.1) at step 1,269 and +0.7 (−0.1, +1.4) at the end ([P1.3.1](P1.3.1.md#result-the-natural-loss)). The referee
@@ -68,10 +68,11 @@ result is uninformative.
     shrinks. On MAE's weights, its traffic-light gain comes only in the second half. One pass cannot say where any of
     them ends.
 - Costs follow the recipe, not a fixed order. Without the fine-tuning protections, both SimSiam arms lose scene
-    information a linear probe can read within one pass, along with kNN and fine-tuning. With them, the linear read
-    holds ([P1.2.5](../P1.2/P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). So the
-    protections stay on every arm, and a loss of information is not reserved for a longer horizon.
-- The gain does not carry forward on the gate tasks. Before the stream reaches night, it sits in the daytime frames
+    information a linear probe can read within one pass, and scene's kNN and fine-tunes fall with it. With them, the
+    linear read holds ([P1.2.5](../P1.2/P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). So
+    the protections stay on every arm, and a loss of information is not reserved for a longer horizon.
+- The gain does not carry forward on the gate tasks. Before the stream reaches night, the linear gain is clear on
+    daytime frames, on the SimSiam arms at dawn/dusk too, and on no arm's night frames
     ([P1.2.5](../P1.2/P1.2.5.md#insights)).
 
 P1.1.4 reached the same conclusion from the referee's side: one hypothesis for the narrow gains is that the drive is
@@ -107,7 +108,7 @@ change. So every forgetting read in P1.2 rests on one transition: the stream lea
     top of it ([P1.3.0](P1.3.0.md#what-changes-when-a-drive-is-repeated)).
 - *Few seeds.* Five seeds underestimated a random-walk-like spread ([P1.1.1](../P1.1/P1.1.1.md)). At three seeds the
     bootstrap under-covers (P1.2 audit, E2).
-- *Wide families.* P1.2.5 corrected over 148–288 reads at once, which no read could pass by construction
+- *Wide families.* Two of P1.2.5's families held 148 and 288 reads, and by construction no read in them could pass
     ([P1.2.5](../P1.2/P1.2.5.md); [L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard) explains why). The test
     also takes the maximum over checkpoints.
 
@@ -195,8 +196,9 @@ placeholders that P1.3.3 settles:
 - *a fleet day* (blocks of light): NYC, from day through dusk to night. The time-of-day label sets the regimes, as it
     does val's slices, with the sun's height logged on every frame. The sun's position orders the clips, not the clock:
     they come from 59 dates between February and October, and it predicts their light better
-    ([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls)). Before P1.3.3's drives, dusk gets a limit on the sun's
-    height, 10°, so that the light does not jump back to midday after the day;
+    ([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls)). Its second version (`fleet_day_10deg`, with its reverse and
+    its uneven stays) hands the day over to dusk at a sun of 10°, so that the light does not jump back to midday after
+    the day. P1.3.3's drives take that one;
 - *the same day reversed:* starting at night, so a different regime is left behind;
 - *the same day with uneven stays:* short and long ones, and jumps straight between day and night;
 - *weather crossed with time of day* (abrupt), in two orders, within NYC in March, since nearly all of BDD's snow was
@@ -312,9 +314,10 @@ be open-ended.
     P1.3.2 chooses, and stillness is measured on the IID drives too.
 
 **Long runs need their full state.** A drive split across jobs resumes its optimizer, RNG and schedule state, DINO's
-momentum included. A restarted optimizer jolts MAE's drift for 1–2 readings, and gave restart-only twins a `geometry`
-label ([P1.1.3](../P1.1/P1.1.3.md), [P1.1.4](../P1.1/P1.1.4.md)). Branches also continue the schedules from saved state.
-That covers P1.4's collapse knobs, the positive controls and the adapt-once copies.
+momentum included. A restarted optimizer jolts MAE's drift for 1–2 readings, though on two of six twins the alarm still
+fires at the third or fourth. It also gave restart-only twins a `geometry` label ([P1.1.3](../P1.1/P1.1.3.md),
+[P1.1.4](../P1.1/P1.1.4.md)). Branches also continue the schedules from saved state. That covers P1.4's collapse knobs,
+the positive controls and the adapt-once copies.
 
 **Checkpoints.** Saved at a steady cadence; P1.2.1's five saves per drive were too coarse. Each holds per-block features
 for P1.6, and optimizer and RNG state for P1.4. Saved checkpoints can be denser than read ones. Storage is planned in
@@ -378,18 +381,17 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     different seeds, and pairing them does not tighten the contrast
     ([P1.3.0](P1.3.0.md#what-changes-when-a-drive-is-repeated)). Pairing by seed gained nothing across recipes either
     ([P1.2.5](../P1.2/P1.2.5.md)). So the test treats the two orders' seeds as independent, and a tighter walk − IID
-    contrast is bought with more seeds. This departs from P1.2's docs, which expected pairing to tighten the contrast;
-    P1.2's numbers were run unpaired, so they stand. The check is repeated on P1.3.3's drives, where the seed also draws
-    the stream's frames.
+    contrast is bought with more seeds. P1.2's numbers were run unpaired too, so they stand. The check is repeated on
+    P1.3.3's drives, where the seed also draws the stream's frames.
 
 - *A few pre-registered primary contrasts.* A *family* is the set of tests whose combined false-alarm rate a correction
-    controls. The larger the family, the stricter the bar each test must clear. P1.2.5 corrected over all its reads at
-    once, 148–288 of them. At that size Holm's strictest step asks for a p below about 0.0003, and a bootstrap of 4,000
-    resamples cannot give a p below about 0.0005. So no read could pass, by construction ([P1.2.5](../P1.2/P1.2.5.md)).
-    P1.3 instead names a few primary contrasts per question before the data, as a clinical trial names its primary
-    endpoints. Each question is its own small family, corrected within. Every other read is reported with its interval,
-    as description, not as a claim. A bootstrap reported beside a corrected test draws enough resamples to reach that
-    level.
+    controls. The larger the family, the stricter the bar each test must clear. Two of P1.2.5's families held 148 and
+    288 reads, with p-values from a bootstrap of 4,000 resamples. At that size Holm's strictest step asks for a p below
+    about 0.0003, and such a bootstrap cannot give one below about 0.0005. So by construction no read in them could pass
+    ([P1.2.5](../P1.2/P1.2.5.md#how-many-of-the-exploratory-leads-survive-a-correction)). P1.3 instead names a few
+    primary contrasts per question before the data, as a clinical trial names its primary endpoints. Each question is
+    its own small family, corrected within. Every other read is reported with its interval, as description, not as a
+    claim. A bootstrap reported beside a corrected test draws enough resamples to reach that level.
 
 - *The deciding test: the count-once test.* It asks whether an effect is larger than chance alone would produce with
     only a few drives. It measures three sources of chance separately: which frames we score on, drives getting
@@ -405,9 +407,9 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     The bootstrap's interval is reported beside it. The choice matters little on a gain, P1.2's main read, and more on
     walk − IID. P1.2's verdicts keep the bootstrap.
 
-- *Seeds or images, per rung.* The 10-shot rung is dominated by seed noise, up to 3.5× its image part, so more seeds
-    help it. Breadth on the linear rung holds more image noise than seed noise, 1.1–8.6× as much, so a larger pool helps
-    it ([P1.1.4](../P1.1/P1.1.4.md), Part 4). Seeds, label draws and pools are allocated per rung.
+- *Seeds or images, per rung.* The 10-shot rung is dominated by seed noise, up to 5× its image part, so more seeds help
+    it. Breadth on the linear rung holds more image noise than seed noise, 1.1–8.6× as much, so a larger pool helps it
+    ([P1.1.4](../P1.1/P1.1.4.md), Part 4). Seeds, label draws and pools are allocated per rung.
 
 - *Discovery, then confirmation.* P1.3.3's drives choose the horizon and the recipes, so they cannot also confirm claims
     about what they chose. Claims are confirmed on fresh seeds, as P1.1.4's gate confirms its bands on fresh seeds. The
@@ -528,12 +530,13 @@ of them needs passes unseen. And a task that is easy for a backbone may hide a l
     2021), and no self-supervised model's frozen features lead across task types (Ericsson et al. 2021). Both references
     are to be checked before they are cited as support.
 - *Our own headroom numbers depend on our protocol.* P1.2's ceilings were never tuned (one learning rate, one seed, no
-    early stopping), so they are lower bounds. Scene shows it. P1.2.0's ceiling, read at its final step, sits below a
-    linear probe on the frozen encoder. P1.1.0's, read at the epoch a selection set picks, would leave two to four
-    points ([P1.2.0](../P1.2/P1.2.0.md#the-readout-task-cell-balanced-traffic-light-presence)). Against a tuned ceiling
-    and frozen DINO's best readout, on the all-conditions test, bus has no room at all, and only traffic light and the
-    large vehicle have enough ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). So P1.2's numbers are a guide,
-    not a ranking to inherit.
+    early stopping), so they are rough, and can miss on either side. Bus shows one: its untuned ceiling reads 63.8 and
+    its tuned one 59.6, on the same test frames. Scene shows the other. P1.2.0's ceiling, read at its final step, sits
+    below a linear probe on the frozen encoder. P1.1.0's, read at the epoch a selection set picks, would leave two to
+    four points ([P1.2.0](../P1.2/P1.2.0.md#the-readout-task-cell-balanced-traffic-light-presence)). Against a tuned
+    ceiling and frozen DINO's best readout, on the all-conditions test, bus has no room at all, and only traffic light
+    and the large vehicle have enough ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). So P1.2's numbers are a
+    guide, not a ranking to inherit.
 - *At 224 px small objects are below one patch.* The median traffic light is 2.4 px wide, so "traffic light presence"
     reads intersection context. Size-thresholded tasks (P1.2.5's large vehicle) avoid this. Full-frame presence tasks
     without cell balancing restate the scene (overlap 0.65–0.71, [P1.2.0](../P1.2/P1.2.0.md)).
@@ -679,13 +682,13 @@ own, firing at least 2 points below the healthy mean.
 - *Freeze the label before P1.3.3's drives.* The current rule, with `trainability` beside it, is the default. A change
     needs evidence of the kind that settled it: a re-score of P1.1.4's drives, with every label that moves checked on
     the referee. One choice inside the rule is open: the layer the kNN canary reads. It reads the encoder's output,
-    which may be the less favourable place to read. [P1.2.1](../P1.2/P1.2.1.md#walk-against-iid-read-per-block) found a
-    kNN cost of correlation, about three points at the output, that sits in the last blocks only and is unresolved at
-    the layer each encoder would be read from. Read at another layer, some `geometry` and second-route `degradation`
-    labels could turn quiet. The risk runs the other way too: the second route caught one referee-confirmed loss that
-    the linear canary missed, and a canary at another layer could miss it. So the canary reads at the output and at the
-    candidate layers, live (P1.3.0). P1.1.4's saved checkpoints are too sparse to re-score the in-drive panel at its
-    cadence.
+    which may be the less favourable place to read. [P1.2.1](../P1.2/P1.2.1.md#walk-against-iid-read-per-block) reads a
+    kNN cost of correlation, about three points at the output. It is a lead. It sits in the last blocks only, and is
+    unresolved at the layer each encoder would be read from. Read at another layer, some `geometry` and second-route
+    `degradation` labels could turn quiet. The risk runs the other way too: the second route caught one
+    referee-confirmed loss that the linear canary missed, and a canary at another layer could miss it. So the canary
+    reads at the output and at the candidate layers, live (P1.3.0). P1.1.4's saved checkpoints are too sparse to
+    re-score the in-drive panel at its cadence.
 - *Size floors in points.* Every panel measures distance in units of healthy spread, so it has no sense of size. Where
     an encoder goes still, its spread narrows, and a sub-point drop reads as significant: DINO-init DINO's fine-tune
     panel fired on drops of 0.3–0.75 points. A floor tied to the referee's target fixes that for the `trainability`
@@ -820,7 +823,9 @@ the end of the drive, walk against IID:
     [P1.1.4](../P1.1/P1.1.4.md#1a-the-canary-against-the-referee-and-its-re-read-on-1bs-drives)).
 - *On the linear rung they agree in sign and differ in size,* each at a C of its own. The canary reads the walk 2.2
     points above IID and the referee 0.7 (difference 1.6, *p* 0.017;
-    [P1.1.4](../P1.1/P1.1.4.md#how-much-the-reads-depend-on-the-probes-regularization)).
+    [P1.1.4](../P1.1/P1.1.4.md#how-much-the-reads-depend-on-the-probes-regularization)). That *p* depends on the random
+    folds that pick each C. A second implementation, with folds of its own, gives 1.3 points and *p* 0.20
+    ([P1.3.1](P1.3.1.md#question-5--why-the-canary-reads-a-past-regime-more-kindly)).
 
 **What was found** ([P1.3.1](P1.3.1.md#question-5--why-the-canary-reads-a-past-regime-more-kindly)). *The frames carry
 the excess, not the protocol.* The canary's read was turned into the referee's one change at a time, on P1.1.4's saved
@@ -871,8 +876,8 @@ encoders gain 0.4 to 1.1 scene linear points over their output read, and B5 gain
 reads scene better still on its class token. A deployment that freezes can use any of these at no cost, so the honest
 floor is the frozen encoder at its best readout. P1.2's gates read every floor at its output, and the choice decides
 what is left of a gain. With both sides' layers chosen out of sample, no arm keeps a clear linear gain on scene over its
-own frozen start. Most keep 1.2 to 1.7 points on traffic light. Over the layers, no arm beats the best frozen encoder on
-either task, and most kNN comparisons with the floor hold only at the output
+own frozen start. Most keep 1.2 to 1.7 points on traffic light. On the linear probe, over the layers, no arm beats the
+best frozen encoder on either task, and most kNN comparisons with the floor hold only at the output
 ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors); P1.2 audit, B1).
 
 **The rule.** Every encoder, adapted and frozen alike, chooses its readout by the same out-of-sample rule. The
@@ -931,10 +936,11 @@ channel and the specificity anchors belong to [P1.6](../index.md#studies), which
 
 **The option.** Let the referee decide. A branch counts as damaged when the referee reads it below its twin by a margin
 fixed in advance. Both margins at hand have a weakness. One twin SD, P1.1.4's control rule, rests on three twins, and
-MAE's three agree on scene to within 0.03 points at that state, by luck. The 2-point target leaves out the smallest dose
-on both DINO-started arms, which costs 1.8 points of scene linear on DINO-init SimSiam and 0.9 on DINO-init DINO. So the
-margin is open. The referee reads the branch's start state, right after the damage, so it can confirm the damage at the
-moment a reader is asked to fire.
+MAE's three agree on scene to within 0.03 points at that state, by luck or because MAE's seeds shared their masks
+([P1.3.0](P1.3.0.md#on-a-card-maes-seeds-shared-their-masks)). The 2-point target leaves out the smallest dose on both
+DINO-started arms, which costs 1.8 points of scene linear on DINO-init SimSiam and 0.9 on DINO-init DINO. So the margin
+is open. The referee reads the branch's start state, right after the damage, so it can confirm the damage at the moment
+a reader is asked to fire.
 
 **What it costs.** The referee becomes the arbiter of both the controls and the doses, so its own power matters more.
 Three seeds give it little, which is why P1.1.4's control rule sits at one twin SD and errs toward rejection. The canary
@@ -1183,7 +1189,8 @@ recipe's per-block profile. This substudy's plan picks which of its levers comes
 - the mask ratio;
 - a combined objective: MAE's loss plus a joint-embedding term, such as the VICReg terms.
 
-It is read with a fine-tune probe, since label-free probing can understate MAE forgetting (Phase 0 handover).
+It is read with a fine-tune probe, since a frozen probe can understate MAE, whose features are built to be fine-tuned
+(He et al. 2022, the MAE paper).
 
 **DINO-init DINO.** P1.2's DINO-objective drives started the student from the released student, so the read encoder
 drifted toward it at any rate. The fix is certified on a zero-lr drive, and P1.3.0's long drive ran with it as an
@@ -1204,8 +1211,8 @@ drive: the projector suite read against the walk's own healthy spread, backbone 
 other. The entropy of the target and of the student's output is logged with them.
 
 **Settling heads.** Every new head is settled on the frozen encoder before adapting: a larger decoder, a combined
-objective, DINO's heads. Plateaus so far took 550 (JE), 1,430 (MAE, 64-d decoder) and 2,522 steps (MAE, 512-d). The stop
-rule is Question 4's.
+objective, DINO's heads. In P1.1 and P1.2, the plateau took 550–757 steps (SimSiam's heads), 1,430–1,554 (MAE, 64-d
+decoder) and about 2,520 (MAE, 512-d). The stop rule is Question 4's.
 
 **Fidelity to the reference.** Before the first tuned drive, the frozen encoders' features match the released reference
 implementation's, and every recipe default matches the reference recipe or is recorded as a deliberate deviation (P1.2
@@ -1314,9 +1321,10 @@ A label-free reader is not part of the gate. Arms with no passing reader are rea
 - *The pre-registered label-free readers.* MAE's middle-block panel (blocks 4–11, from P1.1.3) and DINO-init DINO's
     middle panel are scored out of sample on P1.3's drives (P1.1 audit, B1 and C1). Their injected-damage screen is
     re-run on P1.3's own drives, since the recipe and horizon changed. Every damage screen carries a specificity arm, a
-    large weight change with no information loss ([P1.1.2](../P1.1/P1.1.2.md)). Re-init top 4 failed the referee on
-    every arm; the next candidate is re-init of the top block alone ([P1.1.4](../P1.1/P1.1.4.md)). Their sensitivity to
-    natural loss needs P1.3.6's positive controls.
+    large weight change with no information loss ([P1.1.2](../P1.1/P1.1.2.md)). No re-init tried as a control survived:
+    the top 4 blocks on DINO-init SimSiam and the top 2 on MAE-init JE and MAE failed the referee, and on DINO-init DINO
+    the top 4 already failed the pilot. The next candidate is re-init of the top block alone
+    ([P1.1.4](../P1.1/P1.1.4.md)). Their sensitivity to natural loss needs P1.3.6's positive controls.
 
 ### The power read
 
@@ -1379,8 +1387,8 @@ settled referee: per slice, rung and task (or composite), the minimum detectable
 
 Written and committed before P1.3.5's first confirmation drive. Each question's primary contrasts form its own small
 family ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)). P1.3.4 is the first substudy to name families
-this way, so its detail doc states why, where it first names them: corrected as one family, P1.2.5's 148–288 reads could
-pass nothing, whatever the data ([Phase 1's rule](../index.md#methodology)).
+this way, so its detail doc states why, where it first names them: P1.2.5's bootstrap families of 148 and 288 reads
+could pass nothing, whatever the data ([Phase 1's rule](../index.md#methodology)).
 
 - *What "adapting beats freezing" means.* P1.2's gate judged JE on information (its linear rung) and MAE on trainability
     (its 100-shot fine-tune). One definition is fixed across arms: information, geometry, trainability, or a stated
@@ -1431,9 +1439,9 @@ drives join as the discovery half where nothing changed after them. This substud
     run into the rest of the stream beside the drive that keeps learning. They are read on the regime the stream is in
     and on the regimes it has left, at every rung. The schedule and the split are fixed in advance. Stopping earlier
     also trains for less, which alone favours the earlier checkpoint on kNN, so the contrast is matched in steps or in
-    schedule ([P1.2.5](../P1.2/P1.2.5.md)). P1.2's read is exploratory. On the linear rung, continuing into night gained
-    nothing there on any drive, at about ±1.2–1.5 points. On the 10-shot rung it gained on one recipe, DINO-init SimSiam
-    at 9e-5.
+    schedule ([P1.2.5](../P1.2/P1.2.5.md)). P1.2's read is exploratory. It covers seven drives, and DINO-init DINO is
+    not among them. On the linear rung, continuing into night gained nothing there on any of them, at about ±1.2–1.5
+    points. On the 10-shot rung it gained on one recipe, DINO-init SimSiam at 9e-5.
 - **The use-everything reference.** An offline, multi-epoch drive on all of a stream's frames, IID: the ceiling the
     project plan asks for early (B0, [experiments](../../../project-plan/experiments.md)). It frames how much of that
     ceiling continual learning reaches.
@@ -1499,9 +1507,11 @@ The stability side, and the exit gate's leg (b).
 - **The label-free readers, scored.** The MAE and DINO middle panels against the referee's calls, out of sample. Without
     a referee-confirmed natural loss on this recipe, a panel's sensitivity stays untested and is carried as such.
 - **Pre-registered hypotheses, loss side** ([P1.2.5](../P1.2/P1.2.5.md)): the walk costs scene kNN against IID (clear of
-    zero on four of seven drives in P1.2.5, one-sided q = 0.054 after the correction); scene kNN erodes on the regime
-    windows; within a drive kNN gives way most, the fine-tunes next, and scene linear by about a point; and SimSiam's
-    objective on DINO's weights loses on large buses, on the linear probe against the frozen start.
+    zero on four of seven drives in P1.2.5, one-sided q = 0.054 after the correction; on one of the four, the protected
+    MAE-init JE, the cost shrinks from −1.9 to −0.9 points (−2.2, +0.4) once P1.1.4's ten shuffled drives join P1.2.5's
+    five); scene kNN erodes on the regime windows; within a drive kNN gives way most, the fine-tunes next, and scene
+    linear by about a point; and SimSiam's objective on DINO's weights loses on large buses, on the linear probe against
+    the frozen start.
 - **Learning rate as confound and lever.** At lr 1e-4 the walk cost JE twice the canary loss IID did. That is a weak
     lead ([P1.1.1](../P1.1/P1.1.1.md#a-higher-learning-rate-costs-the-walk-more-canary-accuracy)). The walk-specific
     excess rests on 1 of 3 seeds. And it is read at C = 1 only: on the IID control, the higher rate shows no clear loss
@@ -1541,8 +1551,9 @@ set them live, from what the health monitor reads.
 **Where it comes from.** P1.2.5 raised it as a hypothesis. There, the learning rate and the protections clearly set what
 a drive spends: geometry, trainability and linear information all fall faster when they are loosened. A controller with
 both knobs could steer that, given the situation. Whether loosening also buys anything on a newly entered regime is the
-open half. The evidence is exploratory and rests on one recipe and one rung, DINO-init SimSiam's 10-shot gain on night
-frames at 9e-5, which survives a correction for the many windows read. On the linear rung no drive gained there
+open half. The evidence is exploratory and rests on one arm and one rung, DINO-init SimSiam's 10-shot gain on night
+frames. At 9e-5 it comes from continuing and from one refresh after the shift, at 3e-5 from the refresh only. All three
+reads survive a correction for the many windows read, the one at 3e-5 just. On the linear rung no drive gained there
 ([P1.2.5, Handover](../P1.2/P1.2.5.md#handover--what-p13-inherits)). Concurrent student work on the project proposes a
 concrete form: reinforcement learning (RL) that sets the learning rate in real time, comparing SAC and PPO.
 
@@ -1691,7 +1702,8 @@ Every item earlier studies hand P1.3 has a home in this plan.
 ## Ruled out — not to repeat
 
 - *Choosing on one seed.* For DINO-init SimSiam, one seed put 3e-5 above 9e-5 by 1.3 points, and three seeds put it 0.6
-    below ([P1.2.5](../P1.2/P1.2.5.md)).
+    below. The selection set could resolve neither gap. On val, 3e-5 reads no worse on scene and better on traffic light
+    ([P1.2.5](../P1.2/P1.2.5.md)).
 - *Choosing a recipe on the linear rung alone.* It spends kNN and fine-tuning unseen ([P1.2.5](../P1.2/P1.2.5.md)).
 - *One fixed regularization for every encoder's linear probe.* It favours the adapted encoder. It can hide a collapse
     ([P1.2.5](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e)), or show a past-regime loss that a C of
@@ -1707,11 +1719,12 @@ Every item earlier studies hand P1.3 has a home in this plan.
     referee-confirmed loss ([P1.1.4](../P1.1/P1.1.4.md)).
 - *A Welch interval over five seeds with an outlier,* and *pooled canary–referee comparisons at unmatched time-of-day
     weights.* Both misread the lead case ([P1.1.4](../P1.1/P1.1.4.md); P1.1 audit, G2).
-- *Canary power injected from step 0.* Seeds coincide at the start, which flatters power about twofold (P1.1 audit, G3).
-- *Re-init of the top 4 blocks as a specificity control.* It failed the referee on every arm
-    ([P1.1.4](../P1.1/P1.1.4.md)).
-- *IID-referenced label-free readers on JE.* The healthy walk leaves the IID bands as far as damage does
-    ([P1.1.4](../P1.1/P1.1.4.md)).
+- *Canary power injected from step 0.* Seeds coincide at the start, which flatters power: up to twofold on three arms,
+    more on DINO-init DINO (P1.1 audit, G3).
+- *Re-init of the top 4 blocks as a specificity control, or of the top 2 where 4 failed the pilot.* None survived on any
+    arm ([P1.1.4](../P1.1/P1.1.4.md)).
+- *IID-referenced label-free readers on JE.* The healthy walk already leaves the IID bands, on DINO-init SimSiam as far
+    as damage does ([P1.1.4](../P1.1/P1.1.4.md)).
 - *Readers that read the lever, not the information.* Procrustes, intrinsic dimension, cosine drift, uniformity, RankMe
     and loss track weight change, not information loss ([P1.1.2](../P1.1/P1.1.2.md)).
 - *Output CKA drift read on past strata, or against a walk-calibrated null.* No better than pooled, or swallows the
