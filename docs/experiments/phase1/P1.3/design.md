@@ -21,8 +21,9 @@ stream. The loop exists to protect what adaptation adds, so P1.3 reads both side
 
 - *Stability, read as forgetting.* Does continued learning on a correlated stream lose information the backbone had, on
     the regimes the stream has left? This is read on three arms. DINO-init SimSiam and MAE-init JE (*the JE arms* on
-    this page) have encoders that keep moving to the end of a pass, so a loss can show. DINO-init DINO has the clearest
-    gain to protect ([P1.2](../P1.2/index.md)). The catch: its encoder goes still late in a pass, and there it can
+    this page) have encoders that keep moving to the end of a pass, so a loss can show. DINO-init DINO is the
+    best-supported lead on a strong start: it reads above its own frozen start on both gate tasks, without a gate
+    ([P1.2.5](../P1.2/P1.2.5.md#the-gates-a)). The catch: its encoder goes still late in a pass, and there it can
     neither forget nor adapt
     ([P1.1.4](../P1.1/P1.1.4.md#4-dino-init-dinos-tight-numbers-come-from-its-encoder-going-still-not-from-a-sharper-referee)).
     How long it keeps moving is set by the teacher's momentum schedule, which [P1.3.2](#p132--recipes) chooses.
@@ -32,23 +33,26 @@ stream. The loop exists to protect what adaptation adds, so P1.3 reads both side
     it.
 
 Both of the exit gate's legs are read here ([Phase 1 overview](../index.md#exit-gate)). Leg (a), adaptation beats the
-frozen floor, passed on P1.2's setup for pretrained starts, through DINO-init DINO. The gain is small, about 1.5 points,
-and measured against the model's own frozen start. A result binds its setup, so P1.3 re-establishes it on its own. Leg
-(b), the correlated stream induces measurable degradation, is read on the same runs. One more question decides what the
-loop is for: does continuing to learn beat adapting once ([P1.2 audit](../P1.2/audit.md), D1)? Whether swapping a stock
-selection filter moves the degradation, leg (c), is Phase 2's opening test. P1.3's drives give it its starting point
+frozen floor, passed on P1.2's setup on the MAE start only: MAE-init JE with the protections gains about a point over
+its own frozen start, on traffic light. For a strong start it is open. By the table P1.2.5 fixed before its data, the
+claim is *Weak for strong starts*, with two leads on DINO's weights ([P1.2.5](../P1.2/P1.2.5.md)). A result binds its
+setup, so P1.3 re-establishes leg (a) on its own, and tests both leads there on fresh seeds. Leg (b), the correlated
+stream induces measurable degradation, is read on the same runs. One more question decides what the loop is for: does
+continuing to learn beat adapting once ([P1.2 audit](../P1.2/audit.md), D1)? Whether swapping a stock selection filter
+moves the degradation, leg (c), is Phase 2's opening test. P1.3's drives give it its starting point
 ([Phase 1 handover](../index.md#handover-to-phase-2)).
 
-**The arms.** Four equal arms: DINO-init DINO (P1.2's best-supported gain, and the arm its carry-forward rule names),
-DINO-init SimSiam, MAE-init JE, and MAE on its repaired recipe. DINO-init DINO never had a generic-photo control, and
-gets one before any claim about driving data. The arms are chosen between only after the long-horizon evidence, by a
-rule fixed in advance ([the claims](#the-claims-and-their-bars)). They share two frozen starts, the released DINO and
-MAE checkpoints. So a pilot on frozen weights reads two starts, not four arms. A per-arm read needs drive checkpoints.
+**The arms.** Four equal arms: DINO-init DINO (P1.2's best-supported lead on a strong start), DINO-init SimSiam,
+MAE-init JE (the one arm that passed a gate in P1.2, and the vehicle its rule names), and MAE on its repaired recipe.
+P1.3 leans on none of them in advance. DINO-init DINO never had a generic-photo control, and gets one before any claim
+about driving data. The arms are chosen between only after the long-horizon evidence, by a rule fixed in advance
+([the claims](#the-claims-and-their-bars)). They share two frozen starts, the released DINO and MAE checkpoints. So a
+pilot on frozen weights reads two starts, not four arms. A per-arm read needs drive checkpoints.
 
 ## Why the setup changes first
 
-**Every effect so far sits at the edge of resolution.** After one pass, adapting gains one to two points over a model's
-own frozen start, and on the linear probe no arm beats the best frozen encoder at its best layer
+**Every effect so far sits at the edge of resolution.** After one pass, adapting reads one to two points above a model's
+own frozen start at best, and on the linear probe no arm beats the best frozen encoder at its best layer
 ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors)). Forgetting itself is real: after a task switch
 without replay, MAE loses about 7 points on the old task. The loss is there on all five seeds and at any regularization
 of the probe, and its middle blocks show it ([P1.1.3](../P1.1/P1.1.3.md)). What is not established is forgetting caused
@@ -373,8 +377,8 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     referee, perhaps toward 1 point. A bar tied only to resolution would then call a 2-point gain strong: real, but
     small. A bar fixed only in points would ask small slices, such as dawn/dusk at about 3 points of resolution, for
     gains they cannot resolve. The rule is fixed before P1.3.3's drives, which apply it with P1.3.1's estimate of the
-    MDD. P1.3.4's power read gives the values the claims use. P1.2's best-supported linear gains, about 1.5 points after
-    one pass, exclude zero and would not clear this bar.
+    MDD. P1.3.4's power read gives the values the claims use. P1.2's clear linear gains, 0.8 to 1.7 points after one
+    pass, exclude zero and would not clear this bar.
 
 - *Walk against IID is not paired by seed.* A walk and an IID drive with the same seed share their random draws, but
     that does not make them alike by the end. On P1.2.5's drives they disagree on as many frames as drives with
@@ -984,8 +988,8 @@ same checkpoints shifts both alike.
     JE arms and DINO-init DINO, whose objectives use batch statistics. MAE's objective uses none, so it is read last, if
     at all. P1.3.0's certification drives at batch 32 count toward the scout's first level. The scout reads the gain
     against the frozen floor on every rung, the batch statistics themselves (SimSiam's normalisation, DINO's centre and
-    the entropy of its target), the weight norms, the encoder's collapse watch ([P1.3.2](#p132--recipes)), and the
-    spread between seeds.
+    the entropy of its target), the weight norms, the [collapse watch](#p132--recipes) on the projector and on the
+    encoder, and the spread between seeds.
 - *A robustness check on this substudy's choices.* The pilots that read drive checkpoints (Question 2's sensitivity,
     Question 3's label and flag) are repeated on the scout's larger-batch checkpoints. A choice that flips is not
     settled here.
@@ -1027,10 +1031,23 @@ The carried recipes are the starting points:
     drive per order, a lead; more seeds of both belong to P1.4, whose main candidate this is. P1.2.5's one-pass drives
     already show the fall, on the walk and shuffled, and more slowly at lower learning rates
     ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). So a short horizon can pass a recipe that collapses later.
-- *The collapse watch.* Two numbers are logged in every cell and read as trends, beside the rungs. One is the encoder's
-    RankMe. The other is the share of the encoder's variance that its top direction holds. On the long drive that share
-    went from 19% to 79% by step 800, when RankMe had lost less than half
-    ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). On one drive this is a lead, not a reader.
+
+- *The collapse watch.* It follows Phase 1's [three steps](../index.md#methodology), and is logged in every cell.
+
+    1. *The projector calls it,* on the three arms that have one (DINO-init SimSiam, MAE-init JE and DINO-init DINO), by
+        its RankMe and uniformity.
+    1. *The encoder says how far it got,* by its RankMe and by the share of its variance that its top direction holds.
+        Both are read beside the projector at every reading. The encoder can follow later, or not at all, so a quiet
+        encoder does not cancel the projector's alarm. On one collapse dial its RankMe even fell before the projector's
+        ([P1.1.1](../P1.1/P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob)). On the
+        long drive the top direction's share went from 19% to 79% by step 800, when the encoder's RankMe had lost less
+        than half ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). On one drive this is a lead, not a reader.
+    1. *The rungs,* on the selection set here and on the referee in the campaign, say what it costs.
+
+    A projector also compresses on healthy walks. So it is judged against the arm's own healthy walks at the same learning
+    rate, not against its start. Those bands do not exist while the rates are still being chosen. Until
+    [P1.3.4](#the-healthy-null-and-the-readers) fits them, the watch is read as trends, cell against cell.
+
 - *The rule.* Quality is judged on the linear and fine-tune rungs, with kNN as a constraint. A rate chosen on the linear
     rung spent the others unseen ([P1.2.5](../P1.2/P1.2.5.md)). Every linear read takes a
     [regularization of its encoder's own](P1.3.1.md#the-probes-regularization). The choice reads at least two tasks with
@@ -1038,11 +1055,13 @@ The carried recipes are the starting points:
     as a check that nothing is lost ([Question 2](#the-gain-test-labels-from-before-the-change)). Whether a recipe is
     also chosen on labels from before a change is open, and settled with that test's rule. Gaps below the selection
     set's resolution count as ties, broken by a default stated in advance.
+
 - *The selection set.* About 1,800 query frames per class, four times P1.2.5's, with five seeds per cell. At C = 1 that
     resolves about 1 point, against 2.3 for P1.2.5's. There, the choice rested on a lead the set could not resolve. It
     came with the probe's setting, and it did not hold on val
     ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). It is drawn by ride, and it carries labels
     for every rung the rule reads.
+
 - *The grid.* For SimSiam's objective it reaches down, to 1e-5 at least. P1.2.5 chose 9e-5 on DINO's weights with every
     probe at C = 1. With a C of its own for each encoder, the same grid leans to 1e-5, without a clear lead
     ([P1.2.5](../P1.2/P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). The collapse speaks for
@@ -1050,6 +1069,7 @@ The carried recipes are the starting points:
     side is known. The projector's RankMe falls faster at higher rates, and at 1e-3 the objective collapses on its own
     ([P1.2.5](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e)). So how far up it reaches is open. Weight
     averaging enters the grid. Every schedule is open-ended ([L2](#l2--a-horizon-long-enough-to-differentiate)).
+
 - *Batch size and composition.* The final choice, on the video stream, from the candidates P1.3.1's scout hands over
     ([Question 8](#question-8--batch-size-in-the-drive-and-in-the-reader)), together with how each batch is composed:
     frames from one clip, or from several clips at once ([L1](#l1--a-set-of-camera-like-streams)). The learning rate is
@@ -1206,9 +1226,10 @@ by step 8,000. *So the head collapsed, while the encoder held* (RankMe 276 at th
 that holds under a flat target is no evidence that the objective withstands the horizon. A slower centre has little room
 to help, because at step 0 the centre is already the mean over the whole reserved pool
 ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). Two questions are open. What can give the target something to say
-about these frames? And does a flat head cost the encoder anything? So this arm's collapse watch starts with its first
-drive: the projector suite read against the walk's own healthy spread, backbone RankMe beside it, neither gating the
-other. The entropy of the target and of the student's output is logged with them.
+about these frames? And does a flat head cost the encoder anything? The first is settled here. The second is P1.4's
+question, read on the referee with the collapse knobs. So this arm runs under the collapse watch above from its first
+drive: on P1.3.0's long drive the encoder's RankMe hardly moved, so a watch on the encoder alone could have missed the
+head's collapse. The entropy of the target and of the student's output is logged with it.
 
 **Settling heads.** Every new head is settled on the frozen encoder before adapting: a larger decoder, a combined
 objective, DINO's heads. In P1.1 and P1.2, the plateau took 550–757 steps (SimSiam's heads), 1,430–1,554 (MAE, 64-d
@@ -1313,11 +1334,15 @@ A label-free reader is not part of the gate. Arms with no passing reader are rea
 
 - *Bands per arm,* on the streams, recipe and horizon P1.3 reads, at the cadence it reads. A reader is calibrated on the
     grid it will be read on: pooled drift fires more often on a dense grid ([P1.1.3](../P1.1/P1.1.3.md)).
-- *DINO's objective, at P1.3's rate.* Read post hoc against healthy bands, the projector's signals called both of
-    P1.2.5's forced-collapse switches early and stayed mostly quiet on healthy drives. The backbone followed later, on
-    one switch only ([P1.2.5](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e)). Those bands hold only at
-    9e-5, rest on six walks, and carry the walk's order. So they are fitted again at P1.3's rate, on P1.3's streams. The
-    projector leaving its band before the backbone is a lead for P1.6.
+- *The collapse watch's bands, on the three arms with a projector.* The [watch](#p132--recipes) judges a projector
+    against the arm's own healthy walks, not against the IID bands: on DINO-init DINO a healthy walk itself sits far
+    outside those ([P1.1.4](../P1.1/P1.1.4.md)). So its bands are fitted on walks, per arm, at P1.3's rate and on P1.3's
+    streams. The evidence so far is on DINO's objective. Read post hoc against healthy bands, the projector's signals
+    called both of P1.2.5's forced-collapse switches early and stayed mostly quiet on healthy drives. The backbone
+    followed later, on one switch only ([P1.2.5](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e)). Those
+    bands hold only at 9e-5, rest on six walks, and carry the walk's order. *Open:* what certifies a walk as healthy at
+    the full horizon, since the one long walk on DINO-init SimSiam collapsed. The projector leaving its band before the
+    backbone is a lead for P1.6.
 - *The pre-registered label-free readers.* MAE's middle-block panel (blocks 4–11, from P1.1.3) and DINO-init DINO's
     middle panel are scored out of sample on P1.3's drives (P1.1 audit, B1 and C1). Their injected-damage screen is
     re-run on P1.3's own drives, since the recipe and horizon changed. Every damage screen carries a specificity arm, a
@@ -1422,39 +1447,40 @@ The main campaign: per arm, walk drives on every stream of the set, beside their
 and the positive control are read beside every run, as Phase 1 requires). The confirmation seeds are fresh. P1.3.3's
 drives join as the discovery half where nothing changed after them. This substudy reads the plasticity side.
 
-- **Leg (a), re-established.** Does each arm beat its two floors by the stated margin, on P1.3's setup? Every encoder,
-    frozen and adapted, is read at its best readout, a layer or the class token, by
-    [Question 6](#question-6--the-readout-layer-the-token-and-the-floors)'s rule. The main read fits the head on labels
-    from before each stream's change ([Question 2](#the-gain-test-labels-from-before-the-change)); the all-conditions
-    read must not lose. Every rung is read at every checkpoint, so the time-to-payoff curve covers the whole horizon.
+- **Leg (a), re-established.** Does each arm beat its two floors by the stated margin, on P1.3's setup? On DINO's
+    weights this is the test of P1.2's two leads, on fresh seeds. Every encoder, frozen and adapted, is read at its best
+    readout, a layer or the class token, by [Question 6](#question-6--the-readout-layer-the-token-and-the-floors)'s
+    rule. The main read fits the head on labels from before each stream's change
+    ([Question 2](#the-gain-test-labels-from-before-the-change)); the all-conditions read must not lose. Every rung is
+    read at every checkpoint, so the time-to-payoff curve covers the whole horizon.
 - **Tracking.** While the stream is in a regime, does the arm gain on that regime against frozen, most of all on regimes
     far from its pretraining? The labels follow the main read's rule.
 - **Loss of plasticity.** Over the long horizon, does the speed of adapting to a newly entered regime decay? Read with
     dormant-unit and weight-norm diagnostics (Dohare et al. 2024). The weight norms also test whether `trainability` is
     a weight-scale effect (Question 3).
 - **MAE's horizon.** Does MAE pass its frozen start with more training?
-- **Continuing against adapting once** (a pre-registered ablation; P1.2 audit, D1). P1.2 shows that adapting on
-    in-domain data narrowly beats the same model frozen, but on a fixed domain that equals one offline adaptation.
-    Frozen copies of a drive's checkpoints serve as the arms that adapt once, or a few times on a refresh schedule, each
-    run into the rest of the stream beside the drive that keeps learning. They are read on the regime the stream is in
-    and on the regimes it has left, at every rung. The schedule and the split are fixed in advance. Stopping earlier
-    also trains for less, which alone favours the earlier checkpoint on kNN, so the contrast is matched in steps or in
-    schedule ([P1.2.5](../P1.2/P1.2.5.md)). P1.2's read is exploratory. It covers seven drives, and DINO-init DINO is
-    not among them. On the linear rung, continuing into night gained nothing there on any of them, at about ±1.2–1.5
-    points. On the 10-shot rung it gained on one recipe, DINO-init SimSiam at 9e-5.
+- **Continuing against adapting once** (a pre-registered ablation; P1.2 audit, D1). P1.2's gains from adapting on
+    in-domain data are narrow, and on a fixed domain they equal one offline adaptation. Frozen copies of a drive's
+    checkpoints serve as the arms that adapt once, or a few times on a refresh schedule, each run into the rest of the
+    stream beside the drive that keeps learning. They are read on the regime the stream is in and on the regimes it has
+    left, at every rung. The schedule and the split are fixed in advance. Stopping earlier also trains for less, which
+    alone favours the earlier checkpoint on kNN, so the contrast is matched in steps or in schedule
+    ([P1.2.5](../P1.2/P1.2.5.md)). P1.2's read is exploratory. It covers seven drives, and DINO-init DINO is not among
+    them. On the linear rung, continuing into night gained nothing there on any of them, at about ±1.2–1.5 points. On
+    the 10-shot rung it gained on one recipe, DINO-init SimSiam at 9e-5.
 - **The use-everything reference.** An offline, multi-epoch drive on all of a stream's frames, IID: the ceiling the
     project plan asks for early (B0, [experiments](../../../project-plan/experiments.md)). It frames how much of that
     ceiling continual learning reaches.
 - **Attribution under P1.3's recipes.** Does driving data help more than generic photos? P1.2 leaves it open. On scene,
     driving frames do no better. On traffic light they read up to about a point better, and whether that edge clears the
     bar changes with the recipe and with the layer each encoder is read at ([P1.2.5](../P1.2/P1.2.5.md#attribution-d)).
-    DINO-init DINO, the arm P1.2's claim rests on, never had a generic-photo control. So the off-domain controls are
-    re-run, not optional, and they cover DINO-init DINO. Until its controls are read, its gain counts as a gain from
-    adapting, and says nothing about driving data. On the SimSiam arms the controls also test the switch of objective,
-    which could produce a gain on any images. The controls run under P1.3's recipes, at ≥5 seeds and enough of them to
-    resolve about one point, matched in unique images at the long horizon, read by Question 6's rule. They use a tighter
-    off-domain filter, since P1.2's COCO and Places365 controls kept some street content (P1.2 audit, B9). Off-domain
-    images have no video order, so the controls compare against the IID drive, not the walk.
+    DINO-init DINO, P1.2's best-supported lead on a strong start, never had a generic-photo control. So the off-domain
+    controls are re-run, not optional, and they cover DINO-init DINO. Until its controls are read, any gain it shows
+    counts as a gain from adapting, and says nothing about driving data. On the SimSiam arms the controls also test the
+    switch of objective, which could produce a gain on any images. The controls run under P1.3's recipes, at ≥5 seeds
+    and enough of them to resolve about one point, matched in unique images at the long horizon, read by Question 6's
+    rule. They use a tighter off-domain filter, since P1.2's COCO and Places365 controls kept some street content (P1.2
+    audit, B9). Off-domain images have no video order, so the controls compare against the IID drive, not the walk.
 - **Driving content, or distance from ImageNet?** (an ablation, from P1.2.4). On P1.2.1's recipe, BDD drives read about
     a point above matched off-domain drives on traffic light: clearly above everyday photos (COCO), just short of the
     bar above scene photos (Places365). On scene they read no better, and no drive gains there against the frozen start.
@@ -1488,10 +1514,14 @@ The stability side, and the exit gate's leg (b).
 
 - **Forgetting on DINO-init SimSiam, MAE-init JE and DINO-init DINO.** Past-regime loss per slice, on every stream and
     every regime it leaves behind, at every checkpoint, on every rung of the readout ladder, on the task panel P1.3.1
-    chose. It is judged on the referee, with P1.1.4's label read against the arm's healthy IID bands: `degradation` when
-    the linear rung drops, or kNN drops with a fine-tune rung beside it; `geometry` for kNN alone; `trainability` for a
-    fine-tune drop alone. The canary is the live alarm, not the judge. On DINO-init DINO, a flat read late in a drive
-    counts as "no forgetting" only while its encoder still moves ([above](#what-p13-asks)).
+    chose. It is judged on the referee: P1.1.4's label, its words and its rules, is applied to the ladder on val,
+    against the arm's healthy IID bands. [P1.2.5](../P1.2/P1.2.5.md#walk-against-iid-secondary) reads the label on the
+    referee too, with plain intervals, since it had no bands. It reads `degradation` when the linear rung drops, or kNN
+    drops with a fine-tune rung beside it; `geometry` for kNN alone; `trainability` for a fine-tune drop alone. The same
+    label on the in-drive canary is the live alarm, not the judge. The two can differ on one walk. The canary says
+    `movement` when only the label-free signals fired, and the referee can read a kNN drop on the same walk and say
+    `geometry`. On DINO-init DINO, a flat read late in a drive counts as "no forgetting" only while its encoder still
+    moves ([above](#what-p13-asks)).
 - **The cost of correlation, by dose.** Walk against each IID control: the global frame shuffle (all order removed) and
     the clip shuffle (only the path removed) ([L1](#l1--a-set-of-camera-like-streams)). Does the cost grow with realism,
     as a camera-like stream predicts?
@@ -1612,7 +1642,8 @@ plan before Phase 2 designs it.
 - *The learning controller* belongs to Phases 2 and 3 ([above](#beyond-p13-the-filter-as-a-learning-controller)).
 
 - *Collapse.* P1.4 reads it, partly off P1.3's runs, with the collapse knobs as branches from P1.3's saved drives and
-    the VICReg variant as a contrast. P1.3 keeps DINO-init DINO's collapse watch and the canary's collapse check.
+    the VICReg variant as a contrast. P1.3 keeps the [collapse watch](#p132--recipes) on the arms with a projector, and
+    scores the canary on collapse as a check of the canary, not as the judge.
 
 - *The JE label-free reader, specificity anchors and lead time* belong to P1.6.
 
@@ -1678,6 +1709,7 @@ Every item earlier studies hand P1.3 has a home in this plan.
 | Variance with covariance, past step 2,000; the top direction's share; more clips per batch | P1.3.0 audit B2, E2, C2 | P1.3.2 |
 | DINO's head collapses while its encoder holds | P1.3.0 audit B3 | P1.3.2 |
 | A camera-like stream; forgetting on more than one regime | P1.2.5 | L1 |
+| Collapse called at the projector, with the backbone read beside it | P1.1.1; P1.1.4 (Decision 5); P1.2.5 | P1.3.2, P1.3.4 |
 | DINO-objective healthy bands at P1.3's rate | P1.2.5 | P1.3.4 |
 | Leads as pre-registered hypotheses | P1.2.5 | P1.3.4–P1.3.6 |
 | A second controller knob | P1.2.5 | Beyond P1.3 |
@@ -1726,12 +1758,16 @@ Every item earlier studies hand P1.3 has a home in this plan.
 - *IID-referenced label-free readers on JE.* The healthy walk already leaves the IID bands, on DINO-init SimSiam as far
     as damage does ([P1.1.4](../P1.1/P1.1.4.md)).
 - *Readers that read the lever, not the information.* Procrustes, intrinsic dimension, cosine drift, uniformity, RankMe
-    and loss track weight change, not information loss ([P1.1.2](../P1.1/P1.1.2.md)).
+    and loss track weight change, not information loss ([P1.1.2](../P1.1/P1.1.2.md)). As readers of *collapse*, the
+    projector's RankMe and uniformity stay, with the encoder's RankMe beside them
+    ([the collapse watch](#p132--recipes)).
 - *Output CKA drift read on past strata, or against a walk-calibrated null.* No better than pooled, or swallows the
     damage ([P1.1.3](../P1.1/P1.1.3.md)).
 - *Wells stopped on the SSL loss plateau, or a competence stop on kNN alone* ([P1.1.0](../P1.1/P1.1.0.md)).
 - *The canary as collapse arbiter.* A 3-class canary, its linear read at C = 1, barely sees a large projector collapse
-    ([P1.1.1](../P1.1/P1.1.1.md)).
+    ([P1.1.1](../P1.1/P1.1.1.md)). The projector calls collapse, and the referee says what it costs.
+- *The backbone alone as the collapse watch.* On DINO's objective it followed the projector late on one switch, and
+    never on the other ([P1.2.5](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e)).
 - *MAE reconstruction error as a novelty yardstick.* It tracks image contrast ([P1.2.4](../P1.2/P1.2.4.md)).
 - *From-scratch starts.* Their frozen floor is a random network that any training beats, and the tiny from-scratch ViT
     could not learn the canary ([P1.1.0](../P1.1/P1.1.0.md), [P1.2.0](../P1.2/P1.2.0.md)).
