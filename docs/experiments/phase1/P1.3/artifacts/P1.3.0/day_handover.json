@@ -1,0 +1,95 @@
+{
+  "about": "5 fps, one clip per batch, P1.2.5-sized reservations; means over five seeds or their ten pairs",
+  "fleet_day": {
+    "frames": 512000,
+    "sun_before_and_after": {
+      "day to dusk": [
+        -2.4,
+        52.5
+      ],
+      "dusk to night": [
+        -22.8,
+        -2.2
+      ],
+      "night to day": [
+        -5.2,
+        -0.7
+      ]
+    },
+    "shared_by_two_seeds": {
+      "all": 0.125,
+      "dusk": 0.353
+    }
+  },
+  "fleet_day_10deg": {
+    "frames": 512000,
+    "sun_before_and_after": {
+      "day to dusk": [
+        10.5,
+        9.7
+      ],
+      "dusk to night": [
+        -7.3,
+        -2.2
+      ],
+      "night to day": [
+        -5.2,
+        11.1
+      ]
+    },
+    "shared_by_two_seeds": {
+      "all": 0.159,
+      "dusk": 0.477
+    }
+  },
+  "fleet_day_uneven": {
+    "frames": 537600,
+    "sun_before_and_after": {
+      "day to night": [
+        -3.1,
+        -4.4
+      ],
+      "night to day": [
+        -6.9,
+        0.8
+      ],
+      "day to dusk": [
+        -0.1,
+        51.7
+      ],
+      "dusk to night": [
+        -20.5,
+        -1.1
+      ]
+    },
+    "shared_by_two_seeds": {
+      "all": 0.079,
+      "dusk": 0.206
+    }
+  },
+  "fleet_day_10deg_uneven": {
+    "frames": 537600,
+    "sun_before_and_after": {
+      "day to night": [
+        10.4,
+        -4.4
+      ],
+      "night to day": [
+        -6.9,
+        12.1
+      ],
+      "day to dusk": [
+        11.8,
+        9.7
+      ],
+      "dusk to night": [
+        -7.4,
+        -1.1
+      ]
+    },
+    "shared_by_two_seeds": {
+      "all": 0.095,
+      "dusk": 0.287
+    }
+  }
+}

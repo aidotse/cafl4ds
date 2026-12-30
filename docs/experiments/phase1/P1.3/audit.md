@@ -259,8 +259,9 @@ The rest is wording and analysis on existing files.
         | 6° | 6° | 0.92M | 55% |
 
     - **Remediation.** `[wording]` Describe it as blocks. `[decision]` Dusk gets a limit on the sun's height before
-        P1.3.3: agreed. The value is 10°, which keeps drives of twice the target length. `[engineering]` Add it as a new
-        path, and leave the path the smoke drive ran on as it is, so its record stays reproducible.
+        P1.3.3: agreed. The value is 10°, for the end of the day too, which keeps drives of twice the target length.
+        `[engineering]` Add it as a new path, and leave the path the smoke drive ran on as it is, so its record stays
+        reproducible.
 
     - **Conclusion.** *Open.*
 
@@ -488,8 +489,8 @@ did not take part in the audit can carry on from here.
     four tasks with no clear loss.
 - A gain worth having is at least max(2, ε), ε being the smallest gain the referee detects. A task needs room of twice
     that.
-- Dusk gets a limit on the sun's height, 10°, and P1.3.3's lengths are whole cycles (B6, C4). Both belong to P1.3.0,
-    whose own drives stay as they ran.
+- Dusk gets a limit on the sun's height, 10°, the day ends there too, and P1.3.3's lengths are whole cycles (B6, C4).
+    Both belong to P1.3.0, whose own drives stay as they ran.
 - B1's table, and the long drive's damage (C1), are takeaways of P1.3.0.
 - P1.3 reads forgetting on DINO-init SimSiam, MAE-init JE and DINO-init DINO, with the averaged linear rung and the
     100-shot fine-tune as a pair. No stream drifts slowly.
@@ -533,11 +534,11 @@ did not take part in the audit can carry on from here.
 | A2, P1.1.4 | The damage label's linear panel and the referee, both at a C of each encoder's own: a section in [P1.1.4](../P1.1/P1.1.4.md#how-much-the-reads-depend-on-the-probes-regularization), carried through P1.1, its audit and the phase index; `tuned_canary`, `tuned_referee` and `tuned_natural_check` promoted |
 | A2, Question 1 | The score, the 25 fits and the natural loss by the rule, in [P1.3.1](P1.3.1.md#result-the-score); the detectable effects restated in P1.3.0's [tables](P1.3.0.md#what-todays-instruments-can-detect) and its handover; `tuned_q1` and `resolution_tuned` promoted |
 | A3 | A state whose regulariser differs is refused, the weight average is carried behind any view, DINO's crops follow the input size, and a drive warns when its RankMe falls below a third of its start; each under a test |
-| A4 | The four assertions, in the tests of the probe fits, the video plan, the resolution module and the cost model |
+| A4 | The four assertions, in the tests of the probe fits, the video plan, the resolution module and the cost model, and two more: each label draw trains on its own images, and the class-token read is the class token |
 | B3, the logging | The entropy of DINO's target and of its student's output, at every step of the log and in the health readings |
 | The deck, P1.3.0 and P1.1.4 | Every slide on the tuned reads: the natural loss, the smallest effect, the long drives with the shuffled twin, DINO's head and the variance term, the costs |
 | B7 | The 16-bit statement narrowed to the loss's softmax, the fine-tune's memory, the peak column: P1.3.0's [costs](P1.3.0.md#what-everything-costs), its handover, and the deck |
-| B6, the decision | 10°, in the design notes' [L1](design.md#l1--a-set-of-camera-like-streams); the path itself is below |
+| B6 | `fleet_day_10deg`, with its reverse and uneven versions: the day ends where dusk begins, at a sun of 10°. Lengths, the clips two seeds share and the sun at each change of block in P1.3.0's [streams](P1.3.0.md#the-video-stream-and-its-controls); the rule in the design notes' [L1](design.md#l1--a-set-of-camera-like-streams); `day_handover` promoted |
 | F1 | Every figure in place in P1.3.0, the only page that cites them; the stream lengths from a new run of `scripts/plan_video_stream.py` on the finished extraction; `clip_facts` promoted. One path also fits the target at 1 fps |
 | A5, D5, F2, B7, what was left | The switches the runs left off, the drift anchors, the repeats' commit, the masks' check, the fine-tune's memory, and the pinned checkouts the launchers need, in P1.3.0 |
 | B6, B5, D2, the wording | The fleet day as blocks, clips beside frames, the room to gain as an assumption, and the clips two seeds share at 512,000 frames and in the scarcest regimes: P1.3.0's [streams](P1.3.0.md#the-video-stream-and-its-controls), [what the video stream is for](P1.3.0.md#what-the-video-stream-is-for) and its handover, the summaries, and L1, L2 and P1.3.3 in the [design notes](design.md#p133--the-horizon), with the comparison of two frame rates; `stream_checks` and `batch_diversity` promoted |
@@ -554,11 +555,10 @@ did not take part in the audit can carry on from here.
 | Point | To do | Where | Evidence |
 | -- | -- | -- | -- |
 | Benchmark tasks `[decision + engineering]` | The ceilings are in: on the all-conditions test only traffic light and large vehicle have room ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). The main gain test takes labels from before a stream's first change of light. Its rule, its bar and its 9,000 extra clips are settled. Left: the canary's tasks and whether it carries this test live, then the reserved sets as a config. Then add the new tasks' row to the tables of detectable effects | [Design notes](design.md#the-gain-test-labels-from-before-the-change); `cafl4ds/configs/data/bdd_clips.yaml`, `cafl4ds/data/video_stream.py`, `cafl4ds/configs/stream/reservations/`; P1.3.0 | `artifacts/P1.3.1/` |
-| B6 `[engineering]` | A fleet-day path with a limit on dusk's sun, and its reverse and uneven versions. The limit is 10°. The day ends at −6°, so check whether its lower bound should rise to match, or the light still jumps back up at dusk. Recompute lengths, overlap and brightness gaps | `cafl4ds/configs/stream/path/`; P1.3.0, the streams; `stream_capacity.json` | `sun_limit.py`, `verify_data.py` |
 | C5 `[analysis]`, what is left | The shuffled twin took 1.8 times as long as its walk, at a constant pace, though the cost cells time both orders alike: find out why, since every calibration drive is shuffled | P1.3.0: what everything costs | `smoke_twin_check.json`, `cost_model.json` |
 | B4 `[engineering]`, what is left | Run the inner-layer canary once on a card (needs the user's agreement for the card) | P1.3.0: what the testbed can carry | none needed |
 | Label draws `[engineering]` | A reader setting for which draws to use, so that each seed can have its own | `scripts/read_adaptation.py`, `cafl4ds/configs/read_adaptation.yaml` | `draw_schemes.json` |
-| A3, A4, B3, what is left `[engineering]` | On a card, before P1.3.2 (needs the user's agreement): DINO's step time with the entropies, one DINO drive at 384 px, and a resumed drive with a weight average and `views=neighbour`. Beside the drives: assertions for the reviewers' other surviving breaks | `tests/unit/` | "mutants" in each `report.md` |
+| A3, A4, B3, what is left `[engineering]` | On a card, before P1.3.2 (needs the user's agreement): DINO's step time with the entropies, one DINO drive at 384 px, and a resumed drive with a weight average and `views=neighbour`. Beside the drives: assertions for the reviewers' other surviving breaks, each with the first use of its switch | `tests/unit/` | "mutants" in each `report.md` |
 | A1 | Nothing to fix; close with the user | – | – |
 
 **Handed on, not worked here:** B2's variance *and* covariance test, C2's lever and E2's log go to P1.3.2; B5's

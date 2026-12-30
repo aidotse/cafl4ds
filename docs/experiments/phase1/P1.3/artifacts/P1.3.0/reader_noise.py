@@ -71,13 +71,21 @@ def parts(a: np.ndarray, b: np.ndarray, y: np.ndarray, paired_floor: bool) -> di
         flips += f / len(x)
         drives += max((per_drive @ w).var(ddof=1), f) / len(x)
     reader = spread(effect)
+    # the part of `reader` that is each drive's own answer to a fit, beyond what all drives share: more seeds shrink it too
+    own = 0.0
+    for x in (a - b,) if paired_floor else (a, b):
+        e = centred(x)
+        e = e - e.mean(0) - e.mean(1, keepdims=True) + e.mean((0, 1))
+        e = (e**2).sum((0, 1)) / ((len(x) - 1) * (n - 1))
+        own += sum(e[y == c].mean() / m for c, m in zip(classes, size)) / k**2 / len(x)
     images = max(frames(effect.mean(0)) - reader / n - flips, 0.0)
     shift = max((effect @ w).var(ddof=1) - reader, 0.0)
-    return {"images": images, "reader": reader, "drives": drives, "shift": shift, "n": n}
+    return {"images": images, "reader": reader, "own": min(own, reader), "drives": drives, "shift": shift, "n": n}
 
 
 def se(p: dict[str, float], n: int, seeds: int = 5, pool: float = 1.0) -> float:
-    return float(np.sqrt((p["images"] + p["reader"] / n) / pool + p["drives"] * 5 / seeds))
+    reader = p["reader"] - p["own"] + p["own"] * 5 / seeds
+    return float(np.sqrt((p["images"] + reader / n) / pool + p["drives"] * 5 / seeds))
 
 
 base = json.loads((HERE / "resolution_baseline.json").read_text())["arms"]
@@ -111,7 +119,9 @@ for arm in FILES:
                             "arm": arm, "task": task, "rung": rung, "contrast": contrast, "slice": name, "frames": int(m.sum()),
                             "entry_now": entry,
                             **{f"entry_{n}": entry * se(p, n) / se(p, now) for n in more},
-                            "entry_now_ten_seeds": entry * se(p, now, 10) / se(p, now),
+                            "entry_now_ten_seeds": 100 * base[arm]["referee"][f"{contrast}|{key}|{name}"]["at"]["10"]["mdd"],
+                            "se_ratio_ten_seeds": se(p, now, 10) / se(p, now),
+                            "own_share_of_reader": p["own"] / max(p["reader"], 1e-12),
                             f"entry_{more[-1]}_twice_the_frames": entry * se(p, more[-1], pool=2) / se(p, now),
                             "reader_share_now": p["reader"] / now / max(p["images"] + p["reader"] / now, 1e-12),
                             "shift_sd": 100 * p["shift"] ** 0.5,
