@@ -24,12 +24,12 @@ of MAE and DINO-init DINO, and lead time. This note adds a fourth problem that s
 
 ## Why it bites
 
-- **The walk already breaks the IID reference on our own streams.** On the JE arms, a healthy correlated walk already
-    leaves the IID bands. On DINO-init SimSiam it goes as far as injected damage does. On MAE-init JE the damage goes
-    further: per-block CKA drift peaks at *z* 10.2–10.4 on the five healthy walks, and starts at 12.0–22.4 on the 12
-    damaged branches. So a threshold set on walks could tell the two apart there, a lead for deliverable 1 that was read
-    after the fact ([P1.1.4](../P1.1/P1.1.4.md), Parts 2 and 3). Deployment is one step further: no IID control exists
-    at all.
+- **The walk already breaks the IID reference on our own streams.** On the JE arms, DINO-init SimSiam and MAE-init JE, a
+    healthy correlated walk already leaves the IID bands. On DINO-init SimSiam it goes as far as injected damage does.
+    On MAE-init JE the damage goes further: per-block CKA drift peaks at *z* 10.2–10.4 on the five healthy walks, and
+    starts at 12.0–22.4 on the 12 damaged branches. So a threshold set on walks could tell the two apart there, a lead
+    for deliverable 1 that was read after the fact ([P1.1.4](../P1.1/P1.1.4.md), Parts 2 and 3). Deployment is one step
+    further: no IID control exists at all.
 - **The bands are tied to the recipe.** The healthy spread depends more on the learning rate than on the starting model,
     so P1.1.4's bands are certified for the handover recipes only, and a retuned recipe has its bands re-fitted.
 - **In deployment the stream's regimes, order and length are unknown.** A stream entering a new regime should move the

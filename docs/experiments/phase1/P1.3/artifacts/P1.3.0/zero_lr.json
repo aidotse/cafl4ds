@@ -1,0 +1,93 @@
+{
+  "dino_dino": {
+    "start": "outputs/p130/cert/zero_lr/dino_dino/checkpoints/s1/step00000.pt",
+    "checkpoints": {
+      "outputs/p130/cert/zero_lr/dino_dino/checkpoints/s1/final.pt": {
+        "identical": true,
+        "max_abs_diff": 0.0,
+        "differing": [],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "passed": true
+  },
+  "dino_simsiam": {
+    "start": "outputs/p130/cert/zero_lr/dino_simsiam/checkpoints/s1/step00000.pt",
+    "checkpoints": {
+      "outputs/p130/cert/zero_lr/dino_simsiam/checkpoints/s1/final.pt": {
+        "identical": true,
+        "max_abs_diff": 0.0,
+        "differing": [],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "passed": true
+  },
+  "dino_simsiam_vs_well": {
+    "start": "wells/p125/dino_simsiam_heads.pt",
+    "checkpoints": {
+      "outputs/p130/cert/zero_lr/dino_simsiam/checkpoints/s1/final.pt": {
+        "identical": true,
+        "max_abs_diff": 0.0,
+        "differing": [],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "passed": true
+  },
+  "mae": {
+    "start": "outputs/p130/cert/zero_lr/mae/checkpoints/s1/step00000.pt",
+    "checkpoints": {
+      "outputs/p130/cert/zero_lr/mae/checkpoints/s1/final.pt": {
+        "identical": true,
+        "max_abs_diff": 0.0,
+        "differing": [],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "passed": true
+  },
+  "mae_je": {
+    "start": "outputs/p130/cert/zero_lr/mae_je/checkpoints/s1/step00000.pt",
+    "checkpoints": {
+      "outputs/p130/cert/zero_lr/mae_je/checkpoints/s1/final.pt": {
+        "identical": true,
+        "max_abs_diff": 0.0,
+        "differing": [],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "passed": true
+  },
+  "mae_je_vs_well": {
+    "start": "wells/p125/mae_je_heads.pt",
+    "checkpoints": {
+      "outputs/p130/cert/zero_lr/mae_je/checkpoints/s1/final.pt": {
+        "identical": true,
+        "max_abs_diff": 0.0,
+        "differing": [],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "passed": true
+  },
+  "mae_vs_well": {
+    "start": "wells/p122/mae_dec512_heads.pt",
+    "checkpoints": {
+      "outputs/p130/cert/zero_lr/mae/checkpoints/s1/final.pt": {
+        "identical": true,
+        "max_abs_diff": 0.0,
+        "differing": [],
+        "missing": [],
+        "extra": []
+      }
+    },
+    "passed": true
+  }
+}

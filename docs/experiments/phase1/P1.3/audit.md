@@ -530,7 +530,10 @@ identical encoders, gives the same answer twice, and ten draws of a seed's own a
 **4. Find out why the shuffled drive was slow** (C5, C6). Time the loader alone, on the long drive's own shuffled order,
 with no card. *Done when* the cause is known, or the budget takes the slow pace as given.
 
-**5. Write in F3's four findings:** the place path's light and the step times in P1.3.0, the two on VICReg in the
+**5. Finish F2 and F3.** *F2:* some numbers in P1.3.0 have their source on the share only. They are the facts about the
+video archive and its extraction, the 150 drives the storage table assumes, the hours of the two long drives, and the
+timings with two busy cards. Add them to `clip_facts.json` and `cost_tables.json`, or cut them. *F3:* write in its four
+findings, the place path's light and the step times in P1.3.0, the two on VICReg in the
 [design notes](design.md#vicreg-as-built).
 
 A4 needs no more work here. The reviewers' other surviving breaks get their assertion with the first use of each

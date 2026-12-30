@@ -1301,6 +1301,10 @@ the keyframe set re-encoded every 4 steps. The whole objective takes 0.27–0.41
 **Not tested:** more than 100 steps, more than one seed, heads settled to a plateau, and the paper's full-size
 projector.
 
+*Tests to add before first use.* These breaks would go unnoticed today: the statistics set drawing from the drive's own
+random generator; DINO's terms acting on the local crops; MAE's terms with the class token; the anchor not taken at the
+start.
+
 #### Files and commands
 
 All in P1.3.0's
@@ -1580,13 +1584,20 @@ From [P1.3.0](P1.3.0.md#the-video-stream-and-its-controls):
     paths run out first, at about 0.8 million frames. The paths' dwells are placeholders until this substudy sets them.
     *Open:* whether one long sweep serves better than repeated cycles, once P1.3.2 and this substudy have their first
     numbers.
+
 - *More frames are not more scenes.* The long drive's 512,000 frames came from 2,767 clips, against about 54,000 in
     P1.2's pass, one keyframe each. So the room to gain is an assumption. It holds if new frames of a scene are enough
     to gain from, and fails if a gain needs new scenes. Nothing measured so far says which.
+
 - *DINO's gains may need length.* In P1.2.5 the gains of DINO's own objective built until late in the pass. That is one
     pass of keyframes, not video.
+
 - *Room to forget is there.* The video streams leave several regimes, more than once, at a pace the design sets.
+
 - *A health reading every 25 steps is dear on a long drive* ([the costs](P1.3.0.md#what-everything-costs)).
+
+- *Tests to add before first use.* These breaks would go unnoticed today: a frame's time taken from its place in the
+    clip, not from the clip's own record; the sun's bound at night left out; a reversed day with another dusk dwell.
 
 ### The plan for the horizon
 
@@ -1661,6 +1672,8 @@ From [P1.3.0](P1.3.0.md), all measured on the clips and the drives at hand:
 - *The readers for loss of plasticity are not built.* These are weight norms and dormant units, which P1.3.5 reads. They
     can be computed from saved checkpoints, so no drive has to be repeated for them. They are built here, before the
     claims that use them are pre-registered.
+- *One test to add before the power read:* the noise estimate's lower bound (`Noise.truth` in `cafl4ds/resolution.py`)
+    could be dropped unnoticed.
 
 ### The gate
 
@@ -1884,7 +1897,8 @@ The stability side, and the exit gate's leg (b).
     MAE-init JE, the cost shrinks from −1.9 to −0.9 points (−2.2, +0.4) once P1.1.4's ten shuffled drives join P1.2.5's
     five); scene kNN erodes on the regime windows; within a drive kNN gives way most, the fine-tunes next, and scene
     linear by about a point; and SimSiam's objective on DINO's weights loses on large buses, on the linear probe against
-    the frozen start.
+    the frozen start. *Open:* whether DINO-init SimSiam's gain at 3e-5, a lead from P1.2.5, is pre-registered beside
+    them. P1.3.2 chooses the rate again, so 3e-5 itself may not run.
 - **Learning rate as confound and lever.** At lr 1e-4 the walk cost JE twice the canary loss IID did. That is a weak
     lead ([P1.1.1](../P1.1/P1.1.1.md#a-higher-learning-rate-costs-the-walk-more-canary-accuracy)). The walk-specific
     excess rests on 1 of 3 seeds. And it is read at C = 1 only: on the IID control, the higher rate shows no clear loss
@@ -1911,7 +1925,8 @@ P1.3 itself depends on none of P1.4–P1.6. Its drives provide:
 - for later scaling, the variation between streams against the variation within them
     ([L1](#l1--a-set-of-camera-like-streams));
 - for Phase 2's selection-to-health question, batch diversity logged at every step of drives with no filter: the
-    baseline a filter would steer.
+    baseline a filter would steer. Before a filter runs, a test has to show that it is read on the batch *after* the
+    filter.
 
 ## Beyond P1.3: the filter as a learning controller
 
@@ -2130,6 +2145,12 @@ Each carries a recommendation. Only the work that depends on a decision waits fo
 1. *The gain test, per stream.* Settled ([Question 2](#the-gain-test-labels-from-before-the-change)): the stream's first
     change of light carries the claim, a win is at least max(2, ε) on one of four tasks with no clear loss, and about
     9,000 more labelled clips are set aside for it. Weather and place are described only.
+1. *How P1.3's ideas sit in the project plan.* Six decisions, needed before P1.3.2 starts: whether the learning
+    controller counts under N-E; whether N-E cites test-time adaptation as its closest prior work; how VICReg appears;
+    how strictly the drift rule reads; whether from-scratch stays the primary start; and whether the plan's stale
+    statements are updated in one change. Recommended: yes to the first two; VICReg as recipe work, not a contribution;
+    a drift rule that allows supporting work; from-scratch as one level of P1.5; and one change for the stale
+    statements, once the other five are settled.
 
 ## Artifacts
 
