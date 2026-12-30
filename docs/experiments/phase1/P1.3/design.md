@@ -307,9 +307,9 @@ than 3,000 clips. That a longer drive leaves more room to gain is therefore an a
 exactly a drive of length T on the same stream. So one set of long drives answers "how long" at every length, without a
 grid of lengths. It also needs a stream paced by its dwells, not by its total length: a stream lengthens by adding
 cycles of fresh clips, so over whole cycles a prefix holds every regime in its full share
-([P1.3.0](P1.3.0.md#the-streams)). The shuffled controls need whole cycles too: they are shuffled within a cycle, so
-between two whole cycles a control's opening holds other frames than a shorter control. And it needs every schedule to
-be open-ended.
+([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls)). The shuffled controls need whole cycles too: they are shuffled
+within a cycle, so between two whole cycles a control's opening holds other frames than a shorter control. And it needs
+every schedule to be open-ended.
 
 - *Learning rate.* Re-warming manufactures forgetting, independently of the diet
     ([Phase 0 handover](../../phase0/index.md#handover-to-phase-1)). Decay to zero ends plasticity. And a cosine
@@ -496,11 +496,11 @@ image. The seed component is real variation between drives, and only more seeds 
 not ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
 
 **The baseline every option is judged against** comes from P1.3.0: what today's referee and canary can detect, per rung,
-task and slice ([P1.3.0](P1.3.0.md#the-resolution-baseline)). An option is judged by how far it moves that table, and no
-difference smaller than its entry is read as an effect. At five seeds the two main contrasts have different limits. A
-gain against the floor is limited mostly by the reader's own luck, one probe fit and three label draws, so more fits and
-draws sharpen it, then more labelled frames, and more seeds barely do. Walk against IID is read on shared frames. There
-more fits help most on the linear rung, and label draws and seeds alike on the 100-shot rung
+task and slice ([P1.3.0](P1.3.0.md#what-todays-instruments-can-detect)). An option is judged by how far it moves that
+table, and no difference smaller than its entry is read as an effect. At five seeds the two main contrasts have
+different limits. A gain against the floor is limited mostly by the reader's own luck, one probe fit and three label
+draws, so more fits and draws sharpen it, then more labelled frames, and more seeds barely do. Walk against IID is read
+on shared frames. There more fits help most on the linear rung, and label draws and seeds alike on the 100-shot rung
 ([P1.3.0](P1.3.0.md#what-limits-a-gain-and-what-sharpens-it)).
 
 ### Question 1 — score each image continuously
@@ -1578,6 +1578,8 @@ From [P1.3.0](P1.3.0.md#the-video-stream-and-its-controls):
 
 - *There is enough video.* At 5 frames per second every path holds the 512,000 frames of the working target. The weather
     paths run out first, at about 0.8 million frames. The paths' dwells are placeholders until this substudy sets them.
+    *Open:* whether one long sweep serves better than repeated cycles, once P1.3.2 and this substudy have their first
+    numbers.
 - *More frames are not more scenes.* The long drive's 512,000 frames came from 2,767 clips, against about 54,000 in
     P1.2's pass, one keyframe each. So the room to gain is an assumption. It holds if new frames of a scene are enough
     to gain from, and fails if a gain needs new scenes. Nothing measured so far says which.
