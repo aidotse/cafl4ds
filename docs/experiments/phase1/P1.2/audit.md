@@ -16,11 +16,12 @@ citations, and P1.2.5's handover rows (P1.1 audit, F2); they are F2 here.
 
 ## Verdict
 
-**P1.2's reports reproduce, and its central claim holds in a small form: on the linear rung, adapting a pretrained ViT-B
-on one pass of driving data beats its own frozen start, best shown by DINO's own objective, by about 1.5 points.** It is
-not shown to beat the best frozen encoder, or to need driving data. Every report rebuilds from the raw ladders, to the
-digit or to float noise. The splits are disjoint, the labels are right, and every gate bar was fixed before its data
-(three later records do not match their docs, B2–B3).
+**P1.2's reports reproduce, and its central claim holds in a small form only. On the linear rung, one pass of adapting
+on driving data beats the model's own frozen start by about a point, on one task, for the weak start. On the strong
+start it leaves leads, the best of them DINO's own objective, at about 1.5 points.** Adapting is not shown to beat the
+best frozen encoder, or to need driving data. Every report rebuilds from the raw ladders, to the digit or to float
+noise. The splits are disjoint, the labels are right, and every gate bar was fixed before its data (three later records
+do not match their docs, B2–B3).
 
 **One setting of the linear rung is outside this audit's checks: the probe's regularization, C.** One value for every
 probe, C = 1, overfits a frozen encoder more than an adapted one, so it credits adaptation with part of the difference.
@@ -46,14 +47,19 @@ Three things weaken what was found, in decreasing order of weight.
 The structural question left open is whether *continuing* to learn beats *adapting once* (D1). On a fixed domain the two
 cannot be told apart, so P1.2's claim is in-domain adaptation, as its docs already say.
 
-*After remediation: every point is worked. DINO-init DINO passes its gate on both tasks, and against DINO's released
-student too, a proxy for its drift control (A2, B6). With both sides read at their best layers, its traffic-light gain
-stays clear and its scene gain does not. On the linear rung, no arm beats the best frozen encoder at its best layer
-(B1). DINO-init SimSiam passes at 3e-5 and is inconclusive at 9e-5. The MAE-started hybrid gains on traffic light only,
-and P1.2.1's recipe is borderline. P1.2.4 earns no claim level (B2). P1.2.2's FAIL holds on firm ground at 40 label
-draws, the draw noise counted (A3). Of the secondary fine-tune effects, read the same way, one does not survive the draw
-noise, two gains that three draws hide appear (P1.2.4's 10-shot rungs), and the protected repeat's fading by the end
-holds. P1.2 closes ✅\*, with three qualifiers (Disposition).*
+*After remediation: every point is worked. By the table and the bars fixed before the data, P1.2's claim reads Weak for
+strong starts: adaptation pays for the weak start only. What passed a gate is the MAE-started hybrid with the
+protections, on traffic light alone, in two sets of drives; P1.2.1's recipe is INCONCLUSIVE. DINO-init DINO has no gate,
+because the collapse control its gate depends on (bar E) was not met. DINO-init SimSiam's gate is INCONCLUSIVE at 9e-5,
+the rate its grid chose. "Weak" says what was shown under the rules, not that strong starts do not gain. Two reads on
+the DINO start are leads for P1.3 to test on fresh seeds. DINO-init DINO reads above its own frozen start on both tasks,
+and above DINO's released student too, a proxy for its drift control (A2, B6). DINO-init SimSiam does at 3e-5, a rate
+its gate is not read at. With both sides read at their best layers, both leads stay clear on traffic light and not on
+scene. On the linear rung, no arm beats the best frozen encoder at its best layer (B1). P1.2.4 earns no claim level
+(B2). P1.2.2's FAIL holds on firm ground at 40 label draws, the draw noise counted (A3). Of the secondary fine-tune
+effects, read the same way, one does not survive the draw noise, two gains that three draws hide appear (P1.2.4's
+10-shot rungs), and the protected repeat's fading by the end holds. P1.2 closes ✅\*, with three qualifiers
+(Disposition).*
 
 ## Strengths
 
@@ -149,11 +155,11 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Conclusion.** *Corrected — net favourable.* Against DINO's released student, a proxy for a floor without the
         drift, the arm gains on the linear rung on both tasks, at the output and with both sides at their best layers. Its
         scene kNN gain and both scene fine-tune gains are the objective's own too, and they survive the label-draw noise.
-        Against its own frozen start the gate reads PASS on both tasks. A drive with the fix, at a real rate, is the
-        direct test, and it is P1.3's. The DINO-objective code starts the student as a copy of the teacher. A zero-lr
-        drive certifies it bit for bit, while the as-run build at the same zero rate drifts toward the student. The read
-        supports P1.1.4's fourth arm, and is flagged to P1.1.4 and P1.3. See
-        [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
+        Against its own frozen start it clears zero on both tasks. That read is a lead: the arm has no gate, because bar E
+        was not met (B6). A drive with the fix, at a real rate, is the direct test, and it is P1.3's. The DINO-objective
+        code starts the student as a copy of the teacher. A zero-lr drive certifies it bit for bit, while the as-run build
+        at the same zero rate drifts toward the student. The read supports P1.1.4's fourth arm, and is flagged to P1.1.4
+        and P1.3. See [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
 
 - **A3 — The fine-tune intervals omit the label-draw noise.**
 
@@ -331,9 +337,10 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[wording]` Restore the deleted rule as design-time text and say why it was not run. State that
         Part F's and Part E's designs were recorded with the results. Name the 9e-5 read as a second confirmation,
         prompted by the first, wherever +4.4 is quoted.
-    - **Conclusion.** *Clarified — no verdict change.* P1.2.5 states its INCONCLUSIVE rule, and why it was not run (both
-        of Part A's arms pass). Parts E and F say that the record does not show their designs fixed before their results.
-        The 9e-5 read is named a second confirmation, prompted by the first, wherever its gain is quoted.
+    - **Conclusion.** *Clarified — no verdict change.* P1.2.5 states its INCONCLUSIVE rule, and why it was not run (the
+        arms that read INCONCLUSIVE are Part G's, and P1.3 re-chooses their recipe). Parts E and F say that the record
+        does not show their designs fixed before their results. The 9e-5 read is named a second confirmation, prompted by
+        the first, wherever its gain is quoted.
 
 - **B4 — "kNN gains early and erodes late in every SimSiam-objective drive, in every slice."**
 
@@ -384,10 +391,12 @@ The rest of the audit is wording and analysis on existing artifacts.
         the index.
     - **Conclusion.** *Corrected — net favourable.* Against the released student, the objective gains on scene kNN, both
         scene fine-tune rungs and the linear rung on both tasks; weather kNN loses. Its linear gains hold with both sides'
-        layers chosen out of sample. Against its own frozen start it passes the gate on both tasks. So the near-uniform
-        target has no missing gain to explain; whether it holds the objective back stays untested. Bar E's miss is stated,
-        beside a post hoc read against healthy bands in which the projector's signals call both switches. See
-        [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
+        layers chosen out of sample. Against its own frozen start it reads above zero on both tasks. So the near-uniform
+        target has no missing gain to explain; whether it holds the objective back stays untested. Bar E's miss is stated
+        with what it costs: the arm has no gate, and its read is a lead. The bar asked a 3-class canary to confirm a
+        collapse, which P1.1.1 had shown it barely sees ([P1.1 audit](../P1.1/audit.md), C4). That explains the miss and
+        does not lift the bar. Beside it stands a post hoc read against healthy bands, in which the projector's signals
+        call both switches. See [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
 
 - **B7 — Exploratory Part F findings travel into the claim's scope.**
 
@@ -484,10 +493,11 @@ The rest of the audit is wording and analysis on existing artifacts.
         cost.
     - **Conclusion.** *Clarified — no verdict change.* P1.1.4's label is the rule of record, stated in full in the index,
         and every summary level names the fine-tune cost beside the kNN cost; under it the 9e-5 recipe's costs are recipe
-        costs, and the recipe stays. Against IID, the 9e-5 walk cost reads `geometry`, P1.2.1's hybrid and the protected
-        MAE-init JE repeat (on a knife-edge) take the second route to `degradation`, and the unprotected repeat stays
-        undetermined, since its IID drives were never fine-tuned; none survives a correction, so all are leads. See
-        [P1.2.5](P1.2.5.md#walk-against-iid-secondary).
+        costs, and the recipe stays. Against IID, the 9e-5 walk cost reads `geometry`, and P1.2.1's hybrid takes the
+        second route to `degradation`. The protected MAE-init JE repeat gets no label: its kNN drop is not clear against
+        all 15 IID drives of its recipe, and its fine-tune drop alone is too small for one. The unprotected repeat stays
+        undetermined, since its IID drives were never fine-tuned. No walk − IID contrast survives a correction, so all are
+        leads. See [P1.2.5](P1.2.5.md#walk-against-iid-secondary).
 
 - **C2 — P1.2.1's ladder claims meet their own repeat.**
 
@@ -498,7 +508,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         (traffic light +0.022 protected, +0.032 unprotected, against +0.040).
     - **Remediation.** `[wording]` P1.2.1's ladder sentences read their repeat naturally, with a pointer, in the detail
         doc, distillate and index row.
-    - **Conclusion.** *Corrected — claim downgraded.* On the linear rung P1.2.1's recipe is borderline, and its repeat
+    - **Conclusion.** *Corrected — claim downgraded.* On the linear rung P1.2.1's recipe is INCONCLUSIVE, and its repeat
         shows no clear traffic-light gain and a larger scene loss. The repeat also shows clear scene fine-tune costs. At
         40 label draws (A3), P1.2.1's own 100-shot effects hold, small and split. P1.2.1's ladder sentences point to Part
         G2.
@@ -544,8 +554,9 @@ The rest of the audit is wording and analysis on existing artifacts.
         adaptation test passes" does not say the lightly pretrained start is still owed.
     - **Remediation.** `[wording]` "passes for pretrained starts; the lightly pretrained start is P1.5's" in the summary
         and the index.
-    - **Conclusion.** *Clarified — no verdict change.* The summary and the index read "passes for pretrained starts; the
-        lightly pretrained start is P1.5's".
+    - **Conclusion.** *Clarified — no verdict change.* The summary and the index say which start passes. On P1.2's setup
+        leg (a) passes on the MAE start only, on traffic light. It is open for a strong start, and the lightly pretrained
+        start is P1.5's.
 
 ## E. Conclusions the data supports but the docs missed
 
@@ -652,14 +663,26 @@ The rest of the audit is wording and analysis on existing artifacts.
 
 ## G. Disposition
 
-**P1.2 has earned a small claim: adapting a pretrained ViT-B on in-domain driving data beats that model's own frozen
-start on the linear rung, by about 1.5 points with DINO's own objective, on scene and on traffic light.** With each side
-read at its best layer, only the traffic-light gain stays clear. "Best layer" means out of sample: the layer is chosen
-on one half of the evaluation images and scored on the other half, averaged over many splits. Three things are not
-shown. No arm beats the best frozen encoder on the pre-registered reads. No arm gains more on scene from driving data
-than from generic photos, and on traffic light the advantage is about a point and not clear for every recipe. And
-DINO-init DINO, which carries the claim, had no generic-photo control. Every point A1–F3 is worked. No result rests on a
-bug, and every report re-runs from its documented command.
+**P1.2's claim is Weak for strong starts: adaptation pays for the weak start (MAE-init) only.** The level is P1.2.5's,
+by its own table; P1.2.4's *Weak* belongs to another table and means something else (B2). One gain passed its gate.
+MAE-init JE with the protections beats its own frozen start on traffic light, on the linear rung, by about a point, in
+two sets of drives (+1.3 in P1.2.4, +1.2 in P1.2.5). So leg (a) passes on that start only, and is open for a strong one.
+
+Two rules fixed before the data they judge decide the level. An arm trained with DINO's objective is read as a gate only
+if the collapse control fires, on the signals and on the canary (bar E). The projector's signals fired and the canary
+stayed quiet, so DINO-init DINO has no gate. DINO-init SimSiam's gate is read at the rate its three-seed grid chose,
+9e-5, and is INCONCLUSIVE there ([P1.2.5](P1.2.5.md#interpretation)).
+
+"Weak" says what was shown under those rules, not that strong starts do not gain. P1.2 leaves two leads on the DINO
+start, and P1.3 tests both on fresh seeds. DINO-init DINO reads above its own frozen start on scene and on traffic
+light, by 1.5 points each (p 0.0002 and 0.0007). DINO-init SimSiam does at 3e-5, by 0.8 and 1.7. With each side read at
+its best layer, only the traffic-light gains stay clear. "Best layer" means out of sample: the layer is chosen on one
+half of the evaluation images and scored on the other half, averaged over many splits.
+
+Three things are not shown. No arm beats the best frozen encoder on the pre-registered reads. No arm gains more on scene
+from driving data than from generic photos, and on traffic light the advantage is about a point and not clear for every
+recipe. And DINO-init DINO, the best-supported lead, had no generic-photo control. Every point A1–F3 is worked. No
+result rests on a bug, and every report re-runs from its documented command.
 
 What landed:
 
@@ -676,11 +699,11 @@ What landed:
 - **A first read of the structural gap (D1),** from P1.2's own checkpoints.
 - **The p1-findings deck (F3),** whose P1.2 slides take the remediated wording.
 
-**The status of record.** P1.2.0–P1.2.2, P1.2.4 and P1.2.5 keep their ✅ as completed work. **P1.2 closes ✅\*.** The
-asterisk carries three qualifiers:
+**The status of record.** P1.2.0, P1.2.2, P1.2.4 and P1.2.5 keep their ✅ as completed work. P1.2.1 is ✅\*: JE's gate is
+INCONCLUSIVE, and MAE's FAIL describes that recipe. **P1.2 closes ✅\*.** The asterisk carries three qualifiers:
 
 - the claim is in-domain adaptation, on a fixed domain (D1);
-- it covers pretrained starts only, and the lightly pretrained start is P1.5's (D2);
+- it covers one weak pretrained start; on a strong one P1.2 has leads, and the lightly pretrained start is P1.5's (D2);
 - it is measured against a model's own frozen start: no arm beats the best frozen encoder on the pre-registered reads,
     and driving data is not shown to be needed (B1, B2). Most kNN comparisons with the floor hold only against its
     output readout. The exceptions hold with each side at its best layer: DINO's own objective's kNN gain, the kNN
@@ -690,6 +713,9 @@ asterisk carries three qualifiers:
 
 Decided while the audit was worked:
 
+- **The claim follows its table and its bars as written (A2, B6).** Bar E is not lifted, though the canary was a poor
+    instrument for it, and DINO-init SimSiam's gate stays at the rate its grid chose.
+- **P1.2.1's JE reads INCONCLUSIVE (C2).** Which side of the bar its p lands on depends on the bootstrap's random seed.
 - **P1.2.2's record follows the 40-draw read (A3).** More draws is the same measurement with less noise.
 - **P1.1.4's label is the rule of record for P1.2 too (C1).** The 9e-5 recipe's costs are recipe costs, and it stays.
 - **Adapt-once is a pre-registered P1.3.5 ablation (D1),** not a new substudy.
@@ -703,6 +729,7 @@ Carried forward:
     - Read every encoder at a C of its own, and pre-register one out-of-sample readout-layer rule for every encoder,
         adapted and frozen alike, and read kNN at the output and at the chosen layers, as evidence for the selection
         filter's layer (B1).
+    - Test the two leads on the DINO start on fresh seeds, since leg (a) is open there (A2, B6).
     - Read each fine-tune rung with tens of label draws, scored draw-aware (A3).
     - Switch on the audit's fix flags: the bootstrap's draw level, the EMA's bias correction, the decoder's weight decay,
         the isolated fine-tune RNG and the cap after the scene filter (A3, A5).
@@ -720,5 +747,6 @@ Carried forward:
 **Hand-off recommendation.** P1.3 runs four equal arms: DINO-init DINO with its certified fix, DINO-init SimSiam, the
 MAE-started hybrid and MAE. It tunes each recipe again on its own setup, since the 9e-5 rate was chosen at C = 1. It
 tests DINO-init DINO against generic photos before it claims anything about driving data. A reviewer who reads P1.2 as
-"adapting on in-domain data gives a small gain over the same encoder frozen" reads it right. One who reads it as
-"adapting beats the best frozen encoder", or "continuous learning beats freezing", over-reads it.
+"adapting gave a weak start a small gain over itself frozen, on one task, and left leads on a strong start" reads it
+right. One who reads it as "adapting a strong start pays", "adapting beats the best frozen encoder", or "continuous
+learning beats freezing", over-reads it.

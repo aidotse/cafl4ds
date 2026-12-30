@@ -40,9 +40,9 @@ is a hybrid, not an independent model. P1.2.5 then adapted an independent, stron
     from randomly initialized training heads, on the nearest-neighbour read, so heads train first on the frozen encoder.
     The scene label has little room: a linear probe on the frozen encoder already matches a model fine-tuned on far more
     labels. So a second task joined it, whether a traffic light is present, where there is clear room.
-- **P1.2.1 — the gate: JE is borderline, MAE fails.** After one pass over ~56,000 new frames, JE reads traffic lights
+- **P1.2.1 — the gate: JE is inconclusive, MAE fails.** After one pass over ~56,000 new frames, JE reads traffic lights
     about a point better than its frozen start. Whether that clears the bar depends on the random numbers behind the
-    interval. On scene it loses about two points. MAE reads worse on every scene measure.
+    interval, so it is not read as a pass. On scene it loses about two points. MAE reads worse on every scene measure.
 - **P1.2.2 — MAE's failure was the recipe, but fixing it is not enough.** The training decoder was far smaller than
     MAE's own design, and it damaged the encoder's last layers. Repaired, and with fine-tuning protections that keep the
     early layers near their pretrained weights, MAE comes close to its frozen start but does not gain: a FAIL under the
@@ -53,35 +53,42 @@ is a hybrid, not an independent model. P1.2.5 then adapted an independent, stron
     either task. Do driving images matter? On traffic light they beat everyday photos, and just miss the bar against
     photos of non-road scenes. So the attribution is *mixed* and the best frozen encoder *not beaten*. The study's own
     table of claims has no row for that pair. It falls between "Qualified" and "Weak", and no level is assigned.
-- **P1.2.5 — a strong start gains a little, with its own objective.** DINO's weights, continued with DINO's own
-    objective, beat frozen DINO by about 1.5 points on both main tasks. They also gain on scene nearest neighbours and
-    on both scene fine-tunes. Continued with SimSiam instead, the result depends on the learning rate: the gentler rate
-    passes, the higher one is inconclusive. It costs fine-tuning on scene, and scene geometry at the output. The
-    protections matter from both starts: without them, scene information is lost. Gains on other tasks are few. Against
-    a shuffled control, the same frames in random order, the correlated stream costs no linear accuracy within one pass.
+- **P1.2.5 — a strong start leaves two leads, and no passed gate.** The weak start's gain repeats: JE under the gentler
+    recipe passes again, on traffic light alone. DINO's weights, continued with DINO's own objective, read about 1.5
+    points above frozen DINO on both main tasks. They also read higher on scene nearest neighbours and on both scene
+    fine-tunes. But this arm has no gate. The rules read it as one only if a forced collapse, DINO's known failure,
+    shows on the health signals and on a small labelled check, and that check stayed quiet. Continued with SimSiam
+    instead, the result depends on the learning rate. The gentler rate reads above frozen DINO on both tasks. The higher
+    one, chosen by a search on held-out training frames, is the one the gate reads, and it is inconclusive. It costs
+    fine-tuning on scene, and scene geometry at the output. The protections matter from both starts: without them, scene
+    information is lost. Gains on other tasks are few. Against a shuffled control, the same frames in random order, the
+    correlated stream costs no linear accuracy within one pass.
 
 **Three questions, answered plainly,** on the linear probe.
 
 |  | Scene | Traffic light |
 | -- | -- | -- |
-| Does adapting beat the model's own frozen start? | At the output, yes for two of ten recipes. With each side at its best layer, none | Yes for eight of ten recipes at best layers: six by one to two points, two by just under one |
+| Does adapting beat the model's own frozen start? | At the output, two of ten recipes read clearly above it, both leads on the strong start. With each side at its best layer, none | Yes for eight of ten recipes at best layers: six by one to two points, two by just under one |
 | Does it beat the best frozen encoder? | No | No |
 | Does driving data help more than generic photos? | No | By about a point; not clear for every recipe |
 
-DINO with its own objective, the best-supported arm, was never tested against generic photos. So nothing can be said
-about whether its gain needs driving data. One lead points further. Read through its class token, a summary output that
-DINO trains directly, this arm beats the best frozen scene read found anywhere in the study. That was noticed after the
-fact, and fresh seeds have to confirm it.
+DINO with its own objective, the best-supported lead on a strong start, was never tested against generic photos. So
+nothing can be said about whether its gain needs driving data. One lead points further. Read through its class token, a
+summary output that DINO trains directly, this arm beats the best frozen scene read found anywhere in the study. That
+was noticed after the fact, and fresh seeds have to confirm it.
 
-**The exit gate's adaptation test passes, for pretrained starts, through DINO with its own objective.** It passes
-clearly on both tasks. The gain is small, about 1.5 points, and measured against the model's own frozen start. With each
-side at its best layer, only the traffic-light gain stays clear. The scene gain is clear in the daytime frames only. By
-P1.2.5's table the claim is "Qualified": adapting on in-domain driving data beats a strong frozen start, on some tasks.
+**The exit gate's adaptation test passes for the weak start only.** That is JE, on MAE's weights with the gentler
+recipe, on traffic light alone, by about a point, in two sets of drives. For a strong start the test is open. By
+P1.2.5's table, fixed before the data, P1.2's claim is "Weak for strong starts": adaptation pays for the weak start
+only. (P1.2.4's "Weak" is a level of another table, for a gain that generic photos reproduce in full.) The level says
+what was shown under the rules, not that strong starts do not gain. The two leads on DINO's weights are small, and
+measured against the model's own frozen start. With each side at its best layer, only their traffic-light gains stay
+clear, and their scene gains are clear in the daytime frames only. P1.3 tests both on fresh seeds, on its own setup.
 
 **Status: P1.2 closes ✅\*.** Each substudy is completed work. The asterisk carries three qualifiers:
 
 - the claim is in-domain adaptation, on a fixed domain, not yet continuous learning;
-- it covers pretrained starts only; the lightly pretrained start is P1.5's;
+- it covers one weak pretrained start; on a strong one P1.2 has leads, and the lightly pretrained start is P1.5's;
 - it is measured against a model's own frozen start: no arm beats the best frozen encoder on the pre-registered reads,
     and driving data is not shown to be needed.
 
@@ -123,6 +130,7 @@ P1.2.5's table the claim is "Qualified": adapting on in-domain driving data beat
 
 ## The one-line takeaway
 
-On a linear probe, one pass of adapting on driving data gives a pretrained encoder a small, clear gain over the same
-encoder frozen, about 1.5 points and best with DINO's own objective. It does not beat the best frozen encoder there, and
-nothing yet shows that the gain needs driving data. Which backbone carries the project waits on P1.3's longer horizon.
+P1.2 gives leads, not a definitive answer. The one gain that passed its gate is a weak start's, on one task: about a
+point on a linear probe. A strong start reads a little above its frozen self too, best with DINO's own objective, and
+P1.3 has to confirm it. No backbone beats the best frozen encoder there, and driving data is not shown to be needed.
+Which backbone carries the project waits on P1.3's longer horizon.
