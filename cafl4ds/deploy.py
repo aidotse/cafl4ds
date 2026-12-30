@@ -45,6 +45,12 @@ DEFAULT_TIER_B_THRESHOLDS: dict[str, float] = {
     # outputs/p121 to p125 and p130), 33 fell under a third of their start, and the canary's kNN ended lower on 32 of
     # them. None had its lowest reading between 0.31 and 0.39 of the start.
     "rankme_warn_share": 0.33,
+    # The same for the projector, where a collapse is called (P1.1.1, "How collapse is read"). A weaker line: it asks
+    # for a look and proves nothing, since a projector compresses on healthy drives too. Of the same corpora's 178
+    # drives with a projector, 48 fell under a third of their start; the encoder's stayed quiet on 21 of those. Among
+    # the 21 are P1.2.5's two full-length forced collapses and P1.3.0's long DINO drive, but also DINO-init SimSiam at
+    # 1e-5 and 3e-5 with its kNN intact. Bands fitted on the arm's own healthy walks replace this line where they exist.
+    "rankme_proj_warn_share": 0.33,
 }
 
 # What a method logs at every step beside its loss that the corpus carries too: how even DINO's target and its student's
@@ -65,19 +71,21 @@ def _finite_series(health: list[dict[str, Any]], key: str) -> list[float]:
     return out
 
 
-def _rankme_fall(health: list[dict[str, Any]], key: str, warn_share: float) -> dict[str, float | None]:
+def _rankme_fall(health: list[dict[str, Any]], key: str, warn_share: float, name: str) -> dict[str, float | None]:
     """The first RankMe reading, the lowest as a share of it, and the first step under ``warn_share`` of it.
+
+    ``name`` starts the reported keys: ``rankme`` for the encoder's, ``rankme_proj`` for the projector's.
 
     A fixed range cannot see a collapse on its way: P1.3.0's long SimSiam drive went from 276 to 2.4 inside it.
     """
     readings = [(float(r["step"]), value) for r in health for value in _finite_series([r], key)]
     start = readings[0][1] if readings else 0.0
     if start <= 0:
-        return {"rankme_start": None, "rankme_lowest_share": None, "rankme_fell_at_step": None}
+        return {f"{name}_start": None, f"{name}_lowest_share": None, f"{name}_fell_at_step": None}
     return {
-        "rankme_start": start,
-        "rankme_lowest_share": min(value for _, value in readings) / start,
-        "rankme_fell_at_step": next((step for step, value in readings if value < warn_share * start), None),
+        f"{name}_start": start,
+        f"{name}_lowest_share": min(value for _, value in readings) / start,
+        f"{name}_fell_at_step": next((step for step, value in readings if value < warn_share * start), None),
     }
 
 
@@ -100,14 +108,15 @@ def tier_b_report(
     and the projector drift accumulates fine; the canary is the one that needs the aggregate floor —
     audit P1.0 B1 / C2). Downstream studies can tighten the thresholds as their diets bite harder.
 
-    One check only *warns*, and is no part of ``passed``: the encoder's RankMe against its own first reading
-    (``rankme_warn_share``). It is logged and stands under ``warnings``; no reading and no verdict changes.
+    Two checks only *warn*, and are no part of ``passed``: the encoder's RankMe and the projector's, each against its
+    own first reading (``rankme_warn_share``, ``rankme_proj_warn_share``). They are logged and stand under ``warnings``;
+    no reading and no verdict changes. An arm without a projector (MAE) gets no projector warning.
 
     Args:
         live_health: The live arm's (projected) health records.
         canary_chance: Random-guess accuracy for the canary probe (``1 / #canary classes``).
         thresholds: Overrides for :data:`DEFAULT_TIER_B_THRESHOLDS` (``rankme_lo`` / ``rankme_hi`` /
-            ``min_final_drift`` / ``canary_margin`` / ``rankme_warn_share``).
+            ``min_final_drift`` / ``canary_margin`` / ``rankme_warn_share`` / ``rankme_proj_warn_share``).
         canary_key: The labelled-probe key averaged for the above-chance check.
         rankme_key: The RankMe key range-checked (the backbone surface, logged for both families).
 
@@ -131,13 +140,22 @@ def tier_b_report(
     canary_mean = (sum(canary) / len(canary)) if canary else None
     canary_above_chance = canary_mean is not None and canary_mean > canary_chance + t["canary_margin"]
 
-    fall = _rankme_fall(live_health, rankme_key, t["rankme_warn_share"])
+    fall = _rankme_fall(live_health, rankme_key, t["rankme_warn_share"], "rankme")
     fell = fall["rankme_fell_at_step"] is not None
     if fell:
         logger.warning(
             f"the encoder's {rankme_key} fell to {fall['rankme_lowest_share']:.1%} of its start "
             f"({fall['rankme_start']:.1f}), and was first under {t['rankme_warn_share']:.0%} of it at step "
             f"{fall['rankme_fell_at_step']:.0f}: read this drive as a possible collapse, whatever Tier B says."
+        )
+    fall_proj = _rankme_fall(live_health, "rankme_proj", t["rankme_proj_warn_share"], "rankme_proj")
+    fell_proj = fall_proj["rankme_proj_fell_at_step"] is not None
+    if fell_proj:
+        logger.warning(
+            f"the projector's rankme_proj fell to {fall_proj['rankme_proj_lowest_share']:.1%} of its start "
+            f"({fall_proj['rankme_proj_start']:.1f}), and was first under {t['rankme_proj_warn_share']:.0%} of it at "
+            f"step {fall_proj['rankme_proj_fell_at_step']:.0f}: a collapse shows here, and so can a healthy walk. Read "
+            "it against the arm's own healthy walks, with the encoder's RankMe beside it."
         )
 
     return {
@@ -147,11 +165,12 @@ def tier_b_report(
             "drift_accumulated": bool(drift_accumulated),
             "canary_above_chance": bool(canary_above_chance),
         },
-        "warnings": {"rankme_fell": fell},
+        "warnings": {"rankme_fell": fell, "rankme_proj_fell": fell_proj},
         "reported": {
             "rankme_min": min(rankme) if rankme else None,
             "rankme_max": max(rankme) if rankme else None,
             **fall,
+            **fall_proj,
             "drift_key": drift_key,
             "final_drift": drift_final,
             "canary_key": canary_key,

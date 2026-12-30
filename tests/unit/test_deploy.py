@@ -220,8 +220,8 @@ def test_tier_b_thresholds_are_overridable() -> None:
     assert strict["checks"]["canary_above_chance"] is False
 
 
-def _rankme_arm(readings: list[float]) -> Arm:
-    records = [_health(800 * i, 0, **{**_je_signals(), "rankme": v}) for i, v in enumerate(readings)]
+def _rankme_arm(readings: list[float], key: str = "rankme") -> Arm:
+    records = [_health(800 * i, 0, **{**_je_signals(), key: v}) for i, v in enumerate(readings)]
     return Arm(name="live", role="live", records=records)
 
 
@@ -246,7 +246,7 @@ def test_a_rankme_far_below_its_own_start_is_warned_about(warned: list[str]) -> 
         config_header={}, family=Backbone.JE, live=arm, expected_signals=_expected(), canary_chance=1 / 3
     )
     tier_b = report["tier_b"]
-    assert tier_b["warnings"] == {"rankme_fell": True}
+    assert tier_b["warnings"] == {"rankme_fell": True, "rankme_proj_fell": False}
     assert tier_b["reported"]["rankme_start"] == 276.4 and tier_b["reported"]["rankme_fell_at_step"] == 1600.0
     assert tier_b["reported"]["rankme_lowest_share"] == pytest.approx(2.4 / 276.4)
     (message,) = warned
@@ -262,13 +262,39 @@ def test_a_rankme_far_below_its_own_start_is_warned_about(warned: list[str]) -> 
 def test_a_rankme_that_holds_or_recovers_within_the_share_is_not(warned: list[str]) -> None:
     """DINO's drive is quiet; the share is a setting; and a series without a start to compare with is no fall."""
     held = tier_b_report(_rankme_arm(_DINO).health, canary_chance=1 / 3)
-    assert held["warnings"] == {"rankme_fell": False} and held["reported"]["rankme_fell_at_step"] is None and not warned
+    assert (
+        held["warnings"] == {"rankme_fell": False, "rankme_proj_fell": False}
+        and held["reported"]["rankme_fell_at_step"] is None
+        and not warned
+    )
     strict = tier_b_report(_rankme_arm(_DINO).health, canary_chance=1 / 3, thresholds={"rankme_warn_share": 0.9})
-    assert strict["warnings"] == {"rankme_fell": True} and strict["reported"]["rankme_fell_at_step"] == 1600.0
+    assert (
+        strict["warnings"] == {"rankme_fell": True, "rankme_proj_fell": False}
+        and strict["reported"]["rankme_fell_at_step"] == 1600.0
+    )
     lenient = tier_b_report(_rankme_arm(_SIMSIAM).health, canary_chance=1 / 3, thresholds={"rankme_warn_share": 0.0})
-    assert lenient["warnings"] == {"rankme_fell": False}
+    assert lenient["warnings"] == {"rankme_fell": False, "rankme_proj_fell": False}
     for start in ([], [float("nan")], [0.0, 0.0]):
-        assert tier_b_report(_rankme_arm(start).health, canary_chance=1 / 3)["warnings"] == {"rankme_fell": False}
+        assert tier_b_report(_rankme_arm(start).health, canary_chance=1 / 3)["warnings"] == {
+            "rankme_fell": False,
+            "rankme_proj_fell": False,
+        }
+
+
+def test_the_projector_is_watched_beside_the_encoder(warned: list[str]) -> None:
+    """DINO's long drive: its projector fell to 28% of its start while its encoder held, so only the projector warns."""
+    proj = [52.8, 36.5, 25.3, 17.4, 14.9]  # smoke_rankme.json, long_drives / DINO / projector
+    fell = tier_b_report(_rankme_arm(proj, "rankme_proj").health, canary_chance=1 / 3)
+    assert fell["warnings"] == {"rankme_fell": False, "rankme_proj_fell": True} and fell["passed"] is True
+    assert fell["reported"]["rankme_proj_start"] == 52.8 and fell["reported"]["rankme_proj_fell_at_step"] == 2400.0
+    (message,) = warned
+    assert message.count("the projector's rankme_proj fell to 28.2% of its start (52.8)") == 1
+    quiet = {"rankme_proj_warn_share": 0.0}
+    silenced = tier_b_report(_rankme_arm(proj, "rankme_proj").health, canary_chance=1 / 3, thresholds=quiet)
+    assert silenced["warnings"] == {"rankme_fell": False, "rankme_proj_fell": False}
+    without = [{k: v for k, v in r.items() if k != "rankme_proj"} for r in _rankme_arm(_DINO).health]
+    none = tier_b_report(without, canary_chance=1 / 3)  # MAE logs no projector
+    assert none["warnings"]["rankme_proj_fell"] is False and none["reported"]["rankme_proj_start"] is None
 
 
 def test_end_to_end_regime_stream_feeds_the_monitor_and_validates(tmp_path: Path) -> None:
