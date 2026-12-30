@@ -95,7 +95,7 @@ Deck.chart("ch-status", (el) => {
         label: { show: true, formatter: r.id.slice(1), fontSize: 20, fontWeight: "bold",
           color: r.status === "designed" ? "#1d2733" : r.status === "folded" ? C.muted : "#fff" } });
     });
-    if (g.some((r) => r.status === "complete")) {
+    if (g.some((r) => r.status === "complete") || g[0].audit !== "none") {
       const r = g[0], [color, text] = A[r.audit];
       data.push({ value: [7, name(s), 1], audit: r, itemStyle: cell(color),
         label: { show: true, formatter: text, fontSize: 19, fontWeight: "bold", color: "#fff" } });
@@ -145,7 +145,7 @@ Deck.chart("ch-status", (el) => {
 - P1.2: <span class="audit" data-study="P1.2"></span>; closes complete, with the claim **Weak for strong starts**, by the table
     fixed before the data. One fixed domain. On the linear probe no arm beats the best frozen encoder, and driving data
     is not shown to be needed
-- P1.3: <span class="audit" data-study="P1.3"></span>; its testbed (P1.3.0) is complete, the measurement setup (P1.3.1) is next
+- P1.3: <span class="audit" data-study="P1.3"></span>; its testbed (P1.3.0) stands and closes with this audit; the measurement setup (P1.3.1) is next
 
 :::
 
