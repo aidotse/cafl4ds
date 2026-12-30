@@ -133,6 +133,10 @@ sub-study group goes in that study's `audit.md`.
     Studies table (and from the study summary). It, in turn, links to the detail doc beside it, `<substudy ID>.md`.
     Older docs and audits call it the substudy's *distillate*. Roughly: ≲ 100 lines.
 
+    It opens with the detail doc's objectives, as the same questions in the same order, each with a one-sentence answer in
+    plain words. It leaves out the map's links and numbers. Older summaries get this together with their detail doc's
+    map.
+
 - `<study ID>/<substudy ID>.md` (e.g. `phase0/P0.6/P0.6.0.md`) - the detail doc: a detailed, *but not overly verbose or
     repetitive* description of the sub study, including outputs, and key quantitative results. Includes a brief section
     for the motivation, the methodology and findings, any interesting insights, a dedicated `Artifacts` section (the
