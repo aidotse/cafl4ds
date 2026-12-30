@@ -421,6 +421,20 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     discovery drives are not wasted. Their spreads size the power read, their IID drives can serve as calibration seeds
     if nothing changes after them, and their reads stand as exploratory results.
 
+## The audits
+
+Each step of P1.3 fixes something the next one builds on. So P1.3 is audited in steps, each before later work depends on
+it. Every step asks whether the next one can safely build on the result.
+
+| Audit | Before | Its main question |
+| -- | -- | -- |
+| [P1.3.0](P1.3.0-audit.md) | P1.3.1 closes on it | Can the setup and the standard be trusted? |
+| P1.3.1 | the evaluation is frozen | Is the way encoders are read sound? |
+| P1.3.2 and P1.3.3, together | P1.3.4 calibrates on their recipes and horizon | Are both well chosen, and do they last? |
+| P1.3.4 | the confirmation drives start | Are the claims, the bars and the power sound? After the data it is too late to change them |
+| P1.3.5 and P1.3.6, together | P1.3's conclusions are used elsewhere | Are the conclusions earned? They share their drives |
+| All of P1.3, short | P1.3 closes | Do the parts agree with each other, and do the summaries say what they support? |
+
 ## P1.3.0 — The testbed
 
 `[engineering]` *Needs nothing. Hands everything on.*
@@ -1014,10 +1028,11 @@ tasks, score, layers and reservation, and why it disagreed with the referee; the
 and the floors per arm; who decides a branch is damaged; the reader's batch, and the batch candidates for the drives,
 with the scout's read.
 
-**The evaluation is frozen here.** No recipe is chosen before P1.3.1 closes, and no reading rule changes after it. P1.2
-shows why: its linear probe took a regularization per encoder only after the recipes were chosen, and one choice came
-out differently with it ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). If a fault forces a
-change later, every read already made is made again by the new rule before any comparison.
+**The evaluation is frozen here,** once P1.3.1's [audit](#the-audits) is closed. No recipe is chosen before P1.3.1
+closes, and no reading rule changes after it. P1.2 shows why: its linear probe took a regularization per encoder only
+after the recipes were chosen, and one choice came out differently with it
+([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). If a fault forces a change later, every read
+already made is made again by the new rule before any comparison.
 
 ## P1.3.2 — Recipes
 

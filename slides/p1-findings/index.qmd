@@ -82,7 +82,7 @@ Deck.chart("ch-status", (el) => {
     complete: [C.green, "complete"], "runs complete": [C.blue, "runs complete"], designed: [C.yellow, "designed, awaiting runs"],
     "not started": ["#5d6d7e", "not started"], folded: ["#2c3844", "read in a later study"],
   };
-  const A = { closed: [C.green, "closed"], open: [C.orange, "open"], none: ["#5d6d7e", "none"] };
+  const A = { closed: [C.green, "closed"], open: [C.orange, "open"], partial: [C.blue, "in steps"], none: ["#5d6d7e", "none"] };
   const slots = ["1", "2", "3", "4", "5", "6", "", "Audit"];
   const cell = (color, dark) => ({ color: Deck.alpha(color, 0.9), borderColor: "#1d2733", borderWidth: 6, dark });
   const wrap = (t) => (t.length > 420 ? t.slice(0, 420) + "…" : t);

@@ -137,24 +137,36 @@ def _title(cell: str) -> str:
 
 
 def _audit(study: str) -> dict[str, Any]:
-    """An audit's state: none, open (findings pending, no disposition yet) or closed."""
-    p = EXP / f"phase1/{study}/audit.md"
-    if not p.exists():
-        return {"audit": "none", "pending": 0, "findings": 0}
-    s = p.read_text()
-    findings = len(re.findall(r"^- \*\*[A-Z]\d+ — ", s, flags=re.M)) or len(
-        re.findall(r"^\*\*[A-Z]\d+ — ", s, flags=re.M)
-    )
-    pending = len(re.findall(r"\*\*Conclusion\.?\*\*\s*(?:—\s*)?\*(?:Pending|Open)\b", s))
-    disp = re.search(r"^## [A-Z]\. Disposition\s*\n+(.*)", s, flags=re.M)
-    placeholder = bool(disp and disp.group(1).startswith("*Placeholder"))
-    return {"audit": "open" if placeholder or pending else "closed", "pending": pending, "findings": findings}
+    """The state of a study's audits: none, open (a finding or a disposition pending), partial or closed.
+
+    A study has one audit (`audit.md`), or one per step (`P1.x.y-audit.md`) and a closing `audit.md`. *Partial* means
+    that every audit so far is closed and the closing one is still to come. `scope` names the steps audited so far.
+    """
+    folder = EXP / f"phase1/{study}"
+    whole = folder / "audit.md"
+    steps = sorted(folder.glob(f"{study}.*-audit.md"))
+    files = [*steps, *([whole] if whole.exists() else [])]
+    if not files:
+        return {"audit": "none", "pending": 0, "findings": 0, "scope": ""}
+    findings = pending = 0
+    placeholder = False
+    for p in files:
+        s = p.read_text()
+        findings += len(re.findall(r"^- \*\*[A-Z]\d+ — ", s, flags=re.M)) or len(
+            re.findall(r"^\*\*[A-Z]\d+ — ", s, flags=re.M)
+        )
+        pending += len(re.findall(r"\*\*Conclusion\.?\*\*\s*(?:—\s*)?\*(?:Pending|Open)\b", s))
+        disp = re.search(r"^## [A-Z]\. Disposition\s*\n+(.*)", s, flags=re.M)
+        placeholder |= bool(disp and disp.group(1).startswith("*Placeholder"))
+    state = "open" if placeholder or pending else "closed" if whole.exists() else "partial"
+    scope = "" if whole.exists() else ", ".join(p.name.removesuffix("-audit.md") for p in steps)
+    return {"audit": state, "pending": pending, "findings": findings, "scope": scope}
 
 
 def status() -> None:
     """One row per sub-study (or not-yet-split study) in the Phase 1 index, with its study's audit state.
 
-    Source: docs/experiments/phase1/index.md (Studies table) and docs/experiments/phase1/P1.x/audit.md.
+    Source: docs/experiments/phase1/index.md (Studies table) and the audits in docs/experiments/phase1/P1.x/.
     """
     rows = []
     for line in (EXP / "phase1/index.md").read_text().splitlines():

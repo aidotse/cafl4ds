@@ -44,11 +44,12 @@ cd slides/p1-findings && quarto render index.qmd
 only, so it runs on any checkout, and it names the source of every table.
 
 - The status slide and the audit badges parse `docs/experiments/phase1/index.md` (each Studies row's status marker) and
-    `docs/experiments/phase1/P1.x/audit.md` (an audit is open while its Disposition is a placeholder or a Conclusion is
-    pending). The badges read "Audit closed · all remediations implemented", "Audit open · N findings, remediations
-    proposed" (none implemented yet), "Audit open · k of N remediations implemented", or "Not yet audited", where a
-    remediation counts as implemented once its finding's Conclusion is filled (neither *Pending* nor *Open*). Re-run
-    after a status or audit change and the slide follows.
+    the audits in `docs/experiments/phase1/P1.x/`: `audit.md`, and `P1.x.y-audit.md` where a study is audited in steps
+    (an audit is open while its Disposition is a placeholder or a Conclusion is pending). The badges read "Audit closed
+    · all remediations implemented", "Audit open · N findings, remediations proposed" (none implemented yet), "Audit
+    open · k of N remediations implemented", "Audited so far: P1.x.y" (its closing audit still to come), or "Not yet
+    audited", where a remediation counts as implemented once its finding's Conclusion is filled (neither *Pending* nor
+    *Open*). Re-run after a status or audit change and the slide follows.
 - The P1.1 audit chart parses the audit's findings and their `[tag]` remediation types. The reader-coverage matrix is
     transcribed from P1.1.4's findings and the audit's section G; its false-alarm counts and the referee's resolutions
     come from P1.1.4's `label_sensitivity.json`, `tuned_referee.json` and `power_4.json`. The chart of what a fixed

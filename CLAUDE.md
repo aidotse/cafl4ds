@@ -112,6 +112,7 @@ phase1/P1.2/
   index.md               study summary
   P1.2.4-summary.md      substudy summary ("distillate")
   P1.2.4.md              substudy detail doc
+  P1.2.4-audit.md        an audit of one substudy (large studies only)
   audit.md               the study's audit (once one is run)
   artifacts/P1.2.4/      the substudy's promoted artifacts
 ```
@@ -119,8 +120,8 @@ phase1/P1.2/
 The bare substudy ID names the detail doc; the summary carries the `-summary` suffix. A study's folder is created with
 its first file: either pre-work design notes (`<study ID>/design.md`, e.g. `P1.6/design.md`) or its first substudy's
 detail doc. A substudy's summary is written when its first results land. The study summary `index.md` is written with
-the study's first substudy summary and kept in sync as substudies complete. There is one audit per study: an audit of a
-sub-study group goes in that study's `audit.md`.
+the study's first substudy summary and kept in sync as substudies complete. A study has one audit by default,
+`audit.md`. A large study is audited in steps, see *When to audit* below.
 
 - `<study ID>/index.md` (e.g. `phase0/P0.6/index.md`) - the study summary: a study-wide **executive summary**, for a
     reader who may not know the project and does not want to dig. Plain, transparent language, ≲ 100 lines, exactly
@@ -168,7 +169,9 @@ sub-study group goes in that study's `audit.md`.
     a lead (and why), and the question it leaves open. The substudy that made the finding keeps one sentence and a link.
     When a substudy's detail doc is created, its *What we already know* moves there.
 
-- `<study ID>/audit.md` - the study's audit, see *Writing audits* below.
+- `<study ID>/audit.md` - the study's audit, see *Writing audits* below. In a study audited in steps, each step has its
+    own `<substudy ID>-audit.md` (e.g. `phase1/P1.3/P1.3.0-audit.md`; `P1.3.2-3-audit.md` for two substudies together),
+    and `audit.md` is the closing audit.
 
 - `slides/` - slide decks, one deck / presentation for every phase of the project. Here we keep the highest level
     insights, takeaways, experiment design descriptions, and results, all displayed visually wherever possible. Its for
@@ -192,16 +195,29 @@ Every new page also needs an entry in the site nav (the `nav` key in `zensical.t
 - One tab per phase, opening with the phase index as `Overview`.
 - One section per study, titled `<study ID> <short title>`. It holds, in order: `Overview` (the study summary),
     `Design   notes` (if any), one group per substudy titled `<substudy ID> <short title>` holding `Summary` then
-    `Details`, and `Audit`. Entries appear only once their file exists; a substudy with only a detail doc is a single
-    leaf.
+    `Details`, and `Audit`. A substudy's own audit is the last entry of its group, and a joint one follows the last
+    substudy it covers. Entries appear only once their file exists; a substudy with only a detail doc is a single leaf.
 - Studies and substudies are ordered by numeric ID (P0.3.10 after P0.3.9).
 - Pages under `artifacts/` are never added; `not_in_nav` excludes them.
 
 ### Writing audits
 
-Audits (`docs/experiments/phase<ID>/<study ID>/audit.md`) are academic-grade, peer-review-style critiques of a completed
-study or sub-study group. They judge whether each claim / conclusion is earned. They double as a remediation record:
-findings get fixed, and the audit tracks where each one landed. Follow this formula:
+Audits (`audit.md` in the study's folder, or `<substudy ID>-audit.md`) are academic-grade, peer-review-style critiques
+of a completed study or sub-study group. They judge whether each claim / conclusion is earned. They double as a
+remediation record: findings get fixed, and the audit tracks where each one landed.
+
+**When to audit.** By default a study gets one audit, when its substudies are done. A large study is audited in steps:
+one audit at each point where later work starts to depend on a result, before that work starts. Such points are a frozen
+evaluation, a chosen recipe, or a set of pre-registered claims.
+
+- The study's `design.md` lists the steps in advance, in a section *The audits*.
+- Each step asks one question: can the next step safely build on this? A finding that does not bear on it is noted in
+    one line, or left to the closing audit.
+- Substudies that share their drives, or that settle one choice together, share an audit.
+- A short closing audit, `audit.md`, covers only what no single step could see: contradictions between substudies, and
+    whether the summaries say what the parts support. It does not repeat the code and number audits.
+
+Follow this formula:
 
 - **Language.** Compact but accessible — the same style as *Explaining your work* below (one idea per sentence, signpost
     the logic, unpack a term before leaning on it). Keep every load-bearing number; cut the padding, not the content. No
