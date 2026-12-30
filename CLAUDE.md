@@ -142,6 +142,22 @@ sub-study group goes in that study's `audit.md`.
     *file* relatively; link an artifact *folder* by its GitHub tree URL
     (`https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/...`), since a folder has no page on the docs site.
 
+    **Its objectives come first, as a map of the doc.** After a short statement of what the substudy is, a table lists its
+    objectives, each phrased as a question. One row per objective: the *Objective*, its *Answer* in a sentence or two,
+    *What follows* from it, and the *Sections* that answer it, linked. A second, short table links the parts around them
+    (motivation, interpretation, handover, artifacts, how to run). The body then follows the map:
+
+    - Each objective has one `##` section, in the order of the table. Method and findings of a topic stand together in it,
+        told once.
+    - Every section and `###` subsection appears in the map, under the objective it serves. One that serves none does not
+        belong in the doc: a finding for a later substudy goes to `design.md` (*What we already know*, below), and the
+        rest is cut.
+    - The objectives are written before the runs, with the answers left open. Adding or changing one later is a change of
+        scope, so it is agreed with the user.
+    - Name sections, never line numbers.
+
+    See `phase1/P1.3/P1.3.0.md` for an example. Older detail docs get the map when they are next reworked.
+
 - `<study ID>/design.md` (e.g. `phase1/P1.3/design.md`) - the design notes: what a study plans to do, with one section
     per substudy. Each section opens with a subsection **What we already know**: findings from earlier work that this
     substudy has to pick up. Each finding gives its key numbers, a link to its evidence, whether it is a result or only

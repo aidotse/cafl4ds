@@ -58,11 +58,11 @@ validity, B over-claims, C internal tensions, D structural gaps, E conclusions t
 
 | Objective of P1.3.0 | Points | What they bear on |
 | -- | -- | -- |
-| **1. Can the setup be trusted?** | [A1, A3, A4, A5, C3, D5, F1, F2, F3](#points-on-the-testbed) | The code, its tests and records; the new software image; MAE's shared masks; small corrections |
-| **2. How small an effect can we detect?** | [B1, D2, D4, E1](#points-on-the-standard) | The reader's own luck; the footage two seeds share; the support for the deciding test |
-| **3. Does a full-length drive on real video work?** | [B4](#points-on-the-testbed) | Which exit criteria are met |
-| **4. What does it cost?** | [B7, C5, C6, D3](#points-on-the-testbed) | Two options closed by mistake; the real drives' pace; what the budget left out |
-| **5. What is the standard?** | [A2, B5, B6, C4](#points-on-the-standard), with B1, D2, D4 and E1 | How a probe is tuned; what a long drive and a stream are |
+| **1. What is the standard?** | [A2, B5, B6, C4](#points-on-the-standard), with B1, D2, D4 and E1 | How a probe is tuned; what a long drive and a stream are |
+| **2. Can the setup be trusted?** | [A1, A3, A4, A5, C3, D5, F1, F2, F3](#points-on-the-testbed) | The code, its tests and records; the new software image; MAE's shared masks; small corrections |
+| **3. How small an effect can we detect?** | [B1, D2, D4, E1](#points-on-the-standard) | The reader's own luck; the footage two seeds share; the support for the deciding test |
+| **4. Does a full-length drive on real video work?** | [B4](#points-on-the-testbed) | Which exit criteria are met |
+| **5. What does it cost?** | [B7, C5, C6, D3](#points-on-the-testbed) | Two options closed by mistake; the real drives' pace; what the budget left out |
 | *Handed on* | [B2, B3, C1, C2, E2, E3](#points-handed-on) to P1.3.2, [D1](#points-handed-on) to P1.4 | How the arms behaved on the long drives |
 
 ## Points on the testbed
