@@ -392,11 +392,13 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         read against the referee's kNN and fine-tune rungs.
     - **Conclusion.** *Valid concern — carried to Phase-1 (P1.4).* The discriminator is withdrawn as a rule. One knob
         carries that: DINO with centring off. The stop-gradient knob does not, because over the readings the rule keeps,
-        backbone RankMe falls with the projector's. Projector and backbone are read independently, and the walk's "benign"
-        rests on the reversion ([P1.1.1](P1.1.1.md), the distillate, the summary). On DINO-init DINO, [P1.1.4](P1.1.4.md)
-        found the health vector firing early on a real collapse, and hands P1.3 a collapse watch read against the walk's
-        own spread. P1.4 runs the knobs as an ablation and asks whether a projector collapse with an intact backbone costs
-        anything downstream (the P1.4 row).
+        backbone RankMe falls with the projector's. The projector calls collapse, against the arm's own healthy walks, and
+        backbone RankMe beside it says how far it got
+        ([P1.1.1](P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob), the distillate,
+        the summary). The walk's "benign" rests on the reversion. On DINO-init DINO, [P1.1.4](P1.1.4.md) found the health
+        vector firing early on a real collapse. It hands P1.3 a collapse watch on the projector, read against the walk's
+        own healthy spread, with backbone RankMe beside it. P1.4 runs the knobs as an ablation and asks whether a projector
+        collapse with an intact backbone costs anything downstream (the P1.4 row).
 
 - **C5 — The walk's backbone RankMe is not flat, and its deficit does not undo.**
 
@@ -544,8 +546,9 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
         re-evaluation.
     - **Conclusion.** *Resolved — strengthens the ✅.* [P1.1.4](P1.1.4.md) calibrated DINO-init DINO: its bands, damage to
         student and teacher alike, its reader screen, the referee's power, and a descriptive read of its natural collapse.
-        It joins P1.3 as a fourth arm. That call was made in P1.1.4, not by the P1.2 audit. The arm carries its momentum
-        schedule and its collapse watch to P1.3.
+        It joins P1.3 as a fourth arm. That call was made in P1.1.4, not by the P1.2 audit. It does not rest on a gate: in
+        [P1.2.5](../P1.2/P1.2.5.md) the arm has none, because bar E is not met, and its gains over the frozen start are
+        leads that P1.3 tests on fresh seeds. The arm carries its momentum schedule and its collapse watch to P1.3.
 
 ## E. Conclusions the data supports but the docs missed
 
@@ -868,7 +871,7 @@ What landed:
     size-matched forced collapse does not undo, so the reversion discriminates.
 - **Later evidence carried back (C1–C4, E1, F1, F2).** Each affected claim reads the later finding naturally, with a
     pointer: the decoder under every MAE reading, "benign" as a short-horizon verdict, and the collapse discriminator
-    withdrawn as a rule, with projector and backbone read independently.
+    withdrawn as a rule: the projector calls collapse, with the backbone read beside it.
 - **The foundation rebuilt (D1–D5).** [P1.1.4](P1.1.4.md) re-fitted the bands, thresholds and MDDs per arm on P1.3's
     setup. It built damage of known size on the JE and DINO starts, set the referee's 2-point power target, and
     calibrated DINO-init DINO as a fourth arm.
@@ -887,8 +890,8 @@ Decided while the audit was worked:
 - **DINO-init DINO joins P1.3 as a fourth arm,** decided in P1.1.4 rather than by the P1.2 audit (D5).
 - **P1.1.4 gates P1.3's degradation reads.** P1.3 reads degradation only on arms whose readers pass P1.1's bars.
 - **P1.1.4 keeps its ✅\***, once G5's check read `geometry`. MAE's label-free pass is recorded as unanchored (G9).
-- **The backbone-RankMe discriminator is withdrawn as a rule (C4).** Projector and backbone are read independently, and
-    P1.4 tests the knobs as an ablation, not in a new substudy.
+- **The backbone-RankMe discriminator is withdrawn as a rule (C4).** The projector calls collapse, backbone RankMe
+    beside it says how far it got, and P1.4 tests the knobs as an ablation, not in a new substudy.
 - **The label-free channel's home is the monitor track, P1.6 (D4, G9),** which carries only that track.
 - **F2's edits to P1.2's docs go to the P1.2 audit.** This audit edits only P1.1's docs and the P1.3 and P1.4 rows.
 
@@ -904,8 +907,8 @@ Carried forward:
         judges, so the canary need not approach it.
     - Keep provenance whole (G11).
     - Score MAE's pre-registered middle-block panel out of sample, on the repaired recipe (B1, C1).
-- **To P1.4:** the collapse knobs as an ablation on P1.3's drives, projector and backbone read independently against the
-    referee (C4), and the higher-rate JE walk, a lead read at C = 1 only ([P1.1.1](P1.1.1.md)).
+- **To P1.4:** the collapse knobs as an ablation on P1.3's drives, projector and backbone each read against the referee
+    (C4), and the higher-rate JE walk, a lead read at C = 1 only ([P1.1.1](P1.1.1.md)).
 - **To P1.6, the monitor track:** a label-free degradation channel for the JE arms, against the walk's own healthy
     spread, and specificity anchors for MAE's and DINO-init DINO's passing readers (D4, G8, G9). It runs beside P1.3 and
     into Phase 2, so Phase 3 has it.

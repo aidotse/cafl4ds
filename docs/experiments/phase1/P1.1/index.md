@@ -49,10 +49,11 @@ canary at one fixed setting for every drive, the referee at a setting tuned to e
     reads as specialization, not collapse. A forced collapse of the same size, given the same pass, does not undo. A
     small dip in the backbone's rank (roughly, how many directions its features use) does not undo either. Over a full
     pass the walk may cost JE's nearest-neighbour read: a lead in P1.2, not established. Forced collapse also lowered
-    the *backbone's* rank. But on DINO's objective, one way of collapsing the projector leaves it in place, so projector
-    and backbone are read as separate questions. One lead came with nothing injected: at a higher learning rate the walk
-    costs JE more canary accuracy than the control does. The walk-specific part rests on one of three seeds. And it is
-    read at the canary's fixed setting only: on the control, a tuned probe shows no clear loss at that rate.
+    the *backbone's* rank. But on DINO's objective, one way of collapsing the projector leaves it in place. So the
+    projector calls collapse, and the backbone, read beside it, says how far it got. One lead came with nothing
+    injected: at a higher learning rate the walk costs JE more canary accuracy than the control does. The walk-specific
+    part rests on one of three seeds. And it is read at the canary's fixed setting only: on the control, a tuned probe
+    shows no clear loss at that rate.
 - **P1.1.2 — one label-free MAE signal survives: CKA drift.** Every candidate was screened against injected damage of
     known size, and against re-initializing the top blocks, which moves the weights at no accuracy cost. Only CKA drift
     passes both. It measures how far the representation has moved from a certified start. It detects change, not
@@ -100,9 +101,11 @@ horizon, dense checkpoints, and held-out pools sized to the target in advance.
     single-drive alarm, scored out of sample on P1.3's drives (per-block features; mask the first few readings after a
     reset). Healthy drives test only its false alarms. Its sensitivity there needs a natural MAE loss, from an ablation;
     otherwise it stays untested.
-- *JE collapse (P1.4):* the projector suite calls collapse. Backbone rank is read beside it, to ask whether collapse has
-    reached the encoder. P1.4 runs the collapse knobs as an ablation on P1.3's drives, against the referee. Its main
-    candidate for a natural collapse is P1.3.0's long drive; the higher-lr walk is a weaker lead.
+- *Collapse, on any arm whose objective has a projector (P1.3, P1.4):* the projector suite calls it, against the arm's
+    own healthy walks. Backbone rank is read beside it, to say how far the collapse got. The referee says what it costs
+    ([the method](P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob)). P1.4 runs the
+    collapse knobs as an ablation on P1.3's drives, against the referee. Its main candidate for a natural collapse is
+    P1.3.0's long drive; the higher-lr walk is a weaker lead.
 - *The label-free channel (P1.6):* a JE reader scored against the walk's own healthy spread rather than the shuffled
     control, and specificity anchors for MAE's and DINO-init DINO's passing readers, prototyped on P1.3's checkpoints.
     On MAE-init JE that route has a lead: read per block, every noise-damaged branch lies farther out than any healthy
