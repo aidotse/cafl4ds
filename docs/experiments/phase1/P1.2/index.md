@@ -3,9 +3,9 @@
 Study-level summary of the P1.2 group, which has to earn the project the right to *continue* training:
 [P1.2.0](P1.2.0-summary.md) the readout tools, [P1.2.1](P1.2.1-summary.md) the gate read, [P1.2.2](P1.2.2-summary.md)
 the MAE recipe diagnosis, [P1.2.4](P1.2.4-summary.md) attribution and widening, [P1.2.5](P1.2.5-summary.md) strong
-starts, the payoff curve and a wider task panel. The lightly pretrained start, planned as P1.2.3, is covered by P1.5's
-init sweep, and its MAE question by P1.3. Detail lives in the substudy distillates linked here and, one level down, in
-the detail docs beside it (`P1.2.{0,1,2,4,5}.md`). The study was peer-reviewed in its [audit](audit.md).
+starts, the payoff curve and a wider task panel. The lightly pretrained start (P1.2.3) is covered by P1.5's init sweep,
+and its MAE question by P1.3. Detail lives in the substudy distillates linked here and, one level down, in the detail
+docs beside it (`P1.2.{0,1,2,4,5}.md`). The study was peer-reviewed in its [audit](audit.md).
 
 ## The value proposition
 
@@ -17,11 +17,12 @@ This is the first of the Phase-1 exit gate's two tests.
 
 The test is built to be fair. Adapted and frozen encoders start from identical weights. The encoder trains on a
 correlated "walk" through driving conditions (day, rain, dusk, night), as a car's camera sees them. It is scored on
-untouched evaluation frames at several label budgets. Those frames share the training frames' distribution, so the
-domain is new but fixed. A "gain" is always a difference against a frozen encoder, the *floor*: mainly the model's own
-start, and also the best frozen encoder available, so that a weak start cannot flatter the result. The gates read every
-encoder at its output. A deployment that freezes can read whichever inner layer works best, though, so each side is also
-read at its best layer. And the gain must not come more cheaply, from a one-off adaptation on generic images.
+evaluation frames it never trained on, at several label budgets. Those frames share the training frames' distribution,
+so the domain is new but fixed. A "gain" is always a difference against a frozen encoder, the *floor*: mainly the
+model's own start, and also the best frozen encoder available, so that a weak start cannot flatter the result. The gates
+read every encoder at its output. A deployment that freezes can read whichever inner layer works best, though, so each
+side is also read at its best layer. And the gain must not come more cheaply, from a one-off adaptation on generic
+images.
 
 The main read is a linear probe, a simple classifier on frozen features. It has one setting, its regularization, and
 each encoder gets its own. One shared setting would flatter the adapted encoders
@@ -36,9 +37,9 @@ is a hybrid, not an independent model. P1.2.5 then adapted an independent, stron
 - **P1.2.0 — the tools, and a hidden artifact.** A readout ladder scores an encoder three ways: a nearest-neighbour read
     (the *geometry* the selection filter uses), a linear probe (the *information* a simple classifier can read) and a
     short fine-tune (how well it trains on a few labels). The early dip in earlier continued-training runs came mostly
-    from randomly initialized training heads, so heads train first on the frozen encoder. The scene label turned out to
-    have little room: a linear probe on the frozen encoder already matches a model fine-tuned on far more labels. So a
-    second task joined it, whether a traffic light is present, where there is clear room.
+    from randomly initialized training heads, on the nearest-neighbour read, so heads train first on the frozen encoder.
+    The scene label has little room: a linear probe on the frozen encoder already matches a model fine-tuned on far more
+    labels. So a second task joined it, whether a traffic light is present, where there is clear room.
 - **P1.2.1 — the gate: JE is borderline, MAE fails.** After one pass over ~56,000 new frames, JE reads traffic lights
     about a point better than its frozen start. Whether that clears the bar depends on the random numbers behind the
     interval. On scene it loses about two points. MAE reads worse on every scene measure.
@@ -47,19 +48,19 @@ is a hybrid, not an independent model. P1.2.5 then adapted an independent, stron
     early layers near their pretrained weights, MAE comes close to its frozen start but does not gain: a FAIL under the
     pre-registered bars. It covers one pass over a fixed domain, so MAE stays in the programme as one of P1.3's arms.
 - **P1.2.4 — a gentler recipe helps, but no strong claim follows.** With the protections, JE's scene loss is gone and
-    its traffic-light gain clears the bar. It also gains on the nearest-neighbour read and on every fine-tune. It does
-    not beat the best frozen encoder on either task. Do driving images matter? On traffic light they beat everyday
-    photos, and just miss the bar against photos of non-road scenes. So the attribution is *mixed* and the best frozen
-    encoder *not beaten*. The study's own table of claims has no row for that pair. It falls between "Qualified" and
-    "Weak", and no level is assigned.
+    its traffic-light gain clears the bar. Read at the output, it also gains on nearest neighbours and on every
+    fine-tune. Most of those gains are gone by the end of P1.2.5's repeat. It does not beat the best frozen encoder on
+    either task. Do driving images matter? On traffic light they beat everyday photos, and just miss the bar against
+    photos of non-road scenes. So the attribution is *mixed* and the best frozen encoder *not beaten*. The study's own
+    table of claims has no row for that pair. It falls between "Qualified" and "Weak", and no level is assigned.
 - **P1.2.5 — a strong start gains a little, with its own objective.** DINO's weights, continued with DINO's own
     objective, beat frozen DINO by about 1.5 points on both main tasks. They also gain on scene nearest neighbours and
     on both scene fine-tunes. Continued with SimSiam instead, the result depends on the learning rate: the gentler rate
-    passes, the higher one is inconclusive and costs scene geometry and fine-tuning. The protections matter from both
-    starts: without them, scene information is lost. Gains on other tasks are few. Against a shuffled control, the same
-    frames in random order, the correlated stream costs no linear accuracy within one pass.
+    passes, the higher one is inconclusive. It costs fine-tuning on scene, and scene geometry at the output. The
+    protections matter from both starts: without them, scene information is lost. Gains on other tasks are few. Against
+    a shuffled control, the same frames in random order, the correlated stream costs no linear accuracy within one pass.
 
-**Three questions, answered plainly.**
+**Three questions, answered plainly,** on the linear probe.
 
 |  | Scene | Traffic light |
 | -- | -- | -- |
@@ -74,8 +75,8 @@ fact, and fresh seeds have to confirm it.
 
 **The exit gate's adaptation test passes, for pretrained starts, through DINO with its own objective.** It passes
 clearly on both tasks. The gain is small, about 1.5 points, and measured against the model's own frozen start. With each
-side at its best layer, only the traffic-light gain stays clear. The scene gain sits in the daytime frames. By P1.2.5's
-table the claim is "Qualified": adapting on in-domain driving data beats a strong frozen start, on some tasks.
+side at its best layer, only the traffic-light gain stays clear. The scene gain is clear in the daytime frames only. By
+P1.2.5's table the claim is "Qualified": adapting on in-domain driving data beats a strong frozen start, on some tasks.
 
 **Status: P1.2 closes ✅\*.** Each substudy is completed work. The asterisk carries three qualifiers:
 
@@ -93,15 +94,16 @@ table the claim is "Qualified": adapting on in-domain driving data beats a stron
     opens MAE's arm.
 - **Gains are about one point,** so P1.3 has to size its seeds and frames for that.
 - **A test on which freezing can fail.** P1.2 fits its classifiers on labels from every condition, which hides what a
-    frozen encoder cannot do. On scene, even a model fully trained on the labels beats frozen DINO by only 1.6 points. A
-    real stream brings no new labels when conditions change. So P1.3's main test uses labels from before a change only,
-    for the frozen and the adapted encoder alike
+    frozen encoder cannot do. On scene, even a model fully trained on the labels beats frozen DINO's best read by only
+    1.6 points. A real stream brings no new labels when conditions change. So P1.3's main test uses labels from before a
+    change only, for the frozen and the adapted encoder alike
     ([design notes](../P1.3/design.md#the-gain-test-labels-from-before-the-change)).
 - **Read geometry and information, every readout at every checkpoint.** The two disagreed throughout P1.2. Against the
     shuffled control, the walk's nearest-neighbour cost reads as reorganized geometry on DINO's weights at the higher
     rate, because the shuffled drives fine-tune like the walk. On the hybrid, read at the output, a fine-tune falls with
-    it, which counts as a sign of damage. No such call survives a correction for the many comparisons read, so all are
-    leads.
+    it, which counts as a sign of damage. No such call survives a correction for the many comparisons read. And the
+    hybrid's cost under its gentler recipe shrinks to within noise once more shuffled drives are counted. So all are
+    leads, not established.
 - **Measurement rules, collected in [P1.3's design notes](../P1.3/design.md#where-each-carried-item-lands).** Every
     encoder, frozen and adapted alike, read at a regularization of its own and at a layer chosen by one out-of-sample
     rule. Tens of labelled-example draws per fine-tune, since a few are too noisy at low label budgets, and a learning
@@ -109,8 +111,9 @@ table the claim is "Qualified": adapting on in-domain driving data beats a stron
     damage. A task panel fixed in advance, and a held-out pool large enough to resolve gains near one point.
 - **Continuous learning still has to beat adapting once.** On a fixed domain, learning on the stream amounts to one
     offline adaptation. In a first, exploratory read, continuing into a new driving regime pays on no recipe's linear
-    probe. After a correction for the many windows read, only a 10-shot gain on one recipe stands, at a cost to its
-    geometry. P1.3 runs the question as a pre-registered ablation over its longer, shifting horizon.
+    probe. After a correction for the many windows read, only a 10-shot gain stands. It shows on DINO's weights under
+    SimSiam's objective alone, and it costs geometry. P1.3 runs the question as a pre-registered ablation over its
+    longer, shifting horizon.
 - **The readers belong to other studies.** Label-side reading of degradation on every P1.3 arm is
     [P1.1.4](../P1.1/P1.1.4-summary.md)'s; the label-free readers a deployment needs are P1.6's.
 - **The numbers are bound to their software image.** Every P1.2 run used the Gaudi image retired after P1.2 (Ubuntu
@@ -120,6 +123,6 @@ table the claim is "Qualified": adapting on in-domain driving data beats a stron
 
 ## The one-line takeaway
 
-One pass of adapting on driving data gives a pretrained encoder a small, clear gain over the same encoder frozen, about
-1.5 points and best with DINO's own objective. It does not beat the best frozen encoder, and nothing yet shows that the
-gain needs driving data. Which backbone carries the project waits on P1.3's longer horizon.
+On a linear probe, one pass of adapting on driving data gives a pretrained encoder a small, clear gain over the same
+encoder frozen, about 1.5 points and best with DINO's own objective. It does not beat the best frozen encoder there, and
+nothing yet shows that the gain needs driving data. Which backbone carries the project waits on P1.3's longer horizon.

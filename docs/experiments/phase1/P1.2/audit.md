@@ -48,12 +48,12 @@ cannot be told apart, so P1.2's claim is in-domain adaptation, as its docs alrea
 
 *After remediation: every point is worked. DINO-init DINO passes its gate on both tasks, and against DINO's released
 student too, a proxy for its drift control (A2, B6). With both sides read at their best layers, its traffic-light gain
-stays clear and its scene gain does not. No arm beats the best frozen encoder at its best layer (B1). DINO-init SimSiam
-passes at 3e-5 and is inconclusive at 9e-5. The MAE-started hybrid gains on traffic light only, and P1.2.1's recipe is
-borderline. P1.2.4 earns no claim level (B2). P1.2.2's FAIL holds on firm ground at 40 label draws, the draw noise
-counted (A3). Of the secondary fine-tune effects, read the same way, one does not survive the draw noise, two gains that
-three draws hide appear (P1.2.4's 10-shot rungs), and the protected repeat's fading by the end holds. P1.2 closes ✅\*,
-with three qualifiers (Disposition).*
+stays clear and its scene gain does not. On the linear rung, no arm beats the best frozen encoder at its best layer
+(B1). DINO-init SimSiam passes at 3e-5 and is inconclusive at 9e-5. The MAE-started hybrid gains on traffic light only,
+and P1.2.1's recipe is borderline. P1.2.4 earns no claim level (B2). P1.2.2's FAIL holds on firm ground at 40 label
+draws, the draw noise counted (A3). Of the secondary fine-tune effects, read the same way, one does not survive the draw
+noise, two gains that three draws hide appear (P1.2.4's 10-shot rungs), and the protected repeat's fading by the end
+holds. P1.2 closes ✅\*, with three qualifiers (Disposition).*
 
 ## Strengths
 
@@ -66,8 +66,8 @@ with three qualifiers (Disposition).*
 - **Pre-registration was real.** The gate bars, P1.2.2's diagnosis, the extended task screen (committed 22 seconds
     before its first read), P1.2.4's choice (committed before its confirmation drive started) and Part G were all fixed
     before their data. The scene-alone detour was reverted before launch.
-- **Selection never touched val.** Every recipe was chosen on a train-side selection set, then confirmed once on fresh
-    seeds.
+- **P1.2's selection never touched val.** Every recipe chosen in P1.2 was chosen on a train-side selection set, then
+    confirmed once on fresh seeds. P1.2.1's recipe is pinned from P1.1.0, which chose its learning rates on val frames.
 - **Seed-level tests beside the bootstrap.** P1.2.4 and P1.2.5 report where the two disagree, instead of picking the
     friendlier one.
 - **The docs are candid.** The fixed-domain caveat, the stitched "Strong", the bootstrap-versus-seed disagreement on
@@ -209,8 +209,11 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[wording]` State the conditioning (fixed fit subsample, three-seed coverage) where intervals carry
         a claim. `[engineering]` Optionally, resample the fit subsample in the bootstrap.
     - **Conclusion.** *Clarified — no verdict change.* Where an interval carries a claim, the docs state its conditioning:
-        the one fixed fit subsample, the under-coverage at three seeds, and the conservative unpaired walk − IID tests.
-        They also name the grid edges (DINO's few-shot rate, Part G's cells). Resampling the fit subsample is left as an
+        the one fixed fit/query split, and the under-coverage at three seeds. The unpaired walk − IID tests are read at
+        face value: on P1.2.5's drives, sharing a seed makes a walk and an IID drive no more alike
+        ([P1.3.0](../P1.3/P1.3.0.md#what-changes-when-a-drive-is-repeated)). MAE's seeds shared their masks on the card,
+        so MAE's intervals may be too small ([P1.3.0](../P1.3/P1.3.0.md#on-a-card-maes-seeds-shared-their-masks)). The
+        docs also name the grid edges (DINO's few-shot rate, Part G's cells). Resampling the fit subsample is left as an
         option for P1.3's ladder.
 
 - **A5 — Latent defects that P1.2's settings do not trigger, and one confounded arm.**
@@ -288,10 +291,10 @@ The rest of the audit is wording and analysis on existing artifacts.
 
     - **Conclusion.** *Corrected — claim downgraded.* With both sides' layers chosen out of sample, no arm keeps a scene
         gain over its own frozen start. On traffic light eight of ten recipes do, six of them by one to two points.
-        Against the best frozen encoder at its best layer, no arm gains on either task. Most kNN comparisons with the
-        floor are scoped to its output readout. P1.3 pre-registers one out-of-sample layer rule for every encoder. See
-        [P1.2.5](P1.2.5.md#the-gain-against-layer-chosen-floors) and its [attribution](P1.2.5.md#attribution-d),
-        [P1.2.4](P1.2.4.md#every-read-at-each-encoders-best-layer) and
+        Against the best frozen encoder at its best layer, no arm gains on either task on the linear rung. Most kNN
+        comparisons with the floor are scoped to its output readout. P1.3 pre-registers one out-of-sample layer rule for
+        every encoder. See [P1.2.5](P1.2.5.md#the-gain-against-layer-chosen-floors) and its
+        [attribution](P1.2.5.md#attribution-d), [P1.2.4](P1.2.4.md#every-read-at-each-encoders-best-layer) and
         [P1.2.2](P1.2.2.md#the-repaired-recipe-read-per-block).
 
 - **B2 — P1.2.4's "Strong" was never earned by one recipe, and its claim table changed after the data.**
@@ -328,9 +331,9 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[wording]` Restore the deleted rule as design-time text and say why it was not run. State that
         Part F's and Part E's designs were recorded with the results. Name the 9e-5 read as a second confirmation,
         prompted by the first, wherever +4.4 is quoted.
-    - **Conclusion.** *Clarified — no verdict change.* The deleted INCONCLUSIVE rule is restored as design-time text, with
-        why it was not run (A2 made it moot). Parts E and F say their designs were recorded with their results. The 9e-5
-        read is named a second confirmation, prompted by the first, wherever its gain is quoted.
+    - **Conclusion.** *Clarified — no verdict change.* P1.2.5 states its INCONCLUSIVE rule, and why it was not run (both
+        of Part A's arms pass). Parts E and F say that the record does not show their designs fixed before their results.
+        The 9e-5 read is named a second confirmation, prompted by the first, wherever its gain is quoted.
 
 - **B4 — "kNN gains early and erodes late in every SimSiam-objective drive, in every slice."**
 
@@ -344,7 +347,7 @@ The rest of the audit is wording and analysis on existing artifacts.
         from the start." Chase through the index row, the "What Phase 1's own studies changed" bullet, the summary and the
         distillates.
     - **Conclusion.** *Corrected — claim downgraded.* The kNN pattern reads on scene, on the protected 3e-5 drives and
-        P1.2.1's hybrid. Traffic light does not erode. The unprotected and higher-rate drives give the early gain up
+        P1.2.1's hybrid. Traffic light does not erode there. The unprotected and higher-rate drives give the early gain up
         sooner and end lower; only unprotected DINO-init SimSiam loses from the start. The index row and bullet, the
         summary and the distillates carry it.
 
@@ -379,12 +382,12 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[wording]` The arm's verdict as the student floor leaves it (A2), on every rung; "its target is
         near-uniform on BDD, a candidate cause, untested"; bar E not met. Chase through the summary, the distillate and
         the index.
-    - **Conclusion.** *Corrected — net favourable.* The "fails" verdict is withdrawn. Against the released student, the
-        objective gains on scene kNN, both scene fine-tune rungs and the linear rung on both tasks; weather kNN loses. Its
-        linear gains hold with both sides' layers chosen out of sample. Against its own frozen start it passes the gate on
-        both tasks. So the near-uniform target has no missing gain to explain; whether it holds the objective back stays
-        untested. Bar E's miss is stated, beside a post hoc read against healthy bands in which the projector's signals
-        call both switches. See [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
+    - **Conclusion.** *Corrected — net favourable.* Against the released student, the objective gains on scene kNN, both
+        scene fine-tune rungs and the linear rung on both tasks; weather kNN loses. Its linear gains hold with both sides'
+        layers chosen out of sample. Against its own frozen start it passes the gate on both tasks. So the near-uniform
+        target has no missing gain to explain; whether it holds the objective back stays untested. Bar E's miss is stated,
+        beside a post hoc read against healthy bands in which the projector's signals call both switches. See
+        [P1.2.5, Part E](P1.2.5.md#the-collapse-control-and-dinos-objective-e).
 
 - **B7 — Exploratory Part F findings travel into the claim's scope.**
 
@@ -400,8 +403,8 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Remediation.** `[wording]` Keep "exploratory, uncorrected" and the arm's name with every Part F finding that
         leaves the detail doc. Take small objects out of the claim's scope sentence.
     - **Conclusion.** *Corrected — claim downgraded.* Small objects leave the claim altogether: no arm keeps a linear gain
-        on sub-patch objects. Every Part F finding that leaves the detail doc carries "exploratory, uncorrected" and its
-        arm's name.
+        on sub-patch objects after a correction at 5%. Every Part F finding that leaves the detail doc carries
+        "exploratory, uncorrected" and its arm's name.
 
 - **B8 — MAE's results read broader than they are.**
 
@@ -482,8 +485,8 @@ The rest of the audit is wording and analysis on existing artifacts.
     - **Conclusion.** *Clarified — no verdict change.* P1.1.4's label is the rule of record, stated in full in the index,
         and every summary level names the fine-tune cost beside the kNN cost; under it the 9e-5 recipe's costs are recipe
         costs, and the recipe stays. Against IID, the 9e-5 walk cost reads `geometry`, P1.2.1's hybrid and the protected
-        MAE-init JE repeat (on a knife-edge) take the second route to `degradation`, and the unprotected repeat is left to
-        P1.3's fitted label; none survives a correction, so all are leads. See
+        MAE-init JE repeat (on a knife-edge) take the second route to `degradation`, and the unprotected repeat stays
+        undetermined, since its IID drives were never fine-tuned; none survives a correction, so all are leads. See
         [P1.2.5](P1.2.5.md#walk-against-iid-secondary).
 
 - **C2 — P1.2.1's ladder claims meet their own repeat.**
@@ -529,8 +532,9 @@ The rest of the audit is wording and analysis on existing artifacts.
         horizon, so it moves forward rather than reopening P1.2.
     - **Conclusion.** *Valid concern — carried to Phase-1 (P1.3).* A first read from P1.2's checkpoints, exploratory,
         uncorrected and designed after the results. On the linear rung, continuing into a new regime pays on no recipe. It
-        pays on the 10-shot rung of the 9e-5 recipe, at a cost in geometry, and one refresh after the shift captures most
-        of that gain. P1.3.5 runs "continuing vs adapting once or a few times" as a pre-registered ablation. See
+        pays on the 10-shot rung alone, on protected DINO-init SimSiam, at a cost in geometry. At 9e-5 one refresh after
+        the shift captures all of that gain; at 3e-5 the gain shows after one refresh only. P1.3.5 runs "continuing vs
+        adapting once or a few times" as a pre-registered ablation. See
         [P1.2.5, F3](P1.2.5.md#gain-by-object-size-and-frequency-and-by-regime-f-exploratory).
 
 - **D2 — Leg (a)'s init-dependence is half delivered.**
@@ -583,8 +587,10 @@ The rest of the audit is wording and analysis on existing artifacts.
         bootstrap does not share (breadth, the floor test on traffic light), one sentence says why the bootstrap decides.
         That holds at five seeds; at three, where A4 finds the bootstrap under-covers, a claim needs both tests.
 
-    - **Conclusion.** *Clarified — no verdict change.* At five seeds, where the bootstrap covers properly, it decides, and
-        one sentence says why wherever a seed-level pass is not shared by it. At three seeds, where it under-covers, a
+    - **Conclusion.** *Clarified — no verdict change.* At five seeds the bootstrap decides, and one sentence says why
+        wherever a seed-level pass is not shared by it. On the linear gains the verdicts rest on, the frames cause most of
+        the noise, and there it errs on the cautious side. Where whole drives cause it, its 95% intervals cover less than
+        95% ([P1.3.0](../P1.3/P1.3.0.md#what-todays-instruments-can-detect)). At three seeds, where it under-covers, a
         claim needs both tests. The 10-shot disagreement was a three-draw read: at 40 label draws, draw-aware, the
         bootstrap clears both 10-shot rungs ([P1.2.4](P1.2.4.md#the-confirmation-bdd-val-5-seeds)).
 
@@ -677,9 +683,10 @@ asterisk carries three qualifiers:
 - it covers pretrained starts only, and the lightly pretrained start is P1.5's (D2);
 - it is measured against a model's own frozen start: no arm beats the best frozen encoder on the pre-registered reads,
     and driving data is not shown to be needed (B1, B2). Most kNN comparisons with the floor hold only against its
-    output readout. The exceptions hold at every layer: DINO's own objective's kNN gain, the kNN losses of the
-    unprotected drives, of P1.2.1's hybrid and of MAE ([P1.2.5](P1.2.5.md#the-gain-against-layer-chosen-floors)), and
-    the repaired MAE's small kNN shortfall ([P1.2.2](P1.2.2.md#the-repaired-recipe-read-per-block)).
+    output readout. The exceptions hold with each side at its best layer: DINO's own objective's kNN gain, the kNN
+    losses of the unprotected drives, of P1.2.1's hybrid and of MAE
+    ([P1.2.5](P1.2.5.md#the-gain-against-layer-chosen-floors)), and the repaired MAE's small kNN shortfall
+    ([P1.2.2](P1.2.2.md#the-repaired-recipe-read-per-block)).
 
 Decided while the audit was worked:
 
