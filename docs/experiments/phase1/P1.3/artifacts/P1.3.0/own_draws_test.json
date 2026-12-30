@@ -1,0 +1,431 @@
+{
+  "units": "points of balanced accuracy; five seeds, eight label draws of its own per seed; summary cells are medians over reads",
+  "summary": {
+    "gain|floor_at_own_draws|ft10": {
+      "reads": 8,
+      "se": 0.57,
+      "half_width": 1.53
+    },
+    "gain|floor_averaged|ft10": {
+      "reads": 8,
+      "se": 0.66,
+      "half_width": 1.74
+    },
+    "walk_minus_iid|paired_by_seed|ft10": {
+      "reads": 4,
+      "se": 0.74,
+      "half_width": 2.02
+    },
+    "walk_minus_iid|unpaired|ft10": {
+      "reads": 4,
+      "se": 1.0,
+      "half_width": 2.35
+    },
+    "gain|floor_at_own_draws|ft100": {
+      "reads": 8,
+      "se": 0.45,
+      "half_width": 1.01
+    },
+    "gain|floor_averaged|ft100": {
+      "reads": 8,
+      "se": 0.42,
+      "half_width": 0.9
+    },
+    "walk_minus_iid|paired_by_seed|ft100": {
+      "reads": 4,
+      "se": 0.52,
+      "half_width": 1.4
+    },
+    "walk_minus_iid|unpaired|ft100": {
+      "reads": 4,
+      "se": 0.48,
+      "half_width": 1.14
+    }
+  },
+  "reads": [
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 1.184,
+      "half_width": 3.164
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 1.174,
+      "half_width": 3.139
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 1.513,
+      "half_width": 3.612
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 1.633,
+      "half_width": 4.521
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.557,
+      "half_width": 1.268
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.555,
+      "half_width": 1.27
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 0.541,
+      "half_width": 1.301
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 0.607,
+      "half_width": 1.652
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 0.772,
+      "half_width": 2.059
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.6,
+      "half_width": 1.584
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 1.055,
+      "half_width": 2.482
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 0.664,
+      "half_width": 1.813
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.57,
+      "half_width": 1.265
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.583,
+      "half_width": 1.32
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 0.576,
+      "half_width": 1.336
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 0.626,
+      "half_width": 1.651
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 0.938,
+      "half_width": 2.221
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 0.807,
+      "half_width": 2.234
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 0.412,
+      "half_width": 0.978
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 0.43,
+      "half_width": 1.156
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 0.897,
+      "half_width": 2.092
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 0.475,
+      "half_width": 1.31
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|unpaired",
+      "se": 0.331,
+      "half_width": 0.771
+    },
+    {
+      "arm": "MAE-init JE, protected",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "walk_minus_iid|paired_by_seed",
+      "se": 0.328,
+      "half_width": 0.837
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 0.629,
+      "half_width": 1.662
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.654,
+      "half_width": 1.749
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.4,
+      "half_width": 0.904
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.465,
+      "half_width": 1.114
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 0.71,
+      "half_width": 1.912
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.547,
+      "half_width": 1.471
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.426,
+      "half_width": 0.878
+    },
+    {
+      "arm": "MAE-init JE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.434,
+      "half_width": 0.907
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 0.597,
+      "half_width": 1.652
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.459,
+      "half_width": 1.264
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.258,
+      "half_width": 0.645
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.223,
+      "half_width": 0.552
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 0.547,
+      "half_width": 1.514
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.322,
+      "half_width": 0.889
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.326,
+      "half_width": 0.784
+    },
+    {
+      "arm": "MAE, repaired",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.273,
+      "half_width": 0.641
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 0.684,
+      "half_width": 1.826
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "scene",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.684,
+      "half_width": 1.834
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.711,
+      "half_width": 1.788
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "scene",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.711,
+      "half_width": 1.8
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_averaged",
+      "se": 0.45,
+      "half_width": 1.226
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.423,
+      "half_width": 1.162
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_averaged",
+      "se": 0.405,
+      "half_width": 0.897
+    },
+    {
+      "arm": "MAE, P1.2.1",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "contrast": "gain|floor_at_own_draws",
+      "se": 0.4,
+      "half_width": 0.905
+    }
+  ]
+}

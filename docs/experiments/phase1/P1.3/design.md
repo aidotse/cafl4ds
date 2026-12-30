@@ -424,7 +424,8 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
 ## The audits
 
 Each step of P1.3 fixes something the next one builds on. So P1.3 is audited in steps, each before later work depends on
-it. Every step asks whether the next one can safely build on the result.
+it. Every step asks whether the next one can safely build on the result. A point about a later substudy's arms or
+recipes stands with that substudy, and closes with its audit.
 
 | Audit | Before | Its main question |
 | -- | -- | -- |
@@ -1310,6 +1311,13 @@ a cell with a constant of its own settles its own heads. *Strength:* leads, from
 - *A trained predictor can absorb drift.* Between the first and the last 20 of 100 steps, the anchor's error through the
     predictor stayed at 0.24, while the error between the features themselves doubled, from 0.09 to 0.18.
 
+- *As the whole objective, it lost rank and kNN with the keyframe set.* In 100 steps RankMe went from 277 to 195 and the
+    canary's kNN from 0.66 to 0.59. With the batch's own statistics it was 277 to 248, and 0.66 to 0.64. That is one run
+    each (`vicreg_trial.json`).
+
+- *On MAE, much of the spread the variance term sees comes from the masks.* So the term could stay quiet on an encoder
+    that no longer tells images apart. One review found this, and its source is not tracked.
+
 *Cost, on a busy host,* in seconds per step at batch 32: SimSiam 0.37 plain, 0.36 with the terms on the batch, 0.42 with
 the keyframe set re-encoded every 4 steps. The whole objective takes 0.27–0.41.
 
@@ -1355,6 +1363,94 @@ for s in smoke_twin smoke_twin_check smoke_finetune smoke_rankme smoke_spread sm
   uv run python $A/$s.py
 done
 ```
+
+#### Audit points from P1.3.0 (P1.3.2)
+
+[P1.3.0's audit](P1.3.0-audit.md) found six points on how the arms behaved on its long drives. They bear on the recipes,
+not on the testbed, so they stand here and close with P1.3.2's audit. They keep their letters. "The page" in an *Issue*
+is P1.3.0's detail doc as the audit read it.
+
+- **B2 — VICReg's variance term would not see the collapse begin.**
+
+    - **Issue.** The page hands P1.3.2 a guard: VICReg's variance term on the encoder's own features. That term fires when
+        a single feature loses its spread. SimSiam's collapse starts the other way round. One direction takes over, and
+        that *raises* most features' spread. By step 800 of the long drive the canary's kNN had already dropped, while
+        almost no feature had lost half its spread. The covariance term sees the takeover at once, but it is off by
+        default, and it is no gauge alone either. The design notes made the variance term the first candidate alone, and
+        the page stated as fact that such a term prevents collapse. Nothing in the repo shows that on this arm.
+
+    - **Remediation.** `[analysis]` Read the spread at every checkpoint: done, in
+        [how the collapse starts](#how-the-collapse-starts). `[wording]` Say everywhere that acting on the encoder is
+        necessary, and variance alone is not enough: done. *Left:* `[new runs]` test variance with covariance as the first
+        candidate, past step 2,000.
+
+    - **Conclusion.** *Open.*
+
+- **B3 — DINO's head collapsed to a uniform output; the page reports only that its encoder holds.**
+
+    - **Issue.** The page reads a loss of ln 65,536 as a target spread evenly over all outputs. The loss cannot show that.
+        It takes this value whenever the *student's* output is even, whatever the target is. The checkpoints settle it:
+        the target is nearly even from the start, and training on it flattens the pretrained head within 800 steps. The
+        logged projector RankMe shows it too, and the page did not mention it. One seed.
+
+    - **Remediation.** `[wording]` Say that the head collapsed and the encoder did not, and give the projector's RankMe
+        for both arms: done, in [DINO's flat head](#dinos-flat-head). `[engineering]` Log the target's entropy: done.
+        *Left:* what can give the target something to say.
+
+    - **Conclusion.** *Open.*
+
+- **C1 — "Damage" was claimed without the read that decides it.**
+
+    - **Issue.** The page calls the collapse damage, and offers the recipe to P1.4 on that ground. By P1.1.4's labels, a
+        kNN loss with the linear rung intact is a change of geometry, not damage. It counts as degradation when the linear
+        read or a fine-tune falls too. The fine-tune rungs were switched off, which the page does not say. Read on a card
+        with the referee's own protocol, they fall on scene and on traffic light. The label itself needs healthy drives at
+        this horizon, and none exist. It is one drive, so no margin counts drives.
+
+    - **Remediation.** `[new runs]` The fine-tune rungs on the three saved checkpoints. `[wording]` Rest the word "damage"
+        on that read.
+
+    - **Conclusion.** **Resolved — strengthens the ✅.** The collapse is damage by the fine-tunes too. The rule stays in
+        [the standard](P1.3.0.md#what-counts-as-damage-and-as-collapse), and the evidence is
+        [above](#the-collapse-of-dino-init-simsiam). Whether the stream's correlation causes it stays open
+        ([P1.4, D1](../P1.4/design.md#audit-point-from-p130)).
+
+- **C2 — The page sets aside a fair comparison, on a false premise.**
+
+    - **Issue.** The page says P1.2.5's drives followed a cosine schedule, so their decline cannot be set beside the long
+        drive's. Their recorded settings hold no schedule: the rate was constant. The rows differ in the stream and in a
+        short warmup. Read side by side, the video walk loses directions *more slowly* than the keyframe walks, though its
+        batches vary least. A set of 600-step video drives points the same way. The run with four clips per batch fell
+        fastest (RankMe 86, against 154 for the walk). That run also differs in its order and its clip pool. So "more
+        clips per batch", a lever handed to P1.3.2, has no support yet, and some evidence against it. One seed per video
+        drive.
+
+    - **Remediation.** `[wording]` Correct the sentence and the deck's setup note, state the comparison, and mark the
+        lever as open: done, in [how the collapse starts](#how-the-collapse-starts). *Left:* a comparison that isolates
+        the lever.
+
+    - **Conclusion.** *Open.*
+
+- **E2 — One direction's share of the variance flags the collapse early.**
+
+    - **Issue.** At step 800 one direction holds 79% of the encoder's variance, up from 19%, while the logged RankMe has
+        lost less than half. From step 2,400 on, that direction follows a frame's brightness (correlation 0.95). At step
+        800 it does not (0.04), so what takes over first is unknown. On one drive this is a lead, not a reader.
+
+    - **Remediation.** `[engineering]` *Left:* log the share beside RankMe in the collapse watch, whose first step is the
+        projector.
+
+    - **Conclusion.** *Open.*
+
+- **E3 — MAE-init JE's encoder already loses directions within one pass.**
+
+    - **Issue.** On all ten of P1.2.5's drives, walk and shuffled, RankMe rises from 63 to 73–82 and then falls to 48–63.
+        The page says only that this arm is watched the same way.
+
+    - **Remediation.** `[wording]` One sentence for P1.3.2: done, in [how the collapse starts](#how-the-collapse-starts).
+        *Left:* watch this arm as closely as the other.
+
+    - **Conclusion.** *Open.*
 
 ### The plan for the recipes
 
@@ -2080,8 +2176,8 @@ Every item earlier studies hand P1.3 has a home in this plan.
 | The scale caveat | P1.2.4 | L1 |
 | A selection set that resolves ~1 point | P1.2.5 | P1.3.2 |
 | Gains near one point; breadth on tasks with room | P1.2.5 | P1.3.4 |
-| Variance with covariance, past step 2,000; the top direction's share; more clips per batch | P1.3.0 audit B2, E2, C2 | P1.3.2 |
-| DINO's head collapses while its encoder holds | P1.3.0 audit B3 | P1.3.2 |
+| Variance with covariance, past step 2,000; the top direction's share; more clips per batch | P1.3.0 audit [B2, E2, C2](#audit-points-from-p130-p132) | P1.3.2 |
+| DINO's head collapses while its encoder holds | P1.3.0 audit [B3](#audit-points-from-p130-p132) | P1.3.2 |
 | A camera-like stream; forgetting on more than one regime | P1.2.5 | L1 |
 | Collapse called at the projector, with the backbone read beside it | P1.1.1; P1.1.4 (Decision 5); P1.2.5 | P1.3.2, P1.3.4 |
 | DINO-objective healthy bands at P1.3's rate | P1.2.5 | P1.3.4 |

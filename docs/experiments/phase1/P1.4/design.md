@@ -32,3 +32,19 @@ that lasts. What matters for P1.4:
     P1.1.1's collapse dial the encoder fell first
     ([P1.1.1](../P1.1/P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob)). *Open:*
     what to call it. P1.4 fixes that before it reads a drive.
+
+## Audit point from P1.3.0
+
+[P1.3.0's audit](../P1.3/P1.3.0-audit.md) left one point to P1.4, and it closes with P1.4's audit. "The page" is
+P1.3.0's detail doc as the audit read it.
+
+- **D1 — The collapse rests on one drive, and its cause is open.**
+
+    - **Issue.** The page says so, and does not over-read it. The gap remains: no second seed, and no shuffled twin at
+        that length. P1.4 and the exit gate need the twin, since only it can show whether the *stream* is to blame.
+
+    - **Remediation.** `[new runs]` The shuffled twin, at the same seed: done,
+        [under P1.3.2](../P1.3/design.md#the-collapse-of-dino-init-simsiam). *Left:* more seeds of both orders, at about 3
+        h for a walk and 5 h for a shuffled drive.
+
+    - **Conclusion.** *Open.*
