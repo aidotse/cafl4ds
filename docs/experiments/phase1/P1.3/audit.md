@@ -497,14 +497,41 @@ The rest is wording and analysis on existing files.
 
 ## Worklist
 
-*Scaffolding for the remediation: remove this section when the last point is closed.* The fixes behind every other point
-are on the pages. Those points wait only for their *Conclusion* to be agreed.
+*Scaffolding for the remediation: remove this section when the last point is closed.* It is written for a reader who did
+not take part in the audit. P1.3.0 can close when the five items below are done and every *Conclusion* is agreed with
+the user. The points not named here need only that agreement, since their fixes are on the pages.
 
-| Point | To do | Where |
+**1. Build two readers the standard asks for.** They come first, since item 2 uses both. Neither needs a card.
+
+- *A seed's own label draws.* `scripts/read_adaptation.py` uses draws 0 to `fewshot.draws` − 1 for every encoder. Add a
+    setting to `cafl4ds/configs/read_adaptation.yaml` that says which draws an encoder reads, with today's behaviour as
+    the default. *Done when* a test shows that two seeds get different draws, that a seed's walk and its twin get the
+    same ones, and that the frozen model can read all fifty.
+- *The canary at a C of its own, over ten splits.* `cafl4ds/monitor.py` reads one split at C = 1. The rule is in
+    [the design notes](design.md#question-5--the-canary): C is chosen once per reading from three splits, and all ten
+    are read at it. The read at C = 1 is logged beside it on the first drives. *Done when* it is tested, and its time
+    per reading is in P1.3.0's [costs](P1.3.0.md#what-everything-costs).
+
+**2. Rehearse the evaluation once, on saved encoders** (cards for the fine-tunes). All rules of
+[the standard](P1.3.0.md#the-standard) run together. The known damage is the weight noise on
+[P1.1.4](../P1.1/P1.1.4.md)'s saved encoders, which [P1.3.1's yardstick](P1.3.1.md#the-yardstick-damage-of-known-size)
+also uses. What counts as a pass is written down before the run. *Done when* it finds the known damage, stays quiet on
+identical encoders, gives the same answer twice, and ten draws of a seed's own are set against 40 shared ones.
+
+**3. Four checks on a card** (A3, B4). Short runs, none of them science:
+
+| Check | Why | Lands in P1.3.0's |
 | -- | -- | -- |
-| B4 | Run the inner-layer canary once on a card, and one drive that saves full states on the way | P1.3.0: what the testbed can carry |
-| A3 | On a card: DINO's step time with the entropies; one DINO drive at 384 px; a resumed drive with a weight average and `views=neighbour` | P1.3.0: costs, the stopped drive |
-| A4 | The reviewers' other surviving breaks get their assertion with the first use of each setting | `tests/unit/` |
-| C5, C6 | Find out why the shuffled drive is slow: the loader alone first | P1.3.0: costs |
-| F3 | Write the four findings in | P1.3.0; the design notes, P1.3.2 |
-| The standard | Build the two missing readers: a seed's own label draws, and the canary at a C of its own over ten splits. Then rehearse the evaluation once on saved encoders | `scripts/read_adaptation.py`, `cafl4ds/monitor.py`; P1.3.0: [what the testbed can carry](P1.3.0.md#what-the-testbed-can-carry) |
+| The canary's inner layers, `monitor.blocks` | Only unit tests cover them (B4) | [what the testbed can carry](P1.3.0.md#what-the-testbed-can-carry) |
+| One DINO drive at 384 px | Its crops follow the input size since A3's fix, which no card run has shown | [costs](P1.3.0.md#what-everything-costs) |
+| DINO's time per step with the entropies logged | The cost table was timed without them | [costs](P1.3.0.md#what-everything-costs) |
+| Stop and resume with a weight average, `views=neighbour` and `full_state.steps` | A3's lost average, and the branch points of B4 | [the stopped drive](P1.3.0.md#a-stopped-drive-goes-on-as-if-it-had-never-stopped) |
+
+**4. Find out why the shuffled drive was slow** (C5, C6). Time the loader alone, on the long drive's own shuffled order,
+with no card. *Done when* the cause is known, or the budget takes the slow pace as given.
+
+**5. Write in F3's four findings:** the place path's light and the step times in P1.3.0, the two on VICReg in the
+[design notes](design.md#vicreg-as-built).
+
+A4 needs no more work here. The reviewers' other surviving breaks get their assertion with the first use of each
+setting.

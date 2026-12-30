@@ -257,8 +257,8 @@ What it costs, and how to contain it:
 - *A labelled pool, paid for in clips.* Reserving a clip costs the stream one clip, and often its ride-mates, and yields
     one labelled keyframe. A clip holds many frames, so the stream stays long enough: with 16,250 labelled clips set
     aside, 72% of the clips remain. A pool of several times val is another matter: 41,250 leave 36%, and few dawn/dusk
-    clips ([P1.3.0](P1.3.0.md#what-the-clip-catalogue-holds)). This is still the most direct route to breadth's pools
-    and to the larger selection set, but its size is traded against the frame rate and the rare regimes.
+    clips ([P1.3.1](P1.3.1.md#what-a-labelled-clip-costs-the-stream)). This is still the most direct route to breadth's
+    pools and to the larger selection set, but its size is traded against the frame rate and the rare regimes.
 - *Two IID controls, pre-registered.* With frame-level correlation, "shuffled" has two meanings. A global frame shuffle
     removes all order. A shuffle of whole clips keeps each clip's frames in order and removes only the path. Both
     shuffle within a cycle, not over the whole stream, so that over whole cycles the opening of a long control is itself
@@ -1148,9 +1148,9 @@ its *covariance* term when features move together. Each checkpoint on 192 val ke
 |  | End | 1.34 | 4.8% | 35 | 64% |
 
 - *The variance term alone would not see the collapse start.* The direction that takes over *raises* most features'
-    spread. With its threshold at half the start's spread, as in
-    [the guard rail tried here](P1.3.0.md#vicreg-built-both-ways), the term is all but silent at step 800, when the
-    canary's kNN has already gone from 0.66 to 0.59. On the twin it stays all but silent to the end.
+    spread. With its threshold at half the start's spread, as in [the guard rail tried here](#vicreg-as-built), the term
+    is all but silent at step 800, when the canary's kNN has already gone from 0.66 to 0.59. On the twin it stays all
+    but silent to the end.
 - *The covariance term moves at once, and is no gauge alone either.* On the walk it falls below its start once the whole
     spread has shrunk.
 - *The top direction's share may be an early warning.* By step 800 it has quadrupled on the walk, while the logged
@@ -1252,13 +1252,90 @@ P1.2.5 chose. It may have held because its rate was low, or because there was li
 
 - **Starts for the new stream.** P1.2.5's settled starts were settled on other reservations, so a video drive refuses
     them unless `resume_check_split=false`. P1.3.2 settles its own.
-- **VICReg's settings** ([what building it showed](P1.3.0.md#vicreg-built-both-ways)). The threshold is set as a
-    fraction of the start's own spread, because the paper's value of 1 does not fit. A start settled at one constant
-    threshold is refused at another, so a cell with a constant of its own settles its own heads. The covariance term is
-    off unless it is given a weight. Statistics from reserved keyframes are steady; those from the batch swing with what
-    the batch holds.
 - **How varied a batch is.** At batch 32 the walk holds about 1.8 effectively different frames from one clip and 3.6
     from four; the frame shuffle holds 9.0.
+
+#### VICReg as built
+
+P1.3.0 built VICReg both ways and switched it off ([its checks](P1.3.0.md#vicreg-built-and-switched-off)). The
+covariance term is off unless it is given a weight. A start settled at one constant threshold is refused at another, so
+a cell with a constant of its own settles its own heads. *Strength:* leads, from one run each, on 100 steps.
+
+*The choices P1.3.2 has* (`cafl4ds/ssl/vicreg_terms.py`, `cafl4ds/ssl/vicreg.py`):
+
+- *Where the terms act* (`surface`): in the head or on the encoder's features.
+- *Where the statistics come from* (`source`): the batch, the most recent frames, or a reserved set of keyframes
+    (`stream/reservations=p125_sizes_statistics`). The last two keep images and re-encode them with the live model, so
+    an old embedding cannot hide a collapse. The keyframe set takes clips from the stream, so every arm in a comparison
+    reserves it.
+- *The threshold* (`gamma`, or `gamma_from_start` as a fraction of the start's own spread).
+- *The views* of the whole objective (`views`): two augmentations, two neighbouring frames, or a frozen or slowly
+    averaged copy of the arm as an anchor. Between the arm and its anchor stands nothing, a fixed map, or a trained
+    predictor as in CaSSLe (`anchor_map`). Each step logs the anchor's error with and without the map, which shows a map
+    that absorbs drift.
+
+*What building it showed:*
+
+- *In SimSiam's projector, the variance term cannot see the encoder shrink.* On the settled start, the encoder's spread
+    was scaled down and the spread before the projector's last batch normalisation read off. The mean over five random
+    sets of 64 val keyframes (`bn_spread.json`):
+
+    | Encoder's spread | × 1 | × 0.01 | × 0.001 | × 0.00001 | × 0 |
+    | -- | -- | -- | -- | -- | -- |
+    | Spread the term sees | 0.77 | 0.78 | 0.77 | 0.16 | 0 |
+
+- *The paper's threshold of 1 does not fit our starts.* Their mean spread on 128 keyframes is 0.33 (SimSiam's encoder),
+    0.76 (before its last batch normalisation), 0.09 (MAE) and 0.05 (DINO's bottleneck). At threshold 1, MAE's canary
+    kNN fell from 0.54 to 0.47 in 100 steps, where plain MAE held 0.55. That is one run each.
+
+- *As a guard rail, it is quiet only on keyframes.* At half the start's spread, no dimension fired in 100 steps on the
+    keyframe set. On the batch, the share that fired swung between 0% and 99% from step to step (median 48%), with what
+    the batch happened to hold. On recent frames it began at 77% and settled near 2%.
+
+- *A trained predictor can absorb drift.* Between the first and the last 20 of 100 steps, the anchor's error through the
+    predictor stayed at 0.24, while the error between the features themselves doubled, from 0.09 to 0.18.
+
+*Cost, on a busy host,* in seconds per step at batch 32: SimSiam 0.37 plain, 0.36 with the terms on the batch, 0.42 with
+the keyframe set re-encoded every 4 steps. The whole objective takes 0.27–0.41.
+
+**Not tested:** more than 100 steps, more than one seed, heads settled to a plateau, and the paper's full-size
+projector.
+
+#### Files and commands
+
+All in P1.3.0's
+[`artifacts/P1.3.0/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase1/P1.3/artifacts/P1.3.0),
+beside [the drives' own launchers and checks](P1.3.0.md#artifacts):
+
+- *The smoke drives, read:*
+
+    - `smoke_twin.py` and `.json`: every rung on the walk and its twin against their start, with the C each encoder got.
+        Their linear and kNN reads come from `run_p130_smoke_tuned.sh`, the walk's fine-tunes from
+        `run_p130_smoke_finetune.sh`.
+    - `smoke_finetune.py` and `.json`: the walk's fine-tunes per label draw.
+    - `smoke_rankme.py` and `.json`: RankMe on the three long drives, on the one-pass drives (MAE-init JE's too) and on
+        the 600-step video drives, each with its recorded learning rate and schedule.
+    - `smoke_spread.py` and `.json`: the features' spread, VICReg's covariance term and the top direction's share, on the
+        walk and its twin.
+    - `smoke_dino_head.py` and `.json`: the entropy of DINO's target, teacher and student.
+
+- *VICReg:* `vicreg_trial.json` (the 25 trial cells: step times, each term per step, the first and last health reading;
+    and the starts' own spreads), and `bn_spread.py` with `bn_spread.json` (what the variance term sees in the projector
+    while the encoder shrinks).
+
+The launchers run from the pinned checkouts [P1.3.0 names](P1.3.0.md#how-to-run). Its shuffled twin on one card, then
+the reads: the fine-tunes of the walk, and the linear rung of both drives at a C of each encoder's own. The analyses
+after them run on CPU, in seconds to a few minutes each:
+
+```bash
+A=docs/experiments/phase1/P1.3/artifacts/P1.3.0
+CARD=0 setsid nohup bash $A/run_p130_smoke_long_iid.sh > /dev/null 2>&1 &
+bash $A/run_p130_smoke_finetune.sh && bash $A/run_p130_smoke_tuned.sh 0  # the card
+export PYTHONPATH=$PWD
+for s in smoke_twin smoke_twin_check smoke_finetune smoke_rankme smoke_spread smoke_dino_head bn_spread; do
+  uv run python $A/$s.py
+done
+```
 
 ### The plan for the recipes
 
@@ -1374,9 +1451,8 @@ view separately.
     (`BatchNorm(affine=False)`), which sets every dimension's spread to 1 on each batch. A variance term on its output
     is therefore satisfied by construction. Acting before that last normalisation helps little: the projector's earlier
     batch normalisations rescale whatever spread the encoder has left. Shrinking the settled start's spread 1,000-fold
-    leaves the spread there unchanged ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). So a term in the projector reacts to
-    a complete collapse, not to an encoder on its way there. To guard the encoder, a term has to act on the encoder's
-    own features.
+    leaves the spread there unchanged ([the trials](#vicreg-as-built)). So a term in the projector reacts to a complete
+    collapse, not to an encoder on its way there. To guard the encoder, a term has to act on the encoder's own features.
 
 - *Variance alone does not see the collapse begin.* Acting on the encoder is necessary, not enough, because the collapse
     starts with one direction taking over, and that widens most features ([the read](#how-the-collapse-starts)). So
@@ -1407,7 +1483,7 @@ view separately.
     It needs its statistics from the keyframe set: a batch of neighbouring frames spreads less than the start did on
     independent ones, so on the batch it fires on a healthy arm, on a share of dimensions that swings from step to step.
     The paper's fixed γ = 1 is far above what our starts have, so there the term pushes the spread up instead of
-    guarding it ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). The covariance term has no hinge, and is never quiet.
+    guarding it ([the trials](#vicreg-as-built)). The covariance term has no hinge, and is never quiet.
 
 - *Per objective.* For the SimSiam arms, variance with covariance is the first candidate, for the reason above. In the
     paper the pair cost SimSiam 0.3 points, so the rungs are read for that cost. For DINO, the terms act at the head's
@@ -1577,7 +1653,7 @@ From [P1.3.0](P1.3.0.md), all measured on the clips and the drives at hand:
     paths. In the scarce regimes it is 35% at dusk (48% on the fleet day that hands over at 10°) and 56% in rain at
     night ([the overlap](P1.3.0.md#the-video-stream-and-its-controls)). So there the spread between seeds is too small a
     measure of the choice of clips. *Open:* by how much.
-- *Labelled clips set aside shorten the stream* ([the trade](P1.3.0.md#what-the-clip-catalogue-holds)).
+- *Labelled clips set aside shorten the stream* ([the trade](P1.3.1.md#what-a-labelled-clip-costs-the-stream)).
 - *Walk against IID needs more than five seeds,* or a stream that costs more
     ([the smallest effects](P1.3.0.md#what-todays-instruments-can-detect)). That is read on P1.2.5's one-pass drives.
 - *The readers for loss of plasticity are not built.* These are weight norms and dormant units, which P1.3.5 reads. They
