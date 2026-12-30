@@ -242,7 +242,7 @@ def coverage() -> None:
             ("pass", ""),
         ),
         "DINO-init DINO": (
-            "All panels within their bars on 15 healthy drives; also its collapse watch",
+            "All panels within their bars on 15 healthy drives; collapse is watched apart, on its projector",
             (
                 "qualified",
                 "Student and teacher damaged alike; on the referee about a third smaller than designed, in order on"
@@ -427,13 +427,24 @@ P12_ARMS = (
 )
 
 
+# Reads whose bootstrap clears zero on both tasks but which are no gate, by P1.2.5's own rules. They are leads.
+NO_GATE = {
+    # Bar E: an arm on DINO's objective is gated only if its collapse control fires on the canary too. It stayed quiet.
+    "DINO-init DINO": "no gate",
+    # Part G: DINO-init SimSiam's gate is read at the rate its three-seed grid chose, 9e-5.
+    "DINO-init SimSiam, 3e-5": "not the gate's rate",
+}
+
+
 def gates() -> None:
     """Linear-rung gain over the arm's own frozen start, scene and traffic light, 95% seed x image intervals.
 
-    Source: P1.2's artifacts/tuned_probe/: the contrasts and verdicts of the reports on the tuned reads. A verdict reads
-    "borderline" where the bootstrap's own random seed decides it: the smaller of the two tasks' p-values sits on both
-    sides of the bar over 20 bootstrap seeds (`fragility` in tuned_probe.json). MAE's verdicts are judged on its
-    fine-tune rung, which has no C.
+    Source: P1.2's artifacts/tuned_probe/: the contrasts and verdicts of the reports on the tuned reads. Two rules
+    decide what the chart calls an arm. A verdict reads INCONCLUSIVE where the bootstrap's own random seed decides it:
+    the smaller of the two tasks' p-values sits on both sides of the bar over 20 bootstrap seeds (`fragility` in
+    tuned_probe.json). Which side one seed lands on is luck, so it is not read as a pass (P1.2.1's JE). And a read that
+    is no gate says so (`NO_GATE`), whatever the report's own verdict is. MAE's verdicts are judged on its fine-tune
+    rung, which has no C.
     """
     bar = 0.025  # Holm's first step over the two gate tasks
     rows = []
@@ -446,7 +457,8 @@ def gates() -> None:
             (t["p over 20 bootstrap seeds"] for t in tuned()["fragility"][name].values()), key=lambda p: p[1]
         )
         if lowest <= bar < highest:
-            verdict = "borderline"
+            verdict = "INCONCLUSIVE"
+        verdict = NO_GATE.get(label, verdict)
         for task, tkey in GATE_TASKS:
             rows.append({"arm": label, "task": task, "verdict": verdict, **bounds(contrasts[tkey]["linear"])})
     write("gates", rows, places=5)
@@ -592,7 +604,7 @@ def attribution() -> None:
 def student_floor() -> None:
     """P1.2.5 Part E: DINO-init DINO's walk end against two frozen floors.
 
-    The released teacher is its frozen start (the gate's floor); DINO's released student, toward which the read encoder
+    The released teacher is its frozen start; DINO's released student, toward which the read encoder
     drifts over the drive, stands in for a floor without that drift. Sources: linear and kNN from P1.2's
     artifacts/tuned_probe/reports/P1.2.5/student_floor.json; the fine-tunes from P1.2.5/ft_lr.json, each side at a
     learning rate of its own. The student's own rate was not checked, so its fine-tune rows are left out.
@@ -635,9 +647,9 @@ LAYER_ARMS = (  # the six of ten arms that gain one to two points of traffic lig
 def layer_gain() -> None:
     """P1.2.5 (P1.2 audit, B1): linear gain of six arms against frozen floors, read three ways.
 
-    Against its own frozen start: both sides at the output (as gated), and both sides' layers chosen out of sample by
-    cross-fit on val, averaged over 200 splits (the main read). And against the best of the four frozen floors, both
-    sides by cross-fit. Source: P1.2's artifacts/tuned_probe/tuned_probe.json (`gates`, `layers.arms`).
+    Against its own frozen start: both sides at the output (as the gates read them), and both sides' layers chosen out
+    of sample by cross-fit on val, averaged over 200 splits (the main read). And against the best of the four frozen
+    floors, both sides by cross-fit. Source: P1.2's artifacts/tuned_probe/tuned_probe.json (`gates`, `layers.arms`).
     """
     names = {label: name for label, name, _, _ in P12_ARMS}
     rows = []

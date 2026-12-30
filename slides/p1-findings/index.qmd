@@ -133,8 +133,8 @@ Deck.chart("ch-status", (el) => {
 
 **The exit gate's two tests, and Phase 2's first**
 
-- (a) Adapting beats frozen: <span class="leg-pass">passes, Qualified</span>: about 1.5 pts over a pretrained model's
-    own frozen start (P1.2)
+- (a) Adapting beats frozen (P1.2): <span class="leg-pass">passes on a weak start</span>, MAE-init JE, by about a point on
+    traffic light alone; <span class="leg-open">open on strong starts</span>: two leads, no gate passed
 - (b) The stream degrades the backbone: <span class="leg-open">not yet read</span> (P1.3 / P1.4)
 - (c) Selection moves health: <span class="leg-open">not yet read</span> (opens Phase 2)
 
@@ -142,9 +142,9 @@ Deck.chart("ch-status", (el) => {
 
 - P1.0: <span class="audit" data-study="P1.0"></span>
 - P1.1: <span class="audit" data-study="P1.1"></span>; P1.1 closes complete (qualified), after P1.1.4 rebuilt the readers on P1.3's setup
-- P1.2: <span class="audit" data-study="P1.2"></span>; closes complete (qualified): one fixed domain, pretrained starts,
-    each against its own frozen start. On the linear probe no arm beats the
-    best frozen encoder, and driving data is not shown to be needed
+- P1.2: <span class="audit" data-study="P1.2"></span>; closes complete, with the claim **Weak for strong starts**, by the table
+    fixed before the data. One fixed domain. On the linear probe no arm beats the best frozen encoder, and driving data
+    is not shown to be needed
 - P1.3: <span class="audit" data-study="P1.3"></span>; its testbed (P1.3.0) is complete, the measurement setup (P1.3.1) is next
 
 :::
@@ -736,7 +736,7 @@ cafl4ds · Phase 1 findings · P1.1 · <span class="audit" data-study="P1.1"></s
 
 <span class="audit section-badge" data-study="P1.2"></span>
 
-## The best arm beats its own frozen start by ~1.5 pts
+## A weak start passes its gate; strong starts give leads
 
 ```{=html}
 <div id="ch-gates" class="chart tall" style="height: calc(var(--slide-h) * 0.65);"></div>
@@ -750,7 +750,8 @@ Deck.chart("ch-gates", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("gates");
   const labels = P.uniq(rows.map((r) => r.arm)).reverse();
-  const V = { PASS: C.green, borderline: C.orange, INCONCLUSIVE: C.muted, FAIL: C.red };
+  // Orange: a read that clears zero on both tasks, but is no gate (make_p1_data.py, NO_GATE).
+  const V = { PASS: C.green, "no gate": C.orange, "not the gate's rate": C.orange, INCONCLUSIVE: C.muted, FAIL: C.red };
   const xr = { min: -7, max: 4, interval: 1 };
   const series = [];
   for (const [task, color, dy] of [["scene", C.yellow, 0.15], ["traffic light", C.blue, -0.15]]) {
@@ -778,10 +779,10 @@ Deck.chart("ch-gates", (el) => {
 ```
 
 ::: {.caption .side}
-**DINO-init DINO (DINO's weights, DINO's own objective) passes on both tasks.** DINO-init SimSiam passes too, by less on
-scene, at the gentler rate (3e-5), and is inconclusive at 9e-5. MAE-init JE passes with the fine-tuning protections, on
-traffic light alone; without them it loses scene. **MAE does not gain**, even repaired: a FAIL, judged on its 100-shot
-fine-tune (next slide: why). Each probe has a regularization of its own, since a shared one would flatter adapting.
+**One gate passes: MAE-init JE with the fine-tuning protections, on traffic light alone**, in two sets of drives. **On
+DINO's weights none does,** so the claim, by the table fixed before the data, is **Weak for strong starts**. Two reads
+there clear zero on both tasks, and are **leads** (orange). DINO-init DINO has no gate: its collapse control missed the bar set for it. DINO-init SimSiam's gate is read at 9e-5, the rate its grid chose, not at 3e-5. **MAE does not gain**, even
+repaired: a FAIL, judged on its 100-shot fine-tune. Each probe has a regularization of its own.
 :::
 
 <div class="setup-note">Setup: one pass of BDD train at 224 px, a fixed domain, the handover recipes. P1.3 retunes and lengthens the horizon: one-pass results, not how adaptation behaves in general.</div>
@@ -1041,8 +1042,7 @@ Deck.chart("ch-floors", (el) => {
 
 **On scene, generic photos do as well as driving frames.** COCO is everyday photos, Places365 scenes without roads. **On
 traffic light, driving frames lead by about a point** (0.4–1.2), clear of zero for some recipes only.
-Whether that edge is driving content or distance from the pretraining images is open. **DINO-init DINO, the arm the claim
-rests on, was never tested this way:** P1.3 gives it that control before any claim about driving data. **Scene leaves
+Whether that edge is driving content or distance from the pretraining images is open. **DINO-init DINO, the best-supported lead, was never tested this way:** P1.3 gives it that control before any claim about driving data. **Scene leaves
 little to win:** the four frozen encoders read within a point of each other at best layers, and a model fully
 trained on the labels beats frozen DINO's best read by only 1.6 points.
 
@@ -1196,9 +1196,7 @@ Deck.chart("ch-sizes", (el) => {
 
 ::: {.caption .side}
 
-DINO-init DINO, the arm the claim rests on, gains on **1 of 4** panel tasks, the large vehicle (+1.2). By the
-pre-registered table that is **Qualified**: a gate pass, gains on few other tasks. Weather, pedestrian and bus had little
-room to gain, and the panel cannot call a gain under 1–1.5 pts (3 on bus): breadth is open, not ruled out. **By object size,
+DINO-init DINO, the best-supported lead on a strong start, gains on **1 of 4** panel tasks, the large vehicle (+1.2). It has no gate, so that number stands beside the claim and does not set its level. Weather, pedestrian and bus had little room to gain, and the panel cannot call a gain under 1–1.5 pts (3 on bus): breadth is open, not ruled out. **By object size,
 no linear gain survives** a correction for the many tasks read. The losses do: **DINO-init SimSiam loses about 9–12 pts on
 large buses** at every recipe. Not shown: its **weather kNN falls 17–20 pts** (at the output) while its linear read stays
 flat. The neighbourhoods reorganized; the information did not.
@@ -1263,8 +1261,7 @@ Deck.chart("ch-protections", (el) => {
 - **With them** linear ends 2.8 and 2.4 pts higher, kNN **10.6** and 4.3, the 100-shot fine-tune 5.9 and 2.7. They mostly
     stop a loss, rather than add a gain
 - **A higher rate spends part of that:** DINO-init SimSiam at 9e-5 ends 5.5 pts down on scene kNN (at the output) and ~3
-    on both scene fine-tunes, for no clear linear gain. Its shuffled control fine-tunes alike, so P1.1.4's
-    label reads **geometry**, not degradation
+    on both scene fine-tunes, for no clear linear gain. Its shuffled control fine-tunes alike, so P1.1.4's label, read on the referee, says **geometry**, not degradation
 - **The rate is open.** 9e-5 was chosen on scene linear alone, and on val it is no better than 3e-5. P1.3 chooses **on
     more than one read**, with more frames and seeds
 
@@ -1485,7 +1482,7 @@ Deck.chart("ch-f3", (el) => {
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## DINO's own objective: small gains, not made by drift
+## DINO's own objective: a lead, not made by drift
 
 :::: {.columns}
 
@@ -1498,7 +1495,7 @@ Deck.chart("ch-dino-student", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("student_floor");
   const reads = P.uniq(rows.map((r) => r.read)).reverse(), idx = reads.map((_, i) => i);
-  const style = { "frozen start": [C.muted, 0.15, "against its frozen start (the gate)"],
+  const style = { "frozen start": [C.muted, 0.15, "against its frozen start"],
     "released student": [C.green, -0.15, "against DINO's released student"] };
   const series = [];
   for (const [floor, [color, dy, name]] of Object.entries(style)) {
@@ -1525,15 +1522,14 @@ Deck.chart("ch-dino-student", (el) => {
 
 ::: {.column width="44%" .side}
 
-- **It passes the gate on both tasks** (+1.5 each), and is the only arm that gains on scene on every read: linear, kNN
-    and both fine-tunes
+- **It reads above its frozen start on both tasks** (+1.5 each), and alone gains on every scene read: linear, kNN and both
+    fine-tunes
+- **But it has no gate:** its collapse check had to show on the canary too, and did not. So this is **a lead**, the
+    best-supported one on a strong start
 - **Its limits:** with each side at its best layer only traffic light stays clear (+1.2). It had no generic-photo control
-- **Its read encoder drifts** ~97% of the way to the **student** network shipped in DINO's checkpoint. Against that
-    student, frozen, it still gains on both tasks: the drift does not make the gain
-- **Collapse:** its check missed its bar as written. Read afterwards against healthy bands, the **projector calls both
-    forced collapses early**
-- BDD's frames look **~4× as alike** to its teacher as other image sets do, so its centred target goes near-flat: a
-    possible cause of collapse at high rates (untested)
+- **Its read encoder drifts** ~97% of the way to the **student** in DINO's checkpoint. Against that student, frozen, it still gains on both tasks
+- **Its projector shows collapse:** read afterwards against healthy bands, it calls both forced collapses early
+- BDD's frames look **~4× as alike** to its teacher as other image sets do, so its target goes near-flat: a possible cause of collapse at high rates (untested)
 - **P1.3 runs it as one of four equal arms**, with the **student-copy fix**, a re-chosen rate and that control
 
 :::
@@ -1866,10 +1862,10 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 | :--- | :--- |
 | Gains are limited by **the luck of one probe fit**, not by seeds | Repeats the test before running more drives (**P1.3.1**): 25 probe fits, each encoder at its own C, and more label draws |
 | The cost of correlation needs **repeats and seeds**; five seeds were too few | Sizes seeds and streams to the effect, in advance (**P1.3.4**) |
-| A recipe chosen on one pass, by a linear probe held at C = 1, can **collapse** later | Opens **P1.3.2** with it: a lower learning rate, judged with kNN and rank beside a tuned linear probe, and by trend |
+| A recipe chosen on one pass, by a linear probe held at C = 1, can **collapse** later | Opens **P1.3.2** with it: a lower learning rate, judged with kNN and rank (projector and encoder) beside a tuned linear probe, and by trend |
 | The collapse **starts with one direction taking over**, which VICReg's variance term does not see | Tests **variance and covariance together**, and logs that direction's share as an early warning (**P1.3.2**) |
 | **Shuffling slows** the collapse, and does not prevent it: one drive per order | Leaves the stream's part to **P1.4**: several seeds per order |
-| DINO's target is **nearly flat** on driving frames, and training on it flattens the head | Asks first what can give the target something to say, and what a flat head costs the encoder (**P1.3.2**) |
+| DINO's target is **nearly flat** on driving frames, and training on it flattens the head | Asks first what can give the target something to say (**P1.3.2**); what a flat head costs the encoder is **P1.4**'s question |
 | On the card, all seeds of an **MAE** drive **shared their masks** | Fixed for new drives; **P1.3.1** measures how far it narrowed the earlier spreads |
 | Long drives **stop and resume** safely, for a few hours each | Can plan the campaign: the horizon is a choice, not a limit (**P1.3.3**) |
 
@@ -1893,8 +1889,8 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
     probe resolves ~2 pts or less on a past regime
 - **MAE's forgetting after a task switch** shows in the middle blocks: 5/5 against its twin, 4/5 against healthy (replay)
     bands, out of sample (Phase 0's recipe)
-- Adapting a strong pretrained start on driving data **beats freezing that same start**, by a little: **about 1.5 linear
-    pts** on both gate tasks, with DINO's own objective (at best layers, on traffic light only)
+- **One gain from adapting passed its gate:** a weak start's, MAE-init JE's with the protections, on traffic light alone:
+    **about a point** over its own frozen start, in two sets of drives
 - MAE does **not** gain from one pass from its pretrained start; the FAIL holds at 40 label draws
 - **P1.3's testbed:** long drives on real video run, stop and resume, and the smallest effect we detect is known
 
@@ -1914,12 +1910,12 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
     not show there is none
 - **No label-free forgetting reader** on DINO-init SimSiam or MAE-init JE. MAE's and DINO-init DINO's (provisional)
     pass **without a specificity anchor**
-- **Beating the best frozen encoder on the linear probe, or needing driving data:** neither is shown. **Breadth:** 1 of 4 further
-    tasks, so **Qualified**
-- **A recipe that lasts:** over a full-length drive DINO-init SimSiam **collapses** (one drive per order), and DINO-init
-    DINO's head goes flat
-- **Exit-gate test (b), and Phase 2's opening test (c):** degradation and the selection knob, not yet read
-- **Continuing vs adapting once**, and what correlation costs: open. Every number binds its setup
+- **A gain on a strong start:** the claim is **Weak for strong starts**. DINO-init DINO (+1.5 pts on both tasks) and
+    DINO-init SimSiam at 3e-5 are **leads** for P1.3
+- **Beating the best frozen encoder on the linear probe, or needing driving data:** neither is shown
+- **A recipe that lasts:** on one long walk each, DINO-init SimSiam **collapses** and DINO's head goes flat
+- **Exit-gate test (b)** and Phase 2's (c): not yet read. **Continuing vs adapting once**, and what correlation costs:
+    open. Every number binds its setup
 
 </div>
 
@@ -1938,8 +1934,7 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 1. **P1.3.2–P1.3.4, before the main drives:** recipes that **last** (DINO-init SimSiam's collapse
     first, with **VICReg's** variance and covariance); a **horizon study** (how long until adaptation beats frozen, and forgetting shows); bands re-fitted and
     every claim **pre-registered**
-1. **P1.3.5–P1.3.6, the science:** leg (a) on **four equal arms**, on a test where freezing can fail (labels from before a
-    change only), with a generic-photo control for DINO-init DINO and **continuing vs adapting once**; forgetting and the
+1. **P1.3.5–P1.3.6, the science:** leg (a) on **four equal arms**, P1.2's two leads among them, on a test where freezing can fail (labels from before a change only), with a generic-photo control for DINO-init DINO and **continuing vs adapting once**; forgetting and the
     cost of correlation (leg (b)); the **selection knob** (leg (c)) then opens Phase 2
 1. **P1.4** reads collapse off P1.3's runs, with the collapse knobs as an ablation; **P1.5** sweeps the start
     (including the lightly pretrained one) and the pressure
@@ -1954,8 +1949,7 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 <div class="card">
 <h3 style="color: #FECB00;">For discussion</h3>
 
-The loop exists to *protect what adaptation adds*. After one pass the gain is small: **~1.5 pts** over the encoder's
-own frozen start on the linear probe, none over the best frozen encoder. **No loss caused by the driving stream is
+The loop exists to *protect what adaptation adds*. After one pass the gains are small: **1–2 pts** at best over the encoder's own frozen start on the linear probe, none over the best frozen encoder, and only a weak start's passed its gate. **No loss caused by the driving stream is
 established**, on a linear probe that resolves about **2 pts or less**. Under SimSiam the scene kNN gain does not last the pass.
 
 If P1.3's longer horizon shows neither a larger gain nor a loss to guard against, does Phase 1 lean toward **selection
