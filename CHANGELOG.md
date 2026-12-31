@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.39.0 (2026-12-31)
+
+### Feat
+
+- **deploy**: the collapse warning watches the projector beside the encoder
+- **P1.3.0**: a fleet day that hands over to dusk at a sun of 10 degrees, and two reader tests
+- **P1.3.1**: tuned ceilings, the room each task leaves above frozen
+- **P1.2**: every linear read of P1.2, made again with a tuned C
+- **P1.3.1**: the reader picks the linear probe's C per encoder, by the rule
+
+### Fix
+
+- **phase1**: PR review: contradictions between pages, scopes that were missing, and one late check
+- **phase0**: a drop of exactly the bar fires, and what P0.6's counts rest on
+- **P1.3.0**: the audit's code points, each with a test
+- **P1.3.1**: the ceiling mode runs without inner layers and compares equal labels fairly
+
 ## v0.38.0 (2026-12-27)
 
 ### Feat
