@@ -601,8 +601,8 @@ pass every task.
 - headroom (for the gain side), against a tuned ceiling: a learning-rate sweep, early stopping on a selection set, and
     at least 5 seeds ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)). The ceilings read so far have one.
     Weather (3.4 points) and, with equal labels, large vehicle (3.9) sit close enough to the bar of 4 for more seeds to
-    change the choice. The seeds need a setting of their own in `read_adaptation.py`'s ceiling mode: `pool.seed` also
-    draws the test frames;
+    change the choice. The reader cannot run several seeds on the same test frames yet
+    ([P1.3.0's audit](P1.3.0-audit.md#points-on-the-standard), D11);
 - sensitivity over noise on the losses above (for the loss side);
 - overlap with scene and time of day. A task that restates the regime key reads the walk's order, not its content.
 
