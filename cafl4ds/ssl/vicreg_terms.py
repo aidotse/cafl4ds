@@ -117,8 +117,15 @@ class VICRegTerms(nn.Module):  # type: ignore[misc]  # nn.Module is Any without 
     """The two terms with their weights, their statistics source and its state (see the module docstring).
 
     The state is in buffers, so it travels in the method's ``state_dict``: ``gamma``; ``frames`` and ``filled`` (the
-    set, as uint8 images); ``held`` and ``held_filled`` (its embeddings between refreshes); and ``step``. A checkpoint
-    without them, such as a start settled before the terms were added, still loads.
+    set, as uint8 images); ``held`` and ``held_filled`` (its embeddings between refreshes); ``step``; and ``settings``
+    (the config the threshold and the set were made under). A checkpoint without them, such as a start settled before
+    the terms were added, still loads.
+
+    **A loaded state must fit the config**, or it would silently win over it: a drive configured at another ``gamma``
+    would run at the stored one. So the terms refuse to *train* on a state made under another threshold or another set.
+    Loading it is allowed, since a reader builds the method from its own config and only wants the encoder. A threshold
+    measured on the start (``gamma_from_start``) is stored on purpose: a resumed drive keeps it, and a drive that starts
+    from a settled method measures its own.
     """
 
     def __init__(
@@ -180,6 +187,9 @@ class VICRegTerms(nn.Module):  # type: ignore[misc]  # nn.Module is Any without 
         self.register_buffer("held", torch.empty(0))
         self.register_buffer("held_filled", torch.zeros((), dtype=torch.long))
         self.register_buffer("step", torch.zeros((), dtype=torch.long))
+        self._gamma = float(gamma)
+        self.register_buffer("settings", self._settings())
+        self._foreign: dict[str, str] = {}  # what a loaded state was made under, where that is not this config
         self._started = gamma_from_start is None and source != "keyframes"
         self._log: dict[str, torch.Tensor] = {}
 
@@ -190,6 +200,57 @@ class VICRegTerms(nn.Module):  # type: ignore[misc]  # nn.Module is Any without 
             if saved is not None:
                 setattr(self, name, saved.detach().clone().to(own.device))
                 self._started = True
+        gamma, settings = (state_dict.get(prefix + name) for name in ("gamma", "settings"))
+        if gamma is not None:
+            self._foreign = self._differences(self._settings_of(gamma) if settings is None else settings)
+
+    # ---- the config a state was made under ----
+
+    def _settings(self) -> torch.Tensor:
+        """What of this config shapes the state: ``gamma`` or ``gamma_from_start`` (the other is 0), source and size."""
+        fraction = self.gamma_from_start
+        threshold = (self._gamma, 0.0) if fraction is None else (0.0, fraction)
+        frames = (0.0, 0.0) if self.source == "batch" else (float(SOURCES.index(self.source)), float(self.size))
+        return torch.tensor([*threshold, *frames])
+
+    def _settings_of(self, gamma: torch.Tensor) -> torch.Tensor:
+        """The settings of a state that does not hold them, as far as its threshold shows; this config's otherwise.
+
+        A constant has one value. A measured threshold has one per dimension, and the fraction it was taken at is lost.
+        """
+        settings = self._settings()
+        if gamma.numel() == 1:
+            settings[:2] = torch.tensor([gamma.item(), 0.0])
+        elif self.gamma_from_start is None:
+            settings[:2] = torch.tensor([0.0, torch.nan])
+        return settings
+
+    def _differences(self, settings: torch.Tensor) -> dict[str, str]:
+        """Where ``settings`` are not this config's, for the ``threshold`` and for the ``set``: both values, as text."""
+
+        def threshold(constant: float, fraction: float) -> str:
+            return f"gamma={constant:g}" if constant else f"gamma_from_start={fraction:g}"
+
+        def frames(source: float, size: float) -> str:
+            return f"source={SOURCES[int(source)]}" + (f", size={size:g}" if size else "")
+
+        was, now = settings.tolist(), self._settings().tolist()
+        parts = {"threshold": (threshold, slice(0, 2)), "set": (frames, slice(2, 4))}
+        if self.source == "batch":  # no set is read, so whatever the state holds does no harm
+            del parts["set"]
+        return {
+            part: f"the state has {show(*was[at])}, the config {show(*now[at])}"
+            for part, (show, at) in parts.items()
+            if was[at] != now[at]
+        }
+
+    def _refuse(self, *parts: str) -> None:
+        """Raise if the loaded state was made under another config in one of ``parts``."""
+        if differing := [self._foreign[part] for part in parts if part in self._foreign]:
+            raise ValueError(
+                f"the loaded state's VICReg terms are not this config's: {'; '.join(differing)}. "
+                "Set ssl.regulariser to the state's values, or settle the start under this config."
+            )
 
     # ---- the start ----
 
@@ -215,9 +276,11 @@ class VICRegTerms(nn.Module):  # type: ignore[misc]  # nn.Module is Any without 
             frame_shape: The stream's frame shape ``[C, H, W]``.
 
         Raises:
-            ValueError: If ``source=keyframes`` and fewer than ``size`` keyframes are reserved, or there are no frames
-                to measure the start's spread on.
+            ValueError: If ``source=keyframes`` and fewer than ``size`` keyframes are reserved, there are no frames to
+                measure the start's spread on, or the start was settled at another constant threshold.
         """
+        if self.gamma_from_start is None:  # a fraction is measured anew below, a constant is kept as loaded
+            self._refuse("threshold")
         device = self.step.device
         for counter in (self.step, self.filled, self.held_filled):
             counter.zero_()
@@ -244,6 +307,8 @@ class VICRegTerms(nn.Module):  # type: ignore[misc]  # nn.Module is Any without 
             if not passes:
                 raise ValueError("no frames to measure the start's spread on.")
             self.gamma = self.gamma_from_start * torch.stack(passes).mean(dim=0)
+        self.settings = self._settings().to(device)
+        self._foreign = {}
 
     def _start_passes(self, reference: Iterable[torch.Tensor]) -> Iterator[torch.Tensor]:
         """The frames of each pass the start's spread is measured on."""
@@ -278,9 +343,11 @@ class VICRegTerms(nn.Module):  # type: ignore[misc]  # nn.Module is Any without 
 
         Raises:
             RuntimeError: If the terms need :meth:`start` and it was not called.
+            ValueError: If the loaded state was made under another config.
         """
         if not self._started:
             raise RuntimeError("the VICReg terms need their start state: call begin_drive(method, stream, device).")
+        self._refuse("threshold", "set")
         step = int(self.step)
         self.step += 1
         self._log = {"objective": objective.detach()}

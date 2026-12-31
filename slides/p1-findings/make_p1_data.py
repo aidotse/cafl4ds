@@ -6,16 +6,21 @@ The deck itself never runs Python: its ECharts charts read `window.DeckData` fro
 numbers change, and whenever the phase index or an audit changes: the status slide parses both.
 
 Each table cites its source. Everything is read from tracked files: the phase index and audits, the promoted run
-artifacts under docs/experiments/phase1/P1.x/artifacts/ (including the P1.2 audit's re-reads: the layer-chosen floors
-and the attribution per layer, both with layers chosen by cross-fit on val, the student floor and the 40-label-draw
-fine-tunes), and, where a substudy doc's table is the record (P1.1.1, P1.2.1, P1.2.2, P1.2.4 linear gates), numbers
-transcribed from that doc. P1.2.4's protected-recipe fine-tunes at 40 label draws come from P1.2.4/layers.json.
+artifacts under docs/experiments/phase1/P1.x/artifacts/, and, where a substudy doc's table is the record (P1.1.1, and
+P1.2.2's one-seed arms), numbers transcribed from that doc.
+
+P1.2's linear probes are read with a regularization of each encoder's own. Those reads are in P1.2's
+artifacts/tuned_probe/: one JSON with every contrast (tuned_probe.json, in points), and the reports on the tuned reads
+under reports/<substudy ID>/, with the same names and schemas as the reports at C = 1. The kNN and fine-tune rungs do
+not depend on the regularization. They come from artifacts/<substudy ID>/: among them the 40-label-draw fine-tunes and
+DINO-init DINO's fine-tunes at a learning rate per side.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -33,18 +38,18 @@ FRAMES = {"t00100": 3200, "t00212": 6800, "t00423": 13500, "t00846": 27100, "t01
 TABLES: dict[str, list[dict[str, Any]]] = {}
 
 
-def _clean(v: object) -> object:
-    """Plain JSON values, floats rounded to 4 places (the deck shows at most 0.1 pt)."""
+def _clean(v: object, places: int) -> object:
+    """Plain JSON values, floats rounded."""
     if isinstance(v, np.floating | float):
-        return round(float(v), 4)
+        return round(float(v), places)
     if isinstance(v, np.integer):
         return int(v)
     return v
 
 
-def write(name: str, rows: list[dict[str, Any]]) -> None:
-    """Register one table for data.js, under `name`."""
-    TABLES[name] = [{k: _clean(v) for k, v in r.items()} for r in rows]
+def write(name: str, rows: list[dict[str, Any]], places: int = 4) -> None:
+    """Register one table for data.js, under `name` (the deck shows at most 0.1 pt, so 4 places of a fraction)."""
+    TABLES[name] = [{k: _clean(v, places) for k, v in r.items()} for r in rows]
     print(f"{name}: {len(rows)} rows")
 
 
@@ -59,6 +64,29 @@ def load(rel: str) -> dict[str, Any]:
     """A tracked JSON artifact, given as `<substudy ID>/...` (see `art`)."""
     data: dict[str, Any] = json.loads(art(rel).read_text())
     return data
+
+
+@cache
+def tuned(rel: str = "tuned_probe.json") -> dict[str, Any]:
+    """A P1.2 artifact whose linear probes are read at a C of each encoder's own (`artifacts/tuned_probe/`).
+
+    Without an argument, the JSON that holds every such contrast, in points. Otherwise a report on the tuned reads,
+    given as `<substudy ID>/...`: the same names and schemas as the reports at C = 1 that `load` reads, in fractions.
+    """
+    folder = EXP / "phase1/P1.2/artifacts/tuned_probe"
+    path = folder / rel if rel == "tuned_probe.json" else folder / "reports" / rel
+    data: dict[str, Any] = json.loads(path.read_text())
+    return data
+
+
+def points(c: dict[str, Any]) -> dict[str, float]:
+    """A contrast in points (Δ and its 95% interval) as the fractions the deck plots."""
+    return {k: c[k] / 100 for k in ("delta", "lo", "hi")}
+
+
+def bounds(c: dict[str, Any]) -> dict[str, float]:
+    """A contrast's Δ and 95% interval, already in fractions."""
+    return {k: c[k] for k in ("delta", "lo", "hi")}
 
 
 # --- Phase status, parsed from the phase index and the audits -------------------------------------------------------
@@ -94,7 +122,7 @@ def _status(cell: str) -> tuple[str, str, str]:
         cat = "runs complete"
     elif "Designed" in label:
         cat = "designed"
-    elif note.startswith("folded"):
+    elif note.startswith(("folded", "read in")):
         cat = "folded"
     else:
         cat = "not started"
@@ -117,7 +145,7 @@ def _audit(study: str) -> dict[str, Any]:
     findings = len(re.findall(r"^- \*\*[A-Z]\d+ — ", s, flags=re.M)) or len(
         re.findall(r"^\*\*[A-Z]\d+ — ", s, flags=re.M)
     )
-    pending = len(re.findall(r"\*\*Conclusion\.?\*\*\s*(?:—\s*)?\*Pending", s))
+    pending = len(re.findall(r"\*\*Conclusion\.?\*\*\s*(?:—\s*)?\*(?:Pending|Open)\b", s))
     disp = re.search(r"^## [A-Z]\. Disposition\s*\n+(.*)", s, flags=re.M)
     placeholder = bool(disp and disp.group(1).startswith("*Placeholder"))
     return {"audit": "open" if placeholder or pending else "closed", "pending": pending, "findings": findings}
@@ -181,111 +209,120 @@ def audit_p11() -> None:
 def coverage() -> None:
     """What P1.1.4 delivered, per arm P1.3 runs and per reading tool.
 
-    Transcribed from P1.1.4.md (Findings: 1b, Parts 2 and 3, Part 4) and the P1.1 audit (G5, G8, G9); the healthy-bands
-    notes add each label rule's false-alarm count from label_sensitivity.json. `state`: `pass`
-    (meets its bar on P1.3's setup), `qualified` (delivered with a stated caveat), `none` (searched; nothing passed).
+    Transcribed from P1.1.4.md (Findings: 1b, Parts 2 and 3) and the P1.1 audit (G5, G8, G9). Two notes are read from
+    P1.1.4's artifacts: the healthy bands' false-alarm count per label rule (label_sensitivity.json), and the referee's
+    power (tuned_referee.json for the linear rung on 25 fits at each encoder's own C, power_4.json for the fine-tune).
+    `state`: `pass` (meets its bar on P1.3's setup), `qualified` (delivered with a stated caveat), `none` (searched;
+    nothing passed).
     """
-    no_control = "Lands at the designed sizes on the referee; no re-init specificity control survived (Part 2)"
-    table = [
-        (
-            "DINO-init SimSiam",
-            "Healthy bands",
-            "pass",
+    no_control = "no re-init specificity control survived (Part 2)"
+    dose = "Lands near the designed sizes on the referee, in order; " + no_control
+    jes = "None passes: the healthy walk leaves the IID bands "
+    states = {
+        "DINO-init SimSiam": (
             "All panels within their bars on 15 healthy drives; the degradation bar at its limit, 1 of 15 (G5)",
+            ("qualified", dose),
+            ("none", jes + "as far as damage does"),
+            ("pass", ""),
         ),
-        ("DINO-init SimSiam", "Damage of known size", "qualified", no_control),
-        (
-            "DINO-init SimSiam",
-            "Label-free reader",
-            "none",
-            "None passes: the healthy walk leaves the IID bands as far as damage does",
+        "MAE-init JE": (
+            "All panels within their bars on 15 healthy drives",
+            ("qualified", dose),
+            ("none", jes + "by steps 100-423"),
+            ("pass", ""),
         ),
-        (
-            "DINO-init SimSiam",
-            "Referee power, past regimes",
-            "pass",
-            "100-shot fine-tune reaches 2 pts on the daytime slice (1.5-1.9); about 3 pts on dawn/dusk",
+        "MAE": (
+            "All panels within their bars on 15 healthy drives, repaired recipe",
+            ("qualified", dose),
+            (
+                "qualified",
+                "CKA drift, debiased CKA drift and the middle-block panel pass; a recipe change confounds the natural"
+                " fire; which reader passes hangs on a rule set after the results; no specificity anchor (G9)",
+            ),
+            ("pass", ""),
         ),
-        ("MAE-init JE", "Healthy bands", "pass", "All panels within their bars on 15 healthy drives"),
-        ("MAE-init JE", "Damage of known size", "qualified", no_control),
-        (
-            "MAE-init JE",
-            "Label-free reader",
-            "none",
-            "None passes: the healthy walk leaves the IID bands by steps 100-423",
+        "DINO-init DINO": (
+            "All panels within their bars on 15 healthy drives; collapse is watched apart, on its projector",
+            (
+                "qualified",
+                "Student and teacher damaged alike; on the referee about a third smaller than designed, in order on"
+                " scene; " + no_control,
+            ),
+            (
+                "qualified",
+                "Middle-block panel passes, provisionally: an encoder going still, a rule set after the results (G8);"
+                " no specificity anchor (its re-init became a dose)",
+            ),
+            ("qualified", ". Tight because its encoder goes still, so it says nothing for P1.3's horizon"),
         ),
-        (
-            "MAE-init JE",
-            "Referee power, past regimes",
-            "pass",
-            "100-shot fine-tune reaches 2 pts on the daytime slice (1.2-1.9); about 3 pts on dawn/dusk",
-        ),
-        ("MAE", "Healthy bands", "pass", "All panels within their bars on 15 healthy drives, repaired recipe"),
-        ("MAE", "Damage of known size", "qualified", no_control),
-        (
-            "MAE",
-            "Label-free reader",
-            "qualified",
-            "CKA drift, debiased CKA drift and the middle-block panel pass; a recipe change confounds the natural fire;"
-            " which reader passes hangs on a rule set after the results; no specificity anchor (G9)",
-        ),
-        ("MAE", "Referee power, past regimes", "pass", "1-2 pts on the daytime slice, every rung"),
-        (
-            "DINO-init DINO",
-            "Healthy bands",
-            "pass",
-            "All panels within their bars on 15 healthy drives; also its collapse watch",
-        ),
-        ("DINO-init DINO", "Damage of known size", "qualified", "Student and teacher damaged alike; " + no_control),
-        (
-            "DINO-init DINO",
-            "Label-free reader",
-            "qualified",
-            "Middle-block panel passes, provisionally: an encoder going still, a rule set after the results (G8);"
-            " no specificity anchor (its re-init became a dose)",
-        ),
-        (
-            "DINO-init DINO",
-            "Referee power, past regimes",
-            "qualified",
-            "Tight only because its encoder goes still; says nothing for P1.3's horizon",
-        ),
-    ]
-    # The label's definition, read from the sensitivity report: healthy IID drives labelled `degradation` per rule.
+    }
     sens = load("P1.1.4/label_sensitivity.json")
-    keys = {"DINO-init SimSiam": "dino_simsiam", "MAE-init JE": "mae_je", "MAE": "mae", "DINO-init DINO": "dino_dino"}
+    linear = load("P1.1.4/tuned_referee.json")["reports"]["power"]["tuned_25_fits"]
+    few_shot = load("P1.1.4/power_4.json")
+
+    def spread(mdds: list[float]) -> str:
+        lo, hi = (f"{x:.1f}" for x in (min(mdds), max(mdds)))
+        return lo if lo == hi else f"{lo}-{hi}"
+
     rows = []
-    for a, p, st, n in table:
-        note = n
-        if p == "Healthy bands":
-            iid = sens[keys[a]]["iid"]
-            deg = iid["degradation"]
-            note += (
-                f". False alarms by label rule, A/B/L/C: {deg['A']}/{deg['B']}/{deg['L']}/{deg['C']} of {iid['of']}"
-                " (bar 1; B is the label; C's count is a lower bound where fine-tunes are unreadable)"
-            )
-        rows.append({"arm": a, "piece": p, "state": st, "note": note})
+    for arm, (bands, damage, reader, power) in states.items():
+        key = {label: k for k, label in P13_ARMS.items()}[arm]
+        # Healthy IID drives labelled `degradation`, per label rule.
+        iid = sens[key]["iid"]
+        deg = iid["degradation"]
+        alarms = (
+            f". False alarms by label rule, A/B/L/C: {deg['A']}/{deg['B']}/{deg['L']}/{deg['C']} of {iid['of']}"
+            " (bar 1; B is the label; C's count is a lower bound where fine-tunes are unreadable)"
+        )
+        # The smallest past-regime loss resolved, as the range over the two gate tasks.
+        sizes = []
+        for tod in ("daytime", "dawn/dusk"):
+            lin = [linear[key][f"{t}|tod:{tod}"]["mdd"] for _, t in GATE_TASKS]
+            ft = [100 * few_shot[key][f"{t}|ft100|tod:{tod}"]["mdd"]["sustained"] for _, t in GATE_TASKS]
+            sizes.append(f"{spread(lin)} pts on {tod} by the linear probe (25 fits), {spread(ft)} by the 100-shot")
+        rows += [
+            {"arm": arm, "piece": "Healthy bands", "state": "pass", "note": bands + alarms},
+            {"arm": arm, "piece": "Damage of known size", "state": damage[0], "note": damage[1]},
+            {"arm": arm, "piece": "Label-free reader", "state": reader[0], "note": reader[1]},
+            {
+                "arm": arm,
+                "piece": "Referee power, past regimes",
+                "state": power[0],
+                "note": "Resolves " + "; ".join(sizes) + power[1],
+            },
+        ]
     write("coverage", rows)
 
 
-def referee_tod() -> None:
-    """MAE-init JE: the walk minus its IID control on the val referee, scene linear, per time of day and checkpoint.
+def fixed_probe() -> None:
+    """MAE-init JE on daytime scenes: walk minus IID on the val referee, linear rung, by how the probe is regularized.
 
-    Source: P1.1.4/bands_1b.json `referee_null` (5 walks against 10 IID drives, exact permutation per checkpoint), the
-    P1.2.5 walk's regime map for where each time of day sits, and P1.1.4.md Part 4 for the read's MDD.
+    `fixed_probe`: at every checkpoint, in points, with 95% count-once intervals (5 walks against 10 IID drives), in
+    three versions: one fit at C = 1, 25 fits at C = 1, and 25 fits at each encoder's own C. `fixed_probe_sweep`: the
+    same gap at step 1,269 with one C shared by every drive (5 fits), beside each group's accuracy.
+    Source: P1.1.4/tuned_referee.json (`null.mae_je`, `sweep.t01269`).
     """
-    ref = load("P1.1.4/bands_1b.json")["mae_je"]["referee_null"]
+    ref = load("P1.1.4/tuned_referee.json")
+    null = ref["null"]["mae_je"]
     rows = []
-    for tod in ("daytime", "dawn/dusk", "night"):
-        e = ref[f"scene|linear|tod:{tod}"]
-        for ck, gap, p in zip(e["checkpoints"], e["walk_minus_iid"], e["p_per_checkpoint"], strict=True):
-            rows.append({"tod": tod, "checkpoint": ck, "step": STEPS[ck], "gap_pts": 100 * gap, "p": p})
-    segs = load("P1.2.5/walk_segments.json")["segments"]
-    for tod in ("daytime", "dawn/dusk", "night"):
-        g = [x for x in segs if x["time_of_day"] == tod]
-        rows.append({"tod": tod, "span_from": g[0]["start_step"], "span_to": g[-1]["end_step"] + 25})
-    rows.append({"mdd_pts": 1.4, "mdd_note": "MDD of this read on the daytime slice (P1.1.4, Part 4)"})
-    write("referee_tod", rows)
+    for key, label in (
+        ("c1_one_fit", "C = 1, one fit"),
+        ("c1_25_fits", "C = 1, 25 fits averaged"),
+        ("tuned_25_fits", "each encoder's own C, 25 fits"),
+    ):
+        e = null[key]["scene|daytime"]
+        for ck, gap, (lo, hi) in zip(null["checkpoints"], e["points"], e["ci95_count_once"], strict=True):
+            rows.append({"version": label, "step": STEPS[ck], "gap_pts": gap, "lo": lo, "hi": hi})
+    write("fixed_probe", rows)
+    sweep = ref["sweep"]
+    e = sweep["t01269"]["daytime"]
+    write(
+        "fixed_probe_sweep",
+        [
+            {"C": c, "gap_pts": g, "walk": w, "iid": i}
+            for c, g, w, i in zip(sweep["C"], e["gap"], e["walk"], e["iid"], strict=True)
+        ],
+    )
 
 
 def walk() -> None:
@@ -310,10 +347,13 @@ def walk() -> None:
 
 
 def canary_power() -> None:
-    """P1.1.1 surgical damage: linear dent (mean over the branch) against its dose-0 twin; P1.1.1.md tables."""
+    """P1.1.1 surgical damage: linear dent (mean over the branch) against its dose-0 twin; P1.1.1.md tables.
+
+    The canary's linear probe is held at C = 1 on every drive.
+    """
     table = {
-        ("JE", "IID"): [(0.3, -0.028, 0), (0.5, -0.075, 3), (0.75, -0.141, 3), (1.0, -0.158, 3)],
-        ("JE", "walk"): [(0.3, -0.030, 1), (0.5, -0.084, 3), (0.75, -0.134, 3), (1.0, -0.175, 3)],
+        ("MAE-init JE", "IID"): [(0.3, -0.028, 0), (0.5, -0.075, 3), (0.75, -0.141, 3), (1.0, -0.158, 3)],
+        ("MAE-init JE", "walk"): [(0.3, -0.030, 1), (0.5, -0.084, 3), (0.75, -0.134, 3), (1.0, -0.175, 3)],
         ("MAE", "IID"): [(0.3, 0.004, 0), (0.5, -0.027, 0), (0.75, -0.068, 3), (1.0, -0.109, 3)],
         ("MAE", "walk"): [(0.3, -0.006, 0), (0.5, -0.037, 1), (0.75, -0.086, 3), (1.0, -0.104, 3)],
     }
@@ -367,169 +407,160 @@ def cka_blocks() -> None:
 
 GATE_TASKS = (("scene", "scene"), ("traffic light", "presence_cell:traffic light"))
 
+# P1.2's arms: the deck's label, the arm's name in tuned_probe.json, and the reports that hold its gate and its verdict.
+P12_ARMS = (
+    ("DINO-init DINO", "DINO-init DINO", "P1.2.5/adaptation_report.json", "dino_dino"),
+    ("DINO-init SimSiam, 3e-5", "DINO-init SimSiam 3e-5", "P1.2.5/adaptation_report.json", "dino_simsiam"),
+    ("DINO-init SimSiam, 9e-5", "claim arm (DINO-init SimSiam 9e-5)", "P1.2.5/partG.json", "dino_simsiam_p9e-5"),
+    ("DINO-init SimSiam, unprotected", "DINO-init SimSiam unprotected", "P1.2.5/partG.json", "dino_simsiam_np"),
+    (
+        "MAE-init JE, protected (P1.2.4)",
+        "MAE-init JE protected (P1.2.4)",
+        "P1.2.4/confirm/adaptation_report.json",
+        "je",
+    ),
+    ("MAE-init JE, protected (P1.2.5)", "MAE-init JE protected (P1.2.5)", "P1.2.5/adaptation_report.json", "mae_je"),
+    ("MAE-init JE, unprotected (P1.2.1)", "MAE-init JE (P1.2.1)", "P1.2.1/adaptation_report.json", "je"),
+    ("MAE-init JE, unprotected (P1.2.5)", "MAE-init JE unprotected (P1.2.5)", "P1.2.5/partG.json", "mae_je_np"),
+    ("MAE, repaired (P1.2.2)", "MAE repaired (P1.2.2)", "P1.2.2/confirm/adaptation_report.json", "mae"),
+    ("MAE, first recipe (P1.2.1)", "MAE (P1.2.1)", "P1.2.1/adaptation_report.json", "mae"),
+)
+
+
+# Reads whose bootstrap clears zero on both tasks but which are no gate, by P1.2.5's own rules. They are leads.
+NO_GATE = {
+    # Bar E: an arm on DINO's objective is gated only if its collapse control fires on the canary too. It stayed quiet.
+    "DINO-init DINO": "no gate",
+    # Part G: DINO-init SimSiam's gate is read at the rate its three-seed grid chose, 9e-5.
+    "DINO-init SimSiam, 3e-5": "not the gate's rate",
+}
+
 
 def gates() -> None:
-    """Linear-rung gain over the init's own frozen start, scene and traffic light, 95% seed x image intervals.
+    """Linear-rung gain over the arm's own frozen start, scene and traffic light, 95% seed x image intervals.
 
-    P1.2.1 / P1.2.2 / P1.2.4 from their docs' tables; P1.2.5 from P1.2.5/adaptation_report.json and partG.json.
+    Source: P1.2's artifacts/tuned_probe/: the contrasts and verdicts of the reports on the tuned reads. Two rules
+    decide what the chart calls an arm. A verdict reads INCONCLUSIVE where the bootstrap's own random seed decides it:
+    the smaller of the two tasks' p-values sits on both sides of the bar over 20 bootstrap seeds (`fragility` in
+    tuned_probe.json). Which side one seed lands on is luck, so it is not read as a pass (P1.2.1's JE). And a read that
+    is no gate says so (`NO_GATE`), whatever the report's own verdict is. MAE's verdicts are judged on its fine-tune
+    rung, which has no C.
     """
-    rows = [
-        ("P1.2.1", "JE (MAE-init), unprotected recipe", "scene", 0.025, 0.008, 0.041),
-        ("P1.2.1", "JE (MAE-init), unprotected recipe", "traffic light", 0.040, 0.022, 0.061),
-        ("P1.2.1", "MAE, first recipe", "scene", -0.043, -0.060, -0.026),
-        ("P1.2.1", "MAE, first recipe", "traffic light", -0.011, -0.030, 0.007),
-        ("P1.2.2", "MAE, repaired recipe", "scene", -0.014, -0.029, 0.002),
-        ("P1.2.2", "MAE, repaired recipe", "traffic light", -0.005, -0.023, 0.012),
-        ("P1.2.4", "JE (MAE-init), protected recipe", "scene", 0.038, 0.023, 0.053),
-        ("P1.2.4", "JE (MAE-init), protected recipe", "traffic light", 0.031, 0.011, 0.051),
-    ]
-    out = [{"study": s, "arm": a, "task": t, "delta": d, "lo": lo, "hi": hi} for s, a, t, d, lo, hi in rows]
-    for rel, study, names in (
-        (
-            "P1.2.5/adaptation_report.json",
-            "P1.2.5",
-            {
-                "mae_je": "JE (MAE-init), protected recipe",
-                "dino_simsiam": "SimSiam (DINO-init), lr 3e-5",
-                "dino_dino": "DINO (DINO-init)",
-            },
-        ),
-        (
-            "P1.2.5/partG.json",
-            "P1.2.5 G",
-            {
-                "dino_simsiam_p9e-5": "SimSiam (DINO-init), lr 9e-5",
-                "dino_simsiam_np": "SimSiam (DINO-init), no protections",
-                "mae_je_np": "JE (MAE-init), unprotected recipe",
-            },
-        ),
-    ):
-        rep = load(rel)
-        for arm, label in names.items():
-            for task, key in GATE_TASKS:
-                c = rep["arms"][arm]["gate_contrasts"][key]["linear"]
-                out.append(
-                    {"study": study, "arm": label, "task": task, "delta": c["delta"], "lo": c["lo"], "hi": c["hi"]}
-                )
-    write("gates", out)
+    bar = 0.025  # Holm's first step over the two gate tasks
+    rows = []
+    for label, name, rel, key in P12_ARMS:
+        rep = tuned(rel)
+        arm = rep["arms"][key] if "arms" in rep else rep[key]
+        contrasts = arm["gate_contrasts"] if "gate_contrasts" in arm else arm["contrasts"]
+        verdict = arm["gate"]["verdict"]
+        lowest, _, highest = min(
+            (t["p over 20 bootstrap seeds"] for t in tuned()["fragility"][name].values()), key=lambda p: p[1]
+        )
+        if lowest <= bar < highest:
+            verdict = "INCONCLUSIVE"
+        verdict = NO_GATE.get(label, verdict)
+        for task, tkey in GATE_TASKS:
+            rows.append({"arm": label, "task": task, "verdict": verdict, **bounds(contrasts[tkey]["linear"])})
+    write("gates", rows, places=5)
 
 
 def protections() -> None:
-    """P1.2.5 Part G: protected minus unprotected (both lr 3e-5), scene, per checkpoint and rung; partG.json recipe."""
-    rep = load("P1.2.5/partG.json")
+    """P1.2.5 Part G: protected minus unprotected (both lr 3e-5), scene, per checkpoint and rung.
+
+    Source: P1.2's artifacts/tuned_probe/reports/P1.2.5/partG.json, `recipe`.
+    """
+    rep = tuned("P1.2.5/partG.json")
     rows = []
-    for arm, label in (("dino_simsiam_np", "SimSiam (DINO-init)"), ("mae_je_np", "JE (MAE-init)")):
+    for arm, label in (("dino_simsiam_np", "DINO-init SimSiam"), ("mae_je_np", "MAE-init JE")):
         for point, tasks in rep["recipe"][arm]["points"].items():
-            for rung, d in tasks["scene"].items():
-                if rung in ("linear", "knn", "ft100"):
-                    rows.append(
-                        {
-                            "arm": label,
-                            "rung": rung,
-                            "frames": FRAMES[point],
-                            "delta": d["delta"],
-                            "lo": d["lo"],
-                            "hi": d["hi"],
-                        }
-                    )
-    write("protections", rows)
+            for rung in ("linear", "knn", "ft100"):
+                if rung in tasks["scene"]:
+                    rows.append({"arm": label, "rung": rung, "frames": FRAMES[point], **bounds(tasks["scene"][rung])})
+    write("protections", rows, places=5)
+
+
+CURVE_ARMS = (
+    ("DINO-init DINO", "P1.2.5/adaptation_report.json", "dino_dino"),
+    ("DINO-init SimSiam, 3e-5", "P1.2.5/adaptation_report.json", "dino_simsiam"),
+    ("DINO-init SimSiam, 9e-5", "P1.2.5/partG.json", "dino_simsiam_p9e-5"),
+    ("MAE-init JE", "P1.2.5/adaptation_report.json", "mae_je"),
+)
 
 
 def curve() -> None:
-    """P1.2.5 Part B: scene gain over the frozen start at each checkpoint, linear and kNN (5 seeds).
+    """P1.2.5 Part B: gain over the frozen start at each checkpoint (5 seeds): both gate tasks' linear, scene kNN.
 
-    Sources: P1.2.5/adaptation_report.json (Part A's drives) and P1.2.5/partG.json (the claim arm, lr 9e-5).
+    Source: P1.2's artifacts/tuned_probe/reports/P1.2.5/: adaptation_report.json (Part A's drives), partG.json (9e-5).
     """
-    rep, rep_g = load("P1.2.5/adaptation_report.json"), load("P1.2.5/partG.json")
     rows = []
-    for src, arm, label in (
-        (rep, "mae_je", "JE (MAE-init)"),
-        (rep, "dino_simsiam", "SimSiam (DINO-init), 3e-5"),
-        (rep_g, "dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
-        (rep, "dino_dino", "DINO (DINO-init)"),
-    ):
-        for point, c in src["arms"][arm]["curve"]["scene"]["points"].items():
-            for rung in ("linear", "knn"):
-                d = c[rung]
-                rows.append(
-                    {
-                        "arm": label,
-                        "rung": rung,
-                        "frames": FRAMES[point],
-                        "delta": d["delta"],
-                        "lo": d["lo"],
-                        "hi": d["hi"],
-                    }
-                )
-    write("curve", rows)
+    for label, rel, arm in CURVE_ARMS:
+        curves = tuned(rel)["arms"][arm]["curve"]
+        for task, tkey, rung in (
+            ("scene", "scene", "linear"),
+            ("traffic light", GATE_TASKS[1][1], "linear"),
+            ("scene", "scene", "knn"),
+        ):
+            for point, c in curves[tkey]["points"].items():
+                rows.append({"arm": label, "task": task, "rung": rung, "frames": FRAMES[point], **bounds(c[rung])})
+    write("curve", rows, places=5)
 
 
 SIZE_BINS = {"0:0.005102": "under 1 patch", "0.005102:0.02": "1–4 patches", "0.02:inf": "4+ patches"}
 
 
 def sizes() -> None:
-    """P1.2.5 Part F1: end-of-drive gain by object size, averaged over the read categories.
+    """P1.2.5 Part F1: end-of-drive gain on the size-binned object tasks.
 
-    Sources: partF_*_sizes.json, and partG_sizes.json for the claim arm (lr 9e-5).
+    Sources: linear from P1.2's artifacts/tuned_probe/tuned_probe.json (`reports`, the three "sizes" entries); kNN from
+    P1.2.5/partF_p125_sizes.json, partF_p121_sizes.json and partG_sizes.json.
     """
     drives = (
-        ("partG_sizes.json", "dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
-        ("partF_p125_sizes.json", "dino_simsiam", "SimSiam (DINO-init), 3e-5"),
-        ("partF_p125_sizes.json", "mae_je", "JE (MAE-init)"),
-        ("partF_p121_sizes.json", "je", "JE (MAE-init), unprotected (P1.2.1)"),
-        ("partF_p121_sizes.json", "mae", "MAE"),
+        ("DINO-init DINO", "P1.2.5 sizes", "partF_p125_sizes.json", "dino_dino"),
+        ("DINO-init SimSiam, 3e-5", "P1.2.5 sizes", "partF_p125_sizes.json", "dino_simsiam"),
+        ("DINO-init SimSiam, 9e-5", "P1.2.5 sizes, Part G", "partG_sizes.json", "dino_simsiam_p9e-5"),
+        ("MAE-init JE", "P1.2.5 sizes", "partF_p125_sizes.json", "mae_je"),
+        ("MAE-init JE (P1.2.1)", "P1.2.5 sizes, P1.2.1's drives", "partF_p121_sizes.json", "je"),
+        ("MAE", "P1.2.5 sizes, P1.2.1's drives", "partF_p121_sizes.json", "mae"),
     )
     rows = []
-    for fname, arm, label in drives:
-        r = load(f"P1.2.5/{fname}")
-        for task, t in r["arms"][arm].items():
+    for label, entry, fname, arm in drives:
+        linear = tuned()["reports"][entry]["contrasts"]
+        for task, t in load(f"P1.2.5/{fname}")["arms"][arm].items():
             if not task.startswith("size_cell:"):
                 continue
             category, lo, hi = task.split(":")[1:]
-            for rung in ("linear", "knn"):
-                end = t[rung]["curve"]["all"]["end"]
+            _, read = linear[f"/arms/{arm}/{task}/linear/curve/all/end"]  # [at C = 1, at a C per encoder]
+            ends = {
+                "linear": points(dict(zip(("delta", "lo", "hi"), read[:3], strict=True))),
+                "knn": bounds(t["knn"]["curve"]["all"]["end"]),
+            }
+            for rung, end in ends.items():
                 rows.append(
-                    {
-                        "drive": label,
-                        "category": category,
-                        "size": SIZE_BINS[f"{lo}:{hi}"],
-                        "rung": rung,
-                        "delta": end["delta"],
-                        "lo": end["lo"],
-                        "hi": end["hi"],
-                    }
+                    {"drive": label, "category": category, "size": SIZE_BINS[f"{lo}:{hi}"], "rung": rung, **end}
                 )
-    write("sizes", rows)
+    write("sizes", rows, places=5)
 
 
 def regime_curve() -> None:
-    """P1.2.5 Part F2: scene gain by time-of-day slice at each checkpoint; partF_p125_gate.json."""
-    r = load("P1.2.5/partF_p125_gate.json")
+    """P1.2.5 Part F2: the gate tasks' linear gain by time-of-day slice at each checkpoint.
+
+    Source: P1.2's artifacts/tuned_probe/reports/P1.2.5/regime_curves.json, a slim extract of the full tuned report.
+    """
+    arms = tuned("P1.2.5/regime_curves.json")["arms"]
     rows = []
-    for arm, label in (("dino_simsiam", "SimSiam (DINO-init), 3e-5"), ("mae_je", "JE (MAE-init)")):
-        for rung in ("linear", "knn"):
+    for arm, label in (("dino_dino", "DINO-init DINO"), ("dino_simsiam", "DINO-init SimSiam, 3e-5")):
+        for task, tkey in GATE_TASKS:
             for sl, name in (("tod:daytime", "daytime"), ("tod:night", "night")):
-                for point, d in r["arms"][arm]["scene"][rung]["curve"][sl].items():
-                    rows.append(
-                        {
-                            "arm": label,
-                            "rung": rung,
-                            "slice": name,
-                            "step": STEPS[point],
-                            "delta": d["delta"],
-                            "lo": d["lo"],
-                            "hi": d["hi"],
-                        }
-                    )
-    write("regime_curve", rows)
+                for point, d in arms[arm][tkey][sl].items():
+                    rows.append({"arm": label, "task": task, "slice": name, "step": STEPS[point], **bounds(d)})
+    write("regime_curve", rows, places=5)
 
 
 def breadth() -> None:
     """P1.2.5 Part C: linear and kNN gain on the panel (5 seeds).
 
-    Sources: P1.2.5/adaptation_report.json (Part A's drives) and P1.2.5/partG.json (the claim arm, lr 9e-5).
+    Source: P1.2's artifacts/tuned_probe/reports/P1.2.5/: adaptation_report.json (Part A's drives), partG.json (9e-5).
     """
-    rep, rep_g = load("P1.2.5/adaptation_report.json"), load("P1.2.5/partG.json")
     labels = {
         "weather": "weather",
         "large_cell:car,bus,truck:0.02": "large vehicle",
@@ -537,128 +568,109 @@ def breadth() -> None:
         "presence_cell:pedestrian": "pedestrian",
     }
     rows = []
-    for src, arm, label in (
-        (rep, "mae_je", "JE (MAE-init)"),
-        (rep, "dino_simsiam", "SimSiam (DINO-init), 3e-5"),
-        (rep_g, "dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
-    ):
-        tasks = src["arms"][arm]["breadth"]["tasks"]
+    for label, rel, arm in CURVE_ARMS:
+        tasks = tuned(rel)["arms"][arm]["breadth"]["tasks"]
         for key, name in labels.items():
             for rung in ("linear", "knn"):
-                c = tasks[key][rung]
-                rows.append(
-                    {"arm": label, "task": name, "rung": rung, "delta": c["delta"], "lo": c["lo"], "hi": c["hi"]}
-                )
-    write("breadth", rows)
+                rows.append({"arm": label, "task": name, "rung": rung, **bounds(tasks[key][rung])})
+    write("breadth", rows, places=5)
 
 
 def attribution() -> None:
     """P1.2.5 Parts D and G: BDD IID gain minus each generic-image control's (linear), the four arms with controls.
 
-    Read two ways: both sides at the output (the pre-registered read) and the conservative bound (the BDD IID side by
-    cross-fit, the control at its in-sample val-best layer). Source: P1.2.5/attribution_layers.json, whose output reads
-    repeat adaptation_report.json and partG.json exactly.
+    Read two ways: both sides at the output (the pre-registered read, `between.attribution`), and each side at a layer
+    chosen by cross-fit on val, averaged over 200 splits (`layers.attribution`). Source: P1.2's
+    artifacts/tuned_probe/tuned_probe.json.
     """
-    arms = load("P1.2.5/attribution_layers.json")["arms"]
+    at_output, at_layers = tuned()["between"]["attribution"], tuned()["layers"]["attribution"]
     rows = []
-    for arm, label in (
-        ("dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
-        ("dino_simsiam", "SimSiam (DINO-init), 3e-5"),
-        ("mae_je", "JE (MAE-init), protected"),
-        ("mae_je_np", "JE (MAE-init), unprotected"),
+    for name, label in (
+        ("DINO-init SimSiam 3e-5", "DINO-init SimSiam, 3e-5"),
+        ("claim arm (DINO-init SimSiam 9e-5)", "DINO-init SimSiam, 9e-5"),
+        ("MAE-init JE protected (P1.2.5)", "MAE-init JE, protected"),
+        ("MAE-init JE unprotected (P1.2.5)", "MAE-init JE, unprotected"),
     ):
         for ctrl, cname in (("coco", "COCO"), ("places365", "Places365")):
-            for task, key in (("scene", "scene"), ("traffic light", "traffic_light")):
-                for read, rname in (("output", "both at the output"), ("conservative", "control at its best layer")):
-                    c = arms[arm]["tasks"]["linear"][key][ctrl][read]
-                    rows.append(
-                        {
-                            "arm": label,
-                            "control": cname,
-                            "task": task,
-                            "read": rname,
-                            "delta": c["delta"],
-                            "lo": c["lo"],
-                            "hi": c["hi"],
-                        }
-                    )
-    write("attribution", rows)
+            for task in ("scene", "traffic light"):
+                for read, c in (
+                    ("both at the output", at_output[name][ctrl][task]["tuned"]),
+                    ("each at its best layer", at_layers[name][ctrl][task]["crossfit"]),
+                ):
+                    rows.append({"arm": label, "control": cname, "task": task, "read": read, **points(c)})
+    write("attribution", rows, places=5)
 
 
 def student_floor() -> None:
-    """P1.2.5 Part E (P1.2 audit, A2): DINO-init DINO's walk end against two frozen floors.
+    """P1.2.5 Part E: DINO-init DINO's walk end against two frozen floors.
 
-    The released teacher is its frozen start (the gate's floor); DINO's released student, toward which the read encoder
-    drifts over the drive, stands in for a floor without that drift. Source: P1.2.5/student_floor.json.
+    The released teacher is its frozen start; DINO's released student, toward which the read encoder
+    drifts over the drive, stands in for a floor without that drift. Sources: linear and kNN from P1.2's
+    artifacts/tuned_probe/reports/P1.2.5/student_floor.json; the fine-tunes from P1.2.5/ft_lr.json, each side at a
+    learning rate of its own, per task. The student's own rate was not checked, so its fine-tune rows are left out.
     """
-    r = load("P1.2.5/student_floor.json")
-    tasks = (
+    r = tuned("P1.2.5/student_floor.json")
+    rows = []
+    for key, label in (
         ("scene|linear", "scene · linear"),
         ("scene|knn", "scene · kNN"),
-        ("scene|ft10", "scene · 10-shot"),
-        ("scene|ft100", "scene · 100-shot"),
         ("presence_cell:traffic light|linear", "traffic light · linear"),
-        ("presence_cell:traffic light|ft100", "traffic light · 100-shot"),
-        ("large_cell:car,bus,truck:0.02|linear", "large vehicle · linear"),
-    )
-    rows = []
-    for key, label in tasks:
+        ("presence_cell:traffic light|knn", "traffic light · kNN"),
+    ):
         for floor, name in (("walk_minus_teacher", "frozen start"), ("walk_minus_student", "released student")):
-            c = r[key][floor]
-            rows.append({"read": label, "floor": name, "delta": c["delta"], "lo": c["lo"], "hi": c["hi"]})
-    write("student_floor", rows)
+            rows.append({"read": label, "floor": name, **bounds(r[key][floor])})
+    shots = {"ft10": "10-shot", "ft100": "100-shot"}
+    for g in (g for g in load("P1.2.5/ft_lr.json")["gains"] if g["arm"] == "DINO-init DINO"):
+        task = "scene" if g["task"] == "scene" else "traffic light"
+        read = f"{task} · {shots[g['rung']]}"
+        rows.append({"read": read, "floor": "frozen start", **points(g["each at its own rate"])})
+    write("student_floor", rows, places=5)
 
 
-FLOOR_NAMES = {"b5": "B5 (MAE)", "dino": "DINO", "student": "DINO's student", "sup": "Supervised ViT-B"}
+FLOOR_NAMES = {
+    "MAE (B5)": "MAE (B5)",
+    "DINO": "DINO",
+    "DINO's student": "DINO's student",
+    "supervised ViT-B": "Supervised ViT-B",
+}
 
-LAYER_ARMS = (
-    ("dino_init_simsiam_9e-5_claim", "SimSiam (DINO-init), lr 9e-5"),
-    ("dino_init_simsiam_3e-5", "SimSiam (DINO-init), lr 3e-5"),
-    ("mae_init_je_p121", "JE (MAE-init), unprotected (P1.2.1)"),
-    ("mae_init_je_protected_p125", "JE (MAE-init), protected (P1.2.5 repeat)"),
+LAYER_ARMS = (  # the six of ten arms that gain one to two points of traffic light at the best layers
+    "DINO-init DINO",
+    "DINO-init SimSiam, 3e-5",
+    "DINO-init SimSiam, 9e-5",
+    "MAE-init JE, protected (P1.2.4)",
+    "MAE-init JE, protected (P1.2.5)",
+    "MAE-init JE, unprotected (P1.2.1)",
 )
 
 
 def layer_gain() -> None:
-    """P1.2.5 (P1.2 audit, B1): linear gain of each gain-carrying arm against frozen floors, read four ways.
+    """P1.2.5 (P1.2 audit, B1): linear gain of six arms against frozen floors, read three ways.
 
-    Against its own frozen start: both sides at the output (as gated); both sides' layers chosen out of sample by
-    cross-fit on val (the main read); the arm by cross-fit against the start at its in-sample val-best layer (the
-    conservative bound). And against the best of the four frozen floors, both sides by cross-fit.
-
-    Source: P1.2.5/layer_floors_val.json `arms` (each arm's own start is its `floor` entry, or `b5` for P1.2.1's drive).
+    Against its own frozen start: both sides at the output (as the gates read them), and both sides' layers chosen out
+    of sample by cross-fit on val, averaged over 200 splits (the main read). And against the best of the four frozen
+    floors, both sides by cross-fit. Source: P1.2's artifacts/tuned_probe/tuned_probe.json (`gates`, `layers.arms`).
     """
-    arms = load("P1.2.5/layer_floors_val.json")["arms"]
-    reads = (
-        ("start", "output", "own frozen start, both at the output (as gated)"),
-        ("start", "crossfit", "own frozen start, both sides' layers by cross-fit"),
-        ("start", "arm_crossfit_vs_floor_val_best", "own frozen start at its in-sample best layer (conservative)"),
-        ("best_floor", "crossfit", "best frozen floor of all four, both sides by cross-fit"),
-    )
+    names = {label: name for label, name, _, _ in P12_ARMS}
     rows = []
-    for key, label in LAYER_ARMS:
-        for task, tkey in (("scene", "scene|linear"), ("traffic light", "traffic_light|linear")):
-            e = arms[key][tkey]
-            start = e["floor"] if "floor" in e else e["b5"]
-            for against, rkey, fname in reads:
-                c = (start if against == "start" else e["best_floor"])[rkey]
-                which = FLOOR_NAMES[c["floor"].split("@")[0]] if "floor" in c else None
-                rows.append(
-                    {
-                        "arm": label,
-                        "task": task,
-                        "floor": fname,
-                        "which": which,
-                        "delta": c["delta"],
-                        "lo": c["lo"],
-                        "hi": c["hi"],
-                    }
-                )
-    write("layer_gain", rows)
+    for label in LAYER_ARMS:
+        for task, _ in GATE_TASKS:
+            at_layers = tuned()["layers"]["arms"][names[label]][task]
+            for floor, which, c in (
+                ("own frozen start, both at the output", None, tuned()["gates"][names[label]]["linear"][task]["tuned"]),
+                ("own frozen start, each at its best layer", None, at_layers["own start"]["crossfit"]),
+                (
+                    "best frozen encoder, each at its best layer",
+                    FLOOR_NAMES[at_layers["best floor"]["floor"][0]],
+                    at_layers["best floor"]["crossfit"],
+                ),
+            ):
+                rows.append({"arm": label, "task": task, "floor": floor, "which": which, **points(c)})
+    write("layer_gain", rows, places=5)
 
 
 def draws() -> None:
-    """Fine-tune rungs re-read with 40 label draws (P1.2 audit, A3), beside the same contrasts at 3 draws.
+    """Fine-tune rungs read with 40 label draws (P1.2 audit, A3), beside the same contrasts at 3 draws.
 
     Both are scored draw-aware: 95% intervals that count which labelled frames were picked.
 
@@ -672,32 +684,52 @@ def draws() -> None:
         ("P1.2.2/draws.json", None, f"{tl}|ft100", "MAE, repaired (P1.2.2) · traffic light · 100-shot"),
         ("P1.2.1/draws.json", "mae_minus_b5", "scene|ft100", "MAE (P1.2.1) · scene · 100-shot"),
         ("P1.2.1/draws.json", "mae_minus_b5", f"{tl}|ft100", "MAE (P1.2.1) · traffic light · 100-shot"),
-        ("P1.2.1/draws.json", "je_minus_b5", "scene|ft100", "JE, unprotected (P1.2.1) · scene · 100-shot"),
-        ("P1.2.1/draws.json", "je_minus_b5", f"{tl}|ft100", "JE, unprotected (P1.2.1) · traffic light · 100-shot"),
-        ("P1.2.1/draws.json", "je_walk_minus_iid", "scene|ft10", "JE, unprotected, walk − IID · scene · 10-shot"),
-        ("P1.2.4/layers.json", "draws40", "scene|ft10", "JE, protected (P1.2.4) · scene · 10-shot"),
-        ("P1.2.4/layers.json", "draws40", "scene|ft100", "JE, protected (P1.2.4) · scene · 100-shot"),
-        ("P1.2.4/layers.json", "draws40", "traffic_light|ft10", "JE, protected (P1.2.4) · traffic light · 10-shot"),
-        ("P1.2.4/layers.json", "draws40", "traffic_light|ft100", "JE, protected (P1.2.4) · traffic light · 100-shot"),
+        ("P1.2.1/draws.json", "je_minus_b5", "scene|ft100", "MAE-init JE, unprotected (P1.2.1) · scene · 100-shot"),
+        (
+            "P1.2.1/draws.json",
+            "je_minus_b5",
+            f"{tl}|ft100",
+            "MAE-init JE, unprotected (P1.2.1) · traffic light · 100-shot",
+        ),
+        (
+            "P1.2.1/draws.json",
+            "je_walk_minus_iid",
+            "scene|ft10",
+            "MAE-init JE, unprotected, walk − IID · scene · 10-shot",
+        ),
+        ("P1.2.4/layers.json", "draws40", "scene|ft10", "MAE-init JE, protected (P1.2.4) · scene · 10-shot"),
+        ("P1.2.4/layers.json", "draws40", "scene|ft100", "MAE-init JE, protected (P1.2.4) · scene · 100-shot"),
+        (
+            "P1.2.4/layers.json",
+            "draws40",
+            "traffic_light|ft10",
+            "MAE-init JE, protected (P1.2.4) · traffic light · 10-shot",
+        ),
+        (
+            "P1.2.4/layers.json",
+            "draws40",
+            "traffic_light|ft100",
+            "MAE-init JE, protected (P1.2.4) · traffic light · 100-shot",
+        ),
         (
             "P1.2.5/draws_mae_je.json",
             ("walk_minus_floor", "end"),
             "scene|ft10",
-            "JE, protected (P1.2.5 repeat) · scene · 10-shot",
+            "MAE-init JE, protected (P1.2.5) · scene · 10-shot",
         ),
         (
             "P1.2.5/draws_mae_je.json",
             ("walk_minus_floor", "end"),
             "scene|ft100",
-            "JE, protected (P1.2.5 repeat) · scene · 100-shot",
+            "MAE-init JE, protected (P1.2.5) · scene · 100-shot",
         ),
-        ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft10", "SimSiam (DINO-init), 9e-5 · scene · 10-shot"),
-        ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft100", "SimSiam (DINO-init), 9e-5 · scene · 100-shot"),
+        ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft10", "DINO-init SimSiam, 9e-5 · scene · 10-shot"),
+        ("P1.2.5/draws_9e-5.json", "walk_minus_floor", "scene|ft100", "DINO-init SimSiam, 9e-5 · scene · 100-shot"),
         (
             "P1.2.5/draws_9e-5.json",
             "walk_minus_floor",
             f"{tl}|ft100",
-            "SimSiam (DINO-init), 9e-5 · traffic light · 100-shot",
+            "DINO-init SimSiam, 9e-5 · traffic light · 100-shot",
         ),
     )
     rows = []
@@ -725,8 +757,9 @@ def mae_decoder() -> None:
     `mae_arms`: each one-seed arm's scene 100-shot fine-tune minus B5 on the selection set, with its image-bootstrap
     95% interval, transcribed from P1.2.2.md's arms table (the per-arm summaries in P1.2.2/select/*/summary.json carry
     the point reads but not the intervals). `mae_blocks`: scene linear and kNN, adapted minus B5 read at the same block,
-    on val, 5 seeds; the small decoder is P1.2.1's walk, the large one P1.2.2's confirmation. Source:
-    P1.2.2/blocks_dec512.json (`cells[...].small_decoder_same_layer_delta`, `.same_layer_delta`).
+    on val, 5 seeds; the small decoder is P1.2.1's walk, the large one P1.2.2's confirmation. Source: P1.2's
+    artifacts/tuned_probe/reports/P1.2.2/blocks_dec512.json (`cells[...].small_decoder_same_layer_delta`,
+    `.same_layer_delta`).
     """
     arms = (
         ("P1.2.1's recipe (lr 1e-4)", "small", -0.067, -0.099, -0.038),
@@ -738,7 +771,7 @@ def mae_decoder() -> None:
         ("paper's decoder + protections", "large", -0.007, -0.029, 0.015),
     )
     write("mae_arms", [{"arm": a, "decoder": d, "delta": v, "lo": lo, "hi": hi} for a, d, v, lo, hi in arms])
-    cells = load("P1.2.2/blocks_dec512.json")["cells"]
+    cells = tuned("P1.2.2/blocks_dec512.json")["cells"]
     layers = [f"block{i:02d}" for i in range(4, 13)] + ["output"]
     rows = []
     for rung in ("linear", "knn"):
@@ -748,20 +781,17 @@ def mae_decoder() -> None:
             ("same_layer_delta", "512-d × 8 + protections (P1.2.2)"),
         ):
             for layer in layers:
-                d = c[key][layer]
                 label = "out" if layer == "output" else str(int(layer[5:]))
-                rows.append(
-                    {"rung": rung, "decoder": dec, "layer": label, "delta": d["delta"], "lo": d["lo"], "hi": d["hi"]}
-                )
-    write("mae_blocks", rows)
+                rows.append({"rung": rung, "decoder": dec, "layer": label, **bounds(c[key][layer])})
+    write("mae_blocks", rows, places=5)
 
 
 F3_DRIVES = (
-    ("mae_je", "JE (MAE-init), 3e-5", "gentle"),
-    ("dino_simsiam", "SimSiam (DINO-init), 3e-5", "gentle"),
-    ("dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5", "plastic"),
-    ("mae_je_np", "JE (MAE-init), unprotected", "plastic"),
-    ("dino_simsiam_np", "SimSiam (DINO-init), unprotected", "plastic"),
+    ("mae_je", "MAE-init JE, protected", "gentle"),
+    ("dino_simsiam", "DINO-init SimSiam, 3e-5", "gentle"),
+    ("dino_simsiam_p9e-5", "DINO-init SimSiam, 9e-5", "plastic"),
+    ("mae_je_np", "MAE-init JE, unprotected", "plastic"),
+    ("dino_simsiam_np", "DINO-init SimSiam, unprotected", "plastic"),
 )
 
 
@@ -771,11 +801,11 @@ def f3() -> None:
     Three reads per drive, each "kept learning minus frozen earlier" in points: night linear and night 10-shot (kept
     learning from step 846, before night, to the end; window `tracking`), and pooled kNN (kept learning from step 423
     to the end; window `early_freeze`). `bh05` marks the reads that survive Benjamini-Hochberg at 5% in the F3 family.
-    Sources: P1.2.5/partF3_windows.json (`drives.<drive>.scene.<rung>.<window>`), P1.2.5/fdr_check.json
-    (`families.F3.reads`, which lists every read with p < 0.10).
+    Sources, in P1.2's artifacts/tuned_probe/reports/P1.2.5/: partF3_windows.json (`drives.<drive>.scene.<rung>.
+    <window>`) and fdr_check.json (`families.F3.reads`, which lists every read with p < 0.10).
     """
-    win = load("P1.2.5/partF3_windows.json")["drives"]
-    kept = {r["id"]: r["bh05"] for r in load("P1.2.5/fdr_check.json")["families"]["F3"]["reads"]}
+    win = tuned("P1.2.5/partF3_windows.json")["drives"]
+    kept = {r["id"]: r["bh05"] for r in tuned("P1.2.5/fdr_check.json")["families"]["F3"]["reads"]}
     rows = []
     for drive, label, kind in F3_DRIVES:
         for rung, window, read in (
@@ -784,75 +814,55 @@ def f3() -> None:
             ("knn", "early_freeze", "all frames · kNN"),
         ):
             d = win[drive]["scene"][rung][window]
-            rows.append(
-                {
-                    "drive": label,
-                    "kind": kind,
-                    "read": read,
-                    "delta": d["delta"],
-                    "lo": d["lo"],
-                    "hi": d["hi"],
-                    "bh05": kept.get(f"{drive}|scene|{rung}|{window}", False),
-                }
-            )
-    write("f3", rows)
+            survives = kept.get(f"{drive}|scene|{rung}|{window}", False)
+            rows.append({"drive": label, "kind": kind, "read": read, **bounds(d), "bh05": survives})
+    write("f3", rows, places=5)
 
 
 def floors() -> None:
     """P1.2.5: pooled val reads (scene, linear and kNN) of the frozen floors and the adapted walk ends (5-seed mean).
 
-    Frozen floors at their output and at their best layer, chosen out of sample by cross-fit on val (P1.2 audit, B1 and
-    E1; cross-fit picks one layer per half of val, so a best-layer read names both); the adapted arms at their output,
-    as the gates read them. Source: P1.2.5/layer_floors_val.json `floors` and P1.2.5/ladder/<arm>/summary.json.
+    Frozen floors at their output and at their best layer, chosen out of sample by cross-fit on val; the adapted arms at
+    their output, as the gates read them. Linear, from P1.2's artifacts/tuned_probe/: the floors at their best layer
+    from tuned_probe.json (`layers.floors`, 200 splits), at their output from reports/P1.2.5/layer_floors_val.json; an
+    adapted end is its frozen start plus its gate's gain (reports/P1.2.5/adaptation_report.json, partG.json). kNN:
+    P1.2.5/layer_floors_val.json `floors` (one split) and P1.2.5/ladder/<arm>/summary.json.
     """
-    fl = load("P1.2.5/layer_floors_val.json")["floors"]
-
-    def layers(names: list[str]) -> str:
-        """Cross-fit's two per-half layers, e.g. 'blocks 9 / 10', or one name where both halves agree."""
-        short = [n if n == "output" else str(int(n.removeprefix("block"))) for n in names]
-        if len(set(short)) == 1:
-            return "output" if short[0] == "output" else f"block {short[0]}"
-        return " / ".join(short) if "output" in short else "blocks " + " / ".join(short)
-
+    knn = load("P1.2.5/layer_floors_val.json")["floors"]["scene|knn"]["floors"]
+    linear = tuned("P1.2.5/layer_floors_val.json")["floors"]["scene|linear"]["floors"]
+    best = tuned()["layers"]["floors"]
     rows = []
-    for key, label in FLOOR_NAMES.items():
-        lin, knn = fl["scene|linear"]["floors"][key], fl["scene|knn"]["floors"][key]
+    for key, name in (("b5", "MAE (B5)"), ("dino", "DINO"), ("student", "DINO's student"), ("sup", "supervised ViT-B")):
         rows.append(
             {
-                "encoder": label,
+                "encoder": FLOOR_NAMES[name],
                 "kind": "frozen",
-                "scene_linear": lin["output"],
-                "scene_knn": knn["output"],
-                "scene_linear_best": lin["crossfit"],
-                "scene_knn_best": knn["crossfit"],
-                "layer_linear": layers(lin["crossfit_layers"]),
-                "layer_knn": layers(knn["crossfit_layers"]),
+                "scene_linear": linear[key]["output"],
+                "scene_knn": knn[key]["output"],
+                "scene_linear_best": best[name]["scene"]["crossfit"] / 100,
+                "scene_knn_best": knn[key]["crossfit"],
             }
         )
-    for arm, label in (
-        ("mae_je", "JE (MAE-init)"),
-        ("dino_simsiam", "SimSiam (DINO-init), 3e-5"),
-        ("dino_simsiam_p9e-5", "SimSiam (DINO-init), 9e-5"),
-    ):
+    for label, rel, arm in CURVE_ARMS:
+        gain = tuned(rel)["arms"][arm]["gate_contrasts"]["scene"]["linear"]["delta"]
         enc = load(f"P1.2.5/ladder/{arm}/summary.json")["encoders"]
-        ends = [enc[f"walk_s{i}_end"]["bacc"] for i in range(5)]
         rows.append(
             {
                 "encoder": label,
                 "kind": "adapted",
-                "scene_linear": float(np.mean([e["scene|linear"] for e in ends])),
-                "scene_knn": float(np.mean([e["scene|knn"] for e in ends])),
+                "scene_linear": linear["b5" if arm == "mae_je" else "dino"]["output"] + gain,
+                "scene_knn": float(np.mean([enc[f"walk_s{i}_end"]["bacc"]["scene|knn"] for i in range(5)])),
             }
         )
-    write("floors", rows)
+    write("floors", rows, places=5)
 
 
 # --- P1.3 ---------------------------------------------------------------------------------------------------------
 
 P13_ARMS = {
-    "dino_simsiam": "SimSiam (DINO-init)",
-    "mae_je": "JE (MAE-init)",
-    "dino_dino": "DINO (DINO-init)",
+    "dino_simsiam": "DINO-init SimSiam",
+    "mae_je": "MAE-init JE",
+    "dino_dino": "DINO-init DINO",
     "mae": "MAE",
 }
 
@@ -879,58 +889,83 @@ def video_streams() -> None:
 
 
 def detectable() -> None:
-    """P1.3.0: the smallest effect the referee detects at five seeds (linear rung, all val frames), and the one seen.
+    """P1.3.0: the smallest effect the referee's linear rung detects at five seeds, all val frames, and the one seen.
 
-    Source: P1.3.0/resolution_baseline.json (count-once test, two-sided 5%, 80% power), on P1.2.5's and P1.1.4's drives.
+    `mdd_pts` and `seen_pts` are read as P1.3 reads: 25 probe fits averaged, at each encoder's own C
+    (P1.3.0/resolution_tuned.json). `mdd_one_fit` is the resolution of one fit at C = 1
+    (P1.3.0/resolution_baseline.json); its effects are left out, since that C also credits an encoder for being easier
+    to fit. Count-once test, two-sided 5%, 80% power, on P1.2.5's and P1.1.4's drives.
     """
-    arms = load("P1.3.0/resolution_baseline.json")["arms"]
+    own = load("P1.3.0/resolution_tuned.json")["arms"]
+    one = load("P1.3.0/resolution_baseline.json")["arms"]
     rows = []
     for contrast in ("gain", "walk_minus_iid"):
         for arm, label in P13_ARMS.items():
-            for key, e in arms[arm]["referee"].items():
-                c, task, rung, where = key.split("|")
-                if (c, rung, where) == (contrast, "linear", "pooled"):
-                    rows.append(
-                        {
-                            "contrast": contrast,
-                            "arm": label,
-                            "task": "scene" if task == "scene" else "traffic light",
-                            "mdd_pts": round(100 * e["at"]["5"]["mdd"], 1),
-                            "seen_pts": round(100 * e["observed"]["delta"], 1),
-                        }
-                    )
+            for task, key in GATE_TASKS:
+                cell = f"{contrast}|{key}|linear|pooled"
+                rows.append(
+                    {
+                        "contrast": contrast,
+                        "arm": label,
+                        "task": task,
+                        "mdd_pts": own[arm][cell]["mdd_at_seeds"]["5"],
+                        "seen_pts": own[arm][cell]["delta"],
+                        "mdd_one_fit": 100 * one[arm]["referee"][cell]["at"]["5"]["mdd"],
+                    }
+                )
     write("detectable", rows)
 
 
 def long_drive() -> None:
-    """P1.3.0's drive at the target horizon: the encoder's RankMe along it, and the referee's scene reads.
+    """P1.3.0's three drives at the target horizon: the encoder's RankMe along them, and what the referee reads.
 
-    Source: P1.3.0/smoke_drive.json (one seed per arm; SimSiam at lr 9e-5, DINO at 1e-5).
+    `long_rank`: the mean of the readings within 100 steps (P1.3.0/smoke_rankme.json, `long_drives`). `long_reads`: on
+    scene, the change from the shared start in points, for DINO-init SimSiam's walk and its shuffled twin, with the 95%
+    margin over the test frames (P1.3.0/smoke_twin.json; the linear rung at each encoder's own C). One drive per order.
     """
-    arms = load("P1.3.0/smoke_drive.json")["arms"]
-    names = {"simsiam": P13_ARMS["dino_simsiam"], "dino": P13_ARMS["dino_dino"]}
-    steps = {"step00000": 0, "step07200": 7200, "final": 16000}
-    rows = []
-    for arm, label in names.items():
-        rows += [{"arm": label, "step": r["step"], "rankme": r["rankme"]} for r in arms[arm]["health"]]
-        for ck, step in steps.items():
-            for rung in ("knn", "linear"):
-                acc = arms[arm]["referee"][ck][f"scene|{rung}"]["accuracy"]
-                rows.append({"arm": label, "read_step": step, "rung": rung, "scene": acc})
-    write("long_drive", rows)
+    names = {
+        "walk": f"{P13_ARMS['dino_simsiam']}, walk",
+        "shuffled twin": f"{P13_ARMS['dino_simsiam']}, shuffled",
+        "DINO": f"{P13_ARMS['dino_dino']}, walk",
+    }
+    drives = load("P1.3.0/smoke_rankme.json")["long_drives"]
+    write(
+        "long_rank",
+        [
+            {"drive": label, "step": int(step), "rankme": v}
+            for key, label in names.items()
+            for step, v in drives[key]["encoder"].items()
+        ],
+    )
+    rungs = {"knn": "kNN", "linear": "linear probe", "ft10": "10-shot fine-tune", "ft100": "100-shot fine-tune"}
+    orders = {"walk": names["walk"], "shuffled": names["shuffled twin"]}
+    write(
+        "long_reads",
+        [
+            {
+                "drive": orders[r["order"]],
+                "rung": rungs[r["rung"]],
+                "checkpoint": r["checkpoint"],
+                "change": r["change"],
+                "margin": r["margin_95_frames"],
+            }
+            for r in load("P1.3.0/smoke_twin.json")["rows"]
+            if r["task"] == "scene" and r["rung"] in rungs
+        ],
+    )
 
 
 def one_pass_rank() -> None:
     """The encoder's RankMe over P1.2.5's one-pass drives of DINO-init SimSiam, mean and range over seeds.
 
-    Source: P1.3.0/smoke_drive.json `encoder_rankme_over_one_pass`.
+    Source: P1.3.0/smoke_rankme.json `one_pass`.
     """
-    t = load("P1.3.0/smoke_drive.json")["encoder_rankme_over_one_pass"]
+    t = load("P1.3.0/smoke_rankme.json")["one_pass"]
     rows = []
-    for key, e in t.items():
+    for key, e in t["drives"].items():
         if not key.startswith("P1.2.5"):
             continue
-        for step, mean, (lo, hi) in zip(t["steps"], e["mean"], e["min_max"], strict=True):
+        for step, mean, lo, hi in zip(t["steps"], e["mean"], e["min"], e["max"], strict=True):
             rows.append({"drive": key, "seeds": e["seeds"], "step": step, "rankme": mean, "lo": lo, "hi": hi})
     write("one_pass_rank", rows)
 
@@ -940,7 +975,7 @@ def drive_cost() -> None:
 
     Source: P1.3.0/cost_model.json (`steps` for the training, `drives` for the readings).
     """
-    names = {"mae": "MAE", "simsiam_dino": "SimSiam", "dino": "DINO"}
+    names = {"mae": P13_ARMS["mae"], "simsiam_dino": P13_ARMS["dino_simsiam"], "dino": P13_ARMS["dino_dino"]}
     sizes = {"224": "224 px", "224x400": "224 × 400", "384": "384 px"}
     kept = {
         (d["arm"], d["size"]): d
@@ -966,7 +1001,7 @@ if __name__ == "__main__":
         status,
         audit_p11,
         coverage,
-        referee_tod,
+        fixed_probe,
         walk,
         canary_power,
         collapse_reversion,

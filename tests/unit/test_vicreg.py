@@ -276,11 +276,12 @@ def test_on_simsiam_the_encoder_is_protected_at_the_encoder_and_not_before_the_l
 
 
 @pytest.mark.parametrize("arm", ARMS)
-def test_an_arm_without_the_terms_logs_nothing_and_has_no_state_for_them(arm: str) -> None:
-    """Off is the default: no buffers in the checkpoint, no log, nothing to begin."""
+def test_an_arm_without_the_terms_logs_none_and_has_no_state_for_them(arm: str) -> None:
+    """Off is the default: no buffers in the checkpoint, nothing to begin, and only DINO's own two entropies logged."""
     method = ARMS[arm]()
     method.training_step(_images(8))
-    assert method.regulariser is None and method.step_log() == {} and not method.has_start_state
+    assert method.regulariser is None and not method.has_start_state
+    assert set(method.step_log()) == ({"target_entropy", "student_entropy"} if arm == "dino" else set())
     assert not [k for k in method.state_dict() if "regulariser" in k]
 
 
@@ -584,6 +585,89 @@ def test_a_checkpoint_holds_all_the_state_a_resumed_method_needs(
     assert outcomes[0][0] == outcomes[1][0] and _same(outcomes[0][1], outcomes[1][1])
 
 
+def _stored(method: SSLMethod, with_settings: bool) -> dict[str, torch.Tensor]:
+    """The method's state, as saved now or as saved before the terms kept the settings they were made under."""
+    return {k: v for k, v in _state(method).items() if with_settings or not k.endswith(".settings")}
+
+
+@pytest.mark.parametrize("with_settings", [True, False], ids=["settings-kept", "saved-before-they-were"])
+def test_a_state_made_at_another_constant_threshold_trains_nothing(with_settings: bool) -> None:
+    """The stored threshold would silently win over the config's: a start and a resume refuse it, naming both."""
+    saved = _stored(_train(_begin(_vicreg(VICRegTerms(25.0, 1.0, gamma=1.0))), 2), with_settings)
+    both = r"the state has gamma=1, the config gamma=0\.2"
+
+    settled = _vicreg(VICRegTerms(25.0, 1.0, gamma=0.2))
+    settled.load_state_dict(saved)  # loading is no training: a reader takes the encoder whatever its own config says
+    assert _same(_state(settled.encoder), {k[8:]: v for k, v in saved.items() if k.startswith("encoder.")})
+    with pytest.raises(ValueError, match=both):
+        _begin(settled)
+
+    resumed = _vicreg(VICRegTerms(25.0, 1.0, gamma=0.2))
+    resumed.load_state_dict(saved)
+    with pytest.raises(ValueError, match=both):
+        resumed.training_step(_images(8))
+
+    same = _vicreg(VICRegTerms(25.0, 1.0, gamma=1.0))
+    same.load_state_dict(saved)
+    _train(_begin(same), 1)
+
+
+@pytest.mark.parametrize("with_settings", [True, False], ids=["settings-kept", "saved-before-they-were"])
+def test_a_threshold_measured_on_the_start_goes_on_and_a_new_start_measures_its_own(with_settings: bool) -> None:
+    """Stored on purpose: a resume keeps it to the bit. Only a config it does not come from refuses it."""
+
+    def guard(gamma: float = 1.0, fraction: float | None = None) -> SSLMethod:
+        return build_simsiam(_encoder(), regulariser=VICRegTerms(gamma=gamma, gamma_from_start=fraction))
+
+    def threshold(method: SSLMethod) -> torch.Tensor:
+        return method.state_dict()["regulariser.gamma"]
+
+    measured = _stored(_train(_begin(guard(fraction=0.5)), 2), with_settings)
+    resumed = guard(fraction=0.5)
+    resumed.load_state_dict(measured)
+    _train(resumed, 1)
+    assert torch.equal(threshold(resumed), measured["regulariser.gamma"]) and threshold(resumed).numel() > 1
+
+    constant = _stored(_train(_begin(guard()), 2), with_settings)
+    for settled in (constant, measured):  # whatever the heads settled under, a drive measures its own start
+        drive = guard(fraction=0.25)
+        drive.load_state_dict(settled)
+        _train(_begin(drive), 1)
+        assert threshold(drive).shape == measured["regulariser.gamma"].shape
+        assert not torch.equal(threshold(drive), measured["regulariser.gamma"])
+
+    wrong = [
+        (measured, {"gamma": 0.2}, "gamma_from_start=.*gamma=0.2"),
+        (constant, {"fraction": 0.5}, "gamma=1, .*=0.5"),
+    ]
+    if with_settings:  # a state from before holds no fraction to compare
+        wrong.append((measured, {"fraction": 0.25}, r"gamma_from_start=0\.5, the config gamma_from_start=0\.25"))
+    for state, options, both in wrong:
+        other = guard(**options)
+        other.load_state_dict(state)
+        with pytest.raises(ValueError, match=both):
+            other.training_step(_images(8))
+
+
+def test_a_resume_with_another_statistics_set_is_refused_and_a_start_builds_its_own() -> None:
+    """The set in the state would stand in for the one configured, or be read at the wrong size."""
+
+    def terms(source: str, size: int) -> SSLMethod:
+        return build_simsiam(_encoder(), regulariser=VICRegTerms(source=source, size=size))
+
+    saved = _state(_train(_begin(terms("recent", 24)), 2))
+    for source, size in (("recent", 32), ("keyframes", 24)):
+        resumed, started = terms(source, size), terms(source, size)
+        resumed.load_state_dict(saved)
+        with pytest.raises(ValueError, match=f"source=recent, size=24, the config source={source}, size={size}"):
+            resumed.training_step(_images(8))
+        started.load_state_dict(saved)
+        _train(_begin(started), 1)
+    plain = terms("batch", 24)  # reads no set, so the one in the state does no harm
+    plain.load_state_dict(saved)
+    _train(plain, 1)
+
+
 def test_a_weight_average_can_follow_every_variant() -> None:
     """The drive's weight average copies the method in mid-drive and folds in its state by shape, buffers included."""
     images = _images(48)
@@ -875,3 +959,16 @@ def test_the_new_heads_settle_on_a_frozen_encoder_and_a_drive_starts_from_them(
         assert torch.equal(start[key], saved[key]), key
     assert not torch.equal(start["encoder.patch_embed.weight"], end["encoder.patch_embed.weight"])
     assert int(start["regulariser.step"]) == 0 and int(end["regulariser.step"]) == 3 and len(terms) == 3
+
+
+def test_a_drive_refuses_a_well_or_a_state_at_another_threshold(tmp_path: Path) -> None:
+    """Through the scripts, both ways a stored threshold reaches a drive; at the state's own threshold both run."""
+    well, drive = tmp_path / "well.pt", [*_WHOLE, "max_steps=4", "eval_every=4", "checkpoint_legs=final"]
+    settle = ["warmup.freeze_encoder=true", "warmup.max_steps=3", "warmup.min_steps=2", "warmup.window=1"]
+    _load_script("warm_well").warm(_compose("warm_well", [*_VIDEO, *_WHOLE, *settle, f"well_out={well}"]))
+    _drive([*drive, f"well={well}", "full_state.steps=[2]"], tmp_path / "drive")
+    state = tmp_path / "drive" / "checkpoints" / "s0" / "state00002.pt"
+    for name, start in (("settled", f"well={well}"), ("resumed", f"resume.state={state}")):
+        with pytest.raises(ValueError, match=r"gamma=1, the config gamma=0\.2"):
+            _drive([*drive, start, "ssl.regulariser.gamma=0.2"], tmp_path / name)
+    _drive([*drive, f"resume.state={state}"], tmp_path / "branch")

@@ -1,0 +1,66 @@
+{
+  "sessions": {
+    "scene_frames": 5252,
+    "sessions": 3732,
+    "share_of_frames_with_another_of_their_session": 0.467,
+    "variance_by_session_over_by_frame": {
+      "gain, one fit": {
+        "reads": 16,
+        "median": 0.9895,
+        "min": 0.9639,
+        "max": 1.0669
+      },
+      "gain, ten fits": {
+        "reads": 16,
+        "median": 1.0042,
+        "min": 0.9727,
+        "max": 1.044
+      },
+      "walk_minus_iid, one fit": {
+        "reads": 16,
+        "median": 1.011,
+        "min": 0.9555,
+        "max": 1.0691
+      },
+      "walk_minus_iid, ten fits": {
+        "reads": 16,
+        "median": 1.0094,
+        "min": 0.9693,
+        "max": 1.0668
+      }
+    },
+    "the_same_with_sessions_drawn_at_random": {
+      "gain, one fit": {
+        "reads": 16,
+        "median": 1.0112,
+        "min": 0.9561,
+        "max": 1.0395
+      },
+      "gain, ten fits": {
+        "reads": 16,
+        "median": 0.9957,
+        "min": 0.9592,
+        "max": 1.0396
+      },
+      "walk_minus_iid, one fit": {
+        "reads": 16,
+        "median": 1.0064,
+        "min": 0.9621,
+        "max": 1.0769
+      },
+      "walk_minus_iid, ten fits": {
+        "reads": 16,
+        "median": 1.0053,
+        "min": 0.9646,
+        "max": 1.0285
+      }
+    }
+  },
+  "splits_of_fifteen_fixed_numbers": {
+    "normal": 0.05,
+    "one far outlier": 0.008,
+    "two far clusters": 0.026,
+    "an even trend": 0.052,
+    "heavy tails (Cauchy)": 0.008
+  }
+}

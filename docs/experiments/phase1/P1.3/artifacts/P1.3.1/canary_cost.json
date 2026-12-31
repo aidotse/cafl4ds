@@ -1,0 +1,86 @@
+{
+  "what": "seconds on one CPU core, median of 3 splits; one task (scene, 3 classes), 900 frames fitted",
+  "fits_per_choice": 135,
+  "arms": {
+    "dino_simsiam": {
+      "start": {
+        "choose_C_s": 5.63,
+        "one_fit_s": 0.049,
+        "C": [
+          0.001,
+          0.003,
+          0.003
+        ]
+      },
+      "end of a walk": {
+        "choose_C_s": 19.12,
+        "one_fit_s": 0.255,
+        "C": [
+          0.03,
+          0.1,
+          0.1
+        ]
+      }
+    },
+    "mae_je": {
+      "start": {
+        "choose_C_s": 7.41,
+        "one_fit_s": 0.055,
+        "C": [
+          0.003,
+          0.001,
+          0.003
+        ]
+      },
+      "end of a walk": {
+        "choose_C_s": 17.45,
+        "one_fit_s": 0.102,
+        "C": [
+          0.01,
+          0.03,
+          0.01
+        ]
+      }
+    },
+    "dino_dino": {
+      "start": {
+        "choose_C_s": 5.95,
+        "one_fit_s": 0.051,
+        "C": [
+          0.001,
+          0.003,
+          0.003
+        ]
+      },
+      "end of a walk": {
+        "choose_C_s": 6.1,
+        "one_fit_s": 0.039,
+        "C": [
+          0.001,
+          0.001,
+          0.001
+        ]
+      }
+    },
+    "mae": {
+      "start": {
+        "choose_C_s": 7.27,
+        "one_fit_s": 0.054,
+        "C": [
+          0.003,
+          0.001,
+          0.003
+        ]
+      },
+      "end of a walk": {
+        "choose_C_s": 7.86,
+        "one_fit_s": 0.056,
+        "C": [
+          0.003,
+          0.001,
+          0.003
+        ]
+      }
+    }
+  }
+}

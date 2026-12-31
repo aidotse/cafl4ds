@@ -1,0 +1,31 @@
+{
+  "about": "entropy in nats, 32 val keyframes, one drive",
+  "even_output": 11.09,
+  "checkpoints": {
+    "step00000": {
+      "target": 10.94,
+      "teacher_without_centre": 3.93,
+      "student": 6.24
+    },
+    "step00800": {
+      "target": 11.02,
+      "teacher_without_centre": 10.54,
+      "student": 11.07
+    },
+    "step07200": {
+      "target": 11.08,
+      "teacher_without_centre": 11.06,
+      "student": 11.08
+    },
+    "step12000": {
+      "target": 11.05,
+      "teacher_without_centre": 11.03,
+      "student": 11.08
+    },
+    "final": {
+      "target": 10.98,
+      "teacher_without_centre": 10.93,
+      "student": 11.06
+    }
+  }
+}

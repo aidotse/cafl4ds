@@ -370,7 +370,7 @@ Deck.chart("ch-hunt", (el) => {
 
 ::: {.caption .side}
 One dot per seed; red fires. From scratch, MAE never forgets; a **supervised** model does (upper limit). Depth alone
-is not the lever: deep beats shallow 3/5 to 1/5, but counted arm minus twin (brackets) it is 2/5 to 4/5, as the shallow
+is not the lever: deep beats shallow 3/5 to 2/5, but counted arm minus twin (brackets) it is 2/5 to 4/5, as the shallow
 twin improves. Only **twice the time on task B** fires on every seed, under both counts. Far domains count arm minus twin.
 :::
 

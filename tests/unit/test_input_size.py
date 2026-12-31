@@ -8,14 +8,18 @@ from typing import Any
 import pytest
 import torch
 import torch.nn.functional as F  # noqa: N812 - conventional alias
+from hydra import compose, initialize_config_dir
+from hydra.core.global_hydra import GlobalHydra
+from hydra.utils import instantiate
 from torchvision.transforms import v2
 
+from cafl4ds import cost
 from cafl4ds.models.heads import MAEDecoder
 from cafl4ds.models.vit import TinyViTEncoder, interpolate_positions
 from cafl4ds.models.vit_mae_pretrained import MAEPretrainedViTEncoder
 from cafl4ds.ssl.augment import _crop, make_dino_crop, make_light_augment, make_ssl_augment, view_size
 from cafl4ds.ssl.base import SSLMethod
-from cafl4ds.ssl.dino import _crop_augment, build_dino
+from cafl4ds.ssl.dino import DINO, build_dino
 from cafl4ds.ssl.factory import build_barlow, build_mae, build_simsiam
 
 _ARCH: dict[str, Any] = dict.fromkeys(("depth", "num_heads"), 2) | {"img_size": 32, "patch_size": 8, "embed_dim": 24}
@@ -84,14 +88,70 @@ def test_a_square_view_is_drawn_as_before() -> None:
         assert torch.equal(_crop(size, (0.4, 1.0))(imgs), expected)
 
 
+def _released_crop(size: int, scale: tuple[float, float], blur: float, solarize: float) -> v2.Transform:
+    """DINO's crop at a square size as P1.2.5 ran it, written out apart from ours."""
+    return v2.Compose(
+        [
+            v2.RandomResizedCrop(size=size, scale=scale, antialias=True),
+            v2.RandomHorizontalFlip(p=0.5),
+            v2.RandomApply([v2.ColorJitter(0.4, 0.4, 0.2, 0.1)], p=0.8),
+            v2.RandomGrayscale(p=0.2),
+            v2.RandomApply([v2.GaussianBlur(kernel_size=2 * (size // 20) + 1, sigma=(0.1, 2.0))], p=blur),
+            v2.RandomSolarize(threshold=0.5, p=solarize),
+        ]
+    )
+
+
 @pytest.mark.parametrize("size", [64, 40])
 def test_dinos_crop_at_a_square_size_is_dinos_own(size: int) -> None:
-    """The crop built for any size equals the method's own where that one exists."""
+    """The crop built for any size equals the square one, draw for draw."""
     imgs = _images(64, 64)
     torch.manual_seed(7)
-    expected = _crop_augment(size, (0.25, 1.0), blur=1.0, solarize=0.2)(imgs)
+    expected = _released_crop(size, (0.25, 1.0), blur=1.0, solarize=0.2)(imgs)
     torch.manual_seed(7)
     assert torch.equal(make_dino_crop(size, (0.25, 1.0), blur=1.0, solarize=0.2)(imgs), expected)
+
+
+def _configured_dino(encoder: TinyViTEncoder, *overrides: str) -> DINO:
+    """DINO as ``backbone=dino`` configures it for a drive, on a tiny encoder and a tiny head."""
+    GlobalHydra.instance().clear()
+    configs = Path(__file__).resolve().parents[2] / "cafl4ds" / "configs"
+    tiny = ["ssl.checkpoint=null", "ssl.out_dim=16", "ssl.hidden_dim=16", "ssl.bottleneck_dim=8"]
+    with initialize_config_dir(version_base=None, config_dir=str(configs)):
+        config = compose("deploy", overrides=["backbone=dino", *tiny, *overrides])
+    method = instantiate(config.ssl, encoder=encoder)
+    assert isinstance(method, DINO)
+    return method
+
+
+def test_the_configured_dino_at_224_crops_as_released() -> None:
+    """Nothing moves at the size every drive so far ran at: two crops of 224 px and ten of 96, draw for draw."""
+    method = _configured_dino(TinyViTEncoder(img_size=224, patch_size=16, embed_dim=12, depth=1, num_heads=2))
+    imgs, wide, near = _images(60, 80, n=2), (0.25, 1.0), (0.05, 0.25)
+    crops = [_released_crop(224, wide, 1.0, 0.0), _released_crop(224, wide, 0.1, 0.2)]
+    crops += [_released_crop(96, near, 0.5, 0.0)] * 10
+    torch.manual_seed(11)
+    expected = [crop(imgs) for crop in crops]
+    after = torch.get_rng_state()
+    torch.manual_seed(11)
+    got = method.crops(imgs)
+    assert len(got) == 12 and all(torch.equal(a, b) for a, b in zip(got, expected, strict=True))
+    assert torch.equal(torch.get_rng_state(), after)
+
+
+@pytest.mark.parametrize("size", [48, 384, [32, 56]])
+def test_the_configured_dino_crops_at_the_encoders_input_size(weights: str, size: int | list[int]) -> None:
+    """Another input size moves the crops with it, by the very sizes the cost of a step was measured at."""
+    height, width = (size, size) if isinstance(size, int) else size
+    crops = _configured_dino(_encoder(weights, size)).crops(_images(30, 50, n=1))
+    assert {tuple(c.shape[-2:]) for c in crops[:2]} == {(height, width)}
+    assert {tuple(c.shape[-2:]) for c in crops[2:]} == {cost.scaled_local_size((height, width), patch=8)}
+
+
+def test_a_dino_crop_size_given_by_hand_is_used(weights: str) -> None:
+    """A side or a pair, for the global and the local crops."""
+    crops = _configured_dino(_encoder(weights, 48), "ssl.global_size=[32,40]", "ssl.local_size=16").crops(_images(9, 9))
+    assert crops[0].shape[-2:] == (32, 40) and crops[2].shape[-2:] == (16, 16)
 
 
 def test_positions_follow_the_grid() -> None:
@@ -132,11 +192,10 @@ def test_every_arm_trains_at_another_size(weights: str, size: int | list[int]) -
     assert method.decoder.decoder_pos_embed.grad.abs().sum() > 0
 
 
-def test_dino_trains_at_a_larger_square_through_its_own_config(weights: str) -> None:
-    """DINO needs only its crop sizes: its crops run at their own resolution already."""
-    method = build_dino(
-        _encoder(weights, 48), out_dim=16, hidden_dim=16, bottleneck_dim=8, global_size=48, local_size=24, n_local=2
-    )
+@pytest.mark.parametrize("size", [48, [32, 56]])
+def test_dino_trains_at_another_size(weights: str, size: int | list[int]) -> None:
+    """Its crops run at their own resolution, on interpolated positions, and the positions still learn."""
+    method = build_dino(_encoder(weights, size), out_dim=16, hidden_dim=16, bottleneck_dim=8, n_local=2)
     method.set_horizon(4)
     method.training_step(_images(48, 48)).backward()
     assert method.student.pos_embed.grad is not None and method.student.pos_embed.grad.abs().sum() > 0

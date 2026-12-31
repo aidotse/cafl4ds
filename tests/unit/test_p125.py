@@ -524,6 +524,42 @@ def test_dino_step_trains_the_student_and_the_teacher_follows_by_the_scheduled_m
     assert torch.allclose(method.encoder.norm.weight, m * before + (1 - m) * method.student.norm.weight)
 
 
+def test_dino_logs_the_entropy_of_its_target_and_of_its_output(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Which of the two is even is what the loss cannot say: it reads ln(out_dim) whenever the student's output is."""
+    method = build_dino(_tiny_vit(), **_DINO_SMALL)
+    assert method.step_log() == {}
+    even = float(np.log(32))
+    teacher, student = torch.zeros(4, 32), torch.zeros(4, 32)
+    teacher[:, 0], student[:, 1] = 0.2, 0.4  # peaked, and by how much depends on the temperature
+    monkeypatch.setattr(method.teacher_head, "forward", lambda cls: teacher.repeat(len(cls) // 4, 1))
+
+    def student_pass(crops: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        logits = student.repeat(len(crops) // 4, 1)
+        if crops.shape[-1] == 8:  # the local crops say something else, and are not what is logged
+            logits = torch.arange(32.0).repeat(len(crops), 1)
+        return logits, logits
+
+    monkeypatch.setattr(method, "_student_pass", student_pass)
+
+    def step(centre: torch.Tensor) -> tuple[float, dict[str, float]]:
+        method.center.copy_(centre)
+        return method.training_step(torch.rand(4, 3, 16, 16)).item(), method.step_log()
+
+    def entropy(row: torch.Tensor, temperature: float) -> float:
+        p = torch.softmax(row.double() / temperature, dim=-1)
+        return float(-(p * p.log()).sum())
+
+    peaked = {"target_entropy": entropy(teacher[0], 0.04), "student_entropy": entropy(student[0], 0.1)}
+    assert max(peaked.values()) < even - 1.0
+    assert step(torch.zeros(1, 32))[1] == pytest.approx(peaked)
+    _, centred = step(teacher[:1])  # the centre takes the peak off the target, and only off the target
+    assert centred == pytest.approx({**peaked, "target_entropy": even})
+    monkeypatch.setattr(method, "_student_pass", lambda crops: (torch.zeros(len(crops), 32),) * 2)
+    loss, flat = step(torch.zeros(1, 32))
+    assert loss == pytest.approx(even)  # as an even target would read, but the target is peaked
+    assert flat == pytest.approx({**peaked, "student_entropy": even})
+
+
 def test_dino_collapse_switches_name_the_method_and_turn_one_mechanism_off() -> None:
     """centering=False keeps the centre still; sharpening=False puts the teacher at the student's temperature."""
     nocenter = build_dino(_tiny_vit(), centering=False, **_DINO_SMALL)

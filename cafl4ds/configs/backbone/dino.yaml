@@ -19,9 +19,11 @@ ssl:
   use_bn: false
   norm_last_layer: true
   # The released run's own settings (its args.txt), so the drive continues where that run stopped.
-  global_size: 224 # two global crops
+  # The crops follow the encoder's input size: 224 and 96 px at 224, as released, and 384 and 160 px at 384. A side or
+  # [height, width] sets one by hand.
+  global_size: null # two global crops (null = encoder.input_size)
   global_scale: [0.25, 1.0]
-  local_size: 96 # ten local crops, run at their own resolution
+  local_size: null # ten local crops, run at their own resolution (null = 96/224 of the input's sides, in whole patches)
   local_scale: [0.05, 0.25]
   n_local: 10
   student_temp: 0.1

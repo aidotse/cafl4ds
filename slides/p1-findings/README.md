@@ -47,20 +47,22 @@ only, so it runs on any checkout, and it names the source of every table.
     `docs/experiments/phase1/P1.x/audit.md` (an audit is open while its Disposition is a placeholder or a Conclusion is
     pending). The badges read "Audit closed · all remediations implemented", "Audit open · N findings, remediations
     proposed" (none implemented yet), "Audit open · k of N remediations implemented", or "Not yet audited", where a
-    remediation counts as implemented once its finding's Conclusion is no longer *Pending*. Re-run after a status or
-    audit change and the slide follows.
-- The P1.1 audit chart parses the audit's findings and their `[tag]` remediation types; the reader-coverage matrix is
-    transcribed from P1.1.4's findings and the audit's section G. The per-time-of-day referee chart reads P1.1.4's
-    promoted `bands_1b.json`.
-- P1.1.1 numbers and the P1.2.1, P1.2.2 and P1.2.4 linear gates are transcribed from their docs' tables; P1.1.3 and
-    P1.2.5 are read from the promoted artifacts in each study's `docs/experiments/phase1/P1.x/artifacts/`. So are the
-    P1.2 audit's re-reads: the layer-chosen floors and the attribution per layer, both with layers chosen by cross-fit
-    on val (`P1.2.5/layer_floors_val.json`, `P1.2.5/attribution_layers.json`), DINO's student floor
-    (`P1.2.5/student_floor.json`) and the 40-label-draw fine-tunes (`P1.2.1/draws.json`, `P1.2.2/draws.json`,
-    `P1.2.5/draws_9e-5.json`, `P1.2.5/draws_mae_je.json`, and P1.2.4's protected recipe from `P1.2.4/layers.json`).
+    remediation counts as implemented once its finding's Conclusion is filled (neither *Pending* nor *Open*). Re-run
+    after a status or audit change and the slide follows.
+- The P1.1 audit chart parses the audit's findings and their `[tag]` remediation types. The reader-coverage matrix is
+    transcribed from P1.1.4's findings and the audit's section G; its false-alarm counts and the referee's resolutions
+    come from P1.1.4's `label_sensitivity.json`, `tuned_referee.json` and `power_4.json`. The chart of what a fixed
+    probe makes (the walk against its shuffled control, at C = 1 and at each encoder's own C) reads
+    `tuned_referee.json`.
+- P1.1.1's numbers and P1.2.2's one-seed arms are transcribed from their docs' tables. P1.2's linear reads come from its
+    `artifacts/tuned_probe/`, where every encoder's probe has a regularization of its own: `tuned_probe.json` for the
+    layer-chosen reads and the attribution, `reports/<substudy ID>/` for the rest. The kNN and fine-tune reads come from
+    `artifacts/<substudy ID>/`: the 40-label-draw fine-tunes (the `draws*.json` files, `P1.2.4/layers.json`) and
+    DINO-init DINO's fine-tunes at a learning rate per side (`P1.2.5/ft_lr.json`).
 - P1.3.0's slides read its promoted artifacts: how long each video stream runs (`stream_capacity.json`), the smallest
-    detectable effects (`resolution_baseline.json`), the full-length drive and the encoder's rank over P1.2.5's drives
-    (`smoke_drive.json`), and the hours per drive (`cost_model.json`).
+    detectable effects and the effects seen (`resolution_tuned.json`, with `resolution_baseline.json` for one fit at C =
+    1), the encoder's rank over the full-length drives and P1.2.5's (`smoke_rankme.json`), what the referee reads at the
+    end of the full-length walk and its shuffled twin (`smoke_twin.json`), and the hours per drive (`cost_model.json`).
 
 ## Adding a study
 

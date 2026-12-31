@@ -1,0 +1,54 @@
+{
+  "about": "effective images in a batch of 32; 300 batches each",
+  "video": {
+    "walk, 1 clip per batch": {
+      "mean": 1.84,
+      "standard_error": 0.06,
+      "by_regime": {
+        "day": 1.76,
+        "dusk": 1.46,
+        "night": 2.2
+      }
+    },
+    "walk, 4 clips per batch": {
+      "mean": 3.63,
+      "standard_error": 0.05,
+      "by_regime": {
+        "day": 3.46,
+        "dusk": 2.84,
+        "night": 4.28
+      }
+    },
+    "frames shuffled": {
+      "mean": 8.96,
+      "standard_error": 0.07
+    },
+    "clips shuffled, 4 clips per batch": {
+      "mean": 3.81,
+      "standard_error": 0.04
+    }
+  },
+  "keyframes": {
+    "all usable clips": {
+      "mean": 9.62,
+      "standard_error": 0.07
+    },
+    "one regime": {
+      "mean": 8.09,
+      "standard_error": 0.13
+    }
+  },
+  "the_long_drives_logs_over_16000_steps": {
+    "walk, 1 clip per batch": {
+      "mean": 1.834,
+      "by_regime": {
+        "day": 1.652,
+        "dusk": 1.503,
+        "night": 2.235
+      }
+    },
+    "frames shuffled": {
+      "mean": 9.002
+    }
+  }
+}

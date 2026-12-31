@@ -1,0 +1,17 @@
+# fleet_day_10deg run backwards, starting at night, so a different regime is left behind. Over whole cycles it streams
+# the same frames as fleet_day_10deg at the same seed, so the two share their shuffled controls.
+name: fleet_day_10deg_reversed
+regimes:
+  day:
+    where: { place: nyc, timeofday: daytime, sun_elevation: { min: 10 } }
+    order: { by: solar_day, start: midnight, descending: true } # evening to morning
+  dusk:
+    where: { place: nyc, timeofday: dawn/dusk, sun_side: setting, sun_elevation: { min: -12, max: 10 } }
+    order: { by: solar_day, descending: true }
+  night:
+    where: { place: nyc, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon, deep_night: -18, deep_night_by: solar_time, descending: true }
+cycle:
+  - { regime: night, frames: 38400 }
+  - { regime: dusk, frames: 25600 }
+  - { regime: day, frames: 38400 }

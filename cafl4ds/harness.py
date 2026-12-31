@@ -81,6 +81,11 @@ class Arm:
         return [r for r in self.records if r.get("series") == "loss"]
 
     @property
+    def terms(self) -> list[dict[str, Any]]:
+        """What the method logged beside its loss at each step (:meth:`~cafl4ds.ssl.base.SSLMethod.step_log`)."""
+        return [r for r in self.records if r.get("series") == "terms"]
+
+    @property
     def loss_floor(self) -> float | None:
         """Minimum SSL loss over all steps (the collapse "rode to its floor?" fingerprint)."""
         vals = [r["loss"] for r in self.loss_records if r.get("loss") is not None]
@@ -141,6 +146,9 @@ def run_stream_arm(
 
     Returns:
         The completed :class:`Arm`.
+
+    Raises:
+        ValueError: If ``resumed`` holds a weight average and no wrapper in ``stream`` keeps one.
     """
     run_log_path = Path(out_dir) / f"{name}.jsonl"
     run_logger = RunLogger(run_log_path, run_name=name, history=resumed["run_log"] if resumed is not None else "")
@@ -162,10 +170,21 @@ def run_stream_arm(
     if saver is not None:
         saver.loop = loop
     if resumed is not None:
-        restore_rest(loop, resumed, stream if isinstance(stream, AveragingStream) else None)
+        averaging = _averaging_wrapper(stream)
+        if averaging is None and resumed.get("averaging") is not None:
+            raise ValueError("the saved drive keeps a weight average and this stream has none to continue it (ema).")
+        restore_rest(loop, resumed, averaging)
         resumed.clear()  # a gigabyte or more for a ViT-B, which the drive no longer needs
     loop.run()
     return Arm(name=name, role=role, records=read_run(run_log_path))
+
+
+def _averaging_wrapper(stream: Iterable[StreamBatch]) -> AveragingStream | None:
+    """The weight average among a stream's wrappers, however deep: ``views=neighbour`` puts its feed outside it."""
+    layer: Any = stream
+    while layer is not None and not isinstance(layer, AveragingStream):
+        layer = getattr(layer, "stream", None)
+    return layer
 
 
 def run_frozen_arm(

@@ -1,0 +1,20 @@
+{
+  "clips": 70000,
+  "share_of_40_s_or_longer": 0.8905,
+  "share_of_20_s_or_longer": 0.9974,
+  "stored_rotation_degrees": {
+    "90": 43741,
+    "-90": 25541,
+    "0": 703,
+    "-180": 15
+  },
+  "setting_sun_within_6_degrees": {
+    "clips": 4434,
+    "label": {
+      "dawn/dusk": 2052,
+      "daytime": 1772,
+      "night": 602,
+      "undefined": 8
+    }
+  }
+}

@@ -1,0 +1,16 @@
+The two card trials behind the costs' notes on memory and bf16: what ft_memory.py and dino_bf16.py, beside this file, printed on one Gaudi2 card.
+Each ran once, through scripts/run_gaudi_dev.sh. The library's own start-up messages are left out.
+
+ft_memory.py: a fine-tune of 25 steps at 384 px. The peak is what the allocator held, not what the work needs.
+FTMEM batch 32 RAN peak 45.7 GB of 101.6 10 s
+FTMEM batch 64 RAN peak 80.7 GB of 101.6 17 s
+FTMEM batch 128 RAN peak 101.2 GB of 101.6 32 s
+
+dino_bf16.py: one step of DINO's objective in bf16, 8 noise images at 224 px, with the named parts kept in fp32 (ALL: the whole step in fp32).
+BF16 fp32 for nothing | loss nan grad nan | first non-finite module output: none
+BF16 fp32 for ('loss',) | loss 5.6463 grad 77.5623 | first non-finite module output: none
+BF16 fp32 for ('crops',) | loss nan grad nan | first non-finite module output: none
+BF16 fp32 for ('heads',) | loss nan grad nan | first non-finite module output: none
+BF16 fp32 for ('loss', 'crops') | loss 5.6548 grad 77.4613 | first non-finite module output: none
+BF16 fp32 for ('loss', 'crops', 'heads') | loss 5.6420 grad 77.3712 | first non-finite module output: none
+BF16 fp32 for ('ALL',) | loss 5.5418 grad 77.5455 | first non-finite module output: none

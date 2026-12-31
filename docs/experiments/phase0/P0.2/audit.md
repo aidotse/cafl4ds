@@ -173,7 +173,7 @@ readiness (A2, C1) landed in the calibration's favour, so the ✅ ends up **stro
 - **Remediation** `[analysis]` / `[engineering]`-lite — Surface the probe-accuracy contrast for the certified corner
     (naturally combines with the C1/C2 substudy).
 - **Conclusion** *(resolved — strengthens the ✅)* — Folded into P0.2.5 (probes on). Backbone accuracy falls healthy →
-    collapsed (kNN ≈ 0.29 → 0.19, linear ≈ 0.30 → 0.24; STL-10 chance 0.10) — an independent, downstream-utility anchor
+    collapsed (kNN ≈ 0.29 → 0.20, linear ≈ 0.30 → 0.24; STL-10 chance 0.10) — an independent, downstream-utility anchor
     that "healthy" is genuinely more useful, not just RankMe re-expanding to certify itself. Modest but directionally
     clear, with the geometry-sensitive kNN falling hardest.
 

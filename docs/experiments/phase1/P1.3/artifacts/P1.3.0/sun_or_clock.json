@@ -1,0 +1,98 @@
+{
+  "about": "out of fold; brightness: share of its variance explained; label: share of time-of-day labels right",
+  "clips": 53356,
+  "windows": {
+    "5-9 and 17-21": {
+      "clips": 18504,
+      "48 bins": {
+        "sun": {
+          "brightness": 0.786,
+          "label": 0.841
+        },
+        "clock": {
+          "brightness": 0.669,
+          "label": 0.778
+        }
+      },
+      "24 bins": {
+        "sun": {
+          "brightness": 0.785,
+          "label": 0.838
+        },
+        "clock": {
+          "brightness": 0.662,
+          "label": 0.776
+        }
+      }
+    },
+    "5-9 and 16-20": {
+      "clips": 18189,
+      "48 bins": {
+        "sun": {
+          "brightness": 0.723,
+          "label": 0.836
+        },
+        "clock": {
+          "brightness": 0.57,
+          "label": 0.77
+        }
+      },
+      "24 bins": {
+        "sun": {
+          "brightness": 0.721,
+          "label": 0.831
+        },
+        "clock": {
+          "brightness": 0.561,
+          "label": 0.768
+        }
+      }
+    },
+    "6-9 and 17-20": {
+      "clips": 14337,
+      "48 bins": {
+        "sun": {
+          "brightness": 0.693,
+          "label": 0.802
+        },
+        "clock": {
+          "brightness": 0.481,
+          "label": 0.721
+        }
+      },
+      "24 bins": {
+        "sun": {
+          "brightness": 0.691,
+          "label": 0.801
+        },
+        "clock": {
+          "brightness": 0.475,
+          "label": 0.718
+        }
+      }
+    },
+    "all day": {
+      "clips": 53252,
+      "48 bins": {
+        "sun": {
+          "brightness": 0.836,
+          "label": 0.932
+        },
+        "clock": {
+          "brightness": 0.8,
+          "label": 0.908
+        }
+      },
+      "24 bins": {
+        "sun": {
+          "brightness": 0.831,
+          "label": 0.924
+        },
+        "clock": {
+          "brightness": 0.794,
+          "label": 0.907
+        }
+      }
+    }
+  }
+}

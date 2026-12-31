@@ -1,0 +1,774 @@
+{
+  "floors": {
+    "scene|linear": {
+      "b5": {
+        "chosen_layer": "block10",
+        "val_at_chosen": 0.7168,
+        "val_by_layer": {
+          "output": 0.7131,
+          "block04": 0.6497,
+          "block05": 0.6581,
+          "block06": 0.6706,
+          "block07": 0.6824,
+          "block08": 0.7011,
+          "block09": 0.7106,
+          "block10": 0.7168,
+          "block11": 0.7182,
+          "block12": 0.7124
+        }
+      },
+      "dino": {
+        "chosen_layer": "block09",
+        "val_at_chosen": 0.7248,
+        "val_by_layer": {
+          "output": 0.7125,
+          "block04": 0.6837,
+          "block05": 0.7004,
+          "block06": 0.7105,
+          "block07": 0.7171,
+          "block08": 0.7189,
+          "block09": 0.7248,
+          "block10": 0.7229,
+          "block11": 0.7185,
+          "block12": 0.7121
+        }
+      },
+      "student": {
+        "chosen_layer": "block10",
+        "val_at_chosen": 0.7139,
+        "val_by_layer": {
+          "output": 0.7057,
+          "block04": 0.6841,
+          "block05": 0.696,
+          "block06": 0.7078,
+          "block07": 0.7133,
+          "block08": 0.715,
+          "block09": 0.7178,
+          "block10": 0.7139,
+          "block11": 0.7145,
+          "block12": 0.7068
+        }
+      },
+      "sup": {
+        "chosen_layer": "block11",
+        "val_at_chosen": 0.7148,
+        "val_by_layer": {
+          "output": 0.7145,
+          "block04": 0.6559,
+          "block05": 0.6789,
+          "block06": 0.6908,
+          "block07": 0.7004,
+          "block08": 0.7138,
+          "block09": 0.7214,
+          "block10": 0.7205,
+          "block11": 0.7148,
+          "block12": 0.712
+        }
+      }
+    },
+    "scene|knn": {
+      "b5": {
+        "chosen_layer": "block12",
+        "val_at_chosen": 0.6368,
+        "val_by_layer": {
+          "output": 0.5668,
+          "block04": 0.5811,
+          "block05": 0.5949,
+          "block06": 0.6018,
+          "block07": 0.6033,
+          "block08": 0.6189,
+          "block09": 0.6268,
+          "block10": 0.6331,
+          "block11": 0.6419,
+          "block12": 0.6368
+        }
+      },
+      "dino": {
+        "chosen_layer": "block09",
+        "val_at_chosen": 0.6584,
+        "val_by_layer": {
+          "output": 0.6364,
+          "block04": 0.6462,
+          "block05": 0.6539,
+          "block06": 0.6584,
+          "block07": 0.6579,
+          "block08": 0.6582,
+          "block09": 0.6584,
+          "block10": 0.6559,
+          "block11": 0.6519,
+          "block12": 0.6342
+        }
+      },
+      "student": {
+        "chosen_layer": "block07",
+        "val_at_chosen": 0.6566,
+        "val_by_layer": {
+          "output": 0.6332,
+          "block04": 0.6382,
+          "block05": 0.6368,
+          "block06": 0.6622,
+          "block07": 0.6566,
+          "block08": 0.6492,
+          "block09": 0.6588,
+          "block10": 0.6533,
+          "block11": 0.6475,
+          "block12": 0.6307
+        }
+      },
+      "sup": {
+        "chosen_layer": "block09",
+        "val_at_chosen": 0.6626,
+        "val_by_layer": {
+          "output": 0.6632,
+          "block04": 0.6115,
+          "block05": 0.6326,
+          "block06": 0.6344,
+          "block07": 0.6507,
+          "block08": 0.6597,
+          "block09": 0.6626,
+          "block10": 0.6613,
+          "block11": 0.6467,
+          "block12": 0.6426
+        }
+      }
+    },
+    "traffic_light|linear": {
+      "b5": {
+        "chosen_layer": "block06",
+        "val_at_chosen": 0.6428,
+        "val_by_layer": {
+          "output": 0.6461,
+          "block04": 0.6366,
+          "block05": 0.642,
+          "block06": 0.6428,
+          "block07": 0.6425,
+          "block08": 0.6449,
+          "block09": 0.6487,
+          "block10": 0.6488,
+          "block11": 0.6461,
+          "block12": 0.6455
+        }
+      },
+      "dino": {
+        "chosen_layer": "block06",
+        "val_at_chosen": 0.6545,
+        "val_by_layer": {
+          "output": 0.653,
+          "block04": 0.6439,
+          "block05": 0.6507,
+          "block06": 0.6545,
+          "block07": 0.6573,
+          "block08": 0.6572,
+          "block09": 0.6577,
+          "block10": 0.6547,
+          "block11": 0.6564,
+          "block12": 0.6565
+        }
+      },
+      "student": {
+        "chosen_layer": "block06",
+        "val_at_chosen": 0.6547,
+        "val_by_layer": {
+          "output": 0.657,
+          "block04": 0.6354,
+          "block05": 0.646,
+          "block06": 0.6547,
+          "block07": 0.6525,
+          "block08": 0.6547,
+          "block09": 0.6548,
+          "block10": 0.6534,
+          "block11": 0.6544,
+          "block12": 0.6496
+        }
+      },
+      "sup": {
+        "chosen_layer": "block06",
+        "val_at_chosen": 0.6479,
+        "val_by_layer": {
+          "output": 0.6566,
+          "block04": 0.6393,
+          "block05": 0.6467,
+          "block06": 0.6479,
+          "block07": 0.6528,
+          "block08": 0.6607,
+          "block09": 0.6655,
+          "block10": 0.6684,
+          "block11": 0.6626,
+          "block12": 0.6593
+        }
+      }
+    },
+    "traffic_light|knn": {
+      "b5": {
+        "chosen_layer": "block12",
+        "val_at_chosen": 0.6041,
+        "val_by_layer": {
+          "output": 0.5778,
+          "block04": 0.5845,
+          "block05": 0.5865,
+          "block06": 0.5926,
+          "block07": 0.5967,
+          "block08": 0.5997,
+          "block09": 0.6001,
+          "block10": 0.6018,
+          "block11": 0.6031,
+          "block12": 0.6041
+        }
+      },
+      "dino": {
+        "chosen_layer": "block11",
+        "val_at_chosen": 0.6105,
+        "val_by_layer": {
+          "output": 0.5974,
+          "block04": 0.5967,
+          "block05": 0.6078,
+          "block06": 0.6085,
+          "block07": 0.6149,
+          "block08": 0.621,
+          "block09": 0.6105,
+          "block10": 0.6075,
+          "block11": 0.6105,
+          "block12": 0.5984
+        }
+      },
+      "student": {
+        "chosen_layer": "block09",
+        "val_at_chosen": 0.619,
+        "val_by_layer": {
+          "output": 0.5916,
+          "block04": 0.6048,
+          "block05": 0.6024,
+          "block06": 0.6136,
+          "block07": 0.6112,
+          "block08": 0.6204,
+          "block09": 0.619,
+          "block10": 0.6004,
+          "block11": 0.6001,
+          "block12": 0.6007
+        }
+      },
+      "sup": {
+        "chosen_layer": "block11",
+        "val_at_chosen": 0.6143,
+        "val_by_layer": {
+          "output": 0.618,
+          "block04": 0.6062,
+          "block05": 0.6109,
+          "block06": 0.6254,
+          "block07": 0.6207,
+          "block08": 0.6359,
+          "block09": 0.6268,
+          "block10": 0.619,
+          "block11": 0.6143,
+          "block12": 0.6102
+        }
+      }
+    }
+  },
+  "arms": {
+    "mae_init_je_p121": {
+      "scene|linear": {
+        "arm_layer": "block08",
+        "start_layer_selection": "output",
+        "start_layer_val_best": "block11",
+        "output_vs_start_output": {
+          "delta": -0.021,
+          "lo": -0.0305,
+          "hi": -0.0112
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.021,
+          "lo": -0.0305,
+          "hi": -0.0112
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0262,
+          "lo": -0.0359,
+          "hi": -0.0168
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0139,
+          "lo": -0.0226,
+          "hi": -0.0048
+        },
+        "best_floor": "dino@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0256,
+          "lo": -0.0354,
+          "hi": -0.0157
+        }
+      },
+      "scene|knn": {
+        "arm_layer": "block08",
+        "start_layer_selection": "block11",
+        "start_layer_val_best": "block11",
+        "output_vs_start_output": {
+          "delta": -0.0133,
+          "lo": -0.0324,
+          "hi": 0.0056
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0884,
+          "lo": -0.1053,
+          "hi": -0.0712
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0884,
+          "lo": -0.1053,
+          "hi": -0.0712
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0283,
+          "lo": -0.044,
+          "hi": -0.0134
+        },
+        "best_floor": "sup@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.049,
+          "lo": -0.0652,
+          "hi": -0.0332
+        }
+      },
+      "traffic_light|linear": {
+        "arm_layer": "block09",
+        "start_layer_selection": "block09",
+        "start_layer_val_best": "block10",
+        "output_vs_start_output": {
+          "delta": 0.0109,
+          "lo": 0.0003,
+          "hi": 0.022
+        },
+        "output_vs_start_selection_layer": {
+          "delta": 0.0084,
+          "lo": -0.0025,
+          "hi": 0.0195
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": 0.0082,
+          "lo": -0.0025,
+          "hi": 0.0188
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": 0.0091,
+          "lo": -0.0005,
+          "hi": 0.0185
+        },
+        "best_floor": "student@block06",
+        "arm_layer_vs_best_floor": {
+          "delta": 0.003,
+          "lo": -0.0063,
+          "hi": 0.012
+        }
+      },
+      "traffic_light|knn": {
+        "arm_layer": "block09",
+        "start_layer_selection": "block08",
+        "start_layer_val_best": "block12",
+        "output_vs_start_output": {
+          "delta": 0.0059,
+          "lo": -0.0148,
+          "hi": 0.0266
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0161,
+          "lo": -0.0356,
+          "hi": 0.0039
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0205,
+          "lo": -0.0406,
+          "hi": -0.0001
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0041,
+          "lo": -0.021,
+          "hi": 0.0122
+        },
+        "best_floor": "student@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0234,
+          "lo": -0.0414,
+          "hi": -0.0058
+        }
+      }
+    },
+    "mae_init_je_protected_p125": {
+      "scene|linear": {
+        "arm_layer": "block09",
+        "start_layer_selection": "block10",
+        "start_layer_val_best": "block11",
+        "output_vs_start_output": {
+          "delta": -0.0076,
+          "lo": -0.0156,
+          "hi": 0.0006
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0113,
+          "lo": -0.0195,
+          "hi": -0.0034
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0128,
+          "lo": -0.0207,
+          "hi": -0.0049
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0072,
+          "lo": -0.0132,
+          "hi": -0.0009
+        },
+        "best_floor": "dino@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0152,
+          "lo": -0.0237,
+          "hi": -0.0063
+        }
+      },
+      "scene|knn": {
+        "arm_layer": "block10",
+        "start_layer_selection": "block12",
+        "start_layer_val_best": "block11",
+        "output_vs_start_output": {
+          "delta": 0.0007,
+          "lo": -0.0186,
+          "hi": 0.0188
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0693,
+          "lo": -0.0861,
+          "hi": -0.0521
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0744,
+          "lo": -0.092,
+          "hi": -0.0565
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0089,
+          "lo": -0.0215,
+          "hi": 0.0042
+        },
+        "best_floor": "sup@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0348,
+          "lo": -0.0496,
+          "hi": -0.0198
+        }
+      },
+      "traffic_light|linear": {
+        "arm_layer": "block09",
+        "start_layer_selection": "block06",
+        "start_layer_val_best": "block10",
+        "output_vs_start_output": {
+          "delta": 0.012,
+          "lo": 0.0023,
+          "hi": 0.0217
+        },
+        "output_vs_start_selection_layer": {
+          "delta": 0.0153,
+          "lo": 0.0046,
+          "hi": 0.0253
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": 0.0093,
+          "lo": -0.0005,
+          "hi": 0.0189
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": 0.0136,
+          "lo": 0.0042,
+          "hi": 0.0227
+        },
+        "best_floor": "student@block06",
+        "arm_layer_vs_best_floor": {
+          "delta": 0.0017,
+          "lo": -0.0076,
+          "hi": 0.0105
+        }
+      },
+      "traffic_light|knn": {
+        "arm_layer": "block10",
+        "start_layer_selection": "block12",
+        "start_layer_val_best": "block12",
+        "output_vs_start_output": {
+          "delta": 0.0105,
+          "lo": -0.0087,
+          "hi": 0.03
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0159,
+          "lo": -0.0348,
+          "hi": 0.0032
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0159,
+          "lo": -0.0348,
+          "hi": 0.0032
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": 0.0023,
+          "lo": -0.013,
+          "hi": 0.0182
+        },
+        "best_floor": "student@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0126,
+          "lo": -0.0301,
+          "hi": 0.0062
+        }
+      }
+    },
+    "dino_init_simsiam_3e-5": {
+      "scene|linear": {
+        "arm_layer": "block10",
+        "start_layer_selection": "block09",
+        "start_layer_val_best": "block09",
+        "output_vs_start_output": {
+          "delta": 0.0084,
+          "lo": 0.0008,
+          "hi": 0.0159
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0039,
+          "lo": -0.0115,
+          "hi": 0.0038
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0039,
+          "lo": -0.0115,
+          "hi": 0.0038
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": 0.0036,
+          "lo": -0.0037,
+          "hi": 0.0108
+        },
+        "best_floor": "dino@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": 0.0036,
+          "lo": -0.0037,
+          "hi": 0.0108
+        }
+      },
+      "scene|knn": {
+        "arm_layer": "block07",
+        "start_layer_selection": "block09",
+        "start_layer_val_best": "block09",
+        "output_vs_start_output": {
+          "delta": -0.0043,
+          "lo": -0.0236,
+          "hi": 0.0155
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0263,
+          "lo": -0.0455,
+          "hi": -0.0068
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0263,
+          "lo": -0.0455,
+          "hi": -0.0068
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0005,
+          "lo": -0.0125,
+          "hi": 0.0117
+        },
+        "best_floor": "sup@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0047,
+          "lo": -0.0173,
+          "hi": 0.009
+        }
+      },
+      "traffic_light|linear": {
+        "arm_layer": "block06",
+        "start_layer_selection": "block06",
+        "start_layer_val_best": "block09",
+        "output_vs_start_output": {
+          "delta": 0.0174,
+          "lo": 0.0077,
+          "hi": 0.0269
+        },
+        "output_vs_start_selection_layer": {
+          "delta": 0.0159,
+          "lo": 0.0058,
+          "hi": 0.0256
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": 0.0127,
+          "lo": 0.0031,
+          "hi": 0.0221
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": 0.0042,
+          "lo": -0.0017,
+          "hi": 0.0107
+        },
+        "best_floor": "student@block06",
+        "arm_layer_vs_best_floor": {
+          "delta": 0.004,
+          "lo": -0.0033,
+          "hi": 0.0108
+        }
+      },
+      "traffic_light|knn": {
+        "arm_layer": "block05",
+        "start_layer_selection": "block11",
+        "start_layer_val_best": "block08",
+        "output_vs_start_output": {
+          "delta": 0.0043,
+          "lo": -0.0145,
+          "hi": 0.0226
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0089,
+          "lo": -0.0279,
+          "hi": 0.0099
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0194,
+          "lo": -0.0374,
+          "hi": -0.0017
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0004,
+          "lo": -0.0169,
+          "hi": 0.0159
+        },
+        "best_floor": "student@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0089,
+          "lo": -0.0242,
+          "hi": 0.0066
+        }
+      }
+    },
+    "dino_init_simsiam_9e-5_claim": {
+      "scene|linear": {
+        "arm_layer": "block09",
+        "start_layer_selection": "block09",
+        "start_layer_val_best": "block09",
+        "output_vs_start_output": {
+          "delta": 0.0045,
+          "lo": -0.0051,
+          "hi": 0.0141
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0079,
+          "lo": -0.0169,
+          "hi": 0.0017
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0079,
+          "lo": -0.0169,
+          "hi": 0.0017
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.001,
+          "lo": -0.0088,
+          "hi": 0.0071
+        },
+        "best_floor": "dino@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.001,
+          "lo": -0.0088,
+          "hi": 0.0071
+        }
+      },
+      "scene|knn": {
+        "arm_layer": "block06",
+        "start_layer_selection": "block09",
+        "start_layer_val_best": "block09",
+        "output_vs_start_output": {
+          "delta": -0.0548,
+          "lo": -0.0877,
+          "hi": -0.0261
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0768,
+          "lo": -0.1087,
+          "hi": -0.0487
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0768,
+          "lo": -0.1087,
+          "hi": -0.0487
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": 0.0012,
+          "lo": -0.0113,
+          "hi": 0.0143
+        },
+        "best_floor": "sup@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.003,
+          "lo": -0.0159,
+          "hi": 0.0104
+        }
+      },
+      "traffic_light|linear": {
+        "arm_layer": "block05",
+        "start_layer_selection": "block06",
+        "start_layer_val_best": "block09",
+        "output_vs_start_output": {
+          "delta": 0.0088,
+          "lo": -0.0014,
+          "hi": 0.0189
+        },
+        "output_vs_start_selection_layer": {
+          "delta": 0.0073,
+          "lo": -0.0027,
+          "hi": 0.0172
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": 0.0041,
+          "lo": -0.0058,
+          "hi": 0.0144
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": -0.0008,
+          "lo": -0.0089,
+          "hi": 0.0075
+        },
+        "best_floor": "student@block06",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.001,
+          "lo": -0.007,
+          "hi": 0.0053
+        }
+      },
+      "traffic_light|knn": {
+        "arm_layer": "block05",
+        "start_layer_selection": "block11",
+        "start_layer_val_best": "block08",
+        "output_vs_start_output": {
+          "delta": -0.0065,
+          "lo": -0.0279,
+          "hi": 0.0149
+        },
+        "output_vs_start_selection_layer": {
+          "delta": -0.0197,
+          "lo": -0.0411,
+          "hi": 0.0016
+        },
+        "output_vs_start_val_best_layer": {
+          "delta": -0.0302,
+          "lo": -0.0513,
+          "hi": -0.0092
+        },
+        "arm_layer_vs_start_selection_layer": {
+          "delta": 0.0018,
+          "lo": -0.0154,
+          "hi": 0.0191
+        },
+        "best_floor": "student@block09",
+        "arm_layer_vs_best_floor": {
+          "delta": -0.0066,
+          "lo": -0.0228,
+          "hi": 0.0095
+        }
+      }
+    }
+  }
+}

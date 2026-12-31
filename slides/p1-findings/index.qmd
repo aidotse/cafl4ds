@@ -48,16 +48,17 @@ format:
 
 ::: {.column width="48%"}
 
-<div class="lead-in">Phase 1's exit gate asks three things:</div>
+<div class="lead-in">Phase 1's exit gate asks two things:</div>
 
 1. Does adapting on the stream **beat a frozen backbone**?
 2. Does the correlated stream **degrade** the backbone?
-3. Does the **selection filter** change that?
 
-<div class="lead-in" style="margin-top: 50px;">All three must hold on real data: BDD100K dashcam frames.</div>
+Whether the **selection filter** changes that opens Phase 2.
 
-Phase 0 showed a lit match trips the smoke detector. Phase 1 asks whether the house catches fire. **Go:** a coupling
-exists, on to Phase 2. **No-Go** is a legitimate exit: the project reframes to *selection for efficiency*.
+<div class="lead-in" style="margin-top: 50px;">Both must hold on real data: BDD100K dashcam frames.</div>
+
+Phase 0 showed a lit match trips the smoke detector. Phase 1 asks whether the house catches fire. **Go:** both
+hold, on to Phase 2. **No-Go** is a legitimate exit: the project reframes to *selection for efficiency*.
 
 :::
 
@@ -79,7 +80,7 @@ Deck.chart("ch-status", (el) => {
   const name = (s) => `${s} · ${rows.find((r) => r.study === s).study_label}`;
   const S = {
     complete: [C.green, "complete"], "runs complete": [C.blue, "runs complete"], designed: [C.yellow, "designed, awaiting runs"],
-    "not started": ["#5d6d7e", "not started"], folded: ["#2c3844", "folded into a later study"],
+    "not started": ["#5d6d7e", "not started"], folded: ["#2c3844", "read in a later study"],
   };
   const A = { closed: [C.green, "closed"], open: [C.orange, "open"], none: ["#5d6d7e", "none"] };
   const slots = ["1", "2", "3", "4", "5", "6", "", "Audit"];
@@ -132,7 +133,8 @@ Deck.chart("ch-status", (el) => {
 
 **The exit gate's two tests, and Phase 2's first**
 
-- (a) Adapting beats frozen: <span class="leg-pass">passes, Qualified</span>, pretrained starts (P1.2)
+- (a) Adapting beats frozen (P1.2): <span class="leg-pass">passes on a weak start</span>, MAE-init JE, by about a point on
+    traffic light alone; <span class="leg-open">open on strong starts</span>: two leads, no gate passed
 - (b) The stream degrades the backbone: <span class="leg-open">not yet read</span> (P1.3 / P1.4)
 - (c) Selection moves health: <span class="leg-open">not yet read</span> (opens Phase 2)
 
@@ -140,9 +142,9 @@ Deck.chart("ch-status", (el) => {
 
 - P1.0: <span class="audit" data-study="P1.0"></span>
 - P1.1: <span class="audit" data-study="P1.1"></span>; P1.1 closes complete (qualified), after P1.1.4 rebuilt the readers on P1.3's setup
-- P1.2: <span class="audit" data-study="P1.2"></span>; closes complete (qualified): in-domain, pretrained starts;
-    against the floor's best layer, the hybrid's gain depends on the run (scene holds only in P1.2.4's
-    confirmation, traffic light on three of its four drives); P1.2.4's Strong and most kNN comparisons with the floor hold at the output only
+- P1.2: <span class="audit" data-study="P1.2"></span>; closes complete, with the claim **Weak for strong starts**, by the table
+    fixed before the data. One fixed domain. On the linear probe no arm beats the best frozen encoder, and driving data
+    is not shown to be needed
 - P1.3: <span class="audit" data-study="P1.3"></span>; its testbed (P1.3.0) is complete, the measurement setup (P1.3.1) is next
 
 :::
@@ -182,9 +184,9 @@ P1.1: can we <i>read</i> degradation on real data? &nbsp;·&nbsp; P1.2: is adapt
 
 **Backbones.** ViT-B/16, from pretrained weights
 
-- **MAE** (its own objective) and **JE**: SimSiam on MAE's weights, *a hybrid*
-- **DINO** (P1.2.5): with SimSiam, and with its own objective
-- **Heads settled first**, on the frozen encoder: fresh ones caused the early dip (P1.2.0)
+- **MAE**, with its own objective, and **MAE-init JE**: SimSiam on MAE's weights, *a hybrid*
+- **DINO-init SimSiam** and **DINO-init DINO**: DINO's weights, with SimSiam or DINO's own objective
+- **Heads settled first**, on the frozen encoder: fresh ones caused most of the early kNN dip (P1.2.0)
 
 :::
 
@@ -198,9 +200,9 @@ P1.1: can we <i>read</i> degradation on real data? &nbsp;·&nbsp; P1.2: is adapt
 - **Readout ladder** on held-out val, per regime: kNN reads *geometry*, a linear probe *information*, short
     fine-tunes *information plus trainability*. The **referee** that judges every degradation claim (P1.1.4)
 
-**A gain** is the adapted model against **its own start, frozen** (for MAE's weights, **B5**), and against the **best frozen off-the-shelf
-encoder**, with seed × image intervals. The gates read floors at their output; P1.2 also checks their **best layer**, chosen on
-enough held-out images (cross-fit on val).
+**A gain** is the adapted model against **its own start, frozen** (for MAE's weights, **B5**), and against the **best
+frozen off-the-shelf encoder**. P1.2 gates every encoder at its output, then reads each at its **best layer**, chosen
+out of sample. Every linear probe there gets a **regularization, C, of its own**.
 
 :::
 
@@ -302,7 +304,7 @@ Deck.chart("ch-canary", (el) => {
   const rows = P.data("canary_power");
   const series = [];
   for (const [name, g] of P.groupBy(rows, (r) => `${r.backbone} · ${r.order}`)) {
-    const color = g[0].backbone === "JE" ? C.blue : C.orange;
+    const color = g[0].backbone === "MAE" ? C.orange : C.blue;
     series.push({
       type: "line", name, data: g.map((r) => [r.sigma, r.dent_pts, r.fires]), symbolSize: 12,
       lineStyle: { width: 4, color, type: g[0].order === "walk" ? "solid" : "dotted" }, itemStyle: { color },
@@ -312,12 +314,12 @@ Deck.chart("ch-canary", (el) => {
   // Bands from the doses themselves: the largest mostly-missed drop (3.7) and the smallest drop called on every seed (6.8).
   series.push(P.marks({ yRegion: { from: -3.7, to: 0, text: "≤ ~3 pts: mostly missed" } }));
   series.push(P.marks({ yRegion: { from: -6.8, to: -3.7, text: "no dose landed here", color: C.muted, alpha: 0.09 },
-    yLine: { y: -6.8, color: C.yellow, text: "≥ 6–8 pts: called on every seed" } }));
+    yLine: { y: -6.8, color: C.yellow, text: "≥ 7–9 pts: called on every seed" } }));
   P.draw(el, {
     title: P.title("Damage of known size, on one drive, against its undamaged twin (3 seeds)"),
     legend: P.legend(), grid: { left: 100, right: 30, top: 60, bottom: 150 },
     xAxis: P.axis("Injected weight noise (σ × each tensor's SD)"),
-    yAxis: P.axis("Change in canary linear accuracy (pts)", { nameGap: 60 }),
+    yAxis: P.axis("Change in canary accuracy, linear probe at C = 1 (pts)", { nameGap: 60 }),
     series,
   });
 });
@@ -330,13 +332,14 @@ Deck.chart("ch-canary", (el) => {
 
 - From a **settled** pretrained model, a healthy drive moves the instruments little, bar a brief canary dip at an
     optimizer restart (P1.1.0)
-- **A single-drive rule** against healthy bands: 1–2 false alarms in 15 fresh drives per panel. So "~1 in 10" is a
-    point estimate; the 95% bound is 1 in 3 (audit B3)
-- **On one drive, a 6–8 pt drop in canary accuracy is called on every seed; a ~3 pt drop mostly goes unseen.** Both
-    backbones, walk and IID alike, for sudden damage; slow forgetting is likely harder (P1.1.1)
+- **A single-drive rule** against healthy bands: 1–2 false alarms in 15 fresh drives per panel, about 1 in 10. The 95%
+    bound is 1 in 3 (audit B3)
+- **On one drive, a 7–9 pt drop in canary accuracy is called on every seed; a ~3 pt drop mostly goes unseen by its
+    pooled reads.** Both backbones, walk and IID alike, for sudden damage; slow forgetting is likely harder (P1.1.1)
 - **A 5-seed comparison resolves a sustained drop of ~1.5–3 pts**, sized by subtracting drops from healthy drives'
     recorded readings, with no model damaged (P1.1.0)
-- Since P1.1.4 the canary is the **live alarm**; the readout ladder, read per regime, is the **referee** that judges
+- The canary is the **live alarm**, its linear probe held at **C = 1**. The **referee** judges, with a C per encoder
+    (P1.1.4)
 
 :::
 
@@ -348,7 +351,7 @@ Deck.chart("ch-canary", (el) => {
 cafl4ds · Phase 1 findings · P1.1 · <span class="audit" data-study="P1.1"></span>
 :::
 
-## JE's compression is benign, over a short drive
+## MAE-init JE's compression: benign on a short drive
 
 :::: {.columns}
 
@@ -386,13 +389,13 @@ Deck.chart("ch-compression", (el) => {
 
 ::: {.column width="45%" .side}
 
-- The walk **compresses JE's projector** (rank −23%), and lowers the backbone's rank a little (~7–12% below IID, not
+- The walk **compresses MAE-init JE's projector** (rank −23%), and lowers the backbone's rank a little (~7–12% below IID, not
     undone; audit C5)
 - Over this 119-step drive it is **benign**: undone within 10 shuffled steps, where a **forced collapse of the same
-    size keeps most of its gap**, even at its own faster rate (audit C6). Over a full pass the walk does cost kNN
-    read at the output (P1.2), so "benign" is a short-horizon verdict (audit C3)
-- **Forced collapse** on this knob cut the **backbone's** rank by 38%. But two other knobs collapse the projector with
-    the backbone's rank flat, so it is **no tiebreaker** (audit C4)
+    size keeps most of its gap**, even at its own faster rate (audit C6). Over a full pass the walk may cost kNN
+    read at the output (P1.2, a lead), so "benign" is a short-horizon verdict (audit C3)
+- **Forced collapse** on this knob cut the **backbone's** rank by 38%. But on DINO's objective, switching centring off
+    collapses the projector with the backbone's rank flat, so it is **no tiebreaker** (audit C4)
 - **Read separately, as in Phase 0:** the projector calls collapse; the backbone's rank says whether it reached the
     encoder. P1.4 tests the knobs against the referee, as an ablation
 
@@ -465,7 +468,7 @@ Deck.chart("ch-cka", (el) => {
 
 ::::
 
-<div class="setup-note">Setup: the forgetting event is Phase 0's (P0.3.9: a ViT-B MAE switched between datasets, five seed pairs); the BDD screen ran on P1.1's old setup, MAE's undersized decoder included. P1.3 re-scores the middle-block panel on its own MAE drives, on the repaired recipe.</div>
+<div class="setup-note">Setup: the forgetting event is Phase 0's (P0.3.9: a ViT-B MAE switched between datasets, five seed pairs); the BDD screen ran on P1.1's short-drive setup, MAE's undersized decoder included. P1.3 re-scores the middle-block panel on its own MAE drives, on the repaired recipe.</div>
 
 
 ::: footer
@@ -520,11 +523,11 @@ Deck.chart("ch-audit", (el) => {
 - **Claims narrowed, no verdict moved:** the canary's power holds for sustained losses (B2), the false-alarm rate is a
     point estimate (B3); the middle-block read, re-scored out of sample, stays 4 of 5 (B1); the walk's backbone rank is
     not flat (C5)
-- **Later evidence carried back:** MAE's undersized decoder (C1), "benign" as a short-horizon verdict (C3), backbone
-    rank withdrawn as a collapse tiebreaker (C4)
+- **What other studies add:** MAE's decoder was undersized (C1), "benign" is a short-horizon verdict (C3), backbone rank
+    is no tiebreaker for collapse (C4)
 - **One missing control, run:** a forced collapse given the walk's recovery pass does not undo, so the reversion behind
     "benign" discriminates (C6)
-- **The structural gap became P1.1.4** (D1–D5), audited in turn (G): its gate holds; two canary readings corrected
+- **The structural gap became P1.1.4** (D1–D5), audited in turn (G): its gate holds, with two claims about the canary narrowed
 - **Closed: P1.1 complete, qualified.** Carried on: P1.3's gate, P1.4's collapse ablation, P1.6's label-free channel
 
 :::
@@ -579,56 +582,73 @@ Deck.chart("ch-coverage", (el) => {
 
 ::: {.column width="40%" .side}
 
-- P1.2 moved P1.3: longer passes, new recipes, a DINO start. **P1.1's method transfers; its numbers do not.** So
-    P1.1.4 re-ran the method on P1.3's four arms (hover for detail)
-- **Label side: every arm holds its false-alarm bars** on 15 fresh healthy drives, under the simplest label the
-    referee upholds. They barely depend on that choice: they hold under the old merged rule and a linear-only one too
-- **Label-free, per block only:** MAE (a recipe change confounds its one natural fire, and which reader passes hangs
-    on a rule set after the data) and DINO-init DINO (provisional). Neither has a specificity anchor. **None on the JE
-    arms**, where P1.3 reads forgetting: a healthy walk moves them as far from IID as injected damage does
-- **The canary is coarser than the referee:** on a past regime it can read a gain where the referee reads a loss
+- P1.3 runs longer passes, other recipes, a DINO start. **P1.1's method transfers; its numbers do not.** So
+    P1.1.4 re-ran it on P1.3's four arms (hover for detail)
+- **Label side: every arm holds its false-alarm bars** on 15 healthy drives it never saw. A merged label rule and a
+    linear-only one hold them too
+- **Label-free, per block only:** MAE (its natural fire is confounded by a recipe change, and which reader passes hangs
+    on a rule set after the data) and DINO-init DINO (provisional). Neither has a specificity anchor
+- **None on DINO-init SimSiam or MAE-init JE:** a healthy walk already takes them outside the shuffled drives' range
+- **The referee's linear probe resolves losses of ~2 pts or less** on a regime left behind, by day and at dawn/dusk.
+    The canary is coarser, and can read such a regime more kindly
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: P1.2.5's one-pass drives of BDD train, on the handover recipes. P1.3 retunes and lengthens the horizon, so it re-fits the bands and re-checks these reads on its own drives; read them as one-pass results.</div>
+<div class="setup-note">Setup: P1.2.5's one-pass drives of BDD train, on the handover recipes (DINO-init SimSiam at 9e-5). MAE's seeds shared their masks, so its bands may be too narrow. These are one-pass results: P1.3 re-fits the bands on its own, longer drives.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.1 · <span class="audit" data-study="P1.1"></span>
 :::
 
-## The first natural forgetting, at the edge of resolution
+## A probe held at one setting can make a loss
 
 :::: {.columns}
 
 ::: {.column width="60%"}
 
 ```{=html}
-<div id="ch-referee-tod" class="chart"></div>
+<div id="ch-fixed-probe" class="chart"></div>
 <script>
-Deck.chart("ch-referee-tod", (el) => {
+Deck.chart("ch-fixed-probe", (el) => {
   const P = P1, C = P.C;
-  const all = P.data("referee_tod");
-  const pts = all.filter((r) => r.checkpoint), spans = all.filter((r) => r.span_from !== undefined);
-  const mdd = all.find((r) => r.mdd_pts).mdd_pts;
-  const T = { daytime: C.yellow, "dawn/dusk": C.orange, night: C.blue };
-  const series = Object.entries(T).map(([tod, color]) => ({
-    type: "line", name: tod, z: 3, lineStyle: { width: 4, color }, itemStyle: { color },
-    data: pts.filter((r) => r.tod === tod).map((r) => ({ value: [r.step, r.gap_pts, r.p],
-      symbolSize: r.p < 0.05 ? 20 : 9, itemStyle: { color, borderColor: r.p < 0.05 ? "#fff" : color, borderWidth: r.p < 0.05 ? 3 : 0 } })),
-    tooltip: { formatter: (p) => `${tod} frames, step ${p.value[0]}<br>walk − IID: ${P.signed(p.value[1])} pts<br>exact p ${p.value[2].toFixed(3)}` },
-  }));
-  series.push({ type: "line", data: [], markArea: { silent: true, data: spans.map((r) => [
-    { xAxis: r.span_from, itemStyle: { color: Deck.alpha(T[r.tod], 0.07) },
-      label: { show: true, position: "insideTop", formatter: `stream in\n${r.tod}`, color: C.muted, fontSize: 17 } },
-    { xAxis: r.span_to }]) } });
-  series.push(P.marks({ zeroY: true, yLine: { y: -mdd, color: C.red, text: `MDD, daytime (${mdd})` } }));
+  const steps = [846, 1269, 1692], names = ["step 846:\nstream leaves\ndaytime", "step 1,269", "end"];
+  const S = { "C = 1, one fit": ["#FFCC80", "diamond", -0.22], "C = 1, 25 fits averaged": [C.orange, "circle", 0],
+    "each encoder's own C, 25 fits": [C.blue, "rect", 0.22] };
+  const { grid, title } = P.panels(2, { width: el.clientWidth, left: 95, right: 20, top: 125, bottom: 185, gap: 60,
+    titles: ["Three readings of the same drives", "At step 1,269, one C for all drives"] });
+  const y = { min: -3.5, max: 3.5, scale: false, splitLine: { show: false }, axisTick: { customValues: [-3, -2, -1, 0, 1, 2, 3] } };
+  const series = [];
+  for (const [version, [color, symbol, dx]] of Object.entries(S)) {
+    const g = P.data("fixed_probe").filter((r) => r.version === version && steps.includes(r.step)), x = (r) => steps.indexOf(r.step) + dx;
+    series.push(P.whiskers(g.map((r) => [x(r), r.gap_pts, r.lo, r.hi]), color, { xAxisIndex: 0, yAxisIndex: 0, width: 3 }));
+    series.push({ type: "scatter", name: version, symbol, symbolSize: 18, itemStyle: { color }, z: 3,
+      data: g.map((r) => [x(r), r.gap_pts, r]),
+      label: { show: true, position: dx < 0 ? "left" : "right", distance: 6, color: C.text, fontSize: 18,
+        formatter: (p) => (p.value[2].step === 1269 && dx !== 0 ? P.signed(p.value[1]) : "") },
+      tooltip: { formatter: (p) => { const r = p.value[2]; return `${version}<br>step ${r.step}: ${P.signed(r.gap_pts)} pts (${P.signed(r.lo)}, ${P.signed(r.hi)})`; } } });
+  }
+  const sweep = P.data("fixed_probe_sweep");
+  series.push({ type: "line", name: "one C shared by all", xAxisIndex: 1, yAxisIndex: 1, symbol: "circle", symbolSize: 11, z: 3,
+    lineStyle: { width: 4, color: C.orange }, itemStyle: { color: C.orange }, data: sweep.map((r) => [r.C, r.gap_pts, r]),
+    tooltip: { formatter: (p) => { const r = p.value[2]; return `C = ${r.C}: ${P.signed(r.gap_pts)} pts<br>walks ${r.walk.toFixed(1)}%, shuffled ${r.iid.toFixed(1)}%`; } } });
+  for (const i of [0, 1]) series.push(P.marks({ xAxisIndex: i, yAxisIndex: i, zeroY: true,
+    yRegion: { from: -3.5, to: 0, text: i ? "" : "reads as forgetting", color: C.red, alpha: 0.07, labelColor: C.text, labelPosition: "insideBottomLeft" } }));
+  // Where both groups of drives read best.
+  series.push({ type: "line", xAxisIndex: 1, yAxisIndex: 1, data: [], silent: true, markLine: { silent: true, symbol: "none", animation: false,
+    data: [{ xAxis: 0.03, lineStyle: { color: C.muted, type: "dashed", width: 2 },
+      label: { show: true, position: "end", formatter: "both groups read best\nnear here, and level", color: C.text, fontSize: 17, lineHeight: 20 } }] } });
   P.draw(el, {
-    title: P.title("MAE-init JE: walk minus IID on the val referee, scene linear, by time of day"),
-    legend: P.legend(), grid: { left: 100, right: 30, top: 60, bottom: 150 },
-    xAxis: P.axis("Step of the drive", { min: 0, max: 1750, scale: false, splitLine: { show: false } }),
-    yAxis: P.axis("Walk − IID (pts; large dot: p < 0.05)", { min: -3, max: 3, scale: false, nameGap: 60 }),
+    title: [P.title("MAE-init JE on daytime scenes, linear probe: walk minus shuffled control (pts, 95% intervals)"),
+      ...title.map((t) => ({ ...t, top: 34 }))],
+    grid, legend: P.legend({ data: Object.keys(S), itemGap: 22 }),
+    xAxis: [{ type: "value", gridIndex: 0, min: -0.5, max: 2.5, splitLine: { show: false }, axisTick: { customValues: [0, 1, 2] },
+        axisLabel: { customValues: [0, 1, 2], formatter: (v) => names[v] ?? "", fontSize: 18, lineHeight: 21, color: C.text } },
+      { type: "log", gridIndex: 1, min: 0.0001, max: 1, name: "C: how closely the probe fits", nameLocation: "middle", nameGap: 44,
+        nameTextStyle: { fontSize: 19 }, splitLine: { show: false }, axisLabel: { fontSize: 18, color: C.muted, formatter: (v) => String(v) } }],
+    yAxis: grid.map((_, i) => P.axis(i ? "" : "walk − shuffled (pts)", { gridIndex: i, ...y, nameGap: 50,
+      axisLabel: { fontSize: 19, customValues: [-3, -2, -1, 0, 1, 2, 3] } })),
     series,
   });
 });
@@ -639,18 +659,20 @@ Deck.chart("ch-referee-tod", (el) => {
 
 ::: {.column width="40%" .side}
 
-- Once the stream **leaves daytime**, the walk's daytime read falls below IID: forgetting on a regime behind, the kind
-    P1.3 is built to read. It reads 1.8 pts here, on one probe fit; averaged over ten fits, **1.3**, and 0.8 at the end
-- It already trailed by 0.8 at step 100, then closed. **One arm**; the others show no such loss on this read
-- **Three small sizes, side by side:** the gain from adapting (**2–4 pts** over the frozen start's output, P1.2), this loss (**0.8–1.3**), and what the referee resolves (**~2** on daytime frames, ~3 on dawn/dusk, best rung)
-- One pass cannot separate them. **That is P1.3's job:** a longer horizon, dense checkpoints, held-out pools sized to
-    a 2-pt target in advance
+- **At one setting for every encoder, C = 1, MAE-init JE seems to forget** daytime scenes once the stream leaves them.
+    Averaging 25 fits does not remove it (1.3 pts)
+- **With C tuned to each encoder, the loss is not there** (+0.3, from −0.5 to +1.1). The fixed probe picks up how easily
+    each encoder is overfitted, not what it holds. So the referee tunes C
+- **No loss caused by the driving stream is established,** on any arm, by this probe. That does not show there is
+    none: five walks per arm, one pass, and room for half a point here, 2.2 on the thinnest slice
+- **Forgetting itself is real:** after a task switch without replay, MAE loses about 7 pts on the old task, at C = 1 and at
+    a C of its own, and its middle blocks show it (slide "A label-free MAE reader")
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: P1.2.5's one-pass drives of BDD train, on the handover recipes. P1.3 retunes and lengthens the horizon, so it re-fits the bands and re-checks these reads on its own drives; read them as one-pass results.</div>
+<div class="setup-note">Setup: P1.2.5's one-pass drives of BDD train and P1.1.4's shuffled ones, on the handover recipes: 5 walks against 10 shuffled drives, one stream order, read on val's daytime frames. The right-hand panel averages 5 fits. P1.3 reads this again on its own drives.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.1 · <span class="audit" data-study="P1.1"></span>
@@ -673,6 +695,11 @@ P1.3 reads degradation on an arm only once:
 
 A label-free reader is **not** part of the gate. Numbers bind their setup: when the setup moves, they are re-run.
 
+**Settled for P1.3:** the linear probe and the 100-shot fine-tune carry the past-regime test together (the probe resolves
+smaller losses, only a fine-tune sees lost trainability). The canary reads at a C of each encoder's own; on DINO-init
+DINO it then misses two seeds of the smallest damage.
+**Still to choose:** how large breadth's held-out pool must be.
+
 </div>
 
 :::
@@ -685,15 +712,15 @@ A label-free reader is **not** part of the gate. Numbers bind their setup: when 
 <div class="card">
 <h3 style="color: #FECB00;">Carried on</h3>
 
-- **Referee and canary:** the referee judges; the canary gets a modest upgrade (a continuous score, the traffic-light
-    task) and stays the live alarm
+- **Referee and canary:** the referee judges, with 25 probe fits at each encoder's own C; the canary averages
+    ten splits of its frames, may read more tasks, and stays the live alarm
 - **MAE:** blocks 4–11 scored out of sample on P1.3's drives; sensitivity needs a forgetting ablation, or stays
     untested. DINO-init DINO's pass likewise
 - **The label, frozen in P1.3.1:** a fine-tune drop alone is a separate **trainability** flag (a healthy drive lost
     3.4 pts with its information intact)
 - **P1.4:** collapse knobs as an ablation, projector and backbone read separately
-- **P1.6, the monitor track:** a JE reader scored against **the walk's own healthy spread**, MAE's specificity anchor,
-    and lead time over the canary, ready by Phase 3
+- **P1.6, the monitor track:** a reader for DINO-init SimSiam and MAE-init JE, scored against **the walk's own healthy
+    spread**, a specificity anchor for the two passing readers, and lead time, ready by Phase 3
 
 </div>
 
@@ -709,28 +736,40 @@ cafl4ds · Phase 1 findings · P1.1 · <span class="audit" data-study="P1.1"></s
 
 <span class="audit section-badge" data-study="P1.2"></span>
 
-## Adapting beats its frozen start on the linear probe
+## A weak start passes its gate; strong starts give leads
 
 ```{=html}
 <div id="ch-gates" class="chart tall" style="height: calc(var(--slide-h) * 0.65);"></div>
 <script>
+// The P1.2 section's arm colours: green for DINO's own objective, yellows for SimSiam on DINO's weights, blues for the hybrid.
+Object.assign(P1.ARM, {
+  "DINO-init DINO": P1.C.green, "DINO-init SimSiam, 3e-5": "#FFE082", "DINO-init SimSiam, 9e-5": P1.C.yellow,
+  "MAE-init JE": P1.C.blue, "MAE-init JE (P1.2.1)": "#90CAF9",
+});
 Deck.chart("ch-gates", (el) => {
   const P = P1, C = P.C;
-  const rows = P.data("gates").map((r) => ({ ...r, row: `${r.study} · ${r.arm}` }));
-  const labels = P.uniq(rows.map((r) => r.row)).reverse();
+  const rows = P.data("gates");
+  const labels = P.uniq(rows.map((r) => r.arm)).reverse();
+  // Orange: a read that clears zero on both tasks, but is no gate (make_p1_data.py, NO_GATE).
+  const V = { PASS: C.green, "no gate": C.orange, "not the gate's rate": C.orange, INCONCLUSIVE: C.muted, FAIL: C.red };
+  const xr = { min: -7, max: 4, interval: 1 };
   const series = [];
   for (const [task, color, dy] of [["scene", C.yellow, 0.15], ["traffic light", C.blue, -0.15]]) {
-    const g = rows.filter((r) => r.task === task), y = (r) => labels.indexOf(r.row) + dy;
+    const g = rows.filter((r) => r.task === task), y = (r) => labels.indexOf(r.arm) + dy;
     series.push(P.whiskers(g.map((r) => [P.pts(r.delta), y(r), P.pts(r.lo), P.pts(r.hi)]), color, { horizontal: true, width: 3 }));
     series.push({ type: "scatter", name: task, symbolSize: 16, itemStyle: { color }, z: 3,
-      data: g.map((r) => [P.pts(r.delta), y(r), r.row]),
+      data: g.map((r) => [P.pts(r.delta), y(r), r.arm]),
       tooltip: { formatter: (p) => `${p.value[2]}<br>${task}: ${P.signed(p.value[0])} pts` } });
   }
+  // The verdict of each arm's gate, in the right margin.
+  series.push({ type: "scatter", symbolSize: 1, silent: true, itemStyle: { color: "transparent" }, clip: false,
+    data: labels.map((a, i) => { const v = rows.find((r) => r.arm === a).verdict;
+      return { value: [xr.max, i], label: { show: true, position: "right", distance: 24, formatter: v, color: V[v], fontSize: 20, fontWeight: "bold" } }; }) });
   series.push(P.marks({ zeroX: true }));
   const idx = labels.map((_, i) => i);
   P.draw(el, {
-    legend: P.legend({ top: 0, bottom: null, data: ["scene", "traffic light"] }), grid: { left: 520, right: 40, top: 50, bottom: 80 },
-    xAxis: P.axis("Linear-probe gain over its own frozen start, both read at the output (pts, 95% interval)"),
+    legend: P.legend({ top: 0, bottom: null, data: ["scene", "traffic light"] }), grid: { left: 430, right: 230, top: 50, bottom: 80 },
+    xAxis: P.axis("Linear-probe gain over its own frozen start, both read at the output (pts, 95% interval)", { ...xr, scale: false }),
     yAxis: { type: "value", min: -0.6, max: labels.length - 0.5, splitLine: { show: false },
       axisLabel: { customValues: idx, formatter: (v) => labels[v] ?? "", fontSize: 19, color: C.text }, axisTick: { customValues: idx } },
     series,
@@ -740,11 +779,10 @@ Deck.chart("ch-gates", (el) => {
 ```
 
 ::: {.caption .side}
-JE passes every time it is tested; its protected recipe's +3.8 (P1.2.4) repeats at +2.4 under P1.2.5's changed
-conditions (new wells, a shorter stream). **MAE never gains** from its pretrained start, even repaired: a FAIL (not a
-No-Go) that holds at 40 label draws (next slide: why). SimSiam on DINO passes, **+4.4 on scene at the rate a 3-seed grid chose** (a second
-confirmation, prompted by the first). **DINO's own objective is inconclusive** against its frozen start. Without the
-fine-tuning protections both SimSiam-objective starts still pass.
+**One gate passes: MAE-init JE with the fine-tuning protections, on traffic light alone**, in two sets of drives. **On
+DINO's weights none does,** so the claim, by the table fixed before the data, is **Weak for strong starts**. Two reads
+there clear zero on both tasks, and are **leads** (orange). DINO-init DINO has no gate: its collapse control missed the bar set for it. DINO-init SimSiam's gate is read at 9e-5, the rate its grid chose, not at 3e-5. **MAE does not gain**, even
+repaired: a FAIL, judged on its 100-shot fine-tune. Each probe has a regularization of its own.
 :::
 
 <div class="setup-note">Setup: one pass of BDD train at 224 px, a fixed domain, the handover recipes. P1.3 retunes and lengthens the horizon: one-pass results, not how adaptation behaves in general.</div>
@@ -780,7 +818,7 @@ Deck.chart("ch-mae-arms", (el) => {
   P.draw(el, {
     title: P.title("Each repair tried, one seed (train-side selection set)"),
     legend: P.legend({ data: Object.values(name) }), grid: { left: 290, right: 30, top: 50, bottom: 130 },
-    xAxis: P.axis("scene 100-shot fine-tune vs B5 (pts)", { max: 4, scale: false }),
+    xAxis: P.axis("scene 100-shot fine-tune vs B5 (pts)", { max: 3, scale: false }),
     yAxis: { type: "value", min: -0.6, max: labels.length - 0.4, splitLine: { show: false },
       axisLabel: { customValues: idx, formatter: (v) => labels[v] ?? "", fontSize: 17, color: C.text }, axisTick: { customValues: idx } },
     series,
@@ -835,19 +873,20 @@ Deck.chart("ch-mae-blocks", (el) => {
 ::: {.caption .side}
 **The culprit was the decoder.** Our MAE rebuilt hidden patches through a 64-d × 2 decoder, far smaller than the
 paper's 512-d × 8. Every arm on that small decoder lost 4–9 pts to B5, whatever its learning rate, warmup or
-protections; the paper's decoder closed the gap. **Where:** the loss builds through the late blocks, most likely the
-encoder doing the decoder's pixel work; the large decoder leaves linear level at every block. **Repaired is not
-improved:** it matches B5 (+0.1 on its 100-shot rung) but does not beat it, a FAIL, with a ~1-pt scene kNN cost at
-every block. Its canary was **still recovering** when the pass ended, so P1.3 opens MAE's arm with a longer pass from
-this recipe. The rule every later drive inherits: **size the decoder to the encoder**.
+protections; the paper's decoder closed the gap. **Where:** the loss builds through the late blocks, most likely the encoder doing
+the decoder's pixel work. With the large one, only the output keeps a small linear loss (−0.8). **Repaired is not improved:**
+level with B5 on the 100-shot fine-tune (+0.1) and ~1 pt down on scene kNN at every block, a FAIL. **Would a
+longer pass help?** Open: with a probe tuned to each encoder, MAE is level from step 423 to the end. The rule every later drive
+inherits: **size the decoder to the encoder**.
 :::
 
-<div class="setup-note">Setup: one pass of BDD train at 224 px; the arms one seed each on the train-side selection set, the block read on val. P1.3 re-opens MAE over a longer horizon.</div>
+<div class="setup-note">Setup: one pass of BDD train at 224 px; the arms one seed each on the train-side selection set, the block read on val, the read from step 423 on P1.1.4's drives of the repaired recipe. P1.3 re-opens MAE over a longer horizon.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
-## Each side at its best layer: 3–4 scene points survive
+
+## At best layers, no arm beats the best frozen probe
 
 :::: {.columns}
 
@@ -860,9 +899,9 @@ Deck.chart("ch-layer", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("layer_gain");
   const arms = P.uniq(rows.map((r) => r.arm)).reverse(), floors = P.uniq(rows.map((r) => r.floor));
-  const style = [[C.muted, 0.3], [C.yellow, 0.1], [C.blue, -0.1], [C.green, -0.3]];
+  const style = [[C.muted, 0.25], [C.yellow, 0], [C.blue, -0.25]];
   const tasks = ["scene", "traffic light"];
-  const { grid, title } = P.panels(2, { width: el.clientWidth, top: 50, bottom: 190, left: 330, gap: 40, titles: tasks });
+  const { grid, title } = P.panels(2, { width: el.clientWidth, top: 50, bottom: 170, left: 330, gap: 40, titles: tasks });
   const xs = rows.flatMap((r) => [r.lo, r.hi]).map(P.pts), xr = P.nice(Math.min(0, ...xs), Math.max(...xs));
   const idx = arms.map((_, i) => i);
   const series = [];
@@ -894,18 +933,17 @@ Deck.chart("ch-layer", (el) => {
 
 ::: {.column width="44%" .side .tight}
 
-- **Why:** a freezing deployment picks its readout layer for free, so here both sides pick theirs the same way, out of
-    sample (cross-fit on val)
-- **The claim survives:** SimSiam on DINO at <span style="white-space: nowrap;">9e-5</span> keeps **+3.8 scene pts**
-    over its frozen start and **+3.2 over the best frozen floor of all** (supervised ViT-B). Traffic light holds out of
-    sample (+2.0), not against the floor's in-sample best (blue)
-- **The hybrids' scene gains are mostly a readout effect** (+2.4–2.5 → about +1, n.s.). Traffic light survives
-    unprotected (+4.8, +4.2) and misses by a hair protected (+1.8, n.s.); P1.2.4's run kept both: run-dependent
-- **"Strong" (P1.2.4: needs the driving data *and* beats the best floor) holds only at the output;** at best layers
-    neither recipe has both halves
-- **kNN costs sit in the last blocks:** the claim arm's −5.5 at the output is +0.4 at its best layer, and the
-    hybrid's walk − IID −3.0 is ~1 pt, unresolved. So **the filter's layer** decides whether it sees them
-- **P1.3 pre-registers one out-of-sample layer rule** for every encoder
+- **Why:** whoever freezes an encoder picks its readout layer for free. So here every encoder is read at its best
+    layer, chosen out of sample (cross-fit on val, 200 splits)
+- **Against its own frozen start** (yellow): no arm gains on scene (+0.6 at most, n.s.). On traffic light the six
+    recipes shown, of ten, gain 1.2–1.9 pts
+- **Against the best frozen encoder** (blue): **no arm, on either task**, by the linear probe. That is DINO on scene and a supervised
+    <span style="white-space: nowrap;">ViT-B</span> on traffic light. There, choosing the encoder and its layer matches every arm, without adapting
+- **A lead:** DINO also has a class token, a summary output. Read there, DINO-init DINO beats the best frozen scene read
+    of all by 1.2 pts. Found after the fact, so fresh seeds must confirm it
+- **kNN costs sit in the last blocks:** DINO-init SimSiam at 9e-5 loses 5.5 pts of scene kNN at the output and none at
+    its best layer. So **the filter's layer** decides whether it sees them
+- **P1.3 pre-registers one out-of-sample rule** for every encoder, class token included
 
 :::
 
@@ -917,7 +955,7 @@ Deck.chart("ch-layer", (el) => {
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## BDD-specific; on scene, best-layer floors converge
+## Driving data is not shown to be needed
 
 :::: {.columns}
 
@@ -933,7 +971,7 @@ Deck.chart("ch-attribution", (el) => {
   const tasks = ["scene", "traffic light"];
   const style = [[C.muted, 0.15], [C.yellow, -0.15]];
   const { grid, title } = P.panels(2, { width: el.clientWidth, top: 90, bottom: 140, left: 290, gap: 30, titles: tasks });
-  title.unshift(P.title("BDD gain minus the gain from COCO / Places365 (linear; P1.2.5's runs)"));
+  title.unshift(P.title("Gain from driving frames minus gain from generic photos (linear)"));
   const xs = rows.flatMap((r) => [r.lo, r.hi]).map(P.pts), xr = P.nice(Math.min(0, ...xs), Math.max(...xs));
   const idx = labels.map((_, i) => i);
   const series = [];
@@ -971,26 +1009,25 @@ Deck.chart("ch-attribution", (el) => {
 Deck.chart("ch-floors", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("floors");
-  const best = (key, layer) => rows.map((r) => (r[key] == null ? null
-    : { value: P.pts(r[key]), layer: `by cross-fit, ${r[layer]}` }));
+  const best = (key) => rows.map((r) => (r[key] == null ? null : { value: P.pts(r[key]), layer: "best layer, by cross-fit" }));
   const tip = (what) => ({ formatter: (p) => `${p.name}: ${p.value.toFixed(1)} (${what}${p.data.layer ? ", " + p.data.layer : ""})` });
   P.draw(el, {
-    title: P.title("Scene: frozen floors (grey) and adapted ends (yellow)"),
-    legend: P.legend({ data: ["linear, output", "linear, floor's best layer", "kNN, output", "kNN, floor's best layer"], width: "92%", itemGap: 16 }),
+    title: P.title("Scene: frozen encoders (grey) and adapted ones (yellow)"),
+    legend: P.legend({ data: ["linear, output", "linear, best layer (frozen)", "kNN, output", "kNN, best layer (frozen)"], width: "92%", itemGap: 16 }),
     grid: { left: 90, right: 20, top: 60, bottom: 250 },
     xAxis: { type: "category", data: rows.map((r) => r.encoder), axisLabel: { fontSize: 17, color: C.text, rotate: 28, interval: 0 } },
-    yAxis: P.axis("balanced accuracy (%)", { min: 50, max: 70, scale: false, nameGap: 52 }),
+    yAxis: P.axis("balanced accuracy (%)", { min: 50, max: 75, scale: false, nameGap: 52 }),
     series: [
       { type: "bar", name: "linear, output", barWidth: "60%", itemStyle: { color: C.muted, borderRadius: 3 },
         data: rows.map((r) => ({ value: P.pts(r.scene_linear), itemStyle: { color: r.kind === "adapted" ? C.yellow : C.muted } })),
         label: { show: true, position: "insideBottom", formatter: (p) => p.value.toFixed(1), color: "#1d2733", fontSize: 17, fontWeight: "bold" },
         tooltip: tip("linear, output") },
-      { type: "scatter", name: "linear, floor's best layer", symbol: "rect", symbolSize: [46, 6], z: 4,
-        itemStyle: { color: C.white }, data: best("scene_linear_best", "layer_linear"), tooltip: tip("linear") },
+      { type: "scatter", name: "linear, best layer (frozen)", symbol: "rect", symbolSize: [46, 6], z: 4,
+        itemStyle: { color: C.white }, data: best("scene_linear_best"), tooltip: tip("linear") },
       { type: "scatter", name: "kNN, output", symbol: "diamond", symbolSize: 20, itemStyle: { color: C.blue }, z: 3,
         data: rows.map((r) => ({ value: P.pts(r.scene_knn), layer: "output" })), tooltip: tip("kNN") },
-      { type: "scatter", name: "kNN, floor's best layer", symbol: "diamond", symbolSize: 20, z: 3,
-        itemStyle: { color: "#1d2733", borderColor: C.blue, borderWidth: 3 }, data: best("scene_knn_best", "layer_knn"), tooltip: tip("kNN") },
+      { type: "scatter", name: "kNN, best layer (frozen)", symbol: "diamond", symbolSize: 20, z: 3,
+        itemStyle: { color: "#1d2733", borderColor: C.blue, borderWidth: 3 }, data: best("scene_knn_best"), tooltip: tip("kNN") },
     ],
   });
 });
@@ -1003,11 +1040,11 @@ Deck.chart("ch-floors", (el) => {
 
 ::: {.side}
 
-**Generic images do not reproduce the claim arm's gain** (9e-5), even with each control at its best layer (yellow). Its
-edge is **linear information**: on kNN, generic images match it. Road-free scenes recover more than COCO, so part of
-what is learned is general scene structure. **MAE-init JE** reads MIXED with the protections, BDD-specific without: a
-lead from one two-by-two. **Why is open:** driving content, or BDD's distance from ImageNet. **On scene, at their best
-layer, the floors converge** (B5's kNN gap to DINO: 7.0 → ~2 pts); not on traffic light.
+**On scene, generic photos do as well as driving frames.** COCO is everyday photos, Places365 scenes without roads. **On
+traffic light, driving frames lead by about a point** (0.4–1.2), clear of zero for some recipes only.
+Whether that edge is driving content or distance from the pretraining images is open. **DINO-init DINO, the best-supported lead, was never tested this way:** P1.3 gives it that control before any claim about driving data. **Scene leaves
+little to win:** the four frozen encoders read within a point of each other at best layers, and a model fully
+trained on the labels beats frozen DINO's best read by only 1.6 points.
 
 :::
 
@@ -1017,7 +1054,7 @@ layer, the floors converge** (B5's kNN gap to DINO: 7.0 → ~2 pts); not on traf
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## 40 label draws: what held, and what appeared
+## 40 label draws settle what three cannot
 
 :::: {.columns}
 
@@ -1030,7 +1067,7 @@ Deck.chart("ch-draws", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("draws");
   const reads = P.uniq(rows.map((r) => r.read)).reverse(), idx = reads.map((_, i) => i);
-  const style = { 3: [C.muted, 0.17, "3 label draws (the first read, noise counted)"], 40: [C.yellow, -0.17, "40 label draws"] };
+  const style = { 3: [C.muted, 0.17, "3 label draws"], 40: [C.yellow, -0.17, "40 label draws"] };
   const series = [];
   for (const [n, [color, dy, name]] of Object.entries(style)) {
     const g = rows.filter((r) => r.draws === Number(n)), y = (r) => reads.indexOf(r.read) + dy;
@@ -1045,7 +1082,7 @@ Deck.chart("ch-draws", (el) => {
       lineStyle: { color: C.orange, type: "dotted", width: 3 },
       label: { formatter: "MAE's FAIL bar", position: "end", color: C.orange, fontSize: P.FONT.note } }] } });
   P.draw(el, {
-    legend: P.legend({ data: Object.values(style).map((s) => s[2]) }), grid: { left: 480, right: 40, top: 40, bottom: 130 },
+    legend: P.legend({ data: Object.values(style).map((s) => s[2]) }), grid: { left: 510, right: 40, top: 40, bottom: 130 },
     xAxis: P.axis("fine-tune gain (pts, 95% interval incl. which frames were picked)", { min: -8, max: 8, interval: 2, scale: false }),
     yAxis: { type: "value", min: -0.6, max: reads.length - 0.4, splitLine: { show: false },
       axisLabel: { customValues: idx, formatter: (v) => reads[v] ?? "", fontSize: 17, color: C.text }, axisTick: { customValues: idx } },
@@ -1060,26 +1097,27 @@ Deck.chart("ch-draws", (el) => {
 ::: {.column width="40%" .side .tight}
 
 - **Why:** a fine-tune's score depends on which few labelled frames it gets; 40 picks, not 3, count that noise
-- **MAE's FAILs hold.** The repair's first read sat at the bar (upper bound +2.1); at 40 draws every bound is ≤ +1.2
-- **JE, unprotected:** 100-shot effects hold, small and split (~1 pt each); its walk − IID 10-shot cost holds with its
-    kNN cost: **degradation** by P1.1.4's label, **at the output only**, a lead
-- **JE, protected (P1.2.4): the 10-shot gains appear** (+3.3 scene, +1.5 traffic light): **8 of 8** rungs gain over
-    B5's output, against P1.2.1's 3 of 8. **Its P1.2.5 repeat loses the scene ones by the end**: its conditions, not
-    draw noise
-- **At 9e-5 the scene fine-tune costs hold**; the traffic-light gain does not
-- **P1.3 reads every fine-tune rung with tens of label draws**
+- **MAE's FAILs hold.** At 3 draws the repair sits at the bar (upper bound +2.1); at 40, +1.1 at most
+- **MAE-init JE, unprotected:** 100-shot effects hold, small and split (~1 pt each); its walk − IID 10-shot cost holds
+    with its kNN cost: **degradation** by P1.1.4's label, **at the output only**, a lead
+- **Protected (P1.2.4): the 10-shot gains appear** (+3.3 scene, +1.5 traffic light): **7 of 8** rungs gain over B5's
+    output, against 2 of 8 unprotected. **P1.2.5's repeat ends with two of the 7**, traffic light's linear probe and 100-shot:
+    its conditions, not draw noise
+- **DINO-init SimSiam at 9e-5:** the scene costs hold; the traffic-light gain does not
+- **P1.3 reads fine-tunes with tens of draws**, and a learning rate per side and task: with
+    them, DINO-init DINO's 100-shot traffic-light gain is not clear (+1.6 → +0.9, n.s.)
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: P1.2's saved one-pass checkpoints, re-read with no new training. P1.3 fine-tunes on its own setup, with tens of draws from the start.</div>
+<div class="setup-note">Setup: P1.2's saved one-pass checkpoints, read with no new training. P1.3 fine-tunes on its own setup, with tens of draws from the start.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## How broadly? Narrow; small objects, exploratory
+## How broadly? Narrow: one of four further tasks
 
 :::: {.columns}
 
@@ -1091,7 +1129,7 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 Deck.chart("ch-breadth", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("breadth").filter((r) => r.rung === "linear");
-  const tasks = P.uniq(rows.map((r) => r.task)), arms = P.uniq(rows.map((r) => r.arm)).sort();
+  const tasks = P.uniq(rows.map((r) => r.task)), arms = P.uniq(rows.map((r) => r.arm));
   const series = [];
   arms.forEach((arm, k) => {
     const g = tasks.map((t) => rows.find((r) => r.arm === arm && r.task === t));
@@ -1121,9 +1159,9 @@ Deck.chart("ch-breadth", (el) => {
 Deck.chart("ch-sizes", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("sizes"), order = ["under 1 patch", "1–4 patches", "4+ patches"];
-  const drives = ["SimSiam (DINO-init), 9e-5", "SimSiam (DINO-init), 3e-5", "JE (MAE-init)", "JE (MAE-init), unprotected (P1.2.1)", "MAE"];
+  const drives = P.uniq(rows.map((r) => r.drive));
   const { grid, title } = P.panels(2, { width: el.clientWidth, top: 100, bottom: 150, left: 90, titles: ["linear", "kNN"] });
-  title.unshift(P.title("Gain by the object's size: F1's 9 size-binned tasks (exploratory)"));
+  title.unshift(P.title("Gain by the object's size: 9 object tasks (exploratory)"));
   const mean = (g) => g.reduce((s, r) => s + r.delta, 0) / g.length;
   const series = [];
   let lo = 0, hi = 0;
@@ -1158,12 +1196,10 @@ Deck.chart("ch-sizes", (el) => {
 
 ::: {.caption .side}
 
-The claim arm (SimSiam on DINO, lr 9e-5) gains on **0 of 4** panel tasks by the bootstrap (3 by the seed-level test)
-and **1 of 15** object tasks. By the pre-registered table that is **Qualified** (a gate pass, gains on few panel
-tasks); **Strong** needs most of the four. Three panel tasks gain 1–2 pts, below the ~2 the panel resolves: breadth is
-open, not ruled out. MAE-init JE gains on **objects smaller than one patch** (~+4 pts) on both its drives; pedestrian
-and truck survive a correction, bus does not. Not shown: SimSiam on DINO **loses 17–20 pts on weather's kNN**
-(output) while its linear read stays flat: the neighbourhoods reorganized, the information did not.
+DINO-init DINO, the best-supported lead on a strong start, gains on **1 of 4** panel tasks, the large vehicle (+1.2). It has no gate, so that number stands beside the claim and does not set its level. Weather, pedestrian and bus had little room to gain, and the panel cannot call a gain under 1–1.5 pts (3 on bus): breadth is open, not ruled out. **By object size,
+no linear gain survives** a correction for the many tasks read. The losses do: **DINO-init SimSiam loses about 9–12 pts on
+large buses** at every recipe. Not shown: its **weather kNN falls 17–20 pts** (at the output) while its linear read stays
+flat. The neighbourhoods reorganized; the information did not.
 
 :::
 
@@ -1173,7 +1209,7 @@ and truck survive a correction, bus does not. Not shown: SimSiam on DINO **loses
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## The fine-tuning protections are a geometry trade
+## The protections keep what the start already knows
 
 :::: {.columns}
 
@@ -1184,7 +1220,7 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 <script>
 Deck.chart("ch-protections", (el) => {
   const P = P1, C = P.C;
-  const rows = P.data("protections"), arms = ["SimSiam (DINO-init)", "JE (MAE-init)"];
+  const rows = P.data("protections"), arms = ["DINO-init SimSiam", "MAE-init JE"];
   const style = { linear: [C.yellow, "linear"], knn: [C.blue, "kNN"], ft100: [C.green, "100-shot fine-tune (end, 3 label draws)"] };
   const star = "path://M50,0 L61,35 L98,35 L68,57 L79,91 L50,70 L21,91 L32,57 L2,35 L39,35 Z";
   const { grid, title } = P.panels(2, { width: el.clientWidth, top: 60, bottom: 130, left: 100, titles: arms });
@@ -1218,15 +1254,16 @@ Deck.chart("ch-protections", (el) => {
 
 ::: {.column width="38%" .side .tight}
 
-- At lr 3e-5 (Part G), **no difference detected** in the gate tasks' linear gain (±1.5 pts). Not proof of none: the
-    unprotected rate sat at its grid's edge, and wider tasks do move
-- What they keep is **kNN** (+10.6 scene pts on DINO-init, at the output) and **fine-tuning** (+5.9)
-- A rate chosen on linear alone **spends the rest**: 9e-5 doubles the scene gain and costs 5.5 pts scene kNN at the
-    output (none at its best layer) and ~3 pts on both scene fine-tunes (at 40 draws). Its walk and shuffled control
-    fine-tune alike, so P1.1.4's label reads **geometry**: a recipe cost, not degradation
-- Without them, DINO-init gains on **3 small-object tasks** (exploratory; one survives a correction), at a kNN loss on 6
-- The 9e-5 choice held on val, on scene only and **partly by luck** (resolution ~2.3 pts, gap ~2). P1.3 chooses **on
-    more than one rung**, on a selection set **4× larger, five seeds**
+- **What they are:** early layers learn more slowly, and norms and biases get no weight decay. All drives here run
+    at 3e-5
+- **Without them a drive loses scene information:** linear ends 1.9 pts (DINO-init SimSiam) and 3.2 pts (MAE-init JE)
+    below the frozen start, and neither passes its gate
+- **With them** linear ends 2.8 and 2.4 pts higher, kNN **10.6** and 4.3, the 100-shot fine-tune 5.9 and 2.7. They mostly
+    stop a loss, rather than add a gain
+- **A higher rate spends part of that:** DINO-init SimSiam at 9e-5 ends 5.5 pts down on scene kNN (at the output) and 2–3
+    on the 100-shot scene fine-tune, for no clear linear gain. Its shuffled control fine-tunes alike, so P1.1.4's label, read on the referee, says **geometry**, not degradation
+- **The rate is open.** 9e-5 was chosen on scene linear alone, and on val it is no better than 3e-5. P1.3 chooses **on
+    more than one read**, with more frames and seeds
 
 :::
 
@@ -1238,7 +1275,7 @@ Deck.chart("ch-protections", (el) => {
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## Through the drive: linear holds, kNN rises and falls
+## On scene: DINO builds, SimSiam peaks early
 
 :::: {.columns}
 
@@ -1250,26 +1287,30 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 Deck.chart("ch-curve", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("curve");
-  const { grid, title } = P.panels(2, { width: el.clientWidth, top: 110, bottom: 150, left: 100, titles: ["scene · linear", "scene · kNN"] });
-  const ys = rows.flatMap((r) => [r.lo, r.hi]).map(P.pts), yr = P.nice(Math.min(...ys), Math.max(...ys));
+  const panels = [["scene", "linear"], ["traffic light", "linear"], ["scene", "knn"]];
+  const { grid, title } = P.panels(3, { width: el.clientWidth, top: 110, bottom: 150, left: 90, gap: 70,
+    titles: ["scene · linear", "traffic light · linear", "scene · kNN (own scale)"] });
+  const of = ([task, rung]) => rows.filter((r) => r.task === task && r.rung === rung);
+  const range = (g) => { const ys = g.flatMap((r) => [r.lo, r.hi]).map(P.pts); return P.nice(Math.min(...ys), Math.max(...ys)); };
+  const linear = range([...of(panels[0]), ...of(panels[1])]), yr = [linear, linear, range(of(panels[2]))];
   const series = [];
-  ["linear", "knn"].forEach((rung, i) => {
+  panels.forEach((panel, i) => {
     const idx = { xAxisIndex: i, yAxisIndex: i };
-    for (const [arm, g] of P.groupBy(rows.filter((r) => r.rung === rung), (r) => r.arm)) {
+    for (const [arm, g] of P.groupBy(of(panel), (r) => r.arm)) {
       const xs = g.map((r) => r.frames / 1000), color = P.ARM[arm];
-      series.push(P.band(xs, g.map((r) => P.pts(r.lo)), g.map((r) => P.pts(r.hi)), color, idx));
-      series.push({ type: "line", name: arm, ...idx, data: g.map((r) => [r.frames / 1000, P.pts(r.delta)]), symbolSize: 10, z: 3,
+      series.push(P.band(xs, g.map((r) => P.pts(r.lo)), g.map((r) => P.pts(r.hi)), color, idx, 0.08));
+      series.push({ type: "line", name: arm, ...idx, data: g.map((r) => [r.frames / 1000, P.pts(r.delta)]), symbolSize: 9, z: 3,
         lineStyle: { width: 4, color }, itemStyle: { color },
         tooltip: { formatter: (p) => `${arm}<br>${p.value[0].toFixed(1)}k frames: ${P.signed(p.value[1])} pts` } });
     }
-    series.push(P.marks({ ...idx, zeroY: true, xRegion: { from: 29.6, to: 54.5, text: "stream at night" } }));
+    series.push(P.marks({ ...idx, zeroY: true, xRegion: { from: 29.6, to: 54.5, text: "at night" } }));
   });
   P.draw(el, {
-    title: [P.title("Scene, protected drives, 5 seeds, 95% intervals: Part A's confirmations and the claim arm (9e-5)"), ...title], grid,
+    title: [P.title("Gain over the frozen start, 5 seeds, 95% intervals"), ...title], grid,
     legend: P.legend({ data: P.uniq(rows.map((r) => r.arm)) }),
-    xAxis: grid.map((_, i) => P.axis("frames seen (k)", { gridIndex: i, min: 0, max: 55, scale: false })),
-    yAxis: grid.map((_, i) => P.axis(i ? "" : "gain over frozen start (pts)", { gridIndex: i, ...yr, scale: false, nameGap: 56,
-      axisLabel: { show: i === 0, fontSize: 19 } })),
+    xAxis: grid.map((_, i) => P.axis("frames seen (k)", { gridIndex: i, min: 0, max: 55, interval: 20, scale: false })),
+    yAxis: grid.map((_, i) => P.axis(i ? "" : "gain over frozen start (pts)", { gridIndex: i, ...yr[i], scale: false, nameGap: 50,
+      axisLabel: { show: i !== 1, fontSize: 19 } })),
     series,
   });
 });
@@ -1280,13 +1321,15 @@ Deck.chart("ch-curve", (el) => {
 
 ::: {.column width="38%" .side}
 
-- **Linear** at 3e-5 pays by ~13k frames and **holds**; at **9e-5** it **keeps growing** to the end, half its gain in
-    by a quarter of the pass. Traffic light pays late, at about three quarters
-- **Scene kNN** (the filter's default read, at the output) gains ~2–3 pts from the first checkpoint at 3e-5, then
-    **gives it back**; the unprotected hybrid (P1.2.1) too
-- The **9e-5** drive and Part G's unprotected ones give it up **sooner** and end lower; traffic-light kNN does not erode
-- **DINO's own objective**: kNN builds all the way, linear stays flat
-- Verdicts read the end, as pre-registered; **P1.3 reads every rung through the drive**
+- **DINO's own objective builds.** Traffic light pays from ~7k frames and scene from ~27k. Both end at their highest, and
+    scene kNN reaches +3.5
+- **SimSiam on DINO's weights gains at once**, on both tasks within ~3k frames. At 3e-5 scene peaks at +1.5 and ends at
+    +0.8, while traffic light keeps rising. At 9e-5 scene shrinks from the first checkpoint on
+- **MAE-init JE** pays late on traffic light, from mid-pass; its scene gain is brief
+- **Scene kNN**, the filter's default read, gains 2–3 pts in the first half on both 3e-5 drives, then **gives it back**.
+    The 9e-5 drive ends 5.5 pts down
+- One pass cannot say what more stream would do. Verdicts read the end, as pre-registered; **P1.3 reads every rung through
+    the drive**
 
 :::
 
@@ -1298,7 +1341,7 @@ Deck.chart("ch-curve", (el) => {
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## By regime, within the walk: the gain carries forward
+## By regime: only the daytime gain is clear
 
 :::: {.columns}
 
@@ -1309,17 +1352,20 @@ cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></s
 <script>
 Deck.chart("ch-regime", (el) => {
   const P = P1, C = P.C;
-  const rows = P.data("regime_curve");
-  const { grid, title } = P.panels(2, { width: el.clientWidth, top: 110, bottom: 170, left: 100, titles: ["scene · linear", "scene · kNN"] });
-  title.unshift(P.title("Val's daytime and night frames, read separately (F2, exploratory)"));
-  const series = [], names = [];
-  let lo = 0, hi = 0;
-  ["linear", "knn"].forEach((rung, i) => {
+  const rows = P.data("regime_curve"), tasks = ["scene", "traffic light"];
+  const { grid, title } = P.panels(2, { width: el.clientWidth, top: 110, bottom: 170, left: 100, titles: tasks.map((t) => `${t} · linear`) });
+  title.unshift(P.title("Val's daytime and night frames, read separately (exploratory; 95% interval at the end)"));
+  const series = [], names = [], end = Math.max(...rows.map((r) => r.step));
+  const last = rows.filter((r) => r.step === end), yr = P.nice(Math.min(...last.map((r) => P.pts(r.lo))), Math.max(...last.map((r) => P.pts(r.hi))));
+  tasks.forEach((task, i) => {
     const idx = { xAxisIndex: i, yAxisIndex: i };
-    for (const [key, g] of P.groupBy(rows.filter((r) => r.rung === rung), (r) => `${r.arm} · ${r.slice} frames`)) {
-      const color = P.ARM[g[0].arm];
+    let k = 0;
+    for (const [key, g] of P.groupBy(rows.filter((r) => r.task === task), (r) => `${r.arm} · ${r.slice} frames`)) {
+      const color = P.ARM[g[0].arm], e = g[g.length - 1];
       if (!names.includes(key)) names.push(key);
-      for (const r of g) { lo = Math.min(lo, P.pts(r.delta)); hi = Math.max(hi, P.pts(r.delta)); }
+      const x = end + 40 + 40 * k++;
+      series.push(P.whiskers([[x, P.pts(e.delta), P.pts(e.lo), P.pts(e.hi)]], color, { ...idx, width: 2.5, cap: 5 }));
+      series.push({ type: "scatter", silent: true, ...idx, symbolSize: 9, itemStyle: { color }, data: [[x, P.pts(e.delta)]], z: 3 });
       series.push({ type: "line", name: key, ...idx, symbolSize: 10, z: 3, itemStyle: { color },
         lineStyle: { width: 4, color, type: g[0].slice === "daytime" ? "solid" : "dotted" },
         data: g.map((r) => [r.step, P.pts(r.delta), P.pts(r.lo), P.pts(r.hi)]),
@@ -1329,9 +1375,9 @@ Deck.chart("ch-regime", (el) => {
   });
   P.draw(el, {
     title, grid, legend: P.legend({ data: names, width: "90%" }),
-    xAxis: grid.map((_, i) => P.axis("step", { gridIndex: i, min: 0, max: 1750, scale: false })),
+    xAxis: grid.map((_, i) => P.axis("step", { gridIndex: i, min: 0, max: 1900, interval: 500, scale: false, axisLabel: { fontSize: 19, showMaxLabel: false } })),
     yAxis: grid.map((_, i) => P.axis(i ? "" : "gain over frozen start (pts)", { gridIndex: i, scale: false, nameGap: 56,
-      ...P.nice(lo, hi + 1), axisLabel: { show: i === 0, fontSize: 19 } })),
+      ...yr, axisLabel: { show: i === 0, fontSize: 19 } })),
     series,
   });
 });
@@ -1342,14 +1388,17 @@ Deck.chart("ch-regime", (el) => {
 
 ::: {.column width="38%" .side}
 
-- **Night frames gain before the stream reaches night**, on the linear probe (not plotted: SimSiam on DINO's traffic
-    light, +3.4 by step 423); daytime frames keep their gain after it leaves
-- **Against the shuffled control, P1.1.4 sees a loss** on the regime left behind: MAE-init JE's daytime scene linear,
-    0.8–1.3 pts below IID late in the pass (ten probe fits). Different contrasts, so both hold
-- **Scene kNN erosion is not regime-local:** both MAE-init JE slices lose it late (SimSiam-on-DINO's night slice is
-    within noise); it survives a correction, but for MAE-init JE's daytime slice
-- **One direction only:** the stream leaves daytime for night once, never the reverse
-- Exploratory; weather windows are too small to read
+- **Both arms end clearly up on daytime frames only**, on both tasks. DINO-init DINO: scene +1.8 there and +0.1 at night,
+    traffic light +1.9 and +1.2 (n.s.)
+- **A night of driving adds nothing clear on night scenes**, on any drive's linear probe
+- **After the stream leaves daytime,** DINO-init SimSiam gives back 0.9 pts on daytime scenes. DINO's own objective keeps
+    rising there (+0.5). Both survive a correction
+- **The large vehicle is the exception** (not plotted): on both arms it gains on night frames from step 100, before the
+    stream gets there
+- **Scene kNN erodes late under SimSiam** on daytime frames and, on MAE-init JE, on night ones too: not one regime being
+    forgotten
+- **One direction only:** the stream leaves daytime for night once, never the reverse. Weather windows are too small to
+    read
 
 :::
 
@@ -1361,7 +1410,7 @@ Deck.chart("ch-regime", (el) => {
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
 
-## Adapt once, or keep learning? A second knob
+## Adapt once, or keep learning? So far, mostly a cost
 
 :::: {.columns}
 
@@ -1393,7 +1442,7 @@ Deck.chart("ch-f3", (el) => {
         tooltip: { formatter: (p) => `${p.value[2]} · ${read}<br>kept learning − stopped: ${P.signed(p.value[0])} pts` } });
     }
     series.push(P.marks({ ...ax, zeroX: true, yRegion: { from: Math.min(...plastic) - 0.5, to: Math.max(...plastic) + 0.5,
-      text: i ? "" : "plastic", alpha: 0.08, labelPosition: "insideLeft" } }));
+      text: i ? "" : "plastic: weights\nmove more", alpha: 0.08, labelPosition: "insideTopLeft" } }));
   });
   P.draw(el, {
     title, grid, legend: P.legend({ data: Object.keys(col) }),
@@ -1413,25 +1462,27 @@ Deck.chart("ch-f3", (el) => {
 
 - **The question:** on a fixed domain, learning on the stream amounts to adapting once. A saved checkpoint, frozen, is
     a model that stopped there; read it against the drive that kept learning (Part F3, exploratory, no new runs)
-- **Gentle recipes:** no difference on night's linear read (±2–2.5 pts). **Plastic ones** (9e-5, both unprotected):
-    continuing into night gains on it, up to +2.7 linear and +4.2 on the 10-shot fine-tune
-- **Geometry pays, on every drive:** freezing at step 423 beats continuing on pooled scene kNN by 3–6 pts. Costs
-    arrive in order: geometry, then trainability; information (linear) is not reached in one pass
-- **A second knob for the controller:** besides *which* frames, *how hard* to learn from them; e.g. loosen after a
-    regime shift, tighten once it is learned
-- **A lead:** ringed points survive a correction for the many windows read; on night, only the 9e-5 recipe's 10-shot
-    gain. P1.3 runs it as a pre-registered ablation
+- **On the linear probe, nothing gained:** a model frozen before night reads night scenes as well as one that kept
+    learning, on every drive read (±1.2–1.5 pts)
+- **One lead:** at 9e-5, continuing lifts the 10-shot fine-tune on night frames by 4.2 pts. That survives a correction for
+    the many windows read (ringed); no other drive gains there from continuing
+- **Geometry pays, on every drive read:** freezing at step 423 beats continuing on pooled scene kNN, by 3–6 pts on the five
+    shown
+- **A second knob for the controller, a hypothesis:** besides *which* frames, *how hard* to learn from them. Loosening
+    clearly costs; whether it buys anything on a new regime is the open half
+- P1.3 runs continuing against adapting once as a **pre-registered ablation**
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: P1.2.5's saved one-pass checkpoints (scene), read frozen; no new drives. P1.3's longer, shifting horizon is where adapting once and continuing can separate.</div>
+<div class="setup-note">Setup: saved one-pass checkpoints (scene) of seven drives, DINO-init DINO's not among them, read frozen; no new drives. P1.3's longer, shifting horizon is where adapting once and continuing can separate.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
 :::
-## DINO's own objective: inconclusive at the gate, gains against its student
+
+## DINO's own objective: a lead, not made by drift
 
 :::: {.columns}
 
@@ -1444,7 +1495,7 @@ Deck.chart("ch-dino-student", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("student_floor");
   const reads = P.uniq(rows.map((r) => r.read)).reverse(), idx = reads.map((_, i) => i);
-  const style = { "frozen start": [C.muted, 0.15, "against its frozen start (the gate)"],
+  const style = { "frozen start": [C.muted, 0.15, "against its frozen start"],
     "released student": [C.green, -0.15, "against DINO's released student"] };
   const series = [];
   for (const [floor, [color, dy, name]] of Object.entries(style)) {
@@ -1471,21 +1522,21 @@ Deck.chart("ch-dino-student", (el) => {
 
 ::: {.column width="44%" .side}
 
-- **At the gate, inconclusive:** no linear gain over its frozen start; gains on kNN and fine-tuning. Its scene kNN gain
-    is the only one to survive best-layer floors
-- **But its read encoder drifts** ~97% of the way to the **student** network shipped in DINO's checkpoint, at any
-    learning rate; against that student, it **gains on most rungs** (scene linear only at the output)
-- **Collapse:** its check missed its bar; against healthy bands (post hoc) the **projector calls both forced collapses
-    early**
-- BDD's frames look **~4× as alike** to its teacher as other image sets do, so its centred target goes near-flat: a
-    possible cause of collapse (untested), and a hint that it needs **varied batches**, a selection question
-- **P1.3 explores it as a fourth arm**, with the **student-copy fix** and bands fitted at its rate
+- **It reads above its frozen start on both tasks** (+1.5 each), and alone gains on every scene read: linear, kNN and both
+    fine-tunes
+- **But it has no gate:** its collapse check had to show on the canary too, and did not. So this is **a lead**, the
+    best-supported one on a strong start
+- **Its limits:** with each side at its best layer only traffic light stays clear (+1.2). It had no generic-photo control
+- **Its read encoder drifts** ~97% of the way to the **student** in DINO's checkpoint. Against that student, frozen, it still gains on both tasks
+- **Its projector shows collapse:** read afterwards against healthy bands, it calls both forced collapses early
+- BDD's frames look **~4× as alike** to its teacher as other image sets do, so its target goes near-flat: a possible cause of collapse at high rates (untested)
+- **P1.3 runs it as one of four equal arms**, with the **student-copy fix**, a re-chosen rate and that control
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: one pass of BDD train at 224 px, a fixed domain, the handover recipes. P1.3 retunes and lengthens the horizon: one-pass results, not how adaptation behaves in general.</div>
+<div class="setup-note">Setup: one pass of BDD train at 224 px, a fixed domain, the handover recipes. P1.3 retunes and lengthens the horizon: one-pass results. Fine-tunes: a learning rate per side; the student's was not checked, so no read against it.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.2 · <span class="audit" data-study="P1.2"></span>
@@ -1531,9 +1582,11 @@ Deck.chart("ch-streams", (el) => {
 
 - P1.2 streamed **one still per video**, for one pass. P1.3 streams **the videos themselves**: neighbouring frames look
     alike, as they do for a camera
-- **Room to gain:** P1.2's gains were still growing when its pass ended. Every stream holds the 0.5M frames P1.3 aims for
-- **Room to forget:** each stream leaves conditions behind and comes back to them, slowly (day to night) or abruptly
-    (weather)
+- **Room to gain,** if a longer horizon helps: P1.2's one pass could not say. It is more frames, not more scenes: 512,000 frames come from 2,767 videos, against
+    about 54,000 in P1.2's pass. Every stream holds the 0.5M frames P1.3 aims
+    for
+- **Room to forget:** each stream runs in blocks of one condition (day, dusk, night; clear, rain, snow), leaves it
+    behind, and comes back to it
 - **Fair controls:** each stream has two shuffled twins with the same frames; test images are kept apart by driving
     session
 - **Certified:** on the new software image, a drive that does not learn returns its start **bit for bit**, and P1.2.5's
@@ -1562,25 +1615,33 @@ Deck.chart("ch-detect", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("detectable"), key = (r) => `${r.arm} · ${r.task}`;
   const labels = P.uniq(rows.map(key)).reverse();
-  const { grid, title } = P.panels(2, { width: el.clientWidth, left: 330, top: 110, bottom: 140, gap: 40,
+  const { grid, title } = P.panels(2, { width: el.clientWidth, left: 330, top: 110, bottom: 160, gap: 40,
     titles: ["Gain over the frozen start", "Cost of the stream's order"] });
+  // Each effect sits in a band from minus to plus the smallest one we reliably detect: outside the band, it is large enough.
+  const one = "too small for one probe fit at C = 1", many = "too small for 25 fits, each encoder's own C";
+  const seen = "effect seen: large enough", small = "effect seen: too small";
   const series = [];
   ["gain", "walk_minus_iid"].forEach((c, i) => {
     const idx = { xAxisIndex: i, yAxisIndex: i }, g = rows.filter((r) => r.contrast === c);
-    const pick = (f) => g.filter(f).map((r) => [Math.abs(r.seen_pts), key(r), r]);
-    const tip = { formatter: (p) => { const r = p.value[2]; return `${key(r)}<br>seen: ${P.signed(r.seen_pts)} pts<br>reliably detectable: ${r.mdd_pts.toFixed(1)} pts`; } };
-    series.push({ type: "bar", name: "smallest effect we reliably detect", ...idx, barWidth: 26, itemStyle: { color: "#4a5a6a", borderRadius: [0, 4, 4, 0] },
-      data: g.map((r) => [r.mdd_pts, key(r), r]), tooltip: tip });
-    series.push({ type: "scatter", name: "effect seen: large enough", ...idx, symbolSize: 20, z: 4, itemStyle: { color: C.yellow, borderColor: "#1d2733", borderWidth: 2 },
-      data: pick((r) => Math.abs(r.seen_pts) >= r.mdd_pts), tooltip: tip });
-    series.push({ type: "scatter", name: "effect seen: too small", ...idx, symbolSize: 16, symbol: "diamond", z: 4, itemStyle: { color: C.blue, borderColor: "#1d2733", borderWidth: 2 },
-      data: pick((r) => Math.abs(r.seen_pts) < r.mdd_pts), tooltip: tip });
+    const tip = { formatter: (p) => { const r = p.value[2]; return `${key(r)}<br>seen: ${P.signed(r.seen_pts)} pts<br>reliably detectable: ${r.mdd_pts.toFixed(1)} pts (one fit at C = 1: ${r.mdd_one_fit.toFixed(1)})`; } };
+    for (const sign of [-1, 1]) {
+      series.push({ type: "bar", name: one, stack: `one${i}`, ...idx, barWidth: 30, barGap: "-100%", tooltip: tip,
+        itemStyle: { color: "rgba(138,155,171,0.10)", borderColor: "#6b7c8d", borderWidth: 1.5, borderType: "dashed" }, data: g.map((r) => [sign * r.mdd_one_fit, key(r), r]) });
+      series.push({ type: "bar", name: many, stack: `many${i}`, ...idx, barWidth: 30, barGap: "-100%", itemStyle: { color: "#4a5a6a" }, tooltip: tip,
+        data: g.map((r) => [sign * r.mdd_pts, key(r), r]) });
+    }
+    const pick = (f) => g.filter(f).map((r) => [r.seen_pts, key(r), r]), big = (r) => Math.abs(r.seen_pts) >= r.mdd_pts;
+    series.push({ type: "scatter", name: seen, ...idx, symbolSize: 20, z: 4, itemStyle: { color: C.yellow, borderColor: "#1d2733", borderWidth: 2 },
+      data: pick(big), tooltip: tip });
+    series.push({ type: "scatter", name: small, ...idx, symbolSize: 16, symbol: "diamond", z: 4, itemStyle: { color: C.blue, borderColor: "#1d2733", borderWidth: 2 },
+      data: pick((r) => !big(r)), tooltip: tip });
+    series.push(P.marks({ ...idx, zeroX: true }));
   });
   P.draw(el, {
-    title: [P.title("Linear probe, five seeds, all test frames: size of the effect in points"), ...title], grid,
-    legend: P.legend({ data: ["smallest effect we reliably detect", "effect seen: large enough", "effect seen: too small"] }),
-    xAxis: grid.map((_, i) => P.axis("points", { gridIndex: i, min: 0, max: 5, scale: false })),
-    yAxis: grid.map((_, i) => ({ type: "category", gridIndex: i, data: labels, axisTick: { show: false },
+    title: [P.title("Linear probe, five seeds, all test frames: effects against the smallest we detect"), ...title], grid,
+    legend: P.legend({ data: [one, many, seen, small], width: "92%" }),
+    xAxis: grid.map((_, i) => P.axis("points", { gridIndex: i, min: -3, max: 3, interval: 1, scale: false })),
+    yAxis: grid.map((_, i) => ({ type: "category", gridIndex: i, data: labels, axisTick: { show: false }, axisLine: { show: false },
       axisLabel: { show: i === 0, fontSize: 18, color: C.text } })),
     series,
   });
@@ -1592,11 +1653,11 @@ Deck.chart("ch-detect", (el) => {
 
 ::: {.column width="38%" .side}
 
-- **Gains are limited by labelled test frames,** 95% of the noise (median). Ten seeds instead of five help by only 3–4%.
-    So P1.3.1 sharpens the test
-- **The cost of correlation is limited by seeds.** Both orders share their test frames, so that noise mostly cancels. At
-    five seeds, **none** of the 128 differences read was large enough
-- **"Too small" is not "zero":** a repeat could easily miss it
+- **Gains are limited by the luck of one probe fit.** Ten seeds instead of five help by only 3%. **25 fits
+    cut the smallest gain we detect by a third** (1.8 → 1.2 points, each encoder at its own C), with no new label. Rare slices, such as dusk, still need labels
+- **Only DINO-init DINO's gains** (+1.5 on both tasks) sit above what we reliably detect
+- **The cost of correlation needs repeats and seeds.** At five seeds, **none** of the 128 differences read was large
+    enough. That is not "zero": a repeat could easily miss it
 - **A seed does not pin a drive.** Run twice, it can disagree with itself on as many frames as two seeds do. We compare
     **groups of drives**, never two single ones
 
@@ -1604,13 +1665,13 @@ Deck.chart("ch-detect", (el) => {
 
 ::::
 
-<div class="setup-note">Setup: P1.2.5's one-pass drives (MAE: P1.1.4's), at 224 px. P1.3.1 sharpens these reads, and P1.3.4 measures them again on P1.3's own streams and horizon.</div>
+<div class="setup-note">Setup: P1.2.5's one-pass drives (MAE: P1.1.4's), at 224 px. Effects are shown at each encoder's own regularization, C, since C = 1 for all also credits an encoder for being easier to fit. P1.3.4 measures this again on P1.3's own streams and horizon.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></span>
 :::
 
-## First full-length drive: one recipe collapses
+## First full-length drives: one recipe collapses
 
 :::: {.columns}
 
@@ -1621,32 +1682,35 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 <script>
 Deck.chart("ch-long", (el) => {
   const P = P1, C = P.C;
-  const rows = P.data("long_drive"), SIM = "SimSiam (DINO-init)";
-  const { grid, title } = P.panels(2, { width: el.clientWidth, left: 100, right: 40, top: 110, bottom: 140, gap: 110,
-    titles: ["Directions the encoder uses (log scale)", "SimSiam: scene accuracy (%)"] });
-  const end = (color, text) => ({ show: true, distance: 8, formatter: text, color: C.text, fontSize: 19 });
+  const WALK = "DINO-init SimSiam, walk", TWIN = "DINO-init SimSiam, shuffled", DINO = "DINO-init DINO, walk";
+  const S = { [DINO]: [C.green, "solid"], [TWIN]: ["#FFE082", "dashed"], [WALK]: [C.yellow, "solid"] };
+  const { grid, title } = P.panels(2, { width: el.clientWidth, left: 80, right: 20, top: 125, bottom: 160, gap: 120,
+    titles: ["Directions the encoder uses (log scale)", "Scene, at the end: change from the start (pts)"] });
   const series = [];
-  for (const [arm, g] of P.groupBy(rows.filter((r) => r.rankme), (r) => r.arm)) {
-    const color = P.ARM[arm] || C.yellow, last = g[g.length - 1];
-    series.push({ type: "line", name: arm, symbol: "none", lineStyle: { width: 4, color }, itemStyle: { color }, z: 3,
-      data: g.map((r) => [r.step / 1000, r.rankme]) });
-    series.push({ type: "scatter", symbolSize: 12, itemStyle: { color }, z: 4, silent: true, data: [[last.step / 1000, last.rankme]],
-      label: { ...end(color, last.rankme < 10 ? last.rankme.toFixed(1) : String(Math.round(last.rankme))), position: "top" } });
+  for (const [drive, [color, type]] of Object.entries(S)) {
+    const g = P.data("long_rank").filter((r) => r.drive === drive), last = g[g.length - 1];
+    series.push({ type: "line", name: drive, symbolSize: 7, lineStyle: { width: 4, color, type }, itemStyle: { color }, z: 3,
+      data: g.map((r) => [r.step / 1000, r.rankme]),
+      endLabel: { show: true, distance: 8, formatter: last.rankme < 100 ? last.rankme.toFixed(1) : String(Math.round(last.rankme)), color: C.text, fontSize: 19 },
+      tooltip: { formatter: (p) => `${drive}<br>step ${Math.round(p.value[0] * 1000)}: ${p.value[1]} directions` } });
   }
-  const R = { linear: ["linear probe", "solid", "top"], knn: ["nearest neighbour (kNN)", "dashed", "bottom"] };
-  for (const [rung, [name, type, position]] of Object.entries(R)) {
-    const g = rows.filter((r) => r.rung === rung && r.arm === SIM);
-    series.push({ type: "line", name, xAxisIndex: 1, yAxisIndex: 1, symbolSize: 12, lineStyle: { width: 4, color: C.yellow, type }, itemStyle: { color: C.yellow },
-      data: g.map((r) => [r.read_step / 1000, P.pts(r.scene)]),
-      label: { show: true, position, formatter: (p) => (p.value[0] ? p.value[1].toFixed(1) : ""), color: C.text, fontSize: 19 },
-      tooltip: { formatter: (p) => `${name}<br>step ${Math.round(p.value[0] * 1000)}: ${p.value[1].toFixed(1)}%` } });
-  }
+  const rungs = ["linear probe", "kNN", "100-shot fine-tune"], end = P.data("long_reads").filter((r) => r.checkpoint === "final");
+  [WALK, TWIN].forEach((drive, k) => {
+    const g = rungs.map((x) => end.find((r) => r.drive === drive && r.rung === x)), idx = { xAxisIndex: 1, yAxisIndex: 1 };
+    series.push({ type: "bar", name: drive, ...idx, barGap: "10%", barCategoryGap: "30%", data: g.map((r) => r.change),
+      itemStyle: { color: k ? Deck.alpha(S[drive][0], 0.4) : S[drive][0], borderColor: S[drive][0], borderWidth: 2, borderType: k ? "dashed" : "solid" },
+      label: { show: true, position: "top", distance: 6, formatter: (p) => P.signed(p.value), color: C.text, fontSize: 18 },
+      tooltip: { formatter: (p) => `${drive}<br>${rungs[p.dataIndex]}: ${P.signed(p.value)} ± ${g[p.dataIndex].margin.toFixed(1)} pts` } });
+    series.push(P.barWhiskers(g.map((r, j) => [j, r.change, r.change - r.margin, r.change + r.margin]), k, 2, { ...idx, color: "#ffffff" }));
+  });
   P.draw(el, {
-    title: [P.title("512,000 frames of a day in one city, one seed per arm"), ...title], grid,
-    tooltip: { trigger: "item" },
-    legend: P.legend({ data: [SIM, "DINO (DINO-init)", "linear probe", "nearest neighbour (kNN)"] }),
-    xAxis: [P.axis("step (thousand)", { gridIndex: 0, min: 0, max: 17, interval: 4, scale: false, axisLabel: { fontSize: 19, customValues: [0, 4, 8, 12, 16] }, axisTick: { customValues: [0, 4, 8, 12, 16] } }), P.axis("step (thousand)", { gridIndex: 1, min: -1, max: 17, interval: 4, scale: false, axisLabel: { fontSize: 19, customValues: [0, 4, 8, 12, 16] }, axisTick: { customValues: [0, 4, 8, 12, 16] } })],
-    yAxis: [{ ...P.axis("", { gridIndex: 0, scale: false }), type: "log", min: 1, max: 1000, axisLabel: { fontSize: 19, color: C.muted }, splitLine: { lineStyle: { color: "rgba(255,255,255,0.08)" } } }, P.axis("", { gridIndex: 1, min: 40, max: 75, scale: false })],
+    title: [P.title("512,000 frames of a day in one city, one drive per line"), ...title.map((t) => ({ ...t, top: 58 }))], grid,
+    legend: P.legend({ data: [WALK, TWIN, DINO] }),
+    xAxis: [P.axis("step (thousand)", { gridIndex: 0, min: 0, max: 18.5, scale: false, splitLine: { show: false }, axisLabel: { fontSize: 19, customValues: [0, 4, 8, 12, 16] }, axisTick: { customValues: [0, 4, 8, 12, 16] } }),
+      { type: "category", gridIndex: 1, position: "bottom", data: rungs, axisTick: { show: false }, axisLine: { onZero: false, show: false },
+        axisLabel: { fontSize: 18, color: C.text, interval: 0, formatter: (v) => v.replace("100-shot ", "100-shot\n").replace("linear ", "linear\n") } }],
+    yAxis: [{ ...P.axis("", { gridIndex: 0, scale: false }), type: "log", min: 1, max: 1000, axisLabel: { fontSize: 19, color: C.muted }, splitLine: { lineStyle: { color: "rgba(255,255,255,0.08)" } } },
+      P.axis("", { gridIndex: 1, min: -25, max: 0, interval: 5, scale: false })],
     series,
   });
 });
@@ -1657,21 +1721,20 @@ Deck.chart("ch-long", (el) => {
 
 ::: {.column width="38%" .side}
 
-- **The testbed holds:** both drives ran ~10 times P1.2's length, were killed on purpose and resumed, with no gap in the
-    logs
-- **SimSiam collapses:** its encoder ends up giving nearly the same output for every image, 276 directions down to 2.4
-- **The usual linear test misses it** and even rises. Both start near 64%; the nearest-neighbour
-    test loses **16 points**
-- It ran with P1.2.5's chosen recipe, **protections on**. They guard what the model knows; they do not prevent collapse.
-    VICReg, which does, was off
-- **DINO holds, at a far gentler rate**, and its training signal was nearly flat: it may have learned little. **Not a
-    comparison of the two**
+- **The testbed holds:** drives run ~10 times P1.2's length, and go on after a stop with no gap in the logs
+- **DINO-init SimSiam collapses:** 276 directions down to 2.4, nearly the same output for every image
+- **It is damage, and the linear probe shows it least:** 3 points on scene, against 16 on kNN and 20 on a 100-shot
+    fine-tune. At C = 1, where this recipe was chosen, it reads as a gain
+- **Shuffling the same frames slows it, and does not prevent it.** One drive per order: what the stream's order adds is
+    **a lead, not a result**
+- **DINO-init DINO's encoder holds, but its head went flat** within 800 steps, saying the same about every image. No
+    proof that it lasts, and **not a comparison of the two**
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: an engineering check, one seed per arm: SimSiam at lr 9e-5, DINO at 1e-5, 224 px, one clip per batch. Neither recipe is P1.3.2's choice. A warning, not a result.</div>
+<div class="setup-note">Setup: an engineering check, one seed: SimSiam at lr 9e-5, DINO at 1e-5, a ninth of its own rate, 224 px, P1.2.5's protections on, VICReg off. Each linear probe at a C of its own; the margins count test frames, not drives. On traffic light, walk against shuffled is mixed. Neither recipe is P1.3.2's choice.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></span>
@@ -1690,7 +1753,7 @@ Deck.chart("ch-onepass", (el) => {
   const P = P1, C = P.C;
   const rows = P.data("one_pass_rank");
   const S = {
-    "P1.2.5 walk, 1e-5 (selection seeds)": ["lr 1e-5, walk", "#8a9bab", "solid"],
+    "P1.2.5 walk, 1e-5": ["lr 1e-5, walk", "#8a9bab", "solid"],
     "P1.2.5 shuffled, 3e-5": ["lr 3e-5, shuffled", "#FFE082", "dashed"],
     "P1.2.5 walk, 3e-5": ["lr 3e-5, walk", "#FFE082", "solid"],
     "P1.2.5 shuffled, 9e-5": ["lr 9e-5, shuffled", C.orange, "dashed"],
@@ -1705,7 +1768,7 @@ Deck.chart("ch-onepass", (el) => {
       tooltip: { formatter: (p) => { const r = p.value[2]; return `${name} (${r.seeds} seeds)<br>step ${r.step}: ${r.rankme}, from ${r.lo} to ${r.hi}`; } } };
   });
   P.draw(el, {
-    title: P.title("SimSiam on DINO's weights, still images: directions the encoder uses (mean over seeds)"),
+    title: P.title("DINO-init SimSiam on still images: directions the encoder uses (mean over seeds)"),
     grid: { left: 90, right: 330, top: 60, bottom: 80 },
     xAxis: P.axis("step of the pass", { min: 0, max: 1700, scale: false, splitLine: { show: false } }),
     yAxis: P.axis("", { min: 0, max: 300, scale: false }),
@@ -1722,22 +1785,24 @@ Deck.chart("ch-onepass", (el) => {
 - P1.2.5's logs show the same encoder **losing directions** over one pass of still images. So it does
     **not take video**, and one pass was too short to see where it leads
 - **Protections slow it** (126 against 37). So do a **lower rate** and **shuffling**. None stops it within the pass
-- **Something to guard against:** damage nobody injected, invisible to the usual test, followed by a label-free signal
-- **Not yet shown: that the correlated stream causes it.** The walk ends lower than its shuffled twin at both rates, a
-    hint. That test is P1.4's
-- **First job of P1.3.2:** a recipe that lasts (learning rate, VICReg on the encoder's features, more clips per batch)
+- **It starts with one direction taking over:** 19% to 79% of the variance by step 800 of the long walk. Most features'
+    spread first *grows*, so VICReg's **variance term alone misses the start**. Its covariance term moves at once
+- **Something to guard against:** damage nobody injected. The rank follows it early; whether a monitor could call it in
+    time is open
+- **First job of P1.3.2:** a recipe that lasts. A lower rate, and variance *and* covariance on the encoder's features,
+    untested so far. More clips per batch is an open lever
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: P1.2.5's one-pass drives of BDD train at 224 px, a cosine schedule, 5 seeds (2 at lr 1e-5). The full-length drive holds its rate constant, so the two are not compared step for step.</div>
+<div class="setup-note">Setup: P1.2.5's one-pass drives of BDD train at 224 px, a constant learning rate, 5 seeds (3 at lr 1e-5). The variance shares come from the full-length walk, one drive, on 192 val frames.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></span>
 :::
 
-## What it costs: hours per drive, set by the card
+## What it costs: a few hours per drive
 
 :::: {.columns}
 
@@ -1756,7 +1821,7 @@ Deck.chart("ch-cost", (el) => {
       formatter: (p) => `${(rows[p.dataIndex].training + rows[p.dataIndex].readings).toFixed(1)} h` } } : {}) }));
   P.draw(el, {
     title: P.title("Hours for 500,000 frames on one card, batch 32, a health reading every 25 steps"),
-    grid: { left: 240, right: 90, top: 60, bottom: 140 }, legend: P.legend(),
+    grid: { left: 320, right: 90, top: 60, bottom: 140 }, legend: P.legend(),
     xAxis: P.axis("hours", { min: 0, max: 15, scale: false }),
     yAxis: { type: "category", data: rows.map((r) => r.drive), axisLabel: { fontSize: 20, color: C.text }, axisTick: { show: false } },
     series,
@@ -1769,19 +1834,21 @@ Deck.chart("ch-cost", (el) => {
 
 ::: {.column width="40%" .side}
 
-- **A full-length drive takes 2–4 hours at 224 px**, and about three times that at 384 px
-- **The card sets the pace, never the video:** loading keeps up in all 135 combinations tried
+- **A full-length drive: 2–4 hours at 224 px** by the timed steps, and about three times that at 384 px
+- **The real ones took longer:** 3.0 h (DINO-init SimSiam) and 5.3 h (DINO-init DINO) for 512,000 frames, about a fifth
+    more. The shuffled twin took 1.8 times as long as its walk, for a reason not yet found
+- **The card sets the pace, not the video,** in all 135 combinations timed
 - **Health readings are a large share.** Reading less often is the cheapest saving
-- **Testing a model is mostly fine-tunes:** 5 minutes at 3 label draws, an hour at 40. Repeating the cheap probe 25 times
-    adds seconds, so P1.3 does
-- **Larger inputs** need a memory saver at larger batches. **16-bit training fails on DINO's objective** from the first
-    step
+- **Testing a model is mostly fine-tunes:** 5 minutes at 3 label draws, an hour at 40. Repeating the probe 25 times adds
+    seconds
+- **Larger inputs** need a memory saver at larger batches. **16-bit training** fails in DINO's loss, in its softmax
+    alone; with that part in 32-bit, one trial step ran
 
 :::
 
 ::::
 
-<div class="setup-note">Setup: one Gaudi2 card on a quiet machine, ViT-B in 32-bit. Without checkpoints saved to disk, which add minutes.</div>
+<div class="setup-note">Setup: one Gaudi2 card on a quiet machine, ViT-B in 32-bit, a health reading every 25 steps. The bars leave out saved checkpoints and the slowdown beside a second busy card. MAE’s readings at the two larger inputs are timed on DINO-init SimSiam.</div>
 
 ::: footer
 cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></span>
@@ -1793,10 +1860,12 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 
 | We found… | …so P1.3 |
 | :--- | :--- |
-| Gains are limited by **labelled test frames**, not by seeds | Sharpens the test before running more drives (**P1.3.1**): repeated probe fits, more tasks, larger inputs |
-| The cost of correlation is limited by **seeds**; five were too few | Sizes seeds and streams to the effect, in advance (**P1.3.4**) |
-| A recipe that wins over one pass can **collapse** later, unseen by the linear probe | Opens **P1.3.2** with it: learning rate, VICReg on the encoder's features, clips per batch, judged with kNN and rank beside the linear probe |
-| DINO's own objective gets a **near-flat training signal** on driving frames | Checks its centring and its rate before any long DINO drive (**P1.3.2**) |
+| Gains are limited by **the luck of one probe fit**, not by seeds | Repeats the test before running more drives (**P1.3.1**): 25 probe fits, each encoder at its own C, and more label draws |
+| The cost of correlation needs **repeats and seeds**; five seeds were too few | Sizes seeds and streams to the effect, in advance (**P1.3.4**) |
+| A recipe chosen on one pass, by a linear probe held at C = 1, can **collapse** later | Opens **P1.3.2** with it: a lower learning rate, judged with kNN and rank (projector and encoder) beside a tuned linear probe, and by trend |
+| The collapse **starts with one direction taking over**, which VICReg's variance term does not see | Tests **variance and covariance together**, and logs that direction's share as an early warning (**P1.3.2**) |
+| **Shuffling slows** the collapse, and does not prevent it: one drive per order | Leaves the stream's part to **P1.4**: several seeds per order |
+| DINO's target is **nearly flat** on driving frames, and training on it flattens the head | Asks first what can give the target something to say (**P1.3.2**); what a flat head costs the encoder is **P1.4**'s question |
 | On the card, all seeds of an **MAE** drive **shared their masks** | Fixed for new drives; **P1.3.1** measures how far it narrowed the earlier spreads |
 | Long drives **stop and resume** safely, for a few hours each | Can plan the campaign: the horizon is a choice, not a limit (**P1.3.3**) |
 
@@ -1815,15 +1884,15 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 <div class="card green">
 <h3 style="color: #4CAF50;">Trust</h3>
 
-- **The code:** P1.0's, P1.1's and P1.2's audits are closed; no result-changing bug, and the numbers recompute from raw
-    data
-- **P1.3 can read degradation through labels**, on all four arms: bands hold on 15 fresh drives; the referee resolves ~2 pts on a past regime, ~3 on dawn/dusk
-- MAE's natural forgetting shows in the **middle blocks**: 5/5 against its twin, 4/5 against healthy (replay) bands, out of sample (Phase 0's
-    recipe)
-- Adapting a strong pretrained start on in-domain driving data **beats freezing it** on the linear probe: **3–4 scene
-    pts**, both sides at their best layer, and generic images do not reproduce it (why is open)
+- **The code:** the audits of P1.0 to P1.2 found no result-changing bug; the numbers recompute
+- **P1.3 can read degradation through labels**, on all four arms: bands hold on 15 unseen drives; the tuned linear
+    probe resolves ~2 pts or less on a past regime
+- **MAE's forgetting after a task switch** shows in the middle blocks: 5/5 against its twin, 4/5 against healthy (replay)
+    bands, out of sample (Phase 0's recipe)
+- **One gain from adapting passed its gate:** a weak start's, MAE-init JE's with the protections, on traffic light alone:
+    **about a point** over its own frozen start, in two sets of drives
 - MAE does **not** gain from one pass from its pretrained start; the FAIL holds at 40 label draws
-- **P1.3's testbed:** long drives on real video run, stop and resume, and we know how small an effect we can detect
+- **P1.3's testbed:** long drives on real video run, stop and resume, and the smallest effect we detect is known
 
 </div>
 
@@ -1837,15 +1906,16 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 <div class="card red">
 <h3 style="color: #E63946;">Not yet</h3>
 
-- **No label-free forgetting reader on JE**, where P1.3 reads forgetting. MAE's and DINO-init DINO's (provisional)
-    readers pass **without a specificity anchor**. P1.6 builds both
-- **Natural forgetting so far:** 0.8–1.3 pts on one arm, below what the referee reliably resolves
-- **Breadth:** firm on the two gate tasks only, on 0–2 of 4 panel tasks, so **Qualified**; open, not ruled out
-- **A recipe that lasts:** scene kNN gains early and **erodes late**; on a full-length drive, SimSiam on DINO
-    **collapses** (one seed). The linear probe, which chose the recipe, sees neither
-- **Exit-gate test (b), and Phase 2's opening test (c):** degradation and the selection knob, not yet read
-- One pass, fixed domain, 224 px, pretrained starts: open are continuing vs **adapting once**, and **what correlation
-    costs**; every number binds its setup
+- **Forgetting caused by the driving stream:** by the linear probe, no arm clearly loses a regime left behind. That does
+    not show there is none
+- **No label-free forgetting reader** on DINO-init SimSiam or MAE-init JE. MAE's and DINO-init DINO's (provisional)
+    pass **without a specificity anchor**
+- **A gain on a strong start:** the claim is **Weak for strong starts**. DINO-init DINO (+1.5 pts on both tasks) and
+    DINO-init SimSiam at 3e-5 are **leads** for P1.3
+- **Beating the best frozen encoder on the linear probe, or needing driving data:** neither is shown
+- **A recipe that lasts:** on one long walk each, DINO-init SimSiam **collapses** and DINO's head goes flat
+- **Exit-gate test (b)** and Phase 2's (c): not yet read. **Continuing vs adapting once**, and what correlation costs:
+    open. Every number binds its setup
 
 </div>
 
@@ -1859,17 +1929,18 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 
 ::: {.column width="56%" .side}
 
-1. **P1.3.1, a sharper test:** repeated probe fits, tasks per arm, **the label frozen**, input size and batch, **one
-    layer rule for every encoder**, and the check on MAE's shared masks
-1. **P1.3.2–P1.3.4, before the main drives:** recipes that **last** (SimSiam's collapse first, with a **VICReg**
-    ablation); a **horizon study** (how long until adaptation beats frozen, and forgetting shows); bands re-fitted and
+1. **P1.3.1, a sharper test:** repeated probe fits at each encoder's own C, tasks per arm, **the label frozen**, input
+    size and batch, **one layer rule for every encoder**, and the check on MAE's shared masks
+1. **P1.3.2–P1.3.4, before the main drives:** recipes that **last** (DINO-init SimSiam's collapse
+    first, with **VICReg's** variance and covariance); a **horizon study** (how long until adaptation beats frozen, and forgetting shows); bands re-fitted and
     every claim **pre-registered**
-1. **P1.3.5–P1.3.6, the science:** plasticity and leg (a) (with **continuing vs adapting once**), forgetting and the
+1. **P1.3.5–P1.3.6, the science:** leg (a) on **four equal arms**, P1.2's two leads among them, on a test where freezing can fail (labels from before a change only), with a generic-photo control for DINO-init DINO and **continuing vs adapting once**; forgetting and the
     cost of correlation (leg (b)); the **selection knob** (leg (c)) then opens Phase 2
 1. **P1.4** reads collapse off P1.3's runs, with the collapse knobs as an ablation; **P1.5** sweeps the start
     (including the lightly pretrained one) and the pressure
-1. **P1.6, the monitor track,** beside P1.3 and into Phase 2: a label-free JE reader against the walk's own healthy
-    spread, MAE's specificity anchor, and lead time, so Phase 3's loop has a live signal
+1. **P1.6, the monitor track,** beside P1.3 and into Phase 2: a label-free reader for DINO-init SimSiam and
+    MAE-init JE against the walk's own healthy spread, a specificity anchor for MAE's and DINO-init DINO's readers, and lead
+    time, so Phase 3's loop has a live signal
 
 :::
 
@@ -1878,12 +1949,11 @@ cafl4ds · Phase 1 findings · P1.3 · <span class="audit" data-study="P1.3"></s
 <div class="card">
 <h3 style="color: #FECB00;">For discussion</h3>
 
-The loop exists to *protect what adaptation adds*. After one pass, the gain (**2–4 pts** over the frozen start's
-output; 3–4 on scene against the best frozen readout, on DINO's weights), the first natural loss (**0.8–1.3 pts**) and what the referee resolves (**~2 pts**) are all small, and on
-scene the gain's kNN part does not last the pass.
+The loop exists to *protect what adaptation adds*. After one pass the gains are small: **1–2 pts** at best over the encoder's own frozen start on the linear probe, none over the best frozen encoder, and only a weak start's passed its gate. **No loss caused by the driving stream is
+established**, on a linear probe that resolves about **2 pts or less**. Under SimSiam the scene kNN gain does not last the pass.
 
-If P1.3's longer horizon does not pull them apart, does Phase 1 lean toward **selection for efficiency** on a strong
-frozen backbone?
+If P1.3's longer horizon shows neither a larger gain nor a loss to guard against, does Phase 1 lean toward **selection
+for efficiency** on a strong frozen backbone?
 
 </div>
 

@@ -239,6 +239,18 @@ def test_the_example_paths_parse(path: Path) -> None:
         assert 512_000 <= -(-512_000 // spec.cycle_frames) * spec.cycle_frames <= 1.2 * 512_000
 
 
+@pytest.mark.parametrize("name", ["fleet_day_10deg", "fleet_day_10deg_reversed", "fleet_day_10deg_uneven"])
+def test_the_10_degree_day_hands_over_to_dusk_at_one_height_of_the_sun(name: str) -> None:
+    """Every clip of the day has a sun of 10 degrees or more, every dusk clip one below it, and the pools match."""
+    folder = _CONFIG_DIR / "stream" / "path"
+    where, base = (
+        {k: v["where"] for k, v in OmegaConf.to_container(OmegaConf.load(folder / f"{n}.yaml"))["regimes"].items()}
+        for n in (name, "fleet_day_10deg")
+    )
+    assert where == base  # the same clips in every version: only the order and the stays differ
+    assert where["day"]["sun_elevation"] == {"min": 10} and where["dusk"]["sun_elevation"] == {"min": -12, "max": 10}
+
+
 # ---- the batch rule ----
 
 
@@ -445,6 +457,30 @@ def test_a_control_delivers_the_walks_frames_and_batch_sizes(clips_per_batch: in
     assert pixels[0].keys() == pixels[1].keys()  # keys too: each frame keeps the walk's regime, dwell and cycle
     assert all(torch.equal(pixels[0][k], pixels[1][k]) for k in pixels[0])
     assert {x.era for x in b} == {0} and control.num_eras == 1 and control.leg_boundary_steps == walk.leg_boundary_steps
+
+
+@pytest.mark.parametrize("span", ["stream", "cycle"])
+@pytest.mark.parametrize("order", ["iid", "iid_clips"])
+def test_a_controls_shuffle_follows_the_drives_seed(order: str, span: str) -> None:
+    """The seeds of a control are its repeats: over the very same frames, each must deliver another order."""
+    options: dict[str, Any] = {"seed_draws": "frames", "clips_per_batch": 2, "n_cycles": 2}
+    walks = [_delivered(_stream(seed=s, **options)) for s in (1, 2)]
+    assert walks[0] == walks[1]  # at the stored rate the seed moves nothing in the walk, so the shuffle alone can
+    one, other, again = (_delivered(_stream(order=order, shuffle_span=span, seed=s, **options)) for s in (1, 2, 1))
+    assert one != other and sorted(one) == sorted(other)
+    assert one == again
+
+
+def test_a_controls_cycles_are_shuffled_apart() -> None:
+    """Two cycles of as many frames, each shuffled within itself: the second does not repeat the first's permutation."""
+    plan = _stream(order="iid", shuffle_span="cycle", n_cycles=2).plan
+    frames = list(zip(plan.clip.tolist(), plan.frame.tolist(), strict=True))
+    half = len(frames) // 2
+    moved = []
+    for cycle in (frames[:half], frames[half:]):
+        rank = {frame: i for i, frame in enumerate(sorted(cycle))}
+        moved.append([rank[frame] for frame in cycle])
+    assert sorted(moved[0]) == sorted(moved[1]) == list(range(half)) and moved[0] != moved[1]
 
 
 @pytest.mark.parametrize("clips_per_batch", RULES)

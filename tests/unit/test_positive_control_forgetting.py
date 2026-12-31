@@ -191,6 +191,16 @@ def test_healthy_holds_is_one_sided(harness: ModuleType, h_bwt: float, holds: bo
     assert gate["checks"]["healthy_holds"] is holds
 
 
+@pytest.mark.parametrize(("lost", "fires"), [(29, False), (30, True), (31, True)])
+def test_a_drop_of_exactly_the_bar_fires(harness: ModuleType, lost: int, fires: bool) -> None:
+    """30 of 600 images is the 0.05 bar, whatever the subtraction of the two accuracies rounds to."""
+    config = _compose(_BASE)
+    for right in range(300, 600):
+        drop = (right - lost) / 600 - right / 600
+        checks = harness._evaluate_forgetting_gate(config, _synth_arm(drop), _synth_arm(0.0))["checks"]
+        assert (checks["pc_bwt_fires"], checks["pc_fm_fires"]) == (fires, fires)
+
+
 def test_phase_b_grad_norm_is_captured(mae_arms: dict[str, Any]) -> None:
     """The pre-clip phase-B grad norm is captured (the P0.4 divergence instrument, cross-mode specificity, audit C3)."""
     for arm in (mae_arms["pc"], mae_arms["healthy"]):

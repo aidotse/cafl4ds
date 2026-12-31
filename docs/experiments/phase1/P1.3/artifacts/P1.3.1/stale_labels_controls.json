@@ -1,0 +1,305 @@
+{
+  "what": "gain over frozen DINO on night frames with a day-label head, points, and its 95% margin",
+  "gains": {
+    "large vehicle, mean": {
+      "DINO+DINO step step00212": [
+        0.76,
+        0.82
+      ],
+      "DINO+DINO step step00423": [
+        2.52,
+        1.0
+      ],
+      "DINO+DINO step step00846": [
+        4.25,
+        1.29
+      ],
+      "DINO+DINO step step01269": [
+        5.47,
+        1.31
+      ],
+      "DINO+DINO step final": [
+        5.71,
+        1.36
+      ],
+      "DINO+DINO shuffled": [
+        7.1,
+        1.41
+      ],
+      "SimSiam step step00423": [
+        4.27,
+        1.09
+      ],
+      "SimSiam step step00846": [
+        5.86,
+        2.17
+      ],
+      "SimSiam step step01269": [
+        5.47,
+        1.92
+      ],
+      "SimSiam step final": [
+        4.07,
+        2.96
+      ],
+      "SimSiam COCO": [
+        3.0,
+        1.52
+      ],
+      "SimSiam Places": [
+        3.43,
+        1.51
+      ]
+    },
+    "large vehicle, cls": {
+      "DINO+DINO step step00212": [
+        1.95,
+        0.71
+      ],
+      "DINO+DINO step step00423": [
+        3.48,
+        1.09
+      ],
+      "DINO+DINO step step00846": [
+        3.45,
+        1.18
+      ],
+      "DINO+DINO step step01269": [
+        4.27,
+        1.23
+      ],
+      "DINO+DINO step final": [
+        4.39,
+        1.25
+      ],
+      "DINO+DINO shuffled": [
+        4.34,
+        1.48
+      ],
+      "SimSiam step step00423": [
+        -2.02,
+        1.31
+      ],
+      "SimSiam step step00846": [
+        -1.05,
+        1.59
+      ],
+      "SimSiam step step01269": [
+        -1.02,
+        1.89
+      ],
+      "SimSiam step final": [
+        -2.0,
+        1.84
+      ],
+      "SimSiam COCO": [
+        -3.34,
+        1.1
+      ],
+      "SimSiam Places": [
+        -1.62,
+        1.16
+      ]
+    },
+    "traffic light, mean": {
+      "DINO+DINO step step00212": [
+        -0.33,
+        0.95
+      ],
+      "DINO+DINO step step00423": [
+        -0.39,
+        1.13
+      ],
+      "DINO+DINO step step00846": [
+        0.27,
+        1.12
+      ],
+      "DINO+DINO step step01269": [
+        1.61,
+        1.32
+      ],
+      "DINO+DINO step final": [
+        1.43,
+        1.29
+      ],
+      "DINO+DINO shuffled": [
+        1.81,
+        1.4
+      ],
+      "SimSiam step step00423": [
+        -0.34,
+        1.33
+      ],
+      "SimSiam step step00846": [
+        0.6,
+        1.4
+      ],
+      "SimSiam step step01269": [
+        3.39,
+        2.05
+      ],
+      "SimSiam step final": [
+        4.15,
+        2.47
+      ],
+      "SimSiam COCO": [
+        0.33,
+        1.29
+      ],
+      "SimSiam Places": [
+        0.48,
+        1.73
+      ]
+    },
+    "traffic light, cls": {
+      "DINO+DINO step step00212": [
+        -2.38,
+        1.09
+      ],
+      "DINO+DINO step step00423": [
+        -2.4,
+        1.2
+      ],
+      "DINO+DINO step step00846": [
+        -3.9,
+        1.42
+      ],
+      "DINO+DINO step step01269": [
+        -2.16,
+        1.34
+      ],
+      "DINO+DINO step final": [
+        -1.24,
+        1.73
+      ],
+      "DINO+DINO shuffled": [
+        -0.59,
+        1.5
+      ],
+      "SimSiam step step00423": [
+        -1.15,
+        1.16
+      ],
+      "SimSiam step step00846": [
+        -2.17,
+        1.88
+      ],
+      "SimSiam step step01269": [
+        0.22,
+        1.6
+      ],
+      "SimSiam step final": [
+        -0.34,
+        1.58
+      ],
+      "SimSiam COCO": [
+        -2.11,
+        0.95
+      ],
+      "SimSiam Places": [
+        -3.43,
+        1.35
+      ]
+    },
+    "scene, mean": {
+      "DINO+DINO step step00212": [
+        -2.13,
+        2.39
+      ],
+      "DINO+DINO step step00423": [
+        -1.37,
+        2.24
+      ],
+      "DINO+DINO step step00846": [
+        -1.52,
+        1.79
+      ],
+      "DINO+DINO step step01269": [
+        -1.1,
+        1.97
+      ],
+      "DINO+DINO step final": [
+        -0.49,
+        1.81
+      ],
+      "DINO+DINO shuffled": [
+        1.94,
+        1.85
+      ],
+      "SimSiam step step00423": [
+        -0.24,
+        1.7
+      ],
+      "SimSiam step step00846": [
+        0.85,
+        2.1
+      ],
+      "SimSiam step step01269": [
+        -0.24,
+        3.02
+      ],
+      "SimSiam step final": [
+        -1.18,
+        2.82
+      ],
+      "SimSiam COCO": [
+        -4.27,
+        3.25
+      ],
+      "SimSiam Places": [
+        -5.01,
+        2.39
+      ]
+    },
+    "scene, cls": {
+      "DINO+DINO step step00212": [
+        -1.15,
+        1.31
+      ],
+      "DINO+DINO step step00423": [
+        -0.84,
+        1.29
+      ],
+      "DINO+DINO step step00846": [
+        -0.1,
+        1.56
+      ],
+      "DINO+DINO step step01269": [
+        2.17,
+        1.58
+      ],
+      "DINO+DINO step final": [
+        2.6,
+        1.66
+      ],
+      "DINO+DINO shuffled": [
+        5.66,
+        4.15
+      ],
+      "SimSiam step step00423": [
+        -0.99,
+        1.3
+      ],
+      "SimSiam step step00846": [
+        -0.17,
+        1.79
+      ],
+      "SimSiam step step01269": [
+        3.11,
+        3.11
+      ],
+      "SimSiam step final": [
+        1.91,
+        3.38
+      ],
+      "SimSiam COCO": [
+        -1.18,
+        1.35
+      ],
+      "SimSiam Places": [
+        -2.24,
+        1.12
+      ]
+    }
+  }
+}

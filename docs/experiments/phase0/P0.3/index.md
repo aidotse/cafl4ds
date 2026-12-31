@@ -24,9 +24,10 @@ healthy twin. Even then the damage was shallow.
 
 **The two-sided instruments are calibrated — after a scare (P0.3.6 → P0.3.9).** A single-seed fire (P0.3.6) looked like
 success but *did not replicate*: only 1 of 5 random seeds fired (a lucky draw). A lever hunt (P0.3.9) recovered a
-genuinely seed-stable 5/5 fire by settling a deep, consolidated skill and dwelling longer on task B. So the
-*ground-truth* readers — Backward Transfer and Forgetting Measure — now have a trustworthy positive control. The catch:
-they need the labelled per-task probes the deployment stream does not have.
+genuinely seed-stable 5/5 fire by settling a deep, consolidated skill and dwelling longer on task B. The longer dwell is
+what makes the fire stable; that a deeper skill also deepens the damage is only a lead. So the *ground-truth* readers —
+Backward Transfer and Forgetting Measure — have a trustworthy positive control. The catch: they need the labelled
+per-task probes the deployment stream does not have.
 
 **The label-free reader is weak and confounded.** Representation drift (how far the model's internal picture of the old
 data has moved) worked on a *supervised* fire but did not transfer to the MAE fire. That leaves only the

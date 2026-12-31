@@ -3,9 +3,9 @@
 Study-level summary of the P1.2 group, which has to earn the project the right to *continue* training:
 [P1.2.0](P1.2.0-summary.md) the readout tools, [P1.2.1](P1.2.1-summary.md) the gate read, [P1.2.2](P1.2.2-summary.md)
 the MAE recipe diagnosis, [P1.2.4](P1.2.4-summary.md) attribution and widening, [P1.2.5](P1.2.5-summary.md) strong
-starts, the payoff curve and a wider task panel. The lightly pretrained start, planned as P1.2.3, is covered by P1.5's
-init sweep, and its MAE question by P1.3. Detail lives in the substudy distillates linked here and, one level down, in
-the detail docs beside it (`P1.2.{0,1,2,4,5}.md`). The study was peer-reviewed in its [audit](audit.md).
+starts, the payoff curve and a wider task panel. The lightly pretrained start (P1.2.3) is covered by P1.5's init sweep,
+and its MAE question by P1.3. Detail lives in the substudy distillates linked here and, one level down, in the detail
+docs beside it (`P1.2.{0,1,2,4,5}.md`). The study was peer-reviewed in its [audit](audit.md).
 
 ## The value proposition
 
@@ -13,15 +13,20 @@ The project assumes that a backbone living on a data stream should keep learning
 the selection filter, the health monitor, the controller that re-aims selection — exists to make that learning safe. So
 the first question is blunt: does continued self-supervised training on the stream beat freezing a good off-the-shelf
 encoder? If not, a deployment should freeze and skip the loop, and the project reframes to *selection for efficiency*.
-This is the first of the Phase-1 exit gate's three tests.
+This is the first of the Phase-1 exit gate's two tests.
 
 The test is built to be fair. Adapted and frozen encoders start from identical weights. The encoder trains on a
 correlated "walk" through driving conditions (day, rain, dusk, night), as a car's camera sees them. It is scored on
-untouched evaluation frames at several label budgets. Those frames share the training frames' distribution, so the
-domain is new but fixed. A "gain" is always a difference against a frozen encoder, the *floor*: mainly the model's own
-start, and also the best frozen encoder available, so that a weak start cannot flatter the result. The gates read every
-encoder at its output. A deployment that freezes can read whichever inner layer works best, though, so the audit added
-that read. And the gain must not come more cheaply, from a one-off adaptation on generic images.
+evaluation frames it never trained on, at several label budgets. Those frames share the training frames' distribution,
+so the domain is new but fixed. A "gain" is always a difference against a frozen encoder, the *floor*: mainly the
+model's own start, and also the best frozen encoder available, so that a weak start cannot flatter the result. The gates
+read every encoder at its output. A deployment that freezes can read whichever inner layer works best, though, so each
+side is also read at its best layer. And the gain must not come more cheaply, from a one-off adaptation on generic
+images.
+
+The main read is a linear probe, a simple classifier on frozen features. It has one setting, its regularization, and
+each encoder gets its own. One shared setting would flatter the adapted encoders
+([how](P1.2.0.md#how-the-linear-rung-is-read)).
 
 The main gate's two backbones share one MAE-pretrained start. MAE continues it with its own objective, rebuilding hidden
 patches. The "joint-embedding" backbone (JE) continues it with SimSiam, which pulls two views of a frame together, so JE
@@ -32,80 +37,92 @@ is a hybrid, not an independent model. P1.2.5 then adapted an independent, stron
 - **P1.2.0 — the tools, and a hidden artifact.** A readout ladder scores an encoder three ways: a nearest-neighbour read
     (the *geometry* the selection filter uses), a linear probe (the *information* a simple classifier can read) and a
     short fine-tune (how well it trains on a few labels). The early dip in earlier continued-training runs came mostly
-    from randomly initialized training heads, so heads now train first on the frozen encoder. A second task,
-    traffic-light presence, joined the scene label because it has more room to improve.
-- **P1.2.1 — the gate: JE passes, MAE fails.** After one pass over ~56,000 new frames, a linear probe reads both tasks
-    better from JE than from its frozen start. On scene that holds only against the floor's output; at the floor's best
-    layer little scene gain is left, while the traffic-light gain holds. MAE reads worse on every scene measure.
+    from randomly initialized training heads, on the nearest-neighbour read, so heads train first on the frozen encoder.
+    The scene label has little room: a linear probe on the frozen encoder already matches a model fine-tuned on far more
+    labels. So a second task joined it, whether a traffic light is present, where there is clear room.
+- **P1.2.1 — the gate: JE is inconclusive, MAE fails.** After one pass over ~56,000 new frames, JE reads traffic lights
+    about a point better than its frozen start. Whether that clears the bar depends on the random numbers behind the
+    interval, so it is not read as a pass. On scene it loses about two points. MAE reads worse on every scene measure.
 - **P1.2.2 — MAE's failure was the recipe, but fixing it is not enough.** The training decoder was far smaller than
     MAE's own design, and it damaged the encoder's last layers. Repaired, and with fine-tuning protections that keep the
-    early layers near their pretrained weights, MAE stops losing to its frozen start but does not gain: a FAIL under the
+    early layers near their pretrained weights, MAE comes close to its frozen start but does not gain: a FAIL under the
     pre-registered bars. It covers one pass over a fixed domain, so MAE stays in the programme as one of P1.3's arms.
-- **P1.2.4 — on P1.2.1's recipe JE's gain needs the domain's data; the protections guard its geometry.** A one-off
-    adaptation on everyday photos recovers little of the gain, and on scenes with road and driving removed about half.
-    Both controls keep some street content, which only makes the test harder. The gap between them is not novelty;
-    whether BDD itself sits further from the pretraining images is open. The protections lifted the gain on every
-    readout at the output. Under P1.2.5's changed conditions, with and without them, no difference in the linear gain
-    was detected (the unprotected rate sat at the edge of its search); what they keep is the nearest-neighbour read and
-    fine-tuning. Each recipe beats the best frozen backbone (DINO) on one task, read at DINO's output. At DINO's best
-    layer only the protected recipe's scene margin holds, and only in P1.2.4's run: in P1.2.5's repeat the frozen
-    floors' best layers read alike on scene, and the margin over them is about a point, not shown.
-- **P1.2.5 — a strong start still gains, narrowly; one pass is too short to choose.** DINO's weights, continued with
-    SimSiam at the rate a three-seed search chose (a second confirmation, prompted by the first), beat frozen DINO on
-    both main tasks: about 4 points on scene, and 3–4 against every frozen encoder at its best layer. Generic images
-    cannot reproduce it, but it shows on almost no other task. That rate costs scene nearest-neighbour accuracy (read at
-    the output) and the scene fine-tunes; P1.1.4's damage rule counts these as recipe costs, not damage. DINO's own
-    objective is inconclusive against its frozen start, because its read encoder drifts toward a second network in
-    DINO's checkpoint; against that network it gains on most readouts (on the linear probe, only at the output). Its
-    collapse check missed its bar, though read afterwards against healthy drives, the projection head catches forced
-    collapse early. The MAE-started hybrid passes again, with a smaller gain. In exploratory reads, the hybrid's gain
-    reaches small objects, and no regime measurably gives its linear gain back within the walk. Against a shuffled
-    control, the same frames in random order, P1.1.4 finds the hybrid losing on the regime the walk left behind.
+- **P1.2.4 — a gentler recipe helps, but no strong claim follows.** With the protections, JE's scene loss is gone and
+    its traffic-light gain clears the bar. Read at the output, it also gains on nearest neighbours and on every
+    fine-tune. Most of those gains are gone by the end of P1.2.5's repeat. It does not beat the best frozen encoder on
+    either task. Do driving images matter? On traffic light they beat everyday photos, and just miss the bar against
+    photos of non-road scenes. So the attribution is *mixed* and the best frozen encoder *not beaten*. The study's own
+    table of claims has no row for that pair. It falls between "Qualified" and "Weak", and no level is assigned.
+- **P1.2.5 — a strong start leaves two leads, and no passed gate.** The weak start's gain repeats: JE under the gentler
+    recipe passes again, on traffic light alone. DINO's weights, continued with DINO's own objective, read about 1.5
+    points above frozen DINO on both main tasks. They also read higher on scene nearest neighbours and on both scene
+    fine-tunes. But this arm has no gate. The rules read it as one only if a forced collapse, DINO's known failure,
+    shows on the health signals and on a small labelled check, and that check stayed quiet. Continued with SimSiam
+    instead, the result depends on the learning rate. The gentler rate reads above frozen DINO on both tasks. The higher
+    one, chosen by a search on held-out training frames, is the one the gate reads, and it is inconclusive. It costs
+    fine-tuning on scene, and scene geometry at the output. The protections matter from both starts: without them, scene
+    information is lost. Gains on other tasks are few. Against a shuffled control, the same frames in random order, the
+    correlated stream costs no linear accuracy within one pass.
 
-**The exit gate's adaptation test passes, for pretrained starts. By P1.2.5's table the claim is "Qualified":** adapting
-on in-domain driving data beats a strong frozen start, on some tasks. "Strong" would need gains on most of the four-task
-panel. A test over the seeds alone would count three of four, but those gains are below what the panel resolves, so
-breadth is open, not ruled out. P1.2.4's "Strong" rested on a weak start. Its attribution holds on P1.2.1's recipe; with
-the protections, in P1.2.5's conditions, it reads mixed, road-free scenes reproducing all of the scene gain. Re-run
-without them under the same conditions it holds again, so the recipe, not the conditions, most likely moved it. The
-honest scope: the linear probe, the two main tasks, 3–4 points on scene against the best frozen readout, one pass at 224
-px, on a fixed domain.
+**Three questions, answered plainly,** on the linear probe.
 
-**Status: P1.2 closes ✅\*.** The substudies keep their status as completed work. The asterisk carries three qualifiers:
+|  | Scene | Traffic light |
+| -- | -- | -- |
+| Does adapting beat the model's own frozen start? | At the output, two of ten recipes read clearly above it, both leads on the strong start. With each side at its best layer, none | Yes for eight of ten recipes at best layers: six by one to two points, two by just under one |
+| Does it beat the best frozen encoder? | No | No |
+| Does driving data help more than generic photos? | No | By about a point; not clear for every recipe |
+
+DINO with its own objective, the best-supported lead on a strong start, was never tested against generic photos. So
+nothing can be said about whether its gain needs driving data. One lead points further. Read through its class token, a
+summary output that DINO trains directly, this arm beats the best frozen scene read found anywhere in the study. That
+was noticed after the fact, and fresh seeds have to confirm it.
+
+**The exit gate's adaptation test passes for the weak start only.** That is JE, on MAE's weights with the gentler
+recipe, on traffic light alone, by about a point, in two sets of drives. For a strong start the test is open. By
+P1.2.5's table, fixed before the data, P1.2's claim is "Weak for strong starts": adaptation pays for the weak start
+only. (P1.2.4's "Weak" is a level of another table, for a gain that generic photos reproduce in full.) The level says
+what was shown under the rules, not that strong starts do not gain. The two leads on DINO's weights are small, and
+measured against the model's own frozen start. With each side at its best layer, only their traffic-light gains stay
+clear, and their scene gains are clear in the daytime frames only. P1.3 tests both on fresh seeds, on its own setup.
+
+**Status: P1.2 closes ✅\*.** Each substudy is completed work. The asterisk carries three qualifiers:
 
 - the claim is in-domain adaptation, on a fixed domain, not yet continuous learning;
-- it covers pretrained starts only; the lightly pretrained start is P1.5's;
-- against the floor's best layer, the hybrid's gain depends on the run: across its four drives its scene gain holds only
-    in P1.2.4's confirmation, and its traffic-light gain holds on three and sits on a knife-edge on the fourth, P1.2.5's
-    protected repeat. Unprotected DINO-init SimSiam's gain sits at the edge of zero there. P1.2.4's Strong claim and
-    most nearest-neighbour comparisons hold only against the floor's output readout. The exceptions hold at every layer:
-    DINO's own objective's scene nearest-neighbour gain, the losses of the unprotected drives, of P1.2.1's hybrid and of
-    MAE ([P1.2.5](P1.2.5-summary.md)), and the repaired MAE's small shortfall ([P1.2.2](P1.2.2-summary.md)).
+- it covers one weak pretrained start; on a strong one P1.2 has leads, and the lightly pretrained start is P1.5's;
+- it is measured against a model's own frozen start: no arm beats the best frozen encoder on the pre-registered reads,
+    and driving data is not shown to be needed.
 
 **What P1.2 hands to P1.3.**
 
-- **Three equal arms and a fourth explored.** P1.3 runs DINO's weights with SimSiam (the pre-registered vehicle), the
-    MAE-started hybrid (the broadest linear gain) and MAE (does it adapt over a longer horizon?) as peers, and chooses
-    after. [P1.1.4](../P1.1/P1.1.4-summary.md) added DINO's own objective as a fourth, its drift fixed in the code and
-    the fix certified on a zero-rate drive. Recipe tuning moves to P1.3, choosing on more than one readout; a second MAE
-    pass from P1.2.2's repaired recipe opens MAE's arm.
+- **Four equal arms.** P1.3 runs DINO's weights with DINO's own objective, DINO's weights with SimSiam, the MAE-started
+    hybrid and MAE as peers, and chooses after a longer horizon. The first gets a generic-photo control before any claim
+    about driving data. Recipe tuning moves to P1.3, because the learning rates here were chosen with one shared
+    regularization, and choosing on more than one readout is safer. A second MAE pass from P1.2.2's repaired recipe
+    opens MAE's arm.
+- **Gains are about one point,** so P1.3 has to size its seeds and frames for that.
+- **A test on which freezing can fail.** P1.2 fits its classifiers on labels from every condition, which hides what a
+    frozen encoder cannot do. On scene, even a model fully trained on the labels beats frozen DINO's best read by only
+    1.6 points. A real stream brings no new labels when conditions change. So P1.3's main test uses labels from before a
+    change only, for the frozen and the adapted encoder alike
+    ([design notes](../P1.3/design.md#the-gain-test-labels-from-before-the-change)).
 - **Read geometry and information, every readout at every checkpoint.** The two disagreed throughout P1.2. Against the
     shuffled control, the walk's nearest-neighbour cost reads as reorganized geometry on DINO's weights at the higher
-    rate, because the shuffled drives fine-tune like the walk. On the hybrid, read at the output, it reads as damage: in
-    P1.2.1 the short fine-tune falls with it, and on the protected repeat the longer one does, on a knife-edge. No such
-    call survives a correction for the many comparisons read, so all are leads.
+    rate, because the shuffled drives fine-tune like the walk. On the hybrid, read at the output, a fine-tune falls with
+    it, which counts as a sign of damage. No such call survives a correction for the many comparisons read. And the
+    hybrid's cost under its gentler recipe shrinks to within noise once more shuffled drives are counted. So all are
+    leads, not established.
 - **Measurement rules, collected in [P1.3's design notes](../P1.3/design.md#where-each-carried-item-lands).** Every
-    encoder, frozen and adapted alike, read at a layer chosen by one out-of-sample rule. Tens of labelled-example draws
-    per fine-tune, since a few are too noisy at low label budgets. Fine-tunes on the shuffled drives too, so the rule
-    can tell reorganized geometry from damage. A task panel fixed in advance, and a held-out pool large enough to
-    resolve the gains P1.2.5 could not call.
+    encoder, frozen and adapted alike, read at a regularization of its own and at a layer chosen by one out-of-sample
+    rule. Tens of labelled-example draws per fine-tune, since a few are too noisy at low label budgets, and a learning
+    rate chosen for each side. Fine-tunes on the shuffled drives too, so the rule can tell reorganized geometry from
+    damage. A task panel fixed in advance, and a held-out pool large enough to resolve gains near one point.
 - **Continuous learning still has to beat adapting once.** On a fixed domain, learning on the stream amounts to one
-    offline adaptation. A first, exploratory read detects no difference on the gentle recipes' linear probe; on two of
-    the three more aggressive ones, continuing into a new regime pays, at a cost to the geometry. It is a lead: after a
-    correction for the many windows read, only the 10-shot gain on the claim arm's recipe stands. P1.3 runs it as a
-    pre-registered ablation over its longer, shifting horizon.
-- **Readers moved on.** Label-side reading of degradation on every P1.3 arm is [P1.1.4](../P1.1/P1.1.4-summary.md)'s;
-    the label-free readers a deployment needs are P1.6's.
+    offline adaptation. In a first, exploratory read, continuing into a new driving regime pays on no recipe's linear
+    probe. After a correction for the many windows read, only a 10-shot gain stands. It shows on DINO's weights under
+    SimSiam's objective alone, and it costs geometry. P1.3 runs the question as a pre-registered ablation over its
+    longer, shifting horizon.
+- **The readers belong to other studies.** Label-side reading of degradation on every P1.3 arm is
+    [P1.1.4](../P1.1/P1.1.4-summary.md)'s; the label-free readers a deployment needs are P1.6's.
 - **The numbers are bound to their software image.** Every P1.2 run used the Gaudi image retired after P1.2 (Ubuntu
     22.04, PyTorch 2.10). P1.3 runs on its successor, which gives different numbers at the same seed and settings. So
     P1.2's verdicts carry forward, but its gains, floors and bands are not baselines to subtract from a P1.3 number:
@@ -113,7 +130,7 @@ px, on a fixed domain.
 
 ## The one-line takeaway
 
-Adapting a pretrained encoder on in-domain driving data beats freezing it, even a strong one, within narrow limits: on
-the linear probe, for joint-embedding training, because of the driving data, by 3–4 points on scene even against the
-frozen encoder's best layer, and on few tasks within one pass. MAE, even with a repaired recipe, only matches its frozen
-start. Which backbone carries the project waits on P1.3's longer horizon.
+P1.2 gives leads, not a definitive answer. The one gain that passed its gate is a weak start's, on one task: about a
+point on a linear probe. A strong start reads a little above its frozen self too, best with DINO's own objective, and
+P1.3 has to confirm it. No backbone beats the best frozen encoder there, and driving data is not shown to be needed.
+Which backbone carries the project waits on P1.3's longer horizon.

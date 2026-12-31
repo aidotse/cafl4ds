@@ -277,12 +277,73 @@ def test_the_reader_saves_probabilities_resampled_fits_and_both_block_readouts(t
     assert {"scene|knn@cls@block02", "scene|ft2"} <= set(new.files) and set(proba.files) == set(new.files)
     assert new["scene|linear"].shape[0] == 3 and new["scene|ft2"].shape[0] == 2  # fit seeds; label draws
     assert np.array_equal(new["scene|linear"][0], old["scene|linear"][0])  # fit seed 0 is the P1.2 subsample
+    fits = proba["scene|linear"]  # each seed fits its own subsample, so no two fits give the same probabilities
+    assert not any(np.array_equal(fits[a], fits[b]) for a, b in ((0, 1), (0, 2), (1, 2)))
+    script.run(_compose("read_adaptation", [*read, "save_proba=true", "pool.fit_seeds=[1]"]), tmp_path / "seed1")
+    alone = np.load(tmp_path / "seed1" / "b5.proba.npz")["scene|linear"]
+    assert alone.shape[0] == 1 and np.array_equal(fits[1], alone[0])  # row 1 is the fit that seed 1 gives by itself
     assert np.array_equal(new["scene|knn@block01"][0], old["scene|knn@block01"][0])  # the mean path is unchanged
     n_query = new["scene|linear"].shape[1]
     assert proba["scene|linear"].shape[:2] == (3, n_query) and proba["scene|linear"].dtype == np.float16
     score = summary["encoders"]["b5"]["score"]["scene|linear"]
     assert score["nll"] > 0.0 and 0.0 <= score["brier"] <= 2.0
     assert "score" not in base["encoders"]["b5"] and not (tmp_path / "base" / "b5.proba.npz").exists()
+
+
+@pytest.mark.parametrize("save_proba", [False, True])
+def test_every_label_draw_trains_on_its_own_images_and_every_encoder_on_the_same(
+    save_proba: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Draw ``d`` of a fine-tune rung is the label set its number gives: new for each draw, one for all encoders."""
+    script = _load_script("read_adaptation")
+    draws = 4
+    config = _compose("read_adaptation", ["data=attr_synthetic", "fewshot.ks=[2]", f"fewshot.draws={draws}"])
+    labels = np.repeat([0, 1], 20)
+    images = torch.arange(40, dtype=torch.float32).reshape(40, 1, 1, 1)  # an image is its own row number
+    sub, query = np.r_[0:15, 20:35], np.r_[15:20, 35:40]
+    seen: list[tuple[int, list[int], list[int]]] = []
+
+    def record(
+        _encoder: object, train: torch.Tensor, truth: torch.Tensor, scored: torch.Tensor, _recipe: object, **how: object
+    ) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
+        seen.append((int(str(how["seed"])), train.flatten().int().tolist(), truth.tolist()))
+        pred = np.zeros(len(scored), dtype=int)
+        return (pred, np.full((len(scored), 2), 0.5)) if save_proba else pred
+
+    monkeypatch.setattr(script.adaptation, "fine_tune_predict_proba" if save_proba else "fine_tune_predict", record)
+    for _ in ("one encoder", "another"):
+        ((rung, (rows, _probas)),) = script._fine_tune_rows(
+            config, torch.nn.Identity(), images, labels, sub, query, save_proba
+        )
+        assert rung == "ft2" and rows.shape == (draws, len(query))
+    first, second = seen[:draws], seen[draws:]
+    assert first == second and [seed for seed, _, _ in first] == list(range(draws))
+    assert len({tuple(sorted(train)) for _, train, _ in first}) == draws  # no two draws share a label set
+    for seed, train, truth in first:
+        assert truth == labels[train].tolist() and sorted(truth) == [0, 0, 1, 1] and set(train) <= set(sub.tolist())
+        assert train == adaptation.balanced_indices(labels, sub, 2, seed=seed).tolist()
+
+
+def test_the_reader_reads_the_class_token_where_it_says_so() -> None:
+    """``@cls`` and ``readout=cls`` are the encoder's first token, and ``mean`` is the mean of the others."""
+    from cafl4ds.models.vit import TinyViTEncoder  # noqa: PLC0415
+
+    torch.manual_seed(0)
+    encoder = TinyViTEncoder(img_size=16, patch_size=8, embed_dim=12, depth=1, num_heads=2).eval()
+    images = torch.rand(5, 3, 16, 16)
+    with torch.no_grad():
+        tokens = encoder.tokens(images)
+    cls, mean = tokens[:, 0].numpy(), tokens[:, 1:].mean(dim=1).numpy()
+    assert np.abs(cls - mean).max() > 0.1  # the two can be told apart
+    script = _load_script("read_adaptation")
+    config = _compose("read_adaptation", ["data=attr_synthetic", "device=cpu", "readout=mean", "cls_rungs=true"])
+    both = script._frozen_features(config, encoder, images)
+    assert set(both) == {"", "@cls"}
+    assert np.allclose(both[""], mean, atol=1e-6) and np.allclose(both["@cls"], cls, atol=1e-6)
+    config = _compose("read_adaptation", ["data=attr_synthetic", "device=cpu", "readout=cls", "cls_rungs=false"])
+    assert np.allclose(script._frozen_features(config, encoder, images)[""], cls, atol=1e-6)
+    with torch.no_grad():
+        assert np.allclose(script._readout_encoder(config, encoder).embed(images).numpy(), cls, atol=1e-6)
 
 
 def test_the_canary_logs_continuous_scores_and_reads_at_candidate_blocks(tmp_path: Path) -> None:

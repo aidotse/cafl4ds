@@ -1,0 +1,1532 @@
+{
+  "pool": {
+    "kind": "heldout",
+    "n_fit": 3501,
+    "n_query": 5252
+  },
+  "n_query_by_task": {
+    "scene": 5252,
+    "presence_cell:traffic light": 2958
+  },
+  "stratum_names": {
+    "0": "daytime",
+    "1": "dawn/dusk",
+    "2": "night"
+  },
+  "regime_names": {
+    "0": "daytime\u00b7clear",
+    "1": "daytime\u00b7partly cloudy",
+    "2": "daytime\u00b7overcast",
+    "3": "daytime\u00b7rainy",
+    "4": "daytime\u00b7snowy",
+    "5": "daytime\u00b7foggy",
+    "6": "dawn/dusk\u00b7clear",
+    "7": "dawn/dusk\u00b7partly cloudy",
+    "8": "dawn/dusk\u00b7overcast",
+    "9": "dawn/dusk\u00b7rainy",
+    "10": "dawn/dusk\u00b7snowy",
+    "11": "dawn/dusk\u00b7foggy",
+    "12": "night\u00b7clear",
+    "13": "night\u00b7partly cloudy",
+    "14": "night\u00b7overcast",
+    "15": "night\u00b7rainy",
+    "16": "night\u00b7snowy",
+    "17": "night\u00b7foggy"
+  },
+  "encoders": {
+    "b5": {
+      "spec": {
+        "name": "b5",
+        "kind": "well",
+        "path": "wells/p121/mae_heads.pt"
+      },
+      "bacc": {
+        "scene|knn": {
+          "pooled": 0.5667700171470642,
+          "daytime": 0.5558638572692871,
+          "dawn/dusk": 0.5182650089263916,
+          "night": 0.5429219007492065
+        },
+        "scene|linear": {
+          "pooled": 0.7130535244941711,
+          "daytime": 0.7080194354057312,
+          "dawn/dusk": 0.7480208873748779,
+          "night": 0.6809012293815613
+        },
+        "scene|knn@block04": {
+          "pooled": 0.581076979637146,
+          "daytime": 0.5653337836265564,
+          "dawn/dusk": 0.5217322707176208,
+          "night": 0.5648126602172852
+        },
+        "scene|linear@block04": {
+          "pooled": 0.6497213244438171,
+          "daytime": 0.6376600861549377,
+          "dawn/dusk": 0.6534884572029114,
+          "night": 0.6211841106414795
+        },
+        "scene|knn@block05": {
+          "pooled": 0.5948637127876282,
+          "daytime": 0.5809249877929688,
+          "dawn/dusk": 0.5323359370231628,
+          "night": 0.5713539123535156
+        },
+        "scene|linear@block05": {
+          "pooled": 0.6581459045410156,
+          "daytime": 0.6487777829170227,
+          "dawn/dusk": 0.6715813279151917,
+          "night": 0.6357145309448242
+        },
+        "scene|knn@block06": {
+          "pooled": 0.6017625331878662,
+          "daytime": 0.594524085521698,
+          "dawn/dusk": 0.5472694039344788,
+          "night": 0.5715627074241638
+        },
+        "scene|linear@block06": {
+          "pooled": 0.6706306338310242,
+          "daytime": 0.662392795085907,
+          "dawn/dusk": 0.6966474056243896,
+          "night": 0.6467280983924866
+        },
+        "scene|knn@block07": {
+          "pooled": 0.6033287644386292,
+          "daytime": 0.591116726398468,
+          "dawn/dusk": 0.557058572769165,
+          "night": 0.5764573216438293
+        },
+        "scene|linear@block07": {
+          "pooled": 0.6823968291282654,
+          "daytime": 0.6713690757751465,
+          "dawn/dusk": 0.7166054844856262,
+          "night": 0.6663751006126404
+        },
+        "scene|knn@block08": {
+          "pooled": 0.6188989281654358,
+          "daytime": 0.6040690541267395,
+          "dawn/dusk": 0.5730925798416138,
+          "night": 0.6082479953765869
+        },
+        "scene|linear@block08": {
+          "pooled": 0.7011337280273438,
+          "daytime": 0.6922662854194641,
+          "dawn/dusk": 0.7338758111000061,
+          "night": 0.6752991080284119
+        },
+        "scene|knn@block09": {
+          "pooled": 0.6268242001533508,
+          "daytime": 0.6121664643287659,
+          "dawn/dusk": 0.6048746705055237,
+          "night": 0.6074876189231873
+        },
+        "scene|linear@block09": {
+          "pooled": 0.71055668592453,
+          "daytime": 0.7038047313690186,
+          "dawn/dusk": 0.7376720905303955,
+          "night": 0.6830086708068848
+        },
+        "scene|knn@block10": {
+          "pooled": 0.6331208348274231,
+          "daytime": 0.6220431923866272,
+          "dawn/dusk": 0.6079971194267273,
+          "night": 0.6165322661399841
+        },
+        "scene|linear@block10": {
+          "pooled": 0.7167770266532898,
+          "daytime": 0.7128680348396301,
+          "dawn/dusk": 0.7488110065460205,
+          "night": 0.6843695044517517
+        },
+        "scene|knn@block11": {
+          "pooled": 0.6418834328651428,
+          "daytime": 0.6270782351493835,
+          "dawn/dusk": 0.6313313841819763,
+          "night": 0.6258866786956787
+        },
+        "scene|linear@block11": {
+          "pooled": 0.7182343602180481,
+          "daytime": 0.7154123783111572,
+          "dawn/dusk": 0.7542727589607239,
+          "night": 0.6835375428199768
+        },
+        "scene|knn@block12": {
+          "pooled": 0.6367934346199036,
+          "daytime": 0.6262577772140503,
+          "dawn/dusk": 0.622853696346283,
+          "night": 0.6017077565193176
+        },
+        "scene|linear@block12": {
+          "pooled": 0.7124476432800293,
+          "daytime": 0.7067305445671082,
+          "dawn/dusk": 0.750461995601654,
+          "night": 0.681296169757843
+        },
+        "presence_cell:traffic light|knn": {
+          "pooled": 0.5777552127838135,
+          "daytime": 0.5589848756790161,
+          "dawn/dusk": 0.5123966932296753,
+          "night": 0.6120826601982117
+        },
+        "presence_cell:traffic light|linear": {
+          "pooled": 0.6460987329483032,
+          "daytime": 0.6431275606155396,
+          "dawn/dusk": 0.5970247983932495,
+          "night": 0.658982515335083
+        },
+        "presence_cell:traffic light|knn@block04": {
+          "pooled": 0.5845165848731995,
+          "daytime": 0.5679012537002563,
+          "dawn/dusk": 0.4876033067703247,
+          "night": 0.6224164962768555
+        },
+        "presence_cell:traffic light|linear@block04": {
+          "pooled": 0.6366058588027954,
+          "daytime": 0.6257064342498779,
+          "dawn/dusk": 0.5849586725234985,
+          "night": 0.659173309803009
+        },
+        "presence_cell:traffic light|knn@block05": {
+          "pooled": 0.5865449905395508,
+          "daytime": 0.5651577711105347,
+          "dawn/dusk": 0.5247933864593506,
+          "night": 0.6232114434242249
+        },
+        "presence_cell:traffic light|linear@block05": {
+          "pooled": 0.6420148611068726,
+          "daytime": 0.6354458332061768,
+          "dawn/dusk": 0.5798346996307373,
+          "night": 0.6615898609161377
+        },
+        "presence_cell:traffic light|knn@block06": {
+          "pooled": 0.59263014793396,
+          "daytime": 0.5795609951019287,
+          "dawn/dusk": 0.5289256572723389,
+          "night": 0.6200317740440369
+        },
+        "presence_cell:traffic light|linear@block06": {
+          "pooled": 0.642839789390564,
+          "daytime": 0.6333059072494507,
+          "dawn/dusk": 0.6061156988143921,
+          "night": 0.6609538793563843
+        },
+        "presence_cell:traffic light|knn@block07": {
+          "pooled": 0.5966869592666626,
+          "daytime": 0.5864197611808777,
+          "dawn/dusk": 0.5537189841270447,
+          "night": 0.6168521642684937
+        },
+        "presence_cell:traffic light|linear@block07": {
+          "pooled": 0.642528772354126,
+          "daytime": 0.6327571868896484,
+          "dawn/dusk": 0.6049586534500122,
+          "night": 0.661081075668335
+        },
+        "presence_cell:traffic light|knn@block08": {
+          "pooled": 0.5997295379638672,
+          "daytime": 0.5781892538070679,
+          "dawn/dusk": 0.5578511953353882,
+          "night": 0.632750391960144
+        },
+        "presence_cell:traffic light|linear@block08": {
+          "pooled": 0.6448817253112793,
+          "daytime": 0.6363511085510254,
+          "dawn/dusk": 0.6049586534500122,
+          "night": 0.6624483466148376
+        },
+        "presence_cell:traffic light|knn@block09": {
+          "pooled": 0.6000676155090332,
+          "daytime": 0.5987654328346252,
+          "dawn/dusk": 0.5413223505020142,
+          "night": 0.612877607345581
+        },
+        "presence_cell:traffic light|linear@block09": {
+          "pooled": 0.6486544609069824,
+          "daytime": 0.6404114961624146,
+          "dawn/dusk": 0.607272744178772,
+          "night": 0.6661684513092041
+        },
+        "presence_cell:traffic light|knn@block10": {
+          "pooled": 0.6017579436302185,
+          "daytime": 0.591906726360321,
+          "dawn/dusk": 0.5206611752510071,
+          "night": 0.6287758350372314
+        },
+        "presence_cell:traffic light|linear@block10": {
+          "pooled": 0.6488032341003418,
+          "daytime": 0.6439780592918396,
+          "dawn/dusk": 0.6110743284225464,
+          "night": 0.6616533994674683
+        },
+        "presence_cell:traffic light|knn@block11": {
+          "pooled": 0.6031101942062378,
+          "daytime": 0.5912208557128906,
+          "dawn/dusk": 0.5,
+          "night": 0.6367249488830566
+        },
+        "presence_cell:traffic light|linear@block11": {
+          "pooled": 0.6460852026939392,
+          "daytime": 0.6389849185943604,
+          "dawn/dusk": 0.6011570692062378,
+          "night": 0.6629570722579956
+        },
+        "presence_cell:traffic light|knn@block12": {
+          "pooled": 0.6041244268417358,
+          "daytime": 0.5871056318283081,
+          "dawn/dusk": 0.5206611156463623,
+          "night": 0.6399046182632446
+        },
+        "presence_cell:traffic light|linear@block12": {
+          "pooled": 0.6454901695251465,
+          "daytime": 0.6406035423278809,
+          "dawn/dusk": 0.6006611585617065,
+          "night": 0.6597774624824524
+        }
+      }
+    },
+    "walk_s0_end": {
+      "spec": {
+        "name": "walk_s0_end",
+        "kind": "checkpoint",
+        "path": "outputs/p121/drive/mae_walk/checkpoints/s0/final.pt"
+      },
+      "bacc": {
+        "scene|knn": {
+          "pooled": 0.5075482130050659,
+          "daytime": 0.4956071078777313,
+          "dawn/dusk": 0.4533885419368744,
+          "night": 0.47010889649391174
+        },
+        "scene|linear": {
+          "pooled": 0.6633493304252625,
+          "daytime": 0.6452146768569946,
+          "dawn/dusk": 0.6797699332237244,
+          "night": 0.6501269936561584
+        },
+        "scene|knn@block04": {
+          "pooled": 0.544556736946106,
+          "daytime": 0.5400763154029846,
+          "dawn/dusk": 0.5038872361183167,
+          "night": 0.4936124384403229
+        },
+        "scene|linear@block04": {
+          "pooled": 0.6406139731407166,
+          "daytime": 0.628065824508667,
+          "dawn/dusk": 0.6348684430122375,
+          "night": 0.633068859577179
+        },
+        "scene|knn@block05": {
+          "pooled": 0.5557252764701843,
+          "daytime": 0.5459633469581604,
+          "dawn/dusk": 0.49811112880706787,
+          "night": 0.5148547887802124
+        },
+        "scene|linear@block05": {
+          "pooled": 0.6498610377311707,
+          "daytime": 0.6433972716331482,
+          "dawn/dusk": 0.6265693306922913,
+          "night": 0.6367921233177185
+        },
+        "scene|knn@block06": {
+          "pooled": 0.5575060248374939,
+          "daytime": 0.5464978814125061,
+          "dawn/dusk": 0.47572633624076843,
+          "night": 0.5331571102142334
+        },
+        "scene|linear@block06": {
+          "pooled": 0.654876708984375,
+          "daytime": 0.6489517688751221,
+          "dawn/dusk": 0.6474552750587463,
+          "night": 0.6354233622550964
+        },
+        "scene|knn@block07": {
+          "pooled": 0.5565983057022095,
+          "daytime": 0.5413301587104797,
+          "dawn/dusk": 0.5269047021865845,
+          "night": 0.5245534777641296
+        },
+        "scene|linear@block07": {
+          "pooled": 0.6606114506721497,
+          "daytime": 0.6540537476539612,
+          "dawn/dusk": 0.6753875613212585,
+          "night": 0.6363572478294373
+        },
+        "scene|knn@block08": {
+          "pooled": 0.5631261467933655,
+          "daytime": 0.5481640696525574,
+          "dawn/dusk": 0.5134654641151428,
+          "night": 0.5268366932868958
+        },
+        "scene|linear@block08": {
+          "pooled": 0.6637575626373291,
+          "daytime": 0.6544396877288818,
+          "dawn/dusk": 0.6911892890930176,
+          "night": 0.63960862159729
+        },
+        "scene|knn@block09": {
+          "pooled": 0.5669811367988586,
+          "daytime": 0.5519063472747803,
+          "dawn/dusk": 0.5346438884735107,
+          "night": 0.5283673405647278
+        },
+        "scene|linear@block09": {
+          "pooled": 0.6633208990097046,
+          "daytime": 0.6553412079811096,
+          "dawn/dusk": 0.683340311050415,
+          "night": 0.6395477652549744
+        },
+        "scene|knn@block10": {
+          "pooled": 0.5653513073921204,
+          "daytime": 0.5435627102851868,
+          "dawn/dusk": 0.5423359274864197,
+          "night": 0.5388234853744507
+        },
+        "scene|linear@block10": {
+          "pooled": 0.6603522896766663,
+          "daytime": 0.653348982334137,
+          "dawn/dusk": 0.6666162610054016,
+          "night": 0.6373600363731384
+        },
+        "scene|knn@block11": {
+          "pooled": 0.5702130198478699,
+          "daytime": 0.5497041344642639,
+          "dawn/dusk": 0.5683410167694092,
+          "night": 0.5338086485862732
+        },
+        "scene|linear@block11": {
+          "pooled": 0.6619219779968262,
+          "daytime": 0.6483551859855652,
+          "dawn/dusk": 0.6676645874977112,
+          "night": 0.6383733153343201
+        },
+        "scene|knn@block12": {
+          "pooled": 0.5737447142601013,
+          "daytime": 0.5533452033996582,
+          "dawn/dusk": 0.5302850604057312,
+          "night": 0.5424289703369141
+        },
+        "scene|linear@block12": {
+          "pooled": 0.6617721915245056,
+          "daytime": 0.6460398435592651,
+          "dawn/dusk": 0.6763760447502136,
+          "night": 0.6428759694099426
+        },
+        "presence_cell:traffic light|knn": {
+          "pooled": 0.570317804813385,
+          "daytime": 0.5534979701042175,
+          "dawn/dusk": 0.5454545021057129,
+          "night": 0.5945945978164673
+        },
+        "presence_cell:traffic light|linear": {
+          "pooled": 0.6289519667625427,
+          "daytime": 0.6220576763153076,
+          "dawn/dusk": 0.5383471250534058,
+          "night": 0.6543720364570618
+        },
+        "presence_cell:traffic light|knn@block04": {
+          "pooled": 0.5794456005096436,
+          "daytime": 0.5637860298156738,
+          "dawn/dusk": 0.4958677887916565,
+          "night": 0.6136724948883057
+        },
+        "presence_cell:traffic light|linear@block04": {
+          "pooled": 0.6257200241088867,
+          "daytime": 0.609382688999176,
+          "dawn/dusk": 0.5646281242370605,
+          "night": 0.6564069986343384
+        },
+        "presence_cell:traffic light|knn@block05": {
+          "pooled": 0.5784313678741455,
+          "daytime": 0.5665295124053955,
+          "dawn/dusk": 0.4876033067703247,
+          "night": 0.6096979379653931
+        },
+        "presence_cell:traffic light|linear@block05": {
+          "pooled": 0.6271534562110901,
+          "daytime": 0.6127572059631348,
+          "dawn/dusk": 0.5770248174667358,
+          "night": 0.6534817218780518
+        },
+        "presence_cell:traffic light|knn@block06": {
+          "pooled": 0.5882352590560913,
+          "daytime": 0.5651577711105347,
+          "dawn/dusk": 0.5165289640426636,
+          "night": 0.6287758350372314
+        },
+        "presence_cell:traffic light|linear@block06": {
+          "pooled": 0.6300473213195801,
+          "daytime": 0.6114952564239502,
+          "dawn/dusk": 0.575867772102356,
+          "night": 0.661971390247345
+        },
+        "presence_cell:traffic light|knn@block07": {
+          "pooled": 0.5848546028137207,
+          "daytime": 0.5637860298156738,
+          "dawn/dusk": 0.5206611156463623,
+          "night": 0.6216216087341309
+        },
+        "presence_cell:traffic light|linear@block07": {
+          "pooled": 0.6322920322418213,
+          "daytime": 0.6188751459121704,
+          "dawn/dusk": 0.5699173212051392,
+          "night": 0.659841001033783
+        },
+        "presence_cell:traffic light|knn@block08": {
+          "pooled": 0.5909398198127747,
+          "daytime": 0.5775034427642822,
+          "dawn/dusk": 0.4834710955619812,
+          "night": 0.6271860599517822
+        },
+        "presence_cell:traffic light|linear@block08": {
+          "pooled": 0.6368356943130493,
+          "daytime": 0.6255692839622498,
+          "dawn/dusk": 0.5757024884223938,
+          "night": 0.6616533994674683
+        },
+        "presence_cell:traffic light|knn@block09": {
+          "pooled": 0.5892494916915894,
+          "daytime": 0.5795609951019287,
+          "dawn/dusk": 0.5041322112083435,
+          "night": 0.6168521642684937
+        },
+        "presence_cell:traffic light|linear@block09": {
+          "pooled": 0.6371331810951233,
+          "daytime": 0.6243895292282104,
+          "dawn/dusk": 0.5800000429153442,
+          "night": 0.6628934144973755
+        },
+        "presence_cell:traffic light|knn@block10": {
+          "pooled": 0.5865449905395508,
+          "daytime": 0.5823045372962952,
+          "dawn/dusk": 0.4710743725299835,
+          "night": 0.6136724948883057
+        },
+        "presence_cell:traffic light|linear@block10": {
+          "pooled": 0.6353211402893066,
+          "daytime": 0.6258161664009094,
+          "dawn/dusk": 0.5641322135925293,
+          "night": 0.660031795501709
+        },
+        "presence_cell:traffic light|knn@block11": {
+          "pooled": 0.593306303024292,
+          "daytime": 0.5850480198860168,
+          "dawn/dusk": 0.5123966932296753,
+          "night": 0.6184419393539429
+        },
+        "presence_cell:traffic light|linear@block11": {
+          "pooled": 0.6294116973876953,
+          "daytime": 0.6187105178833008,
+          "dawn/dusk": 0.5416528582572937,
+          "night": 0.6586963534355164
+        },
+        "presence_cell:traffic light|knn@block12": {
+          "pooled": 0.5902637243270874,
+          "daytime": 0.5864197611808777,
+          "dawn/dusk": 0.5330578088760376,
+          "night": 0.6057233810424805
+        },
+        "presence_cell:traffic light|linear@block12": {
+          "pooled": 0.6360243558883667,
+          "daytime": 0.6296570897102356,
+          "dawn/dusk": 0.5395041108131409,
+          "night": 0.661971390247345
+        }
+      }
+    },
+    "walk_s1_end": {
+      "spec": {
+        "name": "walk_s1_end",
+        "kind": "checkpoint",
+        "path": "outputs/p121/drive/mae_walk/checkpoints/s1/final.pt"
+      },
+      "bacc": {
+        "scene|knn": {
+          "pooled": 0.5084325075149536,
+          "daytime": 0.4949342906475067,
+          "dawn/dusk": 0.4939351975917816,
+          "night": 0.46064355969429016
+        },
+        "scene|linear": {
+          "pooled": 0.6468297839164734,
+          "daytime": 0.633726179599762,
+          "dawn/dusk": 0.6544613242149353,
+          "night": 0.6268361210823059
+        },
+        "scene|knn@block04": {
+          "pooled": 0.5311763286590576,
+          "daytime": 0.5165488719940186,
+          "dawn/dusk": 0.5248538851737976,
+          "night": 0.48426198959350586
+        },
+        "scene|linear@block04": {
+          "pooled": 0.61893630027771,
+          "daytime": 0.6056695580482483,
+          "dawn/dusk": 0.6076077818870544,
+          "night": 0.603233814239502
+        },
+        "scene|knn@block05": {
+          "pooled": 0.5420942902565002,
+          "daytime": 0.5346694588661194,
+          "dawn/dusk": 0.5256683826446533,
+          "night": 0.48589685559272766
+        },
+        "scene|linear@block05": {
+          "pooled": 0.6289154887199402,
+          "daytime": 0.6229637265205383,
+          "dawn/dusk": 0.6315248608589172,
+          "night": 0.6048182249069214
+        },
+        "scene|knn@block06": {
+          "pooled": 0.5465920567512512,
+          "daytime": 0.5340168476104736,
+          "dawn/dusk": 0.5318083167076111,
+          "night": 0.5071470141410828
+        },
+        "scene|linear@block06": {
+          "pooled": 0.6384656429290771,
+          "daytime": 0.633632481098175,
+          "dawn/dusk": 0.6262193918228149,
+          "night": 0.6102002263069153
+        },
+        "scene|knn@block07": {
+          "pooled": 0.5510310530662537,
+          "daytime": 0.5389332175254822,
+          "dawn/dusk": 0.5190016627311707,
+          "night": 0.506700336933136
+        },
+        "scene|linear@block07": {
+          "pooled": 0.6447887420654297,
+          "daytime": 0.6339722871780396,
+          "dawn/dusk": 0.6280856728553772,
+          "night": 0.6313561797142029
+        },
+        "scene|knn@block08": {
+          "pooled": 0.5457755923271179,
+          "daytime": 0.5288960337638855,
+          "dawn/dusk": 0.5325930118560791,
+          "night": 0.5000555515289307
+        },
+        "scene|linear@block08": {
+          "pooled": 0.6473736763000488,
+          "daytime": 0.6351187229156494,
+          "dawn/dusk": 0.6384854316711426,
+          "night": 0.6309253573417664
+        },
+        "scene|knn@block09": {
+          "pooled": 0.5438559055328369,
+          "daytime": 0.5273091197013855,
+          "dawn/dusk": 0.5133306384086609,
+          "night": 0.5000534653663635
+        },
+        "scene|linear@block09": {
+          "pooled": 0.6484060883522034,
+          "daytime": 0.635716438293457,
+          "dawn/dusk": 0.6450926661491394,
+          "night": 0.6298161149024963
+        },
+        "scene|knn@block10": {
+          "pooled": 0.5452358722686768,
+          "daytime": 0.5338805317878723,
+          "dawn/dusk": 0.5077943205833435,
+          "night": 0.4915579557418823
+        },
+        "scene|linear@block10": {
+          "pooled": 0.6409327387809753,
+          "daytime": 0.6309816837310791,
+          "dawn/dusk": 0.6341381072998047,
+          "night": 0.6251915097236633
+        },
+        "scene|knn@block11": {
+          "pooled": 0.551787793636322,
+          "daytime": 0.536533772945404,
+          "dawn/dusk": 0.5428038835525513,
+          "night": 0.48970434069633484
+        },
+        "scene|linear@block11": {
+          "pooled": 0.6488836407661438,
+          "daytime": 0.6364128589630127,
+          "dawn/dusk": 0.6400256156921387,
+          "night": 0.627615749835968
+        },
+        "scene|knn@block12": {
+          "pooled": 0.5520932078361511,
+          "daytime": 0.5357591509819031,
+          "dawn/dusk": 0.5558982491493225,
+          "night": 0.4910145103931427
+        },
+        "scene|linear@block12": {
+          "pooled": 0.6476106643676758,
+          "daytime": 0.6335826516151428,
+          "dawn/dusk": 0.6580665111541748,
+          "night": 0.6261348128318787
+        },
+        "presence_cell:traffic light|knn": {
+          "pooled": 0.5591616034507751,
+          "daytime": 0.5534979104995728,
+          "dawn/dusk": 0.5041322708129883,
+          "night": 0.5763115882873535
+        },
+        "presence_cell:traffic light|linear": {
+          "pooled": 0.6230019927024841,
+          "daytime": 0.607434868812561,
+          "dawn/dusk": 0.5583471059799194,
+          "night": 0.6534817218780518
+        },
+        "presence_cell:traffic light|knn@block04": {
+          "pooled": 0.5835023522377014,
+          "daytime": 0.5672153234481812,
+          "dawn/dusk": 0.5247933864593506,
+          "night": 0.6136724948883057
+        },
+        "presence_cell:traffic light|linear@block04": {
+          "pooled": 0.6107099056243896,
+          "daytime": 0.5905898213386536,
+          "dawn/dusk": 0.5418182015419006,
+          "night": 0.6472814083099365
+        },
+        "presence_cell:traffic light|knn@block05": {
+          "pooled": 0.5885733366012573,
+          "daytime": 0.5692729949951172,
+          "dawn/dusk": 0.5289255976676941,
+          "night": 0.6224164962768555
+        },
+        "presence_cell:traffic light|linear@block05": {
+          "pooled": 0.614361047744751,
+          "daytime": 0.5945404767990112,
+          "dawn/dusk": 0.5576859712600708,
+          "night": 0.6482353210449219
+        },
+        "presence_cell:traffic light|knn@block06": {
+          "pooled": 0.5851926803588867,
+          "daytime": 0.5727022886276245,
+          "dawn/dusk": 0.5165289640426636,
+          "night": 0.612877607345581
+        },
+        "presence_cell:traffic light|linear@block06": {
+          "pooled": 0.6188911199569702,
+          "daytime": 0.5982441902160645,
+          "dawn/dusk": 0.5679337978363037,
+          "night": 0.652623176574707
+        },
+        "presence_cell:traffic light|knn@block07": {
+          "pooled": 0.5882352590560913,
+          "daytime": 0.5740740299224854,
+          "dawn/dusk": 0.5,
+          "night": 0.6216216087341309
+        },
+        "presence_cell:traffic light|linear@block07": {
+          "pooled": 0.6236781477928162,
+          "daytime": 0.5980247259140015,
+          "dawn/dusk": 0.5826445817947388,
+          "night": 0.6613036394119263
+        },
+        "presence_cell:traffic light|knn@block08": {
+          "pooled": 0.5882352590560913,
+          "daytime": 0.5788751840591431,
+          "dawn/dusk": 0.5413222908973694,
+          "night": 0.6081081032752991
+        },
+        "presence_cell:traffic light|linear@block08": {
+          "pooled": 0.6268424391746521,
+          "daytime": 0.6072153449058533,
+          "dawn/dusk": 0.5814875960350037,
+          "night": 0.6583148241043091
+        },
+        "presence_cell:traffic light|knn@block09": {
+          "pooled": 0.5953346490859985,
+          "daytime": 0.5850479602813721,
+          "dawn/dusk": 0.5206611156463623,
+          "night": 0.6216216087341309
+        },
+        "presence_cell:traffic light|linear@block09": {
+          "pooled": 0.6312779188156128,
+          "daytime": 0.6107544898986816,
+          "dawn/dusk": 0.5778512358665466,
+          "night": 0.6653417944908142
+        },
+        "presence_cell:traffic light|knn@block10": {
+          "pooled": 0.5818120241165161,
+          "daytime": 0.5720164775848389,
+          "dawn/dusk": 0.508264422416687,
+          "night": 0.6073132157325745
+        },
+        "presence_cell:traffic light|linear@block10": {
+          "pooled": 0.6264503002166748,
+          "daytime": 0.6073524951934814,
+          "dawn/dusk": 0.5773553848266602,
+          "night": 0.6580286026000977
+        },
+        "presence_cell:traffic light|knn@block11": {
+          "pooled": 0.5862069129943848,
+          "daytime": 0.5795609951019287,
+          "dawn/dusk": 0.5206611156463623,
+          "night": 0.6065182685852051
+        },
+        "presence_cell:traffic light|linear@block11": {
+          "pooled": 0.6268154382705688,
+          "daytime": 0.6113305687904358,
+          "dawn/dusk": 0.5636364221572876,
+          "night": 0.6569157838821411
+        },
+        "presence_cell:traffic light|knn@block12": {
+          "pooled": 0.5818120241165161,
+          "daytime": 0.5610425472259521,
+          "dawn/dusk": 0.5661157369613647,
+          "night": 0.6089029908180237
+        },
+        "presence_cell:traffic light|linear@block12": {
+          "pooled": 0.6238809823989868,
+          "daytime": 0.609958827495575,
+          "dawn/dusk": 0.551735520362854,
+          "night": 0.6538950800895691
+        }
+      }
+    },
+    "walk_s2_end": {
+      "spec": {
+        "name": "walk_s2_end",
+        "kind": "checkpoint",
+        "path": "outputs/p121/drive/mae_walk/checkpoints/s2/final.pt"
+      },
+      "bacc": {
+        "scene|knn": {
+          "pooled": 0.5158478021621704,
+          "daytime": 0.4977991580963135,
+          "dawn/dusk": 0.48385825753211975,
+          "night": 0.49320128560066223
+        },
+        "scene|linear": {
+          "pooled": 0.6609797477722168,
+          "daytime": 0.6452155709266663,
+          "dawn/dusk": 0.6626837849617004,
+          "night": 0.6565480828285217
+        },
+        "scene|knn@block04": {
+          "pooled": 0.5447904467582703,
+          "daytime": 0.5351340174674988,
+          "dawn/dusk": 0.5024979710578918,
+          "night": 0.5071107745170593
+        },
+        "scene|linear@block04": {
+          "pooled": 0.6395333409309387,
+          "daytime": 0.6246533393859863,
+          "dawn/dusk": 0.6422960758209229,
+          "night": 0.6291100978851318
+        },
+        "scene|knn@block05": {
+          "pooled": 0.5630553364753723,
+          "daytime": 0.5584898591041565,
+          "dawn/dusk": 0.5047777891159058,
+          "night": 0.5166988372802734
+        },
+        "scene|linear@block05": {
+          "pooled": 0.651455819606781,
+          "daytime": 0.639579713344574,
+          "dawn/dusk": 0.6366413235664368,
+          "night": 0.6414473652839661
+        },
+        "scene|knn@block06": {
+          "pooled": 0.5541810393333435,
+          "daytime": 0.546516478061676,
+          "dawn/dusk": 0.49409809708595276,
+          "night": 0.5135478377342224
+        },
+        "scene|linear@block06": {
+          "pooled": 0.6572020053863525,
+          "daytime": 0.6460472941398621,
+          "dawn/dusk": 0.6520121097564697,
+          "night": 0.6421496868133545
+        },
+        "scene|knn@block07": {
+          "pooled": 0.5601305365562439,
+          "daytime": 0.5529634952545166,
+          "dawn/dusk": 0.4939921796321869,
+          "night": 0.513550341129303
+        },
+        "scene|linear@block07": {
+          "pooled": 0.6580880284309387,
+          "daytime": 0.6445394158363342,
+          "dawn/dusk": 0.6651001572608948,
+          "night": 0.6462578177452087
+        },
+        "scene|knn@block08": {
+          "pooled": 0.567374050617218,
+          "daytime": 0.5581309199333191,
+          "dawn/dusk": 0.5199212431907654,
+          "night": 0.518345057964325
+        },
+        "scene|linear@block08": {
+          "pooled": 0.6630594730377197,
+          "daytime": 0.6489717364311218,
+          "dawn/dusk": 0.6784214973449707,
+          "night": 0.6494324207305908
+        },
+        "scene|knn@block09": {
+          "pooled": 0.5627380013465881,
+          "daytime": 0.547954261302948,
+          "dawn/dusk": 0.5177952647209167,
+          "night": 0.5240089893341064
+        },
+        "scene|linear@block09": {
+          "pooled": 0.6630338430404663,
+          "daytime": 0.6510588526725769,
+          "dawn/dusk": 0.6708638668060303,
+          "night": 0.6454159617424011
+        },
+        "scene|knn@block10": {
+          "pooled": 0.5673316121101379,
+          "daytime": 0.5552547574043274,
+          "dawn/dusk": 0.5282930731773376,
+          "night": 0.523463785648346
+        },
+        "scene|linear@block10": {
+          "pooled": 0.6632846593856812,
+          "daytime": 0.6490535736083984,
+          "dawn/dusk": 0.66083163022995,
+          "night": 0.6562433838844299
+        },
+        "scene|knn@block11": {
+          "pooled": 0.5671099424362183,
+          "daytime": 0.5583911538124084,
+          "dawn/dusk": 0.5306009650230408,
+          "night": 0.5136644840240479
+        },
+        "scene|linear@block11": {
+          "pooled": 0.663528323173523,
+          "daytime": 0.6476168036460876,
+          "dawn/dusk": 0.6446807980537415,
+          "night": 0.6526965498924255
+        },
+        "scene|knn@block12": {
+          "pooled": 0.5670941472053528,
+          "daytime": 0.551034152507782,
+          "dawn/dusk": 0.522411048412323,
+          "night": 0.5242359042167664
+        },
+        "scene|linear@block12": {
+          "pooled": 0.661097526550293,
+          "daytime": 0.6466834545135498,
+          "dawn/dusk": 0.6563327312469482,
+          "night": 0.6539230942726135
+        },
+        "presence_cell:traffic light|knn": {
+          "pooled": 0.5736984014511108,
+          "daytime": 0.5610425472259521,
+          "dawn/dusk": 0.5413223505020142,
+          "night": 0.5945945978164673
+        },
+        "presence_cell:traffic light|linear": {
+          "pooled": 0.6242866516113281,
+          "daytime": 0.6185734272003174,
+          "dawn/dusk": 0.5515701770782471,
+          "night": 0.6448966264724731
+        },
+        "presence_cell:traffic light|knn@block04": {
+          "pooled": 0.5895875692367554,
+          "daytime": 0.5727022886276245,
+          "dawn/dusk": 0.5165289044380188,
+          "night": 0.6232114434242249
+        },
+        "presence_cell:traffic light|linear@block04": {
+          "pooled": 0.6206355690956116,
+          "daytime": 0.6010699272155762,
+          "dawn/dusk": 0.5730578303337097,
+          "night": 0.6524642109870911
+        },
+        "presence_cell:traffic light|knn@block05": {
+          "pooled": 0.5831643342971802,
+          "daytime": 0.5733882188796997,
+          "dawn/dusk": 0.4917355179786682,
+          "night": 0.6120827198028564
+        },
+        "presence_cell:traffic light|linear@block05": {
+          "pooled": 0.6250439882278442,
+          "daytime": 0.613305926322937,
+          "dawn/dusk": 0.5692561864852905,
+          "night": 0.6493799686431885
+        },
+        "presence_cell:traffic light|knn@block06": {
+          "pooled": 0.5868830680847168,
+          "daytime": 0.5802469253540039,
+          "dawn/dusk": 0.5123966932296753,
+          "night": 0.6089030504226685
+        },
+        "presence_cell:traffic light|linear@block06": {
+          "pooled": 0.6263961791992188,
+          "daytime": 0.6126748919487,
+          "dawn/dusk": 0.5722314119338989,
+          "night": 0.6527186036109924
+        },
+        "presence_cell:traffic light|knn@block07": {
+          "pooled": 0.5865449905395508,
+          "daytime": 0.5720164775848389,
+          "dawn/dusk": 0.5041322112083435,
+          "night": 0.6192368865013123
+        },
+        "presence_cell:traffic light|linear@block07": {
+          "pooled": 0.6290736794471741,
+          "daytime": 0.6182167530059814,
+          "dawn/dusk": 0.5684297680854797,
+          "night": 0.653322696685791
+        },
+        "presence_cell:traffic light|knn@block08": {
+          "pooled": 0.5794456005096436,
+          "daytime": 0.568587064743042,
+          "dawn/dusk": 0.5289255976676941,
+          "night": 0.6017488241195679
+        },
+        "presence_cell:traffic light|linear@block08": {
+          "pooled": 0.632562518119812,
+          "daytime": 0.6225788593292236,
+          "dawn/dusk": 0.5725619792938232,
+          "night": 0.6556757092475891
+        },
+        "presence_cell:traffic light|knn@block09": {
+          "pooled": 0.5801216959953308,
+          "daytime": 0.5644718408584595,
+          "dawn/dusk": 0.5371900796890259,
+          "night": 0.6065182685852051
+        },
+        "presence_cell:traffic light|linear@block09": {
+          "pooled": 0.6310479640960693,
+          "daytime": 0.6191220879554749,
+          "dawn/dusk": 0.575702428817749,
+          "night": 0.6555166840553284
+        },
+        "presence_cell:traffic light|knn@block10": {
+          "pooled": 0.5811359286308289,
+          "daytime": 0.5658435821533203,
+          "dawn/dusk": 0.5206611156463623,
+          "night": 0.6104928255081177
+        },
+        "presence_cell:traffic light|linear@block10": {
+          "pooled": 0.6295875310897827,
+          "daytime": 0.6196982264518738,
+          "dawn/dusk": 0.571239709854126,
+          "night": 0.652273416519165
+        },
+        "presence_cell:traffic light|knn@block11": {
+          "pooled": 0.5757268667221069,
+          "daytime": 0.570644736289978,
+          "dawn/dusk": 0.4834710657596588,
+          "night": 0.5993640422821045
+        },
+        "presence_cell:traffic light|linear@block11": {
+          "pooled": 0.6268965601921082,
+          "daytime": 0.6195335388183594,
+          "dawn/dusk": 0.5626446008682251,
+          "night": 0.6477901339530945
+        },
+        "presence_cell:traffic light|knn@block12": {
+          "pooled": 0.5784313678741455,
+          "daytime": 0.5713305473327637,
+          "dawn/dusk": 0.5247933864593506,
+          "night": 0.5969793796539307
+        },
+        "presence_cell:traffic light|linear@block12": {
+          "pooled": 0.6258958578109741,
+          "daytime": 0.6162688732147217,
+          "dawn/dusk": 0.5527272820472717,
+          "night": 0.6511287689208984
+        }
+      }
+    },
+    "walk_s3_end": {
+      "spec": {
+        "name": "walk_s3_end",
+        "kind": "checkpoint",
+        "path": "outputs/p121/drive/mae_walk/checkpoints/s3/final.pt"
+      },
+      "bacc": {
+        "scene|knn": {
+          "pooled": 0.5167650580406189,
+          "daytime": 0.5020940899848938,
+          "dawn/dusk": 0.47044888138771057,
+          "night": 0.48591282963752747
+        },
+        "scene|linear": {
+          "pooled": 0.6543644070625305,
+          "daytime": 0.6400450468063354,
+          "dawn/dusk": 0.6633815765380859,
+          "night": 0.6457063555717468
+        },
+        "scene|knn@block04": {
+          "pooled": 0.553493320941925,
+          "daytime": 0.5458529591560364,
+          "dawn/dusk": 0.5214444994926453,
+          "night": 0.5006911158561707
+        },
+        "scene|linear@block04": {
+          "pooled": 0.6349559426307678,
+          "daytime": 0.6214888095855713,
+          "dawn/dusk": 0.6242190003395081,
+          "night": 0.6277341842651367
+        },
+        "scene|knn@block05": {
+          "pooled": 0.5524559617042542,
+          "daytime": 0.5518222451210022,
+          "dawn/dusk": 0.504098117351532,
+          "night": 0.49438774585723877
+        },
+        "scene|linear@block05": {
+          "pooled": 0.6470838189125061,
+          "daytime": 0.6326044201850891,
+          "dawn/dusk": 0.6384122371673584,
+          "night": 0.6458918452262878
+        },
+        "scene|knn@block06": {
+          "pooled": 0.5615941882133484,
+          "daytime": 0.5594801902770996,
+          "dawn/dusk": 0.4963010549545288,
+          "night": 0.5126964449882507
+        },
+        "scene|linear@block06": {
+          "pooled": 0.6560184359550476,
+          "daytime": 0.6443413496017456,
+          "dawn/dusk": 0.6557637453079224,
+          "night": 0.6493897438049316
+        },
+        "scene|knn@block07": {
+          "pooled": 0.5617995262145996,
+          "daytime": 0.5517668724060059,
+          "dawn/dusk": 0.5166929364204407,
+          "night": 0.519447922706604
+        },
+        "scene|linear@block07": {
+          "pooled": 0.6571279168128967,
+          "daytime": 0.6468892097473145,
+          "dawn/dusk": 0.6710718274116516,
+          "night": 0.6416504383087158
+        },
+        "scene|knn@block08": {
+          "pooled": 0.5715412497520447,
+          "daytime": 0.564627468585968,
+          "dawn/dusk": 0.5415205359458923,
+          "night": 0.5185723304748535
+        },
+        "scene|linear@block08": {
+          "pooled": 0.6610996723175049,
+          "daytime": 0.6444627642631531,
+          "dawn/dusk": 0.6671433448791504,
+          "night": 0.6459260582923889
+        },
+        "scene|knn@block09": {
+          "pooled": 0.5701647400856018,
+          "daytime": 0.5613142251968384,
+          "dawn/dusk": 0.5248538851737976,
+          "night": 0.5262008309364319
+        },
+        "scene|linear@block09": {
+          "pooled": 0.6556734442710876,
+          "daytime": 0.6409361362457275,
+          "dawn/dusk": 0.6617429852485657,
+          "night": 0.6363653540611267
+        },
+        "scene|knn@block10": {
+          "pooled": 0.5693647265434265,
+          "daytime": 0.5567257404327393,
+          "dawn/dusk": 0.5111276507377625,
+          "night": 0.5336041450500488
+        },
+        "scene|linear@block10": {
+          "pooled": 0.6604688167572021,
+          "daytime": 0.6479813456535339,
+          "dawn/dusk": 0.6616293787956238,
+          "night": 0.6514468789100647
+        },
+        "scene|knn@block11": {
+          "pooled": 0.5617921948432922,
+          "daytime": 0.547398567199707,
+          "dawn/dusk": 0.531597375869751,
+          "night": 0.519784688949585
+        },
+        "scene|linear@block11": {
+          "pooled": 0.6574034094810486,
+          "daytime": 0.6440643668174744,
+          "dawn/dusk": 0.6602621674537659,
+          "night": 0.6440022587776184
+        },
+        "scene|knn@block12": {
+          "pooled": 0.5656124353408813,
+          "daytime": 0.5495970845222473,
+          "dawn/dusk": 0.5157443881034851,
+          "night": 0.5267520546913147
+        },
+        "scene|linear@block12": {
+          "pooled": 0.6565455794334412,
+          "daytime": 0.6411752700805664,
+          "dawn/dusk": 0.6695612072944641,
+          "night": 0.6486284732818604
+        },
+        "presence_cell:traffic light|knn": {
+          "pooled": 0.5747126340866089,
+          "daytime": 0.562414288520813,
+          "dawn/dusk": 0.5247933864593506,
+          "night": 0.5985691547393799
+        },
+        "presence_cell:traffic light|linear": {
+          "pooled": 0.6284516453742981,
+          "daytime": 0.6221673488616943,
+          "dawn/dusk": 0.5547107458114624,
+          "night": 0.6499204635620117
+        },
+        "presence_cell:traffic light|knn@block04": {
+          "pooled": 0.5811358690261841,
+          "daytime": 0.5596708059310913,
+          "dawn/dusk": 0.5123966932296753,
+          "night": 0.6192368268966675
+        },
+        "presence_cell:traffic light|linear@block04": {
+          "pooled": 0.6235564947128296,
+          "daytime": 0.6077091693878174,
+          "dawn/dusk": 0.5646281242370605,
+          "night": 0.6532591581344604
+        },
+        "presence_cell:traffic light|knn@block05": {
+          "pooled": 0.5777552127838135,
+          "daytime": 0.5713305473327637,
+          "dawn/dusk": 0.5,
+          "night": 0.6001589894294739
+        },
+        "presence_cell:traffic light|linear@block05": {
+          "pooled": 0.6305882930755615,
+          "daytime": 0.6186556816101074,
+          "dawn/dusk": 0.5661157369613647,
+          "night": 0.6568204164505005
+        },
+        "presence_cell:traffic light|knn@block06": {
+          "pooled": 0.5797836184501648,
+          "daytime": 0.5720164775848389,
+          "dawn/dusk": 0.4876033067703247,
+          "night": 0.6065182685852051
+        },
+        "presence_cell:traffic light|linear@block06": {
+          "pooled": 0.633833646774292,
+          "daytime": 0.6173662543296814,
+          "dawn/dusk": 0.5755372047424316,
+          "night": 0.6641335487365723
+        },
+        "presence_cell:traffic light|knn@block07": {
+          "pooled": 0.5862069129943848,
+          "daytime": 0.576817512512207,
+          "dawn/dusk": 0.4876033067703247,
+          "night": 0.6160572171211243
+        },
+        "presence_cell:traffic light|linear@block07": {
+          "pooled": 0.634198784828186,
+          "daytime": 0.6224417090415955,
+          "dawn/dusk": 0.5884296894073486,
+          "night": 0.6566295623779297
+        },
+        "presence_cell:traffic light|knn@block08": {
+          "pooled": 0.5841784477233887,
+          "daytime": 0.5775034427642822,
+          "dawn/dusk": 0.4793388247489929,
+          "night": 0.6120826601982117
+        },
+        "presence_cell:traffic light|linear@block08": {
+          "pooled": 0.6356997489929199,
+          "daytime": 0.6264746189117432,
+          "dawn/dusk": 0.5828099250793457,
+          "night": 0.6565660238265991
+        },
+        "presence_cell:traffic light|knn@block09": {
+          "pooled": 0.5828262567520142,
+          "daytime": 0.5747599601745605,
+          "dawn/dusk": 0.4958677887916565,
+          "night": 0.6089030504226685
+        },
+        "presence_cell:traffic light|linear@block09": {
+          "pooled": 0.6356321573257446,
+          "daytime": 0.6266392469406128,
+          "dawn/dusk": 0.5872727632522583,
+          "night": 0.6553577184677124
+        },
+        "presence_cell:traffic light|knn@block10": {
+          "pooled": 0.5814739465713501,
+          "daytime": 0.576817512512207,
+          "dawn/dusk": 0.4628099203109741,
+          "night": 0.6096979379653931
+        },
+        "presence_cell:traffic light|linear@block10": {
+          "pooled": 0.6351183652877808,
+          "daytime": 0.6277915239334106,
+          "dawn/dusk": 0.5747107267379761,
+          "night": 0.6552305221557617
+        },
+        "presence_cell:traffic light|knn@block11": {
+          "pooled": 0.593644380569458,
+          "daytime": 0.5939643383026123,
+          "dawn/dusk": 0.4876033067703247,
+          "night": 0.6136724948883057
+        },
+        "presence_cell:traffic light|linear@block11": {
+          "pooled": 0.6341041326522827,
+          "daytime": 0.6232647895812988,
+          "dawn/dusk": 0.5728925466537476,
+          "night": 0.6584420204162598
+        },
+        "presence_cell:traffic light|knn@block12": {
+          "pooled": 0.5780932903289795,
+          "daytime": 0.5850479602813721,
+          "dawn/dusk": 0.4710744023323059,
+          "night": 0.5906200408935547
+        },
+        "presence_cell:traffic light|linear@block12": {
+          "pooled": 0.6326842308044434,
+          "daytime": 0.6245816349983215,
+          "dawn/dusk": 0.5568594932556152,
+          "night": 0.6566613912582397
+        }
+      }
+    },
+    "walk_s4_end": {
+      "spec": {
+        "name": "walk_s4_end",
+        "kind": "checkpoint",
+        "path": "outputs/p121/drive/mae_walk/checkpoints/s4/final.pt"
+      },
+      "bacc": {
+        "scene|knn": {
+          "pooled": 0.5028038620948792,
+          "daytime": 0.49751415848731995,
+          "dawn/dusk": 0.4402950704097748,
+          "night": 0.4614050090312958
+        },
+        "scene|linear": {
+          "pooled": 0.6597002148628235,
+          "daytime": 0.6430113911628723,
+          "dawn/dusk": 0.6548059582710266,
+          "night": 0.648465633392334
+        },
+        "scene|knn@block04": {
+          "pooled": 0.5394254326820374,
+          "daytime": 0.5284993052482605,
+          "dawn/dusk": 0.5253815054893494,
+          "night": 0.49862730503082275
+        },
+        "scene|linear@block04": {
+          "pooled": 0.6384374499320984,
+          "daytime": 0.6258352994918823,
+          "dawn/dusk": 0.6398436427116394,
+          "night": 0.6215591430664062
+        },
+        "scene|knn@block05": {
+          "pooled": 0.5525944232940674,
+          "daytime": 0.5495591759681702,
+          "dawn/dusk": 0.495515376329422,
+          "night": 0.5017911195755005
+        },
+        "scene|linear@block05": {
+          "pooled": 0.6475557684898376,
+          "daytime": 0.6369464993476868,
+          "dawn/dusk": 0.6523304581642151,
+          "night": 0.6300818920135498
+        },
+        "scene|knn@block06": {
+          "pooled": 0.5642629861831665,
+          "daytime": 0.5613450407981873,
+          "dawn/dusk": 0.5204199552536011,
+          "night": 0.5216272473335266
+        },
+        "scene|linear@block06": {
+          "pooled": 0.6538439393043518,
+          "daytime": 0.6488022208213806,
+          "dawn/dusk": 0.6616822481155396,
+          "night": 0.6228916645050049
+        },
+        "scene|knn@block07": {
+          "pooled": 0.5658872127532959,
+          "daytime": 0.5606603622436523,
+          "dawn/dusk": 0.5275843739509583,
+          "night": 0.5182486772537231
+        },
+        "scene|linear@block07": {
+          "pooled": 0.6600966453552246,
+          "daytime": 0.6499874591827393,
+          "dawn/dusk": 0.6803383827209473,
+          "night": 0.6351662874221802
+        },
+        "scene|knn@block08": {
+          "pooled": 0.5577921867370605,
+          "daytime": 0.5454627871513367,
+          "dawn/dusk": 0.5298922657966614,
+          "night": 0.510611355304718
+        },
+        "scene|linear@block08": {
+          "pooled": 0.6625543236732483,
+          "daytime": 0.6519824862480164,
+          "dawn/dusk": 0.6804430484771729,
+          "night": 0.6408306956291199
+        },
+        "scene|knn@block09": {
+          "pooled": 0.5653985142707825,
+          "daytime": 0.551692008972168,
+          "dawn/dusk": 0.5270576477050781,
+          "night": 0.5241217017173767
+        },
+        "scene|linear@block09": {
+          "pooled": 0.6626833081245422,
+          "daytime": 0.6493000984191895,
+          "dawn/dusk": 0.691440999507904,
+          "night": 0.6440925002098083
+        },
+        "scene|knn@block10": {
+          "pooled": 0.5656436681747437,
+          "daytime": 0.5480998158454895,
+          "dawn/dusk": 0.5402860045433044,
+          "night": 0.5311904549598694
+        },
+        "scene|linear@block10": {
+          "pooled": 0.6639061570167542,
+          "daytime": 0.6506471633911133,
+          "dawn/dusk": 0.6791626811027527,
+          "night": 0.6500895619392395
+        },
+        "scene|knn@block11": {
+          "pooled": 0.5670216083526611,
+          "daytime": 0.5507356524467468,
+          "dawn/dusk": 0.5372676253318787,
+          "night": 0.5313192009925842
+        },
+        "scene|linear@block11": {
+          "pooled": 0.657802402973175,
+          "daytime": 0.6439326405525208,
+          "dawn/dusk": 0.6577605605125427,
+          "night": 0.6361629366874695
+        },
+        "scene|knn@block12": {
+          "pooled": 0.5679441094398499,
+          "daytime": 0.5508372187614441,
+          "dawn/dusk": 0.5339342951774597,
+          "night": 0.5242359042167664
+        },
+        "scene|linear@block12": {
+          "pooled": 0.6607546210289001,
+          "daytime": 0.6472617983818054,
+          "dawn/dusk": 0.672808825969696,
+          "night": 0.6478771567344666
+        },
+        "presence_cell:traffic light|knn": {
+          "pooled": 0.569303572177887,
+          "daytime": 0.5596708059310913,
+          "dawn/dusk": 0.5413223505020142,
+          "night": 0.5858505964279175
+        },
+        "presence_cell:traffic light|linear": {
+          "pooled": 0.6279512643814087,
+          "daytime": 0.6148697137832642,
+          "dawn/dusk": 0.5565289258956909,
+          "night": 0.656852126121521
+        },
+        "presence_cell:traffic light|knn@block04": {
+          "pooled": 0.5686274766921997,
+          "daytime": 0.5548696517944336,
+          "dawn/dusk": 0.4793388247489929,
+          "night": 0.6017488241195679
+        },
+        "presence_cell:traffic light|linear@block04": {
+          "pooled": 0.6241514682769775,
+          "daytime": 0.6098490953445435,
+          "dawn/dusk": 0.5601652264595032,
+          "night": 0.6530365347862244
+        },
+        "presence_cell:traffic light|knn@block05": {
+          "pooled": 0.5841785073280334,
+          "daytime": 0.5802469253540039,
+          "dawn/dusk": 0.4876033067703247,
+          "night": 0.6073131561279297
+        },
+        "presence_cell:traffic light|linear@block05": {
+          "pooled": 0.6330628395080566,
+          "daytime": 0.6234568357467651,
+          "dawn/dusk": 0.5634710788726807,
+          "night": 0.657583475112915
+        },
+        "presence_cell:traffic light|knn@block06": {
+          "pooled": 0.5882352590560913,
+          "daytime": 0.5850480198860168,
+          "dawn/dusk": 0.5165289044380188,
+          "night": 0.6057233810424805
+        },
+        "presence_cell:traffic light|linear@block06": {
+          "pooled": 0.6279919147491455,
+          "daytime": 0.6100686192512512,
+          "dawn/dusk": 0.5672727823257446,
+          "night": 0.6604452133178711
+        },
+        "presence_cell:traffic light|knn@block07": {
+          "pooled": 0.5818120241165161,
+          "daytime": 0.5699588060379028,
+          "dawn/dusk": 0.5495867729187012,
+          "night": 0.6017488241195679
+        },
+        "presence_cell:traffic light|linear@block07": {
+          "pooled": 0.6342529058456421,
+          "daytime": 0.6181618571281433,
+          "dawn/dusk": 0.586776852607727,
+          "night": 0.6620349884033203
+        },
+        "presence_cell:traffic light|knn@block08": {
+          "pooled": 0.5943204760551453,
+          "daytime": 0.5802469253540039,
+          "dawn/dusk": 0.5619834661483765,
+          "night": 0.6168521642684937
+        },
+        "presence_cell:traffic light|linear@block08": {
+          "pooled": 0.6336308717727661,
+          "daytime": 0.617750346660614,
+          "dawn/dusk": 0.5752065777778625,
+          "night": 0.6632750630378723
+        },
+        "presence_cell:traffic light|knn@block09": {
+          "pooled": 0.5848546028137207,
+          "daytime": 0.5733882188796997,
+          "dawn/dusk": 0.5247933864593506,
+          "night": 0.6096979379653931
+        },
+        "presence_cell:traffic light|linear@block09": {
+          "pooled": 0.6350371837615967,
+          "daytime": 0.6229080557823181,
+          "dawn/dusk": 0.5714049339294434,
+          "night": 0.6613354682922363
+        },
+        "presence_cell:traffic light|knn@block10": {
+          "pooled": 0.5824881792068481,
+          "daytime": 0.570644736289978,
+          "dawn/dusk": 0.5123966932296753,
+          "night": 0.6096979379653931
+        },
+        "presence_cell:traffic light|linear@block10": {
+          "pooled": 0.6321163177490234,
+          "daytime": 0.6198902130126953,
+          "dawn/dusk": 0.5623140931129456,
+          "night": 0.659713864326477
+        },
+        "presence_cell:traffic light|knn@block11": {
+          "pooled": 0.5909398198127747,
+          "daytime": 0.5788751840591431,
+          "dawn/dusk": 0.5371900796890259,
+          "night": 0.6152623295783997
+        },
+        "presence_cell:traffic light|linear@block11": {
+          "pooled": 0.6339282989501953,
+          "daytime": 0.6191769242286682,
+          "dawn/dusk": 0.5576859712600708,
+          "night": 0.665691614151001
+        },
+        "presence_cell:traffic light|knn@block12": {
+          "pooled": 0.5845165252685547,
+          "daytime": 0.5720164775848389,
+          "dawn/dusk": 0.5289256572723389,
+          "night": 0.6096979379653931
+        },
+        "presence_cell:traffic light|linear@block12": {
+          "pooled": 0.6297768354415894,
+          "daytime": 0.6165980100631714,
+          "dawn/dusk": 0.5447933673858643,
+          "night": 0.6613990664482117
+        }
+      }
+    }
+  }
+}

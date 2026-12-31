@@ -1,0 +1,246 @@
+[
+  {
+    "option": "today",
+    "left": 60611,
+    "share": 0.866,
+    "fleet_day k1": [
+      1370,
+      "dusk"
+    ],
+    "fleet_day k4": [
+      1472,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k1": [
+      1062,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k4": [
+      1062,
+      "dusk"
+    ],
+    "fleet_day_uneven k1": [
+      2419,
+      "dusk"
+    ],
+    "fleet_day_uneven k4": [
+      2598,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k1": [
+      1882,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k4": [
+      1882,
+      "dusk"
+    ],
+    "weather_by_day k1": [
+      832,
+      "rain_night"
+    ],
+    "weather_by_day k4": [
+      928,
+      "rain_night"
+    ],
+    "weather_by_weather k1": [
+      816,
+      "rain_night"
+    ],
+    "weather_by_weather k4": [
+      912,
+      "rain_night"
+    ],
+    "place_nyc_bay k1": [
+      2611,
+      "bay"
+    ],
+    "place_nyc_bay k4": [
+      2714,
+      "bay"
+    ]
+  },
+  {
+    "option": "today + 9,000 as they come",
+    "left": 51611,
+    "share": 0.738,
+    "fleet_day k1": [
+      1165,
+      "dusk"
+    ],
+    "fleet_day k4": [
+      1267,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k1": [
+      858,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k4": [
+      960,
+      "dusk"
+    ],
+    "fleet_day_uneven k1": [
+      2061,
+      "dusk"
+    ],
+    "fleet_day_uneven k4": [
+      2240,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k1": [
+      1523,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k4": [
+      1702,
+      "dusk"
+    ],
+    "weather_by_day k1": [
+      736,
+      "rain_night"
+    ],
+    "weather_by_day k4": [
+      736,
+      "rain_night"
+    ],
+    "weather_by_weather k1": [
+      720,
+      "rain_night"
+    ],
+    "weather_by_weather k4": [
+      720,
+      "rain_night"
+    ],
+    "place_nyc_bay k1": [
+      2202,
+      "bay"
+    ],
+    "place_nyc_bay k4": [
+      2304,
+      "bay"
+    ]
+  },
+  {
+    "option": "today + 9,000 day and night",
+    "left": 51154,
+    "share": 0.731,
+    "fleet_day k1": [
+      1267,
+      "dusk"
+    ],
+    "fleet_day k4": [
+      1370,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k1": [
+      960,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k4": [
+      960,
+      "dusk"
+    ],
+    "fleet_day_uneven k1": [
+      2240,
+      "dusk"
+    ],
+    "fleet_day_uneven k4": [
+      2419,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k1": [
+      1702,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k4": [
+      1702,
+      "dusk"
+    ],
+    "weather_by_day k1": [
+      736,
+      "rain_night"
+    ],
+    "weather_by_day k4": [
+      736,
+      "rain_night"
+    ],
+    "weather_by_weather k1": [
+      720,
+      "rain_night"
+    ],
+    "weather_by_weather k4": [
+      720,
+      "rain_night"
+    ],
+    "place_nyc_bay k1": [
+      2202,
+      "bay"
+    ],
+    "place_nyc_bay k4": [
+      2304,
+      "bay"
+    ]
+  },
+  {
+    "option": "larger selection + 9,000 day and night",
+    "left": 45682,
+    "share": 0.653,
+    "fleet_day k1": [
+      1165,
+      "dusk"
+    ],
+    "fleet_day k4": [
+      1165,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k1": [
+      858,
+      "dusk"
+    ],
+    "fleet_day dusk<10 k4": [
+      858,
+      "dusk"
+    ],
+    "fleet_day_uneven k1": [
+      2061,
+      "dusk"
+    ],
+    "fleet_day_uneven k4": [
+      2061,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k1": [
+      1523,
+      "dusk"
+    ],
+    "fleet_day_uneven dusk<10 k4": [
+      1523,
+      "dusk"
+    ],
+    "weather_by_day k1": [
+      640,
+      "rain_night"
+    ],
+    "weather_by_day k4": [
+      640,
+      "rain_night"
+    ],
+    "weather_by_weather k1": [
+      624,
+      "rain_night"
+    ],
+    "weather_by_weather k4": [
+      624,
+      "rain_night"
+    ],
+    "place_nyc_bay k1": [
+      1894,
+      "bay"
+    ],
+    "place_nyc_bay k4": [
+      1997,
+      "bay"
+    ]
+  }
+]

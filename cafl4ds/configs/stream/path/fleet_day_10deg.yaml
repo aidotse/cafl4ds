@@ -1,0 +1,19 @@
+# fleet_day with the light handed over at one height of the sun, 10 degrees: the day runs from there and back to it,
+# and dusk starts below it. In fleet_day a quarter of the clips labelled dusk are filmed under a higher sun, so there
+# the light jumps back up as the day ends. Dusk's lower bound drops the few clips filmed in deep night. The same dwells
+# as fleet_day, which are placeholders (P1.3.3).
+name: fleet_day_10deg
+regimes:
+  day:
+    where: { place: nyc, timeofday: daytime, sun_elevation: { min: 10 } }
+    order: { by: solar_day, start: midnight } # morning to evening
+  dusk:
+    where: { place: nyc, timeofday: dawn/dusk, sun_side: setting, sun_elevation: { min: -12, max: 10 } }
+    order: { by: solar_day }
+  night:
+    where: { place: nyc, timeofday: night, sun_elevation: { max: 6 } }
+    order: { by: solar_day, start: noon, deep_night: -18, deep_night_by: solar_time }
+cycle:
+  - { regime: day, frames: 38400 }
+  - { regime: dusk, frames: 25600 }
+  - { regime: night, frames: 38400 }

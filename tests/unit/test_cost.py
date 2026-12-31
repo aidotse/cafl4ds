@@ -541,6 +541,34 @@ def test_the_summary_scales_a_drive_and_a_read() -> None:
     assert "~3.1" in text and "304" in text
 
 
+def test_a_drives_health_reads_are_its_own_arms_and_a_borrowed_time_says_so() -> None:
+    """500,000 frames at a reading per 800 are 625 readings; an arm that was not timed borrows SimSiam's, labelled."""
+    script = _script("summarize_cost")
+    timed = {"simsiam_dino": 12.0, "dino": 18.0}
+    results = {f"compute_{a}_224_none_b32": _compute(a, 32, 0.5) for a in (*timed, "mae")}
+    for arm, seconds in timed.items():
+        results[f"feed_{arm}_224"] = {
+            "kind": "feed",
+            "arm": arm,
+            "size": [224, 224],
+            "saver": "none",
+            "rule": "walk1",
+            "batch": 32,
+            "workers": 8,
+            "status": "ok",
+            "late_wait_s": _step(0.01),
+            "step_s": _step(0.5),
+            "health_read_s": _step(seconds),
+            "canary_frames": 900,
+            "host": {"other_cores": 0.1},
+        }
+    hours = {d["arm"]: d["health_reads_h"] for d in script.summarize(results)["drives"]}
+    for arm, seconds in (("simsiam_dino", 12.0), ("dino", 18.0), ("mae", 12.0)):
+        assert hours[arm]["value"] == pytest.approx(625 * seconds / 3600)
+        source = arm if arm in timed else "simsiam_dino"
+        assert hours[arm]["scaled_from"] == f"625 reads, one per 800 frames, timed on {source}"
+
+
 def _at(result: dict[str, Any], started: str, finished: str) -> dict[str, Any]:
     return {**result, "started": started, "finished": finished}
 

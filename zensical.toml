@@ -114,6 +114,7 @@ nav = [
       { "Design notes" = "experiments/phase1/P1.3/design.md" },
       { "P1.3.0 The testbed" = [ { "Summary" = "experiments/phase1/P1.3/P1.3.0-summary.md" }, { "Details" = "experiments/phase1/P1.3/P1.3.0.md" } ] },
       { "P1.3.1 The measurement setup" = [ { "Summary" = "experiments/phase1/P1.3/P1.3.1-summary.md" }, { "Details" = "experiments/phase1/P1.3/P1.3.1.md" } ] },
+      { "Audit" = "experiments/phase1/P1.3/audit.md" },
     ] },
     { "P1.6 Health-monitor track" = [
       { "Design notes" = "experiments/phase1/P1.6/design.md" },

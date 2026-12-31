@@ -1,5 +1,6 @@
 """P1.3.0 — the resolution baseline: the noise split, the decision rules, and the MDD, on drives with known noise."""
 
+import dataclasses
 import json
 import math
 from pathlib import Path
@@ -93,6 +94,22 @@ def test_simulated_false_alarms_and_power(arms: int, k: int, drive_sd: float) ->
 
     assert 0.02 <= rate(0.0) <= 0.07
     assert rate(rs.rule_mdd(truth, n)) == pytest.approx(0.8, abs=0.04)
+
+
+@pytest.mark.parametrize("arms", [1, 2])
+@pytest.mark.parametrize("alpha", [0.05, 0.01])
+def test_the_count_once_interval_leaves_zero_out_exactly_when_the_test_rejects(arms: int, alpha: float) -> None:
+    """The interval and the p-value are one test: at a contrast just short of significance 0 is in, just past it out."""
+    noise = _known(arms=arms)
+    read = rs.count_once_test(noise, alpha=alpha)
+    assert (read["lo"], read["hi"]) == pytest.approx((-read["hi"], read["hi"]))  # around the contrast, which is 0 here
+    edge = float(student_t.ppf(1 - alpha / 2, read["df"])) * read["se"]
+    for sign in (-1, 1):
+        for size, rejected in ((0.99, False), (1.01, True)):
+            read = rs.count_once_test(dataclasses.replace(noise, delta=sign * size * edge), alpha=alpha)
+            assert (read["p"] < alpha) is rejected
+            assert (read["lo"] > 0 or read["hi"] < 0) is rejected
+            assert (read["lo"] + read["hi"]) / 2 == pytest.approx(read["delta"])
 
 
 def test_bootstrap_threshold_matches_the_bootstrap() -> None:

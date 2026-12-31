@@ -1,0 +1,4337 @@
+{
+  "checks": {
+    "same_pool_everywhere": true,
+    "arms_read": [
+      "mae_init_je_p121",
+      "mae_init_je_protected_p125",
+      "dino_init_simsiam_3e-5",
+      "dino_init_simsiam_9e-5_claim",
+      "dino_init_dino",
+      "mae_init_mae_p121",
+      "dino_init_simsiam_unprotected",
+      "mae_init_je_unprotected"
+    ],
+    "arms_skipped_no_read": [],
+    "output_repeats_ladder": {
+      "mae_init_je_p121": true,
+      "mae_init_je_protected_p125": true,
+      "dino_init_simsiam_3e-5": true,
+      "dino_init_simsiam_9e-5_claim": true,
+      "dino_init_dino": true,
+      "mae_init_mae_p121": true,
+      "dino_init_simsiam_unprotected": true,
+      "mae_init_je_unprotected": true
+    },
+    "output_vs_ladder_differences": {},
+    "repeats_earlier_json": true,
+    "mismatches": [],
+    "images_differing_start_vs_audit_floor": {
+      "mae_init_je_p121": {
+        "scene|knn": {
+          "audit_floor": "b5"
+        },
+        "scene|linear": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|knn": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "b5"
+        }
+      },
+      "mae_init_je_protected_p125": {
+        "scene|knn": {
+          "audit_floor": "b5"
+        },
+        "scene|linear": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|knn": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "b5"
+        }
+      },
+      "dino_init_simsiam_3e-5": {
+        "scene|knn": {
+          "audit_floor": "dino"
+        },
+        "scene|linear": {
+          "audit_floor": "dino",
+          "output": 7
+        },
+        "traffic_light|knn": {
+          "audit_floor": "dino"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "dino",
+          "output": 8
+        }
+      },
+      "dino_init_simsiam_9e-5_claim": {
+        "scene|knn": {
+          "audit_floor": "dino"
+        },
+        "scene|linear": {
+          "audit_floor": "dino",
+          "output": 7
+        },
+        "traffic_light|knn": {
+          "audit_floor": "dino"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "dino",
+          "output": 8
+        }
+      },
+      "dino_init_dino": {
+        "scene|knn": {
+          "audit_floor": "dino"
+        },
+        "scene|linear": {
+          "audit_floor": "dino"
+        },
+        "traffic_light|knn": {
+          "audit_floor": "dino"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "dino"
+        }
+      },
+      "mae_init_mae_p121": {
+        "scene|knn": {
+          "audit_floor": "b5"
+        },
+        "scene|linear": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|knn": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "b5"
+        }
+      },
+      "dino_init_simsiam_unprotected": {
+        "scene|knn": {
+          "audit_floor": "dino"
+        },
+        "scene|linear": {
+          "audit_floor": "dino",
+          "output": 7
+        },
+        "traffic_light|knn": {
+          "audit_floor": "dino"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "dino",
+          "output": 8
+        }
+      },
+      "mae_init_je_unprotected": {
+        "scene|knn": {
+          "audit_floor": "b5"
+        },
+        "scene|linear": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|knn": {
+          "audit_floor": "b5"
+        },
+        "traffic_light|linear": {
+          "audit_floor": "b5"
+        }
+      }
+    }
+  },
+  "floors": {
+    "scene|knn": {
+      "floors": {
+        "b5": {
+          "selection_layer": "block12",
+          "crossfit_layers": [
+            "block11",
+            "block10"
+          ],
+          "val_best_layer": "block11",
+          "output": 0.5668,
+          "selection": 0.6368,
+          "crossfit": 0.6329,
+          "val_best": 0.6419
+        },
+        "dino": {
+          "selection_layer": "block09",
+          "crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "val_best_layer": "block09",
+          "output": 0.6364,
+          "selection": 0.6584,
+          "crossfit": 0.6523,
+          "val_best": 0.6584
+        },
+        "student": {
+          "selection_layer": "block07",
+          "crossfit_layers": [
+            "block09",
+            "block06"
+          ],
+          "val_best_layer": "block06",
+          "output": 0.6332,
+          "selection": 0.6566,
+          "crossfit": 0.6567,
+          "val_best": 0.6622
+        },
+        "sup": {
+          "selection_layer": "block09",
+          "crossfit_layers": [
+            "output",
+            "block10"
+          ],
+          "val_best_layer": "output",
+          "output": 0.6632,
+          "selection": 0.6626,
+          "crossfit": 0.6555,
+          "val_best": 0.6632
+        }
+      },
+      "output": {
+        "spread_all_four": 0.0965,
+        "spread_top_three": 0.03,
+        "b5_minus_dino": {
+          "delta": -0.0697,
+          "lo": -0.0882,
+          "hi": -0.0505
+        }
+      },
+      "selection": {
+        "spread_all_four": 0.0258,
+        "spread_top_three": 0.006,
+        "b5_minus_dino": {
+          "delta": -0.0216,
+          "lo": -0.0365,
+          "hi": -0.007
+        }
+      },
+      "crossfit": {
+        "spread_all_four": 0.0237,
+        "spread_top_three": 0.0044,
+        "b5_minus_dino": {
+          "delta": -0.0193,
+          "lo": -0.0348,
+          "hi": -0.0039
+        }
+      },
+      "val_best": {
+        "spread_all_four": 0.0213,
+        "spread_top_three": 0.0048,
+        "b5_minus_dino": {
+          "delta": -0.0165,
+          "lo": -0.0319,
+          "hi": -0.0012
+        }
+      }
+    },
+    "scene|linear": {
+      "floors": {
+        "b5": {
+          "selection_layer": "block10",
+          "crossfit_layers": [
+            "block11",
+            "output"
+          ],
+          "val_best_layer": "block11",
+          "output": 0.7131,
+          "selection": 0.7168,
+          "crossfit": 0.713,
+          "val_best": 0.7182
+        },
+        "dino": {
+          "selection_layer": "block09",
+          "crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "val_best_layer": "block09",
+          "output": 0.7125,
+          "selection": 0.7248,
+          "crossfit": 0.7248,
+          "val_best": 0.7248
+        },
+        "student": {
+          "selection_layer": "block10",
+          "crossfit_layers": [
+            "block07",
+            "block09"
+          ],
+          "val_best_layer": "block09",
+          "output": 0.7057,
+          "selection": 0.7139,
+          "crossfit": 0.713,
+          "val_best": 0.7178
+        },
+        "sup": {
+          "selection_layer": "block11",
+          "crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "val_best_layer": "block09",
+          "output": 0.7145,
+          "selection": 0.7148,
+          "crossfit": 0.7214,
+          "val_best": 0.7214
+        }
+      },
+      "output": {
+        "spread_all_four": 0.0088,
+        "spread_top_three": 0.0019,
+        "b5_minus_dino": {
+          "delta": 0.0005,
+          "lo": -0.0088,
+          "hi": 0.0101
+        }
+      },
+      "selection": {
+        "spread_all_four": 0.0109,
+        "spread_top_three": 0.0101,
+        "b5_minus_dino": {
+          "delta": -0.0081,
+          "lo": -0.0165,
+          "hi": 0.0005
+        }
+      },
+      "crossfit": {
+        "spread_all_four": 0.0119,
+        "spread_top_three": 0.0118,
+        "b5_minus_dino": {
+          "delta": -0.0118,
+          "lo": -0.0207,
+          "hi": -0.003
+        }
+      },
+      "val_best": {
+        "spread_all_four": 0.007,
+        "spread_top_three": 0.0066,
+        "b5_minus_dino": {
+          "delta": -0.0066,
+          "lo": -0.0155,
+          "hi": 0.0025
+        }
+      }
+    },
+    "traffic_light|knn": {
+      "floors": {
+        "b5": {
+          "selection_layer": "block12",
+          "crossfit_layers": [
+            "block08",
+            "block11"
+          ],
+          "val_best_layer": "block12",
+          "output": 0.5778,
+          "selection": 0.6041,
+          "crossfit": 0.594,
+          "val_best": 0.6041
+        },
+        "dino": {
+          "selection_layer": "block11",
+          "crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "val_best_layer": "block08",
+          "output": 0.5974,
+          "selection": 0.6105,
+          "crossfit": 0.621,
+          "val_best": 0.621
+        },
+        "student": {
+          "selection_layer": "block09",
+          "crossfit_layers": [
+            "block04",
+            "block09"
+          ],
+          "val_best_layer": "block08",
+          "output": 0.5916,
+          "selection": 0.619,
+          "crossfit": 0.5997,
+          "val_best": 0.6204
+        },
+        "sup": {
+          "selection_layer": "block11",
+          "crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "val_best_layer": "block08",
+          "output": 0.618,
+          "selection": 0.6143,
+          "crossfit": 0.6359,
+          "val_best": 0.6359
+        }
+      },
+      "output": {
+        "spread_all_four": 0.0402,
+        "spread_top_three": 0.0264,
+        "b5_minus_dino": {
+          "delta": -0.0196,
+          "lo": -0.0399,
+          "hi": 0.0007
+        }
+      },
+      "selection": {
+        "spread_all_four": 0.0149,
+        "spread_top_three": 0.0085,
+        "b5_minus_dino": {
+          "delta": -0.0064,
+          "lo": -0.0254,
+          "hi": 0.0125
+        }
+      },
+      "crossfit": {
+        "spread_all_four": 0.0419,
+        "spread_top_three": 0.0362,
+        "b5_minus_dino": {
+          "delta": -0.027,
+          "lo": -0.0456,
+          "hi": -0.0084
+        }
+      },
+      "val_best": {
+        "spread_all_four": 0.0318,
+        "spread_top_three": 0.0156,
+        "b5_minus_dino": {
+          "delta": -0.0169,
+          "lo": -0.0352,
+          "hi": 0.0014
+        }
+      }
+    },
+    "traffic_light|linear": {
+      "floors": {
+        "b5": {
+          "selection_layer": "block06",
+          "crossfit_layers": [
+            "block10",
+            "block06"
+          ],
+          "val_best_layer": "block10",
+          "output": 0.6461,
+          "selection": 0.6428,
+          "crossfit": 0.6382,
+          "val_best": 0.6488
+        },
+        "dino": {
+          "selection_layer": "block06",
+          "crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "val_best_layer": "block09",
+          "output": 0.653,
+          "selection": 0.6545,
+          "crossfit": 0.655,
+          "val_best": 0.6577
+        },
+        "student": {
+          "selection_layer": "block06",
+          "crossfit_layers": [
+            "block11",
+            "block08"
+          ],
+          "val_best_layer": "output",
+          "output": 0.657,
+          "selection": 0.6547,
+          "crossfit": 0.6487,
+          "val_best": 0.657
+        },
+        "sup": {
+          "selection_layer": "block06",
+          "crossfit_layers": [
+            "block09",
+            "block10"
+          ],
+          "val_best_layer": "block10",
+          "output": 0.6566,
+          "selection": 0.6479,
+          "crossfit": 0.6654,
+          "val_best": 0.6684
+        }
+      },
+      "output": {
+        "spread_all_four": 0.0109,
+        "spread_top_three": 0.004,
+        "b5_minus_dino": {
+          "delta": -0.0069,
+          "lo": -0.0173,
+          "hi": 0.0038
+        }
+      },
+      "selection": {
+        "spread_all_four": 0.0119,
+        "spread_top_three": 0.0069,
+        "b5_minus_dino": {
+          "delta": -0.0117,
+          "lo": -0.023,
+          "hi": -0.0006
+        }
+      },
+      "crossfit": {
+        "spread_all_four": 0.0272,
+        "spread_top_three": 0.0168,
+        "b5_minus_dino": {
+          "delta": -0.0168,
+          "lo": -0.0274,
+          "hi": -0.0061
+        }
+      },
+      "val_best": {
+        "spread_all_four": 0.0196,
+        "spread_top_three": 0.0113,
+        "b5_minus_dino": {
+          "delta": -0.0089,
+          "lo": -0.0191,
+          "hi": 0.0016
+        }
+      }
+    }
+  },
+  "arms": {
+    "mae_init_je_p121": {
+      "start": "b5",
+      "selection_read": true,
+      "scene|knn": {
+        "b5": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "block11",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "block10"
+          ],
+          "output": {
+            "delta": -0.0133,
+            "lo": -0.0324,
+            "hi": 0.0056,
+            "p_one_sided": 0.915,
+            "p_seed_level": 0.9952,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0884,
+            "lo": -0.1053,
+            "hi": -0.0712,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0283,
+            "lo": -0.044,
+            "hi": -0.0134,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 0.9993,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0884,
+            "lo": -0.1053,
+            "hi": -0.0712,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0795,
+            "lo": -0.0967,
+            "hi": -0.0626,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0193,
+            "lo": -0.0349,
+            "hi": -0.0044,
+            "p_one_sided": 0.9958,
+            "p_seed_level": 0.9971,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0283,
+            "lo": -0.044,
+            "hi": -0.0134,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 0.9993,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0283,
+            "lo": -0.044,
+            "hi": -0.0134,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 0.9993,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": -0.049,
+            "lo": -0.0652,
+            "hi": -0.0332,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": -0.0431,
+            "lo": -0.0594,
+            "hi": -0.0269,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": -0.0496,
+            "lo": -0.0666,
+            "hi": -0.0326,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          }
+        }
+      },
+      "scene|linear": {
+        "b5": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block10",
+            "block08"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "output",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "output"
+          ],
+          "output": {
+            "delta": -0.021,
+            "lo": -0.0305,
+            "hi": -0.0112,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.021,
+            "lo": -0.0305,
+            "hi": -0.0112,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0139,
+            "lo": -0.0226,
+            "hi": -0.0048,
+            "p_one_sided": 0.9978,
+            "p_seed_level": 0.9992,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0262,
+            "lo": -0.0359,
+            "hi": -0.0168,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.021,
+            "lo": -0.0307,
+            "hi": -0.0112,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0145,
+            "lo": -0.024,
+            "hi": -0.0045,
+            "p_one_sided": 0.9985,
+            "p_seed_level": 0.9987,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.019,
+            "lo": -0.0276,
+            "hi": -0.01,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0198,
+            "lo": -0.029,
+            "hi": -0.0103,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9996,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": -0.0256,
+            "lo": -0.0354,
+            "hi": -0.0157,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": -0.0264,
+            "lo": -0.0366,
+            "hi": -0.0163,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": -0.0264,
+            "lo": -0.0366,
+            "hi": -0.0163,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "b5": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "arm_selection": "block09",
+          "floor_selection": "block08",
+          "floor_val_best": "block12",
+          "floor_crossfit_layers": [
+            "block08",
+            "block11"
+          ],
+          "output": {
+            "delta": 0.0059,
+            "lo": -0.0148,
+            "hi": 0.0266,
+            "p_one_sided": 0.2882,
+            "p_seed_level": 0.1563,
+            "seeds_above": 3
+          },
+          "as_reported_selection": {
+            "delta": -0.0161,
+            "lo": -0.0356,
+            "hi": 0.0039,
+            "p_one_sided": 0.944,
+            "p_seed_level": 0.9829,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0041,
+            "lo": -0.021,
+            "hi": 0.0122,
+            "p_one_sided": 0.7046,
+            "p_seed_level": 0.8974,
+            "seeds_above": 1
+          },
+          "as_reported_val_best": {
+            "delta": -0.0205,
+            "lo": -0.0406,
+            "hi": -0.0001,
+            "p_one_sided": 0.9758,
+            "p_seed_level": 0.9921,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0103,
+            "lo": -0.0298,
+            "hi": 0.0092,
+            "p_one_sided": 0.845,
+            "p_seed_level": 0.9439,
+            "seeds_above": 1
+          },
+          "crossfit": {
+            "delta": 0.0137,
+            "lo": -0.0018,
+            "hi": 0.0287,
+            "p_one_sided": 0.0397,
+            "p_seed_level": 0.0036,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0036,
+            "lo": -0.0121,
+            "hi": 0.0201,
+            "p_one_sided": 0.3374,
+            "p_seed_level": 0.1286,
+            "seeds_above": 4
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0036,
+            "lo": -0.0121,
+            "hi": 0.0201,
+            "p_one_sided": 0.3374,
+            "p_seed_level": 0.1286,
+            "seeds_above": 4
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0234,
+            "lo": -0.0414,
+            "hi": -0.0058,
+            "p_one_sided": 0.9973,
+            "p_seed_level": 0.9995,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.0282,
+            "lo": -0.0461,
+            "hi": -0.0108,
+            "p_one_sided": 0.999,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.0282,
+            "lo": -0.0461,
+            "hi": -0.0108,
+            "p_one_sided": 0.999,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "b5": {
+          "arm_val_best": "block11",
+          "arm_crossfit_layers": [
+            "block11",
+            "output"
+          ],
+          "arm_selection": "block09",
+          "floor_selection": "block09",
+          "floor_val_best": "block10",
+          "floor_crossfit_layers": [
+            "block10",
+            "block06"
+          ],
+          "output": {
+            "delta": 0.0109,
+            "lo": 0.0003,
+            "hi": 0.022,
+            "p_one_sided": 0.0227,
+            "p_seed_level": 0.0024,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0084,
+            "lo": -0.0025,
+            "hi": 0.0195,
+            "p_one_sided": 0.071,
+            "p_seed_level": 0.0062,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0091,
+            "lo": -0.0005,
+            "hi": 0.0185,
+            "p_one_sided": 0.0292,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.0082,
+            "lo": -0.0025,
+            "hi": 0.0188,
+            "p_one_sided": 0.064,
+            "p_seed_level": 0.0066,
+            "seeds_above": 5
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0188,
+            "lo": 0.0083,
+            "hi": 0.0297,
+            "p_one_sided": 0.0005,
+            "p_seed_level": 0.0003,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0186,
+            "lo": 0.0084,
+            "hi": 0.0291,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0103,
+            "lo": 0.0003,
+            "hi": 0.0204,
+            "p_one_sided": 0.0227,
+            "p_seed_level": 0.0003,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.008,
+            "lo": -0.0021,
+            "hi": 0.018,
+            "p_one_sided": 0.0597,
+            "p_seed_level": 0.0009,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": 0.003,
+            "lo": -0.0063,
+            "hi": 0.012,
+            "p_one_sided": 0.2627,
+            "p_seed_level": 0.0054,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": -0.0086,
+            "lo": -0.0199,
+            "hi": 0.0028,
+            "p_one_sided": 0.9338,
+            "p_seed_level": 0.9993,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": -0.0116,
+            "lo": -0.0225,
+            "hi": -0.0002,
+            "p_one_sided": 0.9765,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          }
+        }
+      }
+    },
+    "mae_init_je_protected_p125": {
+      "start": "floor",
+      "selection_read": true,
+      "scene|knn": {
+        "floor": {
+          "arm_val_best": "block09",
+          "arm_crossfit_layers": [
+            "block11",
+            "block09"
+          ],
+          "arm_selection": "block10",
+          "floor_selection": "block12",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "block10"
+          ],
+          "output": {
+            "delta": 0.0007,
+            "lo": -0.0186,
+            "hi": 0.0188,
+            "p_one_sided": 0.4824,
+            "p_seed_level": 0.416,
+            "seeds_above": 3
+          },
+          "as_reported_selection": {
+            "delta": -0.0693,
+            "lo": -0.0861,
+            "hi": -0.0521,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0089,
+            "lo": -0.0215,
+            "hi": 0.0042,
+            "p_one_sided": 0.9075,
+            "p_seed_level": 0.998,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0744,
+            "lo": -0.092,
+            "hi": -0.0565,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0655,
+            "lo": -0.0828,
+            "hi": -0.0482,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0031,
+            "lo": -0.0163,
+            "hi": 0.01,
+            "p_one_sided": 0.6808,
+            "p_seed_level": 0.9679,
+            "seeds_above": 1
+          },
+          "both_val_best": {
+            "delta": -0.0115,
+            "lo": -0.0234,
+            "hi": 0.0003,
+            "p_one_sided": 0.973,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0121,
+            "lo": -0.0254,
+            "hi": 0.0007,
+            "p_one_sided": 0.9688,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": -0.0348,
+            "lo": -0.0496,
+            "hi": -0.0198,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": -0.0269,
+            "lo": -0.0415,
+            "hi": -0.0121,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": -0.0334,
+            "lo": -0.0491,
+            "hi": -0.0176,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "scene|linear": {
+        "floor": {
+          "arm_val_best": "block10",
+          "arm_crossfit_layers": [
+            "block10",
+            "block10"
+          ],
+          "arm_selection": "block09",
+          "floor_selection": "block10",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "output"
+          ],
+          "output": {
+            "delta": -0.0076,
+            "lo": -0.0156,
+            "hi": 0.0006,
+            "p_one_sided": 0.965,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0113,
+            "lo": -0.0195,
+            "hi": -0.0034,
+            "p_one_sided": 0.9973,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0072,
+            "lo": -0.0132,
+            "hi": -0.0009,
+            "p_one_sided": 0.988,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0128,
+            "lo": -0.0207,
+            "hi": -0.0049,
+            "p_one_sided": 0.999,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0075,
+            "lo": -0.0157,
+            "hi": 0.0007,
+            "p_one_sided": 0.964,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": 0.0049,
+            "lo": -0.0027,
+            "hi": 0.0125,
+            "p_one_sided": 0.0947,
+            "p_seed_level": 0.0036,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": -0.0003,
+            "lo": -0.0076,
+            "hi": 0.0068,
+            "p_one_sided": 0.5291,
+            "p_seed_level": 0.6174,
+            "seeds_above": 2
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0003,
+            "lo": -0.0076,
+            "hi": 0.0068,
+            "p_one_sided": 0.5291,
+            "p_seed_level": 0.6174,
+            "seeds_above": 2
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": -0.0152,
+            "lo": -0.0237,
+            "hi": -0.0063,
+            "p_one_sided": 0.999,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": -0.0069,
+            "lo": -0.0155,
+            "hi": 0.0022,
+            "p_one_sided": 0.9363,
+            "p_seed_level": 0.999,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": -0.0069,
+            "lo": -0.0155,
+            "hi": 0.0022,
+            "p_one_sided": 0.9363,
+            "p_seed_level": 0.999,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "floor": {
+          "arm_val_best": "block11",
+          "arm_crossfit_layers": [
+            "block11",
+            "block11"
+          ],
+          "arm_selection": "block10",
+          "floor_selection": "block12",
+          "floor_val_best": "block12",
+          "floor_crossfit_layers": [
+            "block08",
+            "block11"
+          ],
+          "output": {
+            "delta": 0.0105,
+            "lo": -0.0087,
+            "hi": 0.03,
+            "p_one_sided": 0.1447,
+            "p_seed_level": 0.0382,
+            "seeds_above": 4
+          },
+          "as_reported_selection": {
+            "delta": -0.0159,
+            "lo": -0.0348,
+            "hi": 0.0032,
+            "p_one_sided": 0.9433,
+            "p_seed_level": 0.9886,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0023,
+            "lo": -0.013,
+            "hi": 0.0182,
+            "p_one_sided": 0.3849,
+            "p_seed_level": 0.23,
+            "seeds_above": 3
+          },
+          "as_reported_val_best": {
+            "delta": -0.0159,
+            "lo": -0.0348,
+            "hi": 0.0032,
+            "p_one_sided": 0.9433,
+            "p_seed_level": 0.9886,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0057,
+            "lo": -0.025,
+            "hi": 0.0131,
+            "p_one_sided": 0.7218,
+            "p_seed_level": 0.8687,
+            "seeds_above": 1
+          },
+          "crossfit": {
+            "delta": 0.0193,
+            "lo": 0.0013,
+            "hi": 0.0373,
+            "p_one_sided": 0.0177,
+            "p_seed_level": 0.0031,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0091,
+            "lo": -0.0089,
+            "hi": 0.0268,
+            "p_one_sided": 0.1602,
+            "p_seed_level": 0.0334,
+            "seeds_above": 4
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0091,
+            "lo": -0.0089,
+            "hi": 0.0268,
+            "p_one_sided": 0.1602,
+            "p_seed_level": 0.0334,
+            "seeds_above": 4
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0126,
+            "lo": -0.0301,
+            "hi": 0.0062,
+            "p_one_sided": 0.9153,
+            "p_seed_level": 0.9945,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.0227,
+            "lo": -0.0406,
+            "hi": -0.0057,
+            "p_one_sided": 0.9943,
+            "p_seed_level": 0.9983,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.0227,
+            "lo": -0.0406,
+            "hi": -0.0057,
+            "p_one_sided": 0.9943,
+            "p_seed_level": 0.9983,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "floor": {
+          "arm_val_best": "block12",
+          "arm_crossfit_layers": [
+            "block10",
+            "block12"
+          ],
+          "arm_selection": "block09",
+          "floor_selection": "block06",
+          "floor_val_best": "block10",
+          "floor_crossfit_layers": [
+            "block10",
+            "block06"
+          ],
+          "output": {
+            "delta": 0.012,
+            "lo": 0.0023,
+            "hi": 0.0217,
+            "p_one_sided": 0.0092,
+            "p_seed_level": 0.0002,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0153,
+            "lo": 0.0046,
+            "hi": 0.0253,
+            "p_one_sided": 0.0025,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0136,
+            "lo": 0.0042,
+            "hi": 0.0227,
+            "p_one_sided": 0.0045,
+            "p_seed_level": 0.0011,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.0093,
+            "lo": -0.0005,
+            "hi": 0.0189,
+            "p_one_sided": 0.0307,
+            "p_seed_level": 0.0005,
+            "seeds_above": 5
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0199,
+            "lo": 0.0096,
+            "hi": 0.0301,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0197,
+            "lo": 0.0102,
+            "hi": 0.0292,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0105,
+            "lo": 0.0007,
+            "hi": 0.0201,
+            "p_one_sided": 0.019,
+            "p_seed_level": 0.0003,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0091,
+            "lo": 0.0002,
+            "hi": 0.0184,
+            "p_one_sided": 0.022,
+            "p_seed_level": 0.0018,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": 0.0017,
+            "lo": -0.0076,
+            "hi": 0.0105,
+            "p_one_sided": 0.3619,
+            "p_seed_level": 0.2157,
+            "seeds_above": 4
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": -0.0076,
+            "lo": -0.0192,
+            "hi": 0.0043,
+            "p_one_sided": 0.894,
+            "p_seed_level": 0.9966,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": -0.0105,
+            "lo": -0.0218,
+            "hi": 0.0011,
+            "p_one_sided": 0.9648,
+            "p_seed_level": 0.999,
+            "seeds_above": 0
+          }
+        }
+      }
+    },
+    "dino_init_simsiam_3e-5": {
+      "start": "floor",
+      "selection_read": true,
+      "scene|knn": {
+        "floor": {
+          "arm_val_best": "block06",
+          "arm_crossfit_layers": [
+            "block06",
+            "block07"
+          ],
+          "arm_selection": "block07",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": -0.0043,
+            "lo": -0.0236,
+            "hi": 0.0155,
+            "p_one_sided": 0.6568,
+            "p_seed_level": 0.6957,
+            "seeds_above": 2
+          },
+          "as_reported_selection": {
+            "delta": -0.0263,
+            "lo": -0.0455,
+            "hi": -0.0068,
+            "p_one_sided": 0.996,
+            "p_seed_level": 0.9866,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0005,
+            "lo": -0.0125,
+            "hi": 0.0117,
+            "p_one_sided": 0.5169,
+            "p_seed_level": 0.7366,
+            "seeds_above": 3
+          },
+          "as_reported_val_best": {
+            "delta": -0.0263,
+            "lo": -0.0455,
+            "hi": -0.0068,
+            "p_one_sided": 0.996,
+            "p_seed_level": 0.9866,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0201,
+            "lo": -0.0395,
+            "hi": -0.0009,
+            "p_one_sided": 0.9805,
+            "p_seed_level": 0.9706,
+            "seeds_above": 1
+          },
+          "crossfit": {
+            "delta": 0.0053,
+            "lo": -0.0069,
+            "hi": 0.0178,
+            "p_one_sided": 0.1872,
+            "p_seed_level": 0.0188,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0065,
+            "lo": -0.0063,
+            "hi": 0.0196,
+            "p_one_sided": 0.1605,
+            "p_seed_level": 0.0098,
+            "seeds_above": 4
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0008,
+            "lo": -0.013,
+            "hi": 0.0117,
+            "p_one_sided": 0.5434,
+            "p_seed_level": 0.6654,
+            "seeds_above": 2
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": -0.0047,
+            "lo": -0.0173,
+            "hi": 0.009,
+            "p_one_sided": 0.7521,
+            "p_seed_level": 0.9984,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": 0.0009,
+            "lo": -0.0109,
+            "hi": 0.013,
+            "p_one_sided": 0.4366,
+            "p_seed_level": 0.3085,
+            "seeds_above": 3
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": -0.0056,
+            "lo": -0.02,
+            "hi": 0.0091,
+            "p_one_sided": 0.7703,
+            "p_seed_level": 0.9838,
+            "seeds_above": 1
+          }
+        }
+      },
+      "scene|linear": {
+        "floor": {
+          "arm_val_best": "block09",
+          "arm_crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "arm_selection": "block10",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "output": {
+            "delta": 0.0084,
+            "lo": 0.0008,
+            "hi": 0.0159,
+            "p_one_sided": 0.0162,
+            "p_seed_level": 0.0025,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": -0.0039,
+            "lo": -0.0115,
+            "hi": 0.0038,
+            "p_one_sided": 0.8435,
+            "p_seed_level": 0.9713,
+            "seeds_above": 1
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0036,
+            "lo": -0.0037,
+            "hi": 0.0108,
+            "p_one_sided": 0.1622,
+            "p_seed_level": 0.0621,
+            "seeds_above": 4
+          },
+          "as_reported_val_best": {
+            "delta": -0.0039,
+            "lo": -0.0115,
+            "hi": 0.0038,
+            "p_one_sided": 0.8435,
+            "p_seed_level": 0.9713,
+            "seeds_above": 1
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0039,
+            "lo": -0.0115,
+            "hi": 0.0038,
+            "p_one_sided": 0.8435,
+            "p_seed_level": 0.9713,
+            "seeds_above": 1
+          },
+          "crossfit": {
+            "delta": 0.0053,
+            "lo": -0.0013,
+            "hi": 0.012,
+            "p_one_sided": 0.0592,
+            "p_seed_level": 0.0195,
+            "seeds_above": 4
+          },
+          "both_val_best": {
+            "delta": 0.0053,
+            "lo": -0.0013,
+            "hi": 0.012,
+            "p_one_sided": 0.0592,
+            "p_seed_level": 0.0195,
+            "seeds_above": 4
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0053,
+            "lo": -0.0013,
+            "hi": 0.012,
+            "p_one_sided": 0.0592,
+            "p_seed_level": 0.0195,
+            "seeds_above": 4
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": 0.0036,
+            "lo": -0.0037,
+            "hi": 0.0108,
+            "p_one_sided": 0.1622,
+            "p_seed_level": 0.0621,
+            "seeds_above": 4
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": 0.0053,
+            "lo": -0.0013,
+            "hi": 0.012,
+            "p_one_sided": 0.0592,
+            "p_seed_level": 0.0195,
+            "seeds_above": 4
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": 0.0053,
+            "lo": -0.0013,
+            "hi": 0.012,
+            "p_one_sided": 0.0592,
+            "p_seed_level": 0.0195,
+            "seeds_above": 4
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "floor": {
+          "arm_val_best": "block09",
+          "arm_crossfit_layers": [
+            "block04",
+            "block08"
+          ],
+          "arm_selection": "block05",
+          "floor_selection": "block11",
+          "floor_val_best": "block08",
+          "floor_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "output": {
+            "delta": 0.0043,
+            "lo": -0.0145,
+            "hi": 0.0226,
+            "p_one_sided": 0.3367,
+            "p_seed_level": 0.1852,
+            "seeds_above": 3
+          },
+          "as_reported_selection": {
+            "delta": -0.0089,
+            "lo": -0.0279,
+            "hi": 0.0099,
+            "p_one_sided": 0.8243,
+            "p_seed_level": 0.9489,
+            "seeds_above": 1
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0004,
+            "lo": -0.0169,
+            "hi": 0.0159,
+            "p_one_sided": 0.5139,
+            "p_seed_level": 0.683,
+            "seeds_above": 1
+          },
+          "as_reported_val_best": {
+            "delta": -0.0194,
+            "lo": -0.0374,
+            "hi": -0.0017,
+            "p_one_sided": 0.988,
+            "p_seed_level": 0.995,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0194,
+            "lo": -0.0374,
+            "hi": -0.0017,
+            "p_one_sided": 0.988,
+            "p_seed_level": 0.995,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0223,
+            "lo": -0.0377,
+            "hi": -0.0066,
+            "p_one_sided": 0.9988,
+            "p_seed_level": 0.9996,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0007,
+            "lo": -0.0151,
+            "hi": 0.0141,
+            "p_one_sided": 0.5344,
+            "p_seed_level": 0.6784,
+            "seeds_above": 2
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0223,
+            "lo": -0.0377,
+            "hi": -0.0066,
+            "p_one_sided": 0.9988,
+            "p_seed_level": 0.9996,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0089,
+            "lo": -0.0242,
+            "hi": 0.0066,
+            "p_one_sided": 0.8668,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.0372,
+            "lo": -0.0538,
+            "hi": -0.021,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.0372,
+            "lo": -0.0538,
+            "hi": -0.021,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "floor": {
+          "arm_val_best": "block11",
+          "arm_crossfit_layers": [
+            "block11",
+            "block09"
+          ],
+          "arm_selection": "block06",
+          "floor_selection": "block06",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": 0.0174,
+            "lo": 0.0077,
+            "hi": 0.0269,
+            "p_one_sided": 0.0007,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0159,
+            "lo": 0.0058,
+            "hi": 0.0256,
+            "p_one_sided": 0.001,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0042,
+            "lo": -0.0017,
+            "hi": 0.0107,
+            "p_one_sided": 0.0852,
+            "p_seed_level": 0.0277,
+            "seeds_above": 4
+          },
+          "as_reported_val_best": {
+            "delta": 0.0127,
+            "lo": 0.0031,
+            "hi": 0.0221,
+            "p_one_sided": 0.0045,
+            "p_seed_level": 0.0003,
+            "seeds_above": 5
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0154,
+            "lo": 0.0063,
+            "hi": 0.0249,
+            "p_one_sided": 0.0012,
+            "p_seed_level": 0.0002,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0156,
+            "lo": 0.0071,
+            "hi": 0.0248,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0002,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0149,
+            "lo": 0.0055,
+            "hi": 0.0244,
+            "p_one_sided": 0.001,
+            "p_seed_level": 0.0007,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0129,
+            "lo": 0.0039,
+            "hi": 0.0221,
+            "p_one_sided": 0.0025,
+            "p_seed_level": 0.0005,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": 0.004,
+            "lo": -0.0033,
+            "hi": 0.0108,
+            "p_one_sided": 0.135,
+            "p_seed_level": 0.032,
+            "seeds_above": 4
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": 0.0052,
+            "lo": -0.0052,
+            "hi": 0.0159,
+            "p_one_sided": 0.1637,
+            "p_seed_level": 0.0123,
+            "seeds_above": 5
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": 0.0022,
+            "lo": -0.008,
+            "hi": 0.0129,
+            "p_one_sided": 0.3279,
+            "p_seed_level": 0.1021,
+            "seeds_above": 4
+          }
+        }
+      }
+    },
+    "dino_init_simsiam_9e-5_claim": {
+      "start": "floor",
+      "selection_read": true,
+      "scene|knn": {
+        "floor": {
+          "arm_val_best": "block06",
+          "arm_crossfit_layers": [
+            "block07",
+            "block06"
+          ],
+          "arm_selection": "block06",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": -0.0548,
+            "lo": -0.0877,
+            "hi": -0.0261,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9897,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0768,
+            "lo": -0.1087,
+            "hi": -0.0487,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9968,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0012,
+            "lo": -0.0113,
+            "hi": 0.0143,
+            "p_one_sided": 0.4244,
+            "p_seed_level": 0.1074,
+            "seeds_above": 4
+          },
+          "as_reported_val_best": {
+            "delta": -0.0768,
+            "lo": -0.1087,
+            "hi": -0.0487,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9968,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0706,
+            "lo": -0.1028,
+            "hi": -0.0433,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9957,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": 0.0045,
+            "lo": -0.0082,
+            "hi": 0.0174,
+            "p_one_sided": 0.2352,
+            "p_seed_level": 0.0272,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0012,
+            "lo": -0.0113,
+            "hi": 0.0143,
+            "p_one_sided": 0.4244,
+            "p_seed_level": 0.1074,
+            "seeds_above": 4
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0016,
+            "lo": -0.0145,
+            "hi": 0.0117,
+            "p_one_sided": 0.5939,
+            "p_seed_level": 0.8103,
+            "seeds_above": 2
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": -0.003,
+            "lo": -0.0159,
+            "hi": 0.0104,
+            "p_one_sided": 0.6631,
+            "p_seed_level": 0.9897,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": 0.0001,
+            "lo": -0.0118,
+            "hi": 0.0122,
+            "p_one_sided": 0.5024,
+            "p_seed_level": 0.4774,
+            "seeds_above": 2
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": -0.0064,
+            "lo": -0.0206,
+            "hi": 0.0075,
+            "p_one_sided": 0.8133,
+            "p_seed_level": 0.991,
+            "seeds_above": 0
+          }
+        }
+      },
+      "scene|linear": {
+        "floor": {
+          "arm_val_best": "block10",
+          "arm_crossfit_layers": [
+            "block10",
+            "block10"
+          ],
+          "arm_selection": "block09",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "output": {
+            "delta": 0.0045,
+            "lo": -0.0051,
+            "hi": 0.0141,
+            "p_one_sided": 0.1792,
+            "p_seed_level": 0.1181,
+            "seeds_above": 4
+          },
+          "as_reported_selection": {
+            "delta": -0.0079,
+            "lo": -0.0169,
+            "hi": 0.0017,
+            "p_one_sided": 0.951,
+            "p_seed_level": 0.9647,
+            "seeds_above": 1
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.001,
+            "lo": -0.0088,
+            "hi": 0.0071,
+            "p_one_sided": 0.5881,
+            "p_seed_level": 0.6549,
+            "seeds_above": 2
+          },
+          "as_reported_val_best": {
+            "delta": -0.0079,
+            "lo": -0.0169,
+            "hi": 0.0017,
+            "p_one_sided": 0.951,
+            "p_seed_level": 0.9647,
+            "seeds_above": 1
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0079,
+            "lo": -0.0169,
+            "hi": 0.0017,
+            "p_one_sided": 0.951,
+            "p_seed_level": 0.9647,
+            "seeds_above": 1
+          },
+          "crossfit": {
+            "delta": 0.0003,
+            "lo": -0.0073,
+            "hi": 0.0084,
+            "p_one_sided": 0.4534,
+            "p_seed_level": 0.436,
+            "seeds_above": 2
+          },
+          "both_val_best": {
+            "delta": 0.0003,
+            "lo": -0.0073,
+            "hi": 0.0084,
+            "p_one_sided": 0.4534,
+            "p_seed_level": 0.436,
+            "seeds_above": 2
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0003,
+            "lo": -0.0073,
+            "hi": 0.0084,
+            "p_one_sided": 0.4534,
+            "p_seed_level": 0.436,
+            "seeds_above": 2
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": -0.001,
+            "lo": -0.0088,
+            "hi": 0.0071,
+            "p_one_sided": 0.5881,
+            "p_seed_level": 0.6549,
+            "seeds_above": 2
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": 0.0003,
+            "lo": -0.0073,
+            "hi": 0.0084,
+            "p_one_sided": 0.4534,
+            "p_seed_level": 0.436,
+            "seeds_above": 2
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": 0.0003,
+            "lo": -0.0073,
+            "hi": 0.0084,
+            "p_one_sided": 0.4534,
+            "p_seed_level": 0.436,
+            "seeds_above": 2
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "floor": {
+          "arm_val_best": "block07",
+          "arm_crossfit_layers": [
+            "block07",
+            "block08"
+          ],
+          "arm_selection": "block05",
+          "floor_selection": "block11",
+          "floor_val_best": "block08",
+          "floor_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "output": {
+            "delta": -0.0065,
+            "lo": -0.0279,
+            "hi": 0.0149,
+            "p_one_sided": 0.7373,
+            "p_seed_level": 0.8309,
+            "seeds_above": 1
+          },
+          "as_reported_selection": {
+            "delta": -0.0197,
+            "lo": -0.0411,
+            "hi": 0.0016,
+            "p_one_sided": 0.9655,
+            "p_seed_level": 0.985,
+            "seeds_above": 1
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0018,
+            "lo": -0.0154,
+            "hi": 0.0191,
+            "p_one_sided": 0.4071,
+            "p_seed_level": 0.2252,
+            "seeds_above": 3
+          },
+          "as_reported_val_best": {
+            "delta": -0.0302,
+            "lo": -0.0513,
+            "hi": -0.0092,
+            "p_one_sided": 0.9963,
+            "p_seed_level": 0.9964,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0302,
+            "lo": -0.0513,
+            "hi": -0.0092,
+            "p_one_sided": 0.9963,
+            "p_seed_level": 0.9964,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0021,
+            "lo": -0.017,
+            "hi": 0.0126,
+            "p_one_sided": 0.6166,
+            "p_seed_level": 0.8191,
+            "seeds_above": 2
+          },
+          "both_val_best": {
+            "delta": 0.0048,
+            "lo": -0.012,
+            "hi": 0.0209,
+            "p_one_sided": 0.2744,
+            "p_seed_level": 0.1805,
+            "seeds_above": 4
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0021,
+            "lo": -0.017,
+            "hi": 0.0126,
+            "p_one_sided": 0.6166,
+            "p_seed_level": 0.8191,
+            "seeds_above": 2
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0066,
+            "lo": -0.0228,
+            "hi": 0.0095,
+            "p_one_sided": 0.7776,
+            "p_seed_level": 0.9807,
+            "seeds_above": 1
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.017,
+            "lo": -0.0331,
+            "hi": -0.0016,
+            "p_one_sided": 0.9848,
+            "p_seed_level": 0.9994,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.017,
+            "lo": -0.0331,
+            "hi": -0.0016,
+            "p_one_sided": 0.9848,
+            "p_seed_level": 0.9994,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "floor": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block10",
+            "block08"
+          ],
+          "arm_selection": "block05",
+          "floor_selection": "block06",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": 0.0088,
+            "lo": -0.0014,
+            "hi": 0.0189,
+            "p_one_sided": 0.048,
+            "p_seed_level": 0.0017,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0073,
+            "lo": -0.0027,
+            "hi": 0.0172,
+            "p_one_sided": 0.0795,
+            "p_seed_level": 0.0033,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0008,
+            "lo": -0.0089,
+            "hi": 0.0075,
+            "p_one_sided": 0.5534,
+            "p_seed_level": 0.9192,
+            "seeds_above": 1
+          },
+          "as_reported_val_best": {
+            "delta": 0.0041,
+            "lo": -0.0058,
+            "hi": 0.0144,
+            "p_one_sided": 0.2192,
+            "p_seed_level": 0.0216,
+            "seeds_above": 4
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0068,
+            "lo": -0.003,
+            "hi": 0.0168,
+            "p_one_sided": 0.0867,
+            "p_seed_level": 0.0043,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0126,
+            "lo": 0.0035,
+            "hi": 0.0222,
+            "p_one_sided": 0.0037,
+            "p_seed_level": 0.0006,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0109,
+            "lo": 0.001,
+            "hi": 0.021,
+            "p_one_sided": 0.0147,
+            "p_seed_level": 0.0006,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0099,
+            "lo": -0.0001,
+            "hi": 0.0199,
+            "p_one_sided": 0.026,
+            "p_seed_level": 0.0015,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": -0.001,
+            "lo": -0.007,
+            "hi": 0.0053,
+            "p_one_sided": 0.6303,
+            "p_seed_level": 0.9532,
+            "seeds_above": 1
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": 0.0022,
+            "lo": -0.0084,
+            "hi": 0.0133,
+            "p_one_sided": 0.3459,
+            "p_seed_level": 0.1168,
+            "seeds_above": 3
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": -0.0008,
+            "lo": -0.0116,
+            "hi": 0.0103,
+            "p_one_sided": 0.5466,
+            "p_seed_level": 0.6797,
+            "seeds_above": 3
+          }
+        }
+      }
+    },
+    "dino_init_dino": {
+      "start": "floor",
+      "selection_read": true,
+      "scene|knn": {
+        "floor": {
+          "arm_val_best": "block10",
+          "arm_crossfit_layers": [
+            "block09",
+            "block10"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": 0.0347,
+            "lo": 0.0216,
+            "hi": 0.0477,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0127,
+            "lo": -0.0009,
+            "hi": 0.0258,
+            "p_one_sided": 0.0317,
+            "p_seed_level": 0.0058,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0127,
+            "lo": 0.0019,
+            "hi": 0.0234,
+            "p_one_sided": 0.008,
+            "p_seed_level": 0.0003,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.0127,
+            "lo": -0.0009,
+            "hi": 0.0258,
+            "p_one_sided": 0.0317,
+            "p_seed_level": 0.0058,
+            "seeds_above": 5
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0188,
+            "lo": 0.0049,
+            "hi": 0.0325,
+            "p_one_sided": 0.0035,
+            "p_seed_level": 0.0014,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0322,
+            "lo": 0.0209,
+            "hi": 0.044,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0287,
+            "lo": 0.0179,
+            "hi": 0.0397,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0261,
+            "lo": 0.0156,
+            "hi": 0.0369,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          }
+        },
+        "student": {
+          "arm_val_best": "block10",
+          "arm_crossfit_layers": [
+            "block09",
+            "block10"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "block07",
+          "floor_val_best": "block06",
+          "floor_crossfit_layers": [
+            "block09",
+            "block06"
+          ],
+          "output": {
+            "delta": 0.0379,
+            "lo": 0.0253,
+            "hi": 0.0499,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0145,
+            "lo": 0.0004,
+            "hi": 0.0283,
+            "p_one_sided": 0.023,
+            "p_seed_level": 0.0036,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0145,
+            "lo": 0.0028,
+            "hi": 0.0262,
+            "p_one_sided": 0.0062,
+            "p_seed_level": 0.0002,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.0089,
+            "lo": -0.0054,
+            "hi": 0.0227,
+            "p_one_sided": 0.1167,
+            "p_seed_level": 0.0182,
+            "seeds_above": 4
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0144,
+            "lo": 0.0009,
+            "hi": 0.0281,
+            "p_one_sided": 0.0192,
+            "p_seed_level": 0.0037,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0278,
+            "lo": 0.0168,
+            "hi": 0.0394,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0249,
+            "lo": 0.0132,
+            "hi": 0.037,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0223,
+            "lo": 0.0098,
+            "hi": 0.0347,
+            "p_one_sided": 0.0007,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": 0.0085,
+            "lo": -0.0047,
+            "hi": 0.0216,
+            "p_one_sided": 0.0992,
+            "p_seed_level": 0.0015,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": 0.0278,
+            "lo": 0.0168,
+            "hi": 0.0394,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": 0.0213,
+            "lo": 0.0075,
+            "hi": 0.0354,
+            "p_one_sided": 0.0015,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          }
+        }
+      },
+      "scene|linear": {
+        "floor": {
+          "arm_val_best": "block10",
+          "arm_crossfit_layers": [
+            "block09",
+            "block10"
+          ],
+          "arm_selection": "block10",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "output": {
+            "delta": 0.0153,
+            "lo": 0.0088,
+            "hi": 0.0218,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.003,
+            "lo": -0.004,
+            "hi": 0.0099,
+            "p_one_sided": 0.2047,
+            "p_seed_level": 0.0224,
+            "seeds_above": 4
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0049,
+            "lo": -0.0011,
+            "hi": 0.0109,
+            "p_one_sided": 0.0575,
+            "p_seed_level": 0.0006,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.003,
+            "lo": -0.004,
+            "hi": 0.0099,
+            "p_one_sided": 0.2047,
+            "p_seed_level": 0.0224,
+            "seeds_above": 4
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.003,
+            "lo": -0.004,
+            "hi": 0.0099,
+            "p_one_sided": 0.2047,
+            "p_seed_level": 0.0224,
+            "seeds_above": 4
+          },
+          "crossfit": {
+            "delta": 0.0029,
+            "lo": -0.0028,
+            "hi": 0.0086,
+            "p_one_sided": 0.1597,
+            "p_seed_level": 0.0028,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0049,
+            "lo": -0.0011,
+            "hi": 0.0109,
+            "p_one_sided": 0.0575,
+            "p_seed_level": 0.0006,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0029,
+            "lo": -0.0028,
+            "hi": 0.0086,
+            "p_one_sided": 0.1597,
+            "p_seed_level": 0.0028,
+            "seeds_above": 5
+          }
+        },
+        "student": {
+          "arm_val_best": "block10",
+          "arm_crossfit_layers": [
+            "block09",
+            "block10"
+          ],
+          "arm_selection": "block10",
+          "floor_selection": "block10",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block07",
+            "block09"
+          ],
+          "output": {
+            "delta": 0.0221,
+            "lo": 0.0158,
+            "hi": 0.0286,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0139,
+            "lo": 0.0069,
+            "hi": 0.0211,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0158,
+            "lo": 0.0101,
+            "hi": 0.0216,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.01,
+            "lo": 0.0029,
+            "hi": 0.0173,
+            "p_one_sided": 0.004,
+            "p_seed_level": 0.0003,
+            "seeds_above": 5
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0148,
+            "lo": 0.0074,
+            "hi": 0.0224,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0148,
+            "lo": 0.0084,
+            "hi": 0.0213,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0119,
+            "lo": 0.0061,
+            "hi": 0.0176,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0099,
+            "lo": 0.0046,
+            "hi": 0.0154,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": 0.0049,
+            "lo": -0.0011,
+            "hi": 0.0109,
+            "p_one_sided": 0.0575,
+            "p_seed_level": 0.0006,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": 0.0029,
+            "lo": -0.0028,
+            "hi": 0.0086,
+            "p_one_sided": 0.1597,
+            "p_seed_level": 0.0028,
+            "seeds_above": 5
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": 0.0029,
+            "lo": -0.0028,
+            "hi": 0.0086,
+            "p_one_sided": 0.1597,
+            "p_seed_level": 0.0028,
+            "seeds_above": 5
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "floor": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "arm_selection": "block11",
+          "floor_selection": "block11",
+          "floor_val_best": "block08",
+          "floor_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "output": {
+            "delta": 0.0095,
+            "lo": -0.0054,
+            "hi": 0.0245,
+            "p_one_sided": 0.1022,
+            "p_seed_level": 0.0028,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": -0.0037,
+            "lo": -0.0193,
+            "hi": 0.0122,
+            "p_one_sided": 0.6873,
+            "p_seed_level": 0.9496,
+            "seeds_above": 1
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0042,
+            "lo": -0.0099,
+            "hi": 0.0179,
+            "p_one_sided": 0.2887,
+            "p_seed_level": 0.0413,
+            "seeds_above": 4
+          },
+          "as_reported_val_best": {
+            "delta": -0.0142,
+            "lo": -0.0294,
+            "hi": 0.0013,
+            "p_one_sided": 0.9648,
+            "p_seed_level": 0.9994,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0142,
+            "lo": -0.0294,
+            "hi": 0.0013,
+            "p_one_sided": 0.9648,
+            "p_seed_level": 0.9994,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": 0.0089,
+            "lo": -0.0026,
+            "hi": 0.0209,
+            "p_one_sided": 0.068,
+            "p_seed_level": 0.0013,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0089,
+            "lo": -0.0026,
+            "hi": 0.0209,
+            "p_one_sided": 0.068,
+            "p_seed_level": 0.0013,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0089,
+            "lo": -0.0026,
+            "hi": 0.0209,
+            "p_one_sided": 0.068,
+            "p_seed_level": 0.0013,
+            "seeds_above": 5
+          }
+        },
+        "student": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "arm_selection": "block11",
+          "floor_selection": "block09",
+          "floor_val_best": "block08",
+          "floor_crossfit_layers": [
+            "block04",
+            "block09"
+          ],
+          "output": {
+            "delta": 0.0152,
+            "lo": 0.0016,
+            "hi": 0.03,
+            "p_one_sided": 0.0157,
+            "p_seed_level": 0.0005,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": -0.0122,
+            "lo": -0.0273,
+            "hi": 0.0034,
+            "p_one_sided": 0.938,
+            "p_seed_level": 0.9989,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0043,
+            "lo": -0.0185,
+            "hi": 0.0096,
+            "p_one_sided": 0.7196,
+            "p_seed_level": 0.9604,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0135,
+            "lo": -0.0289,
+            "hi": 0.002,
+            "p_one_sided": 0.9618,
+            "p_seed_level": 0.9992,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0071,
+            "lo": -0.0091,
+            "hi": 0.0235,
+            "p_one_sided": 0.193,
+            "p_seed_level": 0.0077,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0302,
+            "lo": 0.0154,
+            "hi": 0.045,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0095,
+            "lo": -0.0024,
+            "hi": 0.0214,
+            "p_one_sided": 0.0592,
+            "p_seed_level": 0.001,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0095,
+            "lo": -0.0024,
+            "hi": 0.0214,
+            "p_one_sided": 0.0592,
+            "p_seed_level": 0.001,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0043,
+            "lo": -0.0185,
+            "hi": 0.0096,
+            "p_one_sided": 0.7196,
+            "p_seed_level": 0.9604,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.006,
+            "lo": -0.0219,
+            "hi": 0.0096,
+            "p_one_sided": 0.7781,
+            "p_seed_level": 0.9948,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.006,
+            "lo": -0.0219,
+            "hi": 0.0096,
+            "p_one_sided": 0.7781,
+            "p_seed_level": 0.9948,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "floor": {
+          "arm_val_best": "output",
+          "arm_crossfit_layers": [
+            "block11",
+            "block08"
+          ],
+          "arm_selection": "block06",
+          "floor_selection": "block06",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": 0.0153,
+            "lo": 0.0067,
+            "hi": 0.024,
+            "p_one_sided": 0.0007,
+            "p_seed_level": 0.0003,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0138,
+            "lo": 0.0039,
+            "hi": 0.0238,
+            "p_one_sided": 0.004,
+            "p_seed_level": 0.0004,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0047,
+            "lo": -0.002,
+            "hi": 0.0113,
+            "p_one_sided": 0.082,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.0107,
+            "lo": 0.0015,
+            "hi": 0.0202,
+            "p_one_sided": 0.0117,
+            "p_seed_level": 0.0012,
+            "seeds_above": 5
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0133,
+            "lo": 0.0041,
+            "hi": 0.0229,
+            "p_one_sided": 0.0035,
+            "p_seed_level": 0.0005,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0051,
+            "lo": -0.0026,
+            "hi": 0.013,
+            "p_one_sided": 0.0915,
+            "p_seed_level": 0.0014,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0107,
+            "lo": 0.0015,
+            "hi": 0.0202,
+            "p_one_sided": 0.0117,
+            "p_seed_level": 0.0012,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0024,
+            "lo": -0.0054,
+            "hi": 0.0103,
+            "p_one_sided": 0.2582,
+            "p_seed_level": 0.0179,
+            "seeds_above": 5
+          }
+        },
+        "student": {
+          "arm_val_best": "output",
+          "arm_crossfit_layers": [
+            "block11",
+            "block08"
+          ],
+          "arm_selection": "block06",
+          "floor_selection": "block06",
+          "floor_val_best": "output",
+          "floor_crossfit_layers": [
+            "block11",
+            "block08"
+          ],
+          "output": {
+            "delta": 0.0113,
+            "lo": 0.0046,
+            "hi": 0.0183,
+            "p_one_sided": 0.0017,
+            "p_seed_level": 0.001,
+            "seeds_above": 5
+          },
+          "as_reported_selection": {
+            "delta": 0.0136,
+            "lo": 0.0034,
+            "hi": 0.0236,
+            "p_one_sided": 0.0045,
+            "p_seed_level": 0.0005,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0045,
+            "lo": 0.0007,
+            "hi": 0.0083,
+            "p_one_sided": 0.0125,
+            "p_seed_level": 0.0002,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.0113,
+            "lo": 0.0046,
+            "hi": 0.0183,
+            "p_one_sided": 0.0017,
+            "p_seed_level": 0.001,
+            "seeds_above": 5
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0197,
+            "lo": 0.0112,
+            "hi": 0.0283,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0114,
+            "lo": 0.0058,
+            "hi": 0.017,
+            "p_one_sided": 0.0002,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0113,
+            "lo": 0.0046,
+            "hi": 0.0183,
+            "p_one_sided": 0.0017,
+            "p_seed_level": 0.001,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0031,
+            "lo": -0.0045,
+            "hi": 0.0107,
+            "p_one_sided": 0.2084,
+            "p_seed_level": 0.0085,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": 0.0045,
+            "lo": 0.0007,
+            "hi": 0.0083,
+            "p_one_sided": 0.0125,
+            "p_seed_level": 0.0002,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": -0.0053,
+            "lo": -0.0157,
+            "hi": 0.0051,
+            "p_one_sided": 0.8323,
+            "p_seed_level": 0.9988,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": -0.0083,
+            "lo": -0.0186,
+            "hi": 0.0021,
+            "p_one_sided": 0.9405,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          }
+        }
+      }
+    },
+    "mae_init_mae_p121": {
+      "start": "b5",
+      "selection_read": true,
+      "scene|knn": {
+        "b5": {
+          "arm_val_best": "block12",
+          "arm_crossfit_layers": [
+            "block10",
+            "block12"
+          ],
+          "arm_selection": "block11",
+          "floor_selection": "block11",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "block10"
+          ],
+          "output": {
+            "delta": -0.0565,
+            "lo": -0.0716,
+            "hi": -0.0414,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.1316,
+            "lo": -0.1498,
+            "hi": -0.1142,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0783,
+            "lo": -0.0945,
+            "hi": -0.0621,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.1316,
+            "lo": -0.1498,
+            "hi": -0.1142,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.1227,
+            "lo": -0.1398,
+            "hi": -0.1051,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0722,
+            "lo": -0.0901,
+            "hi": -0.0549,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0766,
+            "lo": -0.093,
+            "hi": -0.061,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0811,
+            "lo": -0.0989,
+            "hi": -0.0634,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": -0.099,
+            "lo": -0.1166,
+            "hi": -0.0824,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": -0.0959,
+            "lo": -0.1151,
+            "hi": -0.0775,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": -0.1025,
+            "lo": -0.122,
+            "hi": -0.0842,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "scene|linear": {
+        "b5": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block09",
+            "block08"
+          ],
+          "arm_selection": "block11",
+          "floor_selection": "output",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "output"
+          ],
+          "output": {
+            "delta": -0.056,
+            "lo": -0.0668,
+            "hi": -0.0455,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.056,
+            "lo": -0.0668,
+            "hi": -0.0455,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0551,
+            "lo": -0.0658,
+            "hi": -0.0445,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0612,
+            "lo": -0.0721,
+            "hi": -0.0504,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.056,
+            "lo": -0.0668,
+            "hi": -0.0453,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0547,
+            "lo": -0.0656,
+            "hi": -0.0443,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0587,
+            "lo": -0.0696,
+            "hi": -0.0482,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0599,
+            "lo": -0.0708,
+            "hi": -0.0495,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": -0.0669,
+            "lo": -0.0782,
+            "hi": -0.0557,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": -0.0665,
+            "lo": -0.0781,
+            "hi": -0.0551,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": -0.0665,
+            "lo": -0.0781,
+            "hi": -0.0551,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "b5": {
+          "arm_val_best": "block11",
+          "arm_crossfit_layers": [
+            "block07",
+            "block11"
+          ],
+          "arm_selection": "block09",
+          "floor_selection": "block08",
+          "floor_val_best": "block12",
+          "floor_crossfit_layers": [
+            "block08",
+            "block11"
+          ],
+          "output": {
+            "delta": -0.0083,
+            "lo": -0.0223,
+            "hi": 0.0053,
+            "p_one_sided": 0.885,
+            "p_seed_level": 0.9803,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0303,
+            "lo": -0.0482,
+            "hi": -0.0132,
+            "p_one_sided": 0.9993,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0133,
+            "lo": -0.0285,
+            "hi": 0.0021,
+            "p_one_sided": 0.9528,
+            "p_seed_level": 0.9962,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0347,
+            "lo": -0.0536,
+            "hi": -0.0155,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0245,
+            "lo": -0.0427,
+            "hi": -0.0068,
+            "p_one_sided": 0.9953,
+            "p_seed_level": 0.9996,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0087,
+            "lo": -0.0245,
+            "hi": 0.0072,
+            "p_one_sided": 0.8573,
+            "p_seed_level": 0.998,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0162,
+            "lo": -0.0341,
+            "hi": 0.0016,
+            "p_one_sided": 0.96,
+            "p_seed_level": 0.9958,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0188,
+            "lo": -0.0356,
+            "hi": -0.0014,
+            "p_one_sided": 0.9843,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0325,
+            "lo": -0.0518,
+            "hi": -0.0124,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.0506,
+            "lo": -0.0695,
+            "hi": -0.0317,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.0506,
+            "lo": -0.0695,
+            "hi": -0.0317,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "b5": {
+          "arm_val_best": "block09",
+          "arm_crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "arm_selection": "block12",
+          "floor_selection": "block09",
+          "floor_val_best": "block10",
+          "floor_crossfit_layers": [
+            "block10",
+            "block06"
+          ],
+          "output": {
+            "delta": -0.0196,
+            "lo": -0.0308,
+            "hi": -0.0084,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0221,
+            "lo": -0.0329,
+            "hi": -0.0112,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.019,
+            "lo": -0.0304,
+            "hi": -0.0077,
+            "p_one_sided": 0.999,
+            "p_seed_level": 0.9995,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0223,
+            "lo": -0.0328,
+            "hi": -0.0111,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0117,
+            "lo": -0.0222,
+            "hi": -0.0009,
+            "p_one_sided": 0.984,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0042,
+            "lo": -0.0139,
+            "hi": 0.0053,
+            "p_one_sided": 0.7956,
+            "p_seed_level": 0.9867,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0148,
+            "lo": -0.0246,
+            "hi": -0.0045,
+            "p_one_sided": 0.9975,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0148,
+            "lo": -0.0246,
+            "hi": -0.0045,
+            "p_one_sided": 0.9975,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": -0.0251,
+            "lo": -0.0367,
+            "hi": -0.0138,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": -0.0314,
+            "lo": -0.0431,
+            "hi": -0.0197,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": -0.0344,
+            "lo": -0.046,
+            "hi": -0.0228,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      }
+    },
+    "dino_init_simsiam_unprotected": {
+      "start": "floor",
+      "selection_read": true,
+      "scene|knn": {
+        "floor": {
+          "arm_val_best": "block05",
+          "arm_crossfit_layers": [
+            "block06",
+            "block05"
+          ],
+          "arm_selection": "block05",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": -0.1105,
+            "lo": -0.1365,
+            "hi": -0.0852,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.1325,
+            "lo": -0.1574,
+            "hi": -0.1067,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0348,
+            "lo": -0.0517,
+            "hi": -0.0177,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9991,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.1325,
+            "lo": -0.1574,
+            "hi": -0.1067,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.1264,
+            "lo": -0.1515,
+            "hi": -0.1004,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0349,
+            "lo": -0.0514,
+            "hi": -0.0181,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9993,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0348,
+            "lo": -0.0517,
+            "hi": -0.0177,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9991,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.041,
+            "lo": -0.0573,
+            "hi": -0.0244,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9996,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": -0.039,
+            "lo": -0.0556,
+            "hi": -0.0227,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9994,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": -0.0393,
+            "lo": -0.0549,
+            "hi": -0.0235,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9996,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": -0.0458,
+            "lo": -0.0624,
+            "hi": -0.0289,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          }
+        }
+      },
+      "scene|linear": {
+        "floor": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "block09",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block09"
+          ],
+          "output": {
+            "delta": -0.0192,
+            "lo": -0.0289,
+            "hi": -0.0088,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9995,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0315,
+            "lo": -0.041,
+            "hi": -0.0215,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0267,
+            "lo": -0.0355,
+            "hi": -0.0174,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0315,
+            "lo": -0.041,
+            "hi": -0.0215,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0315,
+            "lo": -0.041,
+            "hi": -0.0215,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0267,
+            "lo": -0.0355,
+            "hi": -0.0174,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0267,
+            "lo": -0.0355,
+            "hi": -0.0174,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0267,
+            "lo": -0.0355,
+            "hi": -0.0174,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": -0.0267,
+            "lo": -0.0355,
+            "hi": -0.0174,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": -0.0267,
+            "lo": -0.0355,
+            "hi": -0.0174,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": -0.0267,
+            "lo": -0.0355,
+            "hi": -0.0174,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "floor": {
+          "arm_val_best": "block05",
+          "arm_crossfit_layers": [
+            "block04",
+            "block05"
+          ],
+          "arm_selection": "block06",
+          "floor_selection": "block11",
+          "floor_val_best": "block08",
+          "floor_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "output": {
+            "delta": -0.0262,
+            "lo": -0.0454,
+            "hi": -0.007,
+            "p_one_sided": 0.9968,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0394,
+            "lo": -0.0581,
+            "hi": -0.0193,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0048,
+            "lo": -0.0222,
+            "hi": 0.0132,
+            "p_one_sided": 0.7048,
+            "p_seed_level": 0.9373,
+            "seeds_above": 1
+          },
+          "as_reported_val_best": {
+            "delta": -0.0498,
+            "lo": -0.0684,
+            "hi": -0.0307,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0498,
+            "lo": -0.0684,
+            "hi": -0.0307,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0142,
+            "lo": -0.0306,
+            "hi": 0.0023,
+            "p_one_sided": 0.9485,
+            "p_seed_level": 0.9976,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0102,
+            "lo": -0.0269,
+            "hi": 0.0068,
+            "p_one_sided": 0.8785,
+            "p_seed_level": 0.9803,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0142,
+            "lo": -0.0306,
+            "hi": 0.0023,
+            "p_one_sided": 0.9485,
+            "p_seed_level": 0.9976,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0133,
+            "lo": -0.0304,
+            "hi": 0.0037,
+            "p_one_sided": 0.94,
+            "p_seed_level": 0.997,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.0291,
+            "lo": -0.0455,
+            "hi": -0.0122,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.0291,
+            "lo": -0.0455,
+            "hi": -0.0122,
+            "p_one_sided": 0.9998,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "floor": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block10"
+          ],
+          "arm_selection": "block04",
+          "floor_selection": "block06",
+          "floor_val_best": "block09",
+          "floor_crossfit_layers": [
+            "block09",
+            "block07"
+          ],
+          "output": {
+            "delta": 0.0008,
+            "lo": -0.0112,
+            "hi": 0.0127,
+            "p_one_sided": 0.4276,
+            "p_seed_level": 0.4016,
+            "seeds_above": 2
+          },
+          "as_reported_selection": {
+            "delta": -0.0007,
+            "lo": -0.0115,
+            "hi": 0.0106,
+            "p_one_sided": 0.5356,
+            "p_seed_level": 0.5864,
+            "seeds_above": 2
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0099,
+            "lo": -0.0197,
+            "hi": 0.0005,
+            "p_one_sided": 0.9693,
+            "p_seed_level": 0.9975,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0039,
+            "lo": -0.0159,
+            "hi": 0.0085,
+            "p_one_sided": 0.7358,
+            "p_seed_level": 0.866,
+            "seeds_above": 2
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0012,
+            "lo": -0.0126,
+            "hi": 0.0103,
+            "p_one_sided": 0.5579,
+            "p_seed_level": 0.645,
+            "seeds_above": 2
+          },
+          "crossfit": {
+            "delta": 0.0002,
+            "lo": -0.0108,
+            "hi": 0.012,
+            "p_one_sided": 0.4701,
+            "p_seed_level": 0.4756,
+            "seeds_above": 3
+          },
+          "both_val_best": {
+            "delta": 0.001,
+            "lo": -0.0101,
+            "hi": 0.0124,
+            "p_one_sided": 0.4149,
+            "p_seed_level": 0.3695,
+            "seeds_above": 3
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0025,
+            "lo": -0.0141,
+            "hi": 0.0096,
+            "p_one_sided": 0.6483,
+            "p_seed_level": 0.7606,
+            "seeds_above": 3
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": -0.0101,
+            "lo": -0.0192,
+            "hi": -0.0006,
+            "p_one_sided": 0.9825,
+            "p_seed_level": 0.9977,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": -0.0102,
+            "lo": -0.0222,
+            "hi": 0.002,
+            "p_one_sided": 0.9438,
+            "p_seed_level": 0.9842,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": -0.0132,
+            "lo": -0.025,
+            "hi": -0.0007,
+            "p_one_sided": 0.9805,
+            "p_seed_level": 0.993,
+            "seeds_above": 0
+          }
+        }
+      }
+    },
+    "mae_init_je_unprotected": {
+      "start": "floor",
+      "selection_read": true,
+      "scene|knn": {
+        "floor": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "block12",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "block10"
+          ],
+          "output": {
+            "delta": -0.0424,
+            "lo": -0.0666,
+            "hi": -0.0189,
+            "p_one_sided": 0.9995,
+            "p_seed_level": 0.9962,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.1124,
+            "lo": -0.1346,
+            "hi": -0.0898,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0265,
+            "lo": -0.0411,
+            "hi": -0.0115,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9997,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.1175,
+            "lo": -0.1405,
+            "hi": -0.0949,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.1086,
+            "lo": -0.1321,
+            "hi": -0.0867,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0226,
+            "lo": -0.0363,
+            "hi": -0.0079,
+            "p_one_sided": 0.9993,
+            "p_seed_level": 0.9994,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0316,
+            "lo": -0.046,
+            "hi": -0.0176,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0316,
+            "lo": -0.046,
+            "hi": -0.0176,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "sup@block09",
+            "delta": -0.0523,
+            "lo": -0.0675,
+            "hi": -0.0365,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "student@block09/block06",
+            "delta": -0.0464,
+            "lo": -0.0619,
+            "hi": -0.031,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@output",
+            "delta": -0.0529,
+            "lo": -0.069,
+            "hi": -0.0366,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "scene|linear": {
+        "floor": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block08",
+            "block08"
+          ],
+          "arm_selection": "block09",
+          "floor_selection": "block10",
+          "floor_val_best": "block11",
+          "floor_crossfit_layers": [
+            "block11",
+            "output"
+          ],
+          "output": {
+            "delta": -0.0319,
+            "lo": -0.0411,
+            "hi": -0.0222,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_selection": {
+            "delta": -0.0357,
+            "lo": -0.0446,
+            "hi": -0.0262,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0239,
+            "lo": -0.0317,
+            "hi": -0.0156,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "as_reported_val_best": {
+            "delta": -0.0371,
+            "lo": -0.0463,
+            "hi": -0.0278,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0319,
+            "lo": -0.0413,
+            "hi": -0.022,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": -0.0171,
+            "lo": -0.0257,
+            "hi": -0.0081,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "both_val_best": {
+            "delta": -0.0223,
+            "lo": -0.0307,
+            "hi": -0.0135,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0223,
+            "lo": -0.0307,
+            "hi": -0.0135,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "dino@block09",
+            "delta": -0.032,
+            "lo": -0.0415,
+            "hi": -0.0223,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "dino@block09/block09",
+            "delta": -0.0289,
+            "lo": -0.0382,
+            "hi": -0.0197,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "dino@block09",
+            "delta": -0.0289,
+            "lo": -0.0382,
+            "hi": -0.0197,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|knn": {
+        "floor": {
+          "arm_val_best": "block08",
+          "arm_crossfit_layers": [
+            "block07",
+            "block08"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "block12",
+          "floor_val_best": "block12",
+          "floor_crossfit_layers": [
+            "block08",
+            "block11"
+          ],
+          "output": {
+            "delta": -0.012,
+            "lo": -0.033,
+            "hi": 0.0078,
+            "p_one_sided": 0.8838,
+            "p_seed_level": 0.9587,
+            "seeds_above": 1
+          },
+          "as_reported_selection": {
+            "delta": -0.0384,
+            "lo": -0.059,
+            "hi": -0.0184,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9991,
+            "seeds_above": 0
+          },
+          "as_reported_arm_layer": {
+            "delta": -0.0026,
+            "lo": -0.0193,
+            "hi": 0.0137,
+            "p_one_sided": 0.6063,
+            "p_seed_level": 0.7399,
+            "seeds_above": 2
+          },
+          "as_reported_val_best": {
+            "delta": -0.0384,
+            "lo": -0.059,
+            "hi": -0.0184,
+            "p_one_sided": 1.0,
+            "p_seed_level": 0.9991,
+            "seeds_above": 0
+          },
+          "output_vs_floor_crossfit": {
+            "delta": -0.0283,
+            "lo": -0.0487,
+            "hi": -0.0092,
+            "p_one_sided": 0.9978,
+            "p_seed_level": 0.9972,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "delta": 0.0058,
+            "lo": -0.0096,
+            "hi": 0.0206,
+            "p_one_sided": 0.2164,
+            "p_seed_level": 0.0151,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": -0.0026,
+            "lo": -0.0193,
+            "hi": 0.0137,
+            "p_one_sided": 0.6063,
+            "p_seed_level": 0.7399,
+            "seeds_above": 2
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": -0.0043,
+            "lo": -0.0206,
+            "hi": 0.0114,
+            "p_one_sided": 0.6993,
+            "p_seed_level": 0.9647,
+            "seeds_above": 1
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block09",
+            "delta": -0.0174,
+            "lo": -0.0363,
+            "hi": 0.0009,
+            "p_one_sided": 0.9693,
+            "p_seed_level": 0.9956,
+            "seeds_above": 0
+          },
+          "crossfit": {
+            "floor": "sup@block08/block08",
+            "delta": -0.0361,
+            "lo": -0.0535,
+            "hi": -0.0189,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block08",
+            "delta": -0.0361,
+            "lo": -0.0535,
+            "hi": -0.0189,
+            "p_one_sided": 1.0,
+            "p_seed_level": 1.0,
+            "seeds_above": 0
+          }
+        }
+      },
+      "traffic_light|linear": {
+        "floor": {
+          "arm_val_best": "block11",
+          "arm_crossfit_layers": [
+            "block08",
+            "block11"
+          ],
+          "arm_selection": "block08",
+          "floor_selection": "block06",
+          "floor_val_best": "block10",
+          "floor_crossfit_layers": [
+            "block10",
+            "block06"
+          ],
+          "output": {
+            "delta": 0.004,
+            "lo": -0.0064,
+            "hi": 0.0145,
+            "p_one_sided": 0.2287,
+            "p_seed_level": 0.0427,
+            "seeds_above": 4
+          },
+          "as_reported_selection": {
+            "delta": 0.0073,
+            "lo": -0.0037,
+            "hi": 0.0176,
+            "p_one_sided": 0.088,
+            "p_seed_level": 0.0074,
+            "seeds_above": 5
+          },
+          "as_reported_arm_layer": {
+            "delta": 0.0103,
+            "lo": 0.0014,
+            "hi": 0.019,
+            "p_one_sided": 0.0117,
+            "p_seed_level": 0.0005,
+            "seeds_above": 5
+          },
+          "as_reported_val_best": {
+            "delta": 0.0013,
+            "lo": -0.0089,
+            "hi": 0.0115,
+            "p_one_sided": 0.4079,
+            "p_seed_level": 0.2478,
+            "seeds_above": 3
+          },
+          "output_vs_floor_crossfit": {
+            "delta": 0.0119,
+            "lo": 0.0018,
+            "hi": 0.0225,
+            "p_one_sided": 0.0105,
+            "p_seed_level": 0.0013,
+            "seeds_above": 5
+          },
+          "crossfit": {
+            "delta": 0.0148,
+            "lo": 0.0055,
+            "hi": 0.0244,
+            "p_one_sided": 0.0005,
+            "p_seed_level": 0.0001,
+            "seeds_above": 5
+          },
+          "both_val_best": {
+            "delta": 0.0057,
+            "lo": -0.004,
+            "hi": 0.0155,
+            "p_one_sided": 0.1202,
+            "p_seed_level": 0.0013,
+            "seeds_above": 5
+          },
+          "arm_crossfit_vs_floor_val_best": {
+            "delta": 0.0042,
+            "lo": -0.0048,
+            "hi": 0.0132,
+            "p_one_sided": 0.181,
+            "p_seed_level": 0.0085,
+            "seeds_above": 5
+          }
+        },
+        "best_floor": {
+          "as_reported": {
+            "floor": "student@block06",
+            "delta": -0.0016,
+            "lo": -0.0101,
+            "hi": 0.0066,
+            "p_one_sided": 0.6453,
+            "p_seed_level": 0.881,
+            "seeds_above": 2
+          },
+          "crossfit": {
+            "floor": "sup@block09/block10",
+            "delta": -0.0124,
+            "lo": -0.0238,
+            "hi": -0.0014,
+            "p_one_sided": 0.9868,
+            "p_seed_level": 0.9998,
+            "seeds_above": 0
+          },
+          "conservative": {
+            "floor": "sup@block10",
+            "delta": -0.0153,
+            "lo": -0.0261,
+            "hi": -0.0043,
+            "p_one_sided": 0.9955,
+            "p_seed_level": 0.9999,
+            "seeds_above": 0
+          }
+        }
+      }
+    }
+  }
+}
