@@ -607,7 +607,7 @@ def student_floor() -> None:
     The released teacher is its frozen start; DINO's released student, toward which the read encoder
     drifts over the drive, stands in for a floor without that drift. Sources: linear and kNN from P1.2's
     artifacts/tuned_probe/reports/P1.2.5/student_floor.json; the fine-tunes from P1.2.5/ft_lr.json, each side at a
-    learning rate of its own. The student's own rate was not checked, so its fine-tune rows are left out.
+    learning rate of its own, per task. The student's own rate was not checked, so its fine-tune rows are left out.
     """
     r = tuned("P1.2.5/student_floor.json")
     rows = []
@@ -620,7 +620,7 @@ def student_floor() -> None:
         for floor, name in (("walk_minus_teacher", "frozen start"), ("walk_minus_student", "released student")):
             rows.append({"read": label, "floor": name, **bounds(r[key][floor])})
     shots = {"ft10": "10-shot", "ft100": "100-shot"}
-    for g in load("P1.2.5/ft_lr.json")["gains"]:
+    for g in (g for g in load("P1.2.5/ft_lr.json")["gains"] if g["arm"] == "DINO-init DINO"):
         task = "scene" if g["task"] == "scene" else "traffic light"
         read = f"{task} · {shots[g['rung']]}"
         rows.append({"read": read, "floor": "frozen start", **points(g["each at its own rate"])})

@@ -720,10 +720,13 @@ own, firing at least 2 points below the healthy mean.
     pretrained features (Kumar et al. 2022, cited in P1.2.0), a plausible noise source in a 150-step few-shot fine-tune.
 - Probabilities saved, for a continuous score. Question 1 gives no reason to: the frozen rungs do not favour one.
 - A learning rate for each side. P1.2 chose it on the frozen start alone, and the adapted encoder took it over. That can
-    make a gain: with a rate chosen for each side, DINO-init DINO's traffic-light 100-shot gain drops from +1.6 to +0.2
-    points, while its scene gains stand ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). The SimSiam
-    and MAE arms were not checked this way. The grid is extended at its edges, since B5-DINO's rate sat at the bottom
-    and the supervised ViT-B's at the top.
+    make a gain: with a rate chosen for each side, per task, the traffic-light 100-shot gains on DINO's start shrink and
+    are not clear: DINO-init DINO's from +1.6 to +0.9 points, DINO-init SimSiam's from +1.6 to +0.5 at 9e-5 and from
+    +1.3 to 0.0 at 3e-5. DINO-init DINO's scene gains stand. The best rate differs by task, and on DINO-init DINO
+    between the frozen and the adapted encoder. On DINO-init SimSiam the five drives of an arm do not agree on it. Most
+    choices are close: only one of the eight changed picks led the old rate by more than two standard errors
+    ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). The grid is extended at its edges, since
+    B5-DINO's rate sat at the bottom and the supervised ViT-B's at the top.
 - Fine-tunes extended to the tasks Question 2 selects, if compute allows.
 
 **How it is decided.** Size the protocol by its noise per unit of compute. At 40 draws a ladder re-read costs about an
