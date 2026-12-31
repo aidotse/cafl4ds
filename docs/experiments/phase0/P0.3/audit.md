@@ -471,9 +471,9 @@ fire** (worst −0.065, mean −0.074; healthy holds 5/5) — the extra epochs a
 A per-epoch. C1's seed-fragility cause is resolved, so **the forgetting mode is restored to ✅\*** for the two-sided
 BWT/FM instrument calibration. **But seed-stable is not permanent:** the deepest crater (−0.085) is still ~fully
 recoverable (bottom 0.742 ≫ the ~0.40 from-scratch floor, savings ≈ 1.0) — severity, not permanence — so a *doubled toy
-horizon* does not reach the genuine deep/**permanent** pole (C2). The corrected lesson: well-depth may matter to the
-crater, but it is not the last inch (phase-B pressure is), and a seed-stable *instrument* fire is reachable at toy scale
-while the *permanent phenomenon* still needs the real-scale **correlation** regime.
+horizon* does not reach the genuine deep/**permanent** pole (C2). The lesson: well-depth may matter to the crater, but
+it is not the last inch (phase-B pressure is), and a seed-stable *instrument* fire is reachable at toy scale while the
+*permanent phenomenon* still needs the real-scale **correlation** regime.
 
 **Hand-off.** The as-found 🟡 downgrade, the 🟡 → ✅\* restore, and every wording correction are **propagated**: the
 corrected claims land in-place in [phase index](../index.md), P0.3.6, P0.3.8, and the substudy summary, and the C1/D1

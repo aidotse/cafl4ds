@@ -1383,7 +1383,7 @@ settled referee: per slice, rung and task (or composite), the minimum detectable
         ([Question 2](#question-2--which-tasks-the-referee-reads-per-arm)), and it needs at most 2.0 times. So breadth is
         read on tasks with room, and its pool is sized again on those. *Open:* which tasks they are, and whether breadth
         still needs a reservation of its own.
-- *Gains near one point.* P1.2's clear linear gains are 1 to 2 points on the gate tasks, against an arm's own frozen
+- *Gains near one point.* P1.2's clear linear gains are 0.8 to 1.7 points on the gate tasks, against an arm's own frozen
     start. Its five seeds and val pool call a gain from about 1 to 1.5 points up, and from about 3 on bus
     ([P1.2.5](../P1.2/P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)). So the gain reads are
     sized to detect about 1 point. The bar for a gain worth having stays higher, at 2 points or the MDD

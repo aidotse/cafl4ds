@@ -533,13 +533,13 @@ analyses that need hand-patched paths to re-run (A5). Nothing needs to be re-run
 
 - **D5 — A possible fourth arm, whose collapse mode P1.1's reader misses.**
 
-    - **Issue.** DINO-init DINO is not among P1.3's three arms. Yet it passes P1.2.5's gate on both tasks, and P1.2.5's
-        own handover judges quality on the linear and fine-tune rungs, with kNN as a constraint. By that rule the arm
-        reads well: the largest fine-tune gain of any arm, and kNN gains where the SimSiam-objective arms lose kNN. So it
-        may join P1.3. P1.1 has nothing calibrated on it. It also brings a collapse risk the other arms do not. DINO's
-        objective drifts toward collapse as its rate rises. And with centring off, its projector collapses while backbone
-        RankMe holds, which P1.1.1's discriminator reads as benign (C4). Its encoder is the teacher, a moving average of
-        the student, so P1.1.1's surgical damage does not apply as built.
+    - **Issue.** DINO-init DINO is not among P1.3's three arms. Yet it reads above its frozen start on both of P1.2.5's
+        gate tasks, though without a gate, and P1.2.5's own handover judges quality on the linear and fine-tune rungs,
+        with kNN as a constraint. By that rule the arm reads well: the largest fine-tune gain of any arm, and a scene kNN
+        gain where DINO-init SimSiam loses kNN. So it may join P1.3. P1.1 has nothing calibrated on it. It also brings a
+        collapse risk the other arms do not. DINO's objective drifts toward collapse as its rate rises. And with centring
+        off, its projector collapses while backbone RankMe holds, which P1.1.1's discriminator reads as benign (C4). Its
+        encoder is the teacher, a moving average of the student, so P1.1.1's surgical damage does not apply as built.
     - **Remediation.** `[new substudy]` P1.1.4 calibrates DINO-init DINO as a provisional fourth arm: its bands from 15
         IID seeds, damage applied to student and teacher alike, its reader screen, the referee's power, and a descriptive
         read of P1.2.5's natural collapse at a high rate. `[decision]` Whether it joins P1.3 is the P1.2 audit's

@@ -25,8 +25,9 @@ match as written, and none of those moves a conclusion.
 - **The linear rung is read with an untuned classifier (A2).** Its regularization is fixed at one value for every
     encoder. At that value it overfits a frozen encoder much more than an adapted one. So "the linear rung does not see
     the collapse" is wrong: tuned, it falls on scene. The same flaw reaches P1.2's central claim. With a tuned
-    classifier, neither arm trained with SimSiam's objective keeps a linear gain on scene, and only MAE-init JE keeps a
-    clear one on traffic light. DINO-init DINO gains on both.
+    classifier, DINO-init SimSiam at its gate's learning rate, 9e-5, keeps no clear linear gain on either task, and
+    MAE-init JE keeps one on traffic light only. DINO-init DINO gains on both. At 3e-5, DINO-init SimSiam reads above
+    its start on both too, by 0.8 and 1.7 points ([P1.2.5](../P1.2/P1.2.5.md)).
 - **The limit on a gain is misread (B1).** Most of the noise blamed on the test frames comes from fitting the classifier
     once, and from three label draws. More fits and draws remove it, on the same frames.
 - **The guard recommended against the collapse stays silent while it starts (B2).**
@@ -100,7 +101,7 @@ The rest is wording and analysis on existing files.
 
             | Arm | Task | Gain at C = 1 | Gain, tuned |
             | -- | -- | -- | -- |
-            | DINO-init SimSiam | scene | +4.6 | +0.5 ± 1.0 |
+            | DINO-init SimSiam (9e-5) | scene | +4.6 | +0.5 ± 1.0 |
             |  | traffic light | +3.6 | +0.9 ± 1.0 |
             | MAE-init JE | scene | +2.5 | −0.8 ± 0.8 |
             |  | traffic light | +3.0 | +1.2 ± 0.9 |
@@ -477,9 +478,7 @@ did not take part in the audit can carry on from here.
     [P1.3.1](P1.3.1.md#the-probes-regularization).
 - P1.2's linear claims are re-read by that rule and corrected in place in P1.2's docs. There is no new substudy, and
     P1.3 does not wait for it. P1.2 takes the smaller claim, stated plainly on three points: against a model's own
-    frozen start, against the best frozen model at its best readout, and driving data against generic photos. The
-    hand-off, with the fallout and the pending experiments, is `.notes/phase1/p12-tuned/handover-background.md` on the
-    Gaudi node.
+    frozen start, against the best frozen model at its best readout, and driving data against generic photos.
 - DINO-init DINO is a full fourth arm of P1.3, with a generic-photo control before any claim about driving data.
 - On the all-conditions test, scene is dropped as the benchmark for gains: full training on the labels beats the best
     frozen read by only 1.6 points. It stays there as a "must not lose" check.
@@ -512,9 +511,8 @@ did not take part in the audit can carry on from here.
     [what the collapse says](P1.3.0.md#what-the-collapse-says-and-what-it-does-not). Do them in one pass.
 - A number that enters a doc needs a tracked script and output in
     [`artifacts/P1.3.0/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase1/P1.3/artifacts/P1.3.0)
-    (F2). The *Evidence* column names the audit's working scripts. They sit on the Gaudi node, git-ignored, under
-    `.notes/phase1/p130-audit/`; `verified.md` there says which findings were confirmed and how. Clean up and promote
-    the ones whose numbers are used.
+    (F2). The *Evidence* column names the audit's working scripts. They are not tracked. Clean up and promote the ones
+    whose numbers are used.
 - After each point: fill its *Conclusion* once the user agrees, and strike it from the table. When all are closed, write
     the *Disposition* and the last sentence of the *Verdict*, and set the audit's outcome in the phase index.
 

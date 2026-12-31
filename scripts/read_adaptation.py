@@ -861,14 +861,16 @@ def ceiling(config: DictConfig, out_dir: Path) -> dict[str, Any]:
     for room. No query frame takes part in
     a choice.
     """
-    cc, seed = config.ceiling, int(config.pool.seed)
+    cc, seed, ps = config.ceiling, int(config.pool.seed), config.probe_strength
+    rule = StrengthRule(tuple(float(c) for c in ps.candidates), int(ps.n_folds), int(ps.n_fits))
+    if int(cc.n_fits) < rule.n_fits:  # refused here, not after a task's fine-tunes have run
+        raise ValueError(f"ceiling.n_fits ({cc.n_fits}) must be at least probe_strength.n_fits ({rule.n_fits}).")
     pool, fit, query = build_pool(config)
     encoder = load_encoder(config, _encoder_specs(config)[0]).to(config.device)
     read_as = _readout_encoder(config, encoder)
     features = _frozen_features(config, encoder, pool.images)
     if config.blocks:
         features |= _block_features(config, read_as, pool.images)
-    rule = StrengthRule(tuple(float(c) for c in config.probe_strength.candidates), int(config.probe_strength.n_folds))
     report: dict[str, Any] = {"encoder": _encoder_specs(config)[0], "readout": str(config.readout), "tasks": {}}
     for task in map(str, config.tasks):
         labels = adaptation.task_labels(pool, task).numpy()
