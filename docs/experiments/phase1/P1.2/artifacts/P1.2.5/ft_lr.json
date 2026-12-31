@@ -1,29 +1,290 @@
 {
   "units": "points of balanced accuracy",
-  "reserved_frames_score_per_rate": {
-    "frozen": {
-      "1e-06": 59.9,
-      "3e-06": 66.71,
-      "1e-05": 69.46,
-      "3e-05": 69.98
+  "record_rate": {
+    "dino": "1e-05",
+    "mae": "3e-05"
+  },
+  "frozen": {
+    "dino": {
+      "scene": {
+        "scores": {
+          "1e-06": 59.9,
+          "3e-06": 66.71,
+          "1e-05": 69.46,
+          "3e-05": 69.98,
+          "1e-04": 65.53
+        },
+        "pick": "3e-05",
+        "record": "1e-05",
+        "lead_over_record": {
+          "mean": 0.52,
+          "se": 0.28,
+          "undecided": true
+        }
+      },
+      "light": {
+        "scores": {
+          "3e-06": 67.88,
+          "1e-05": 69.58,
+          "3e-05": 71.15,
+          "1e-04": 69.6
+        },
+        "pick": "3e-05",
+        "record": "1e-05",
+        "lead_over_record": {
+          "mean": 1.57,
+          "se": 0.54,
+          "undecided": false
+        }
+      }
     },
-    "adapted": {
-      "1e-06": 63.63,
-      "3e-06": 70.72,
-      "1e-05": 72.0,
-      "3e-05": 70.73
+    "mae": {
+      "scene": {
+        "scores": {
+          "3e-06": 57.28,
+          "1e-05": 65.84,
+          "3e-05": 66.07,
+          "1e-04": 62.54
+        },
+        "pick": "3e-05",
+        "record": "3e-05"
+      },
+      "light": {
+        "scores": {
+          "3e-06": 64.2,
+          "1e-05": 65.75,
+          "3e-05": 67.5,
+          "1e-04": 68.62,
+          "3e-04": 57.95
+        },
+        "pick": "1e-04",
+        "record": "3e-05",
+        "lead_over_record": {
+          "mean": 1.12,
+          "se": 0.84,
+          "undecided": true
+        }
+      }
     }
   },
-  "picked": "3e-05 frozen, 1e-05 adapted",
-  "frozen_3e-5_over_1e-5": {
-    "mean": 0.52,
-    "se": 0.28
+  "adapted": {
+    "DINO-init DINO": {
+      "scene": {
+        "scores": {
+          "1e-06": 63.63,
+          "3e-06": 70.72,
+          "1e-05": 72.0,
+          "3e-05": 70.73,
+          "1e-04": 61.76
+        },
+        "pick": "1e-05",
+        "record": "1e-05",
+        "pick_of_each_drive": [
+          "1e-05",
+          "1e-05",
+          "1e-05",
+          "1e-05",
+          "1e-05"
+        ]
+      },
+      "light": {
+        "scores": {
+          "3e-06": 69.74,
+          "1e-05": 71.34,
+          "3e-05": 72.96,
+          "1e-04": 69.03
+        },
+        "pick": "3e-05",
+        "record": "1e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "3e-05"
+        ],
+        "lead_over_record": {
+          "mean": 1.63,
+          "se": 0.87,
+          "undecided": true
+        }
+      }
+    },
+    "DINO-init SimSiam, 3e-5": {
+      "scene": {
+        "scores": {
+          "3e-06": 66.78,
+          "1e-05": 69.48,
+          "3e-05": 70.01,
+          "1e-04": 63.47
+        },
+        "pick": "3e-05",
+        "record": "1e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "1e-05",
+          "1e-05",
+          "3e-05",
+          "3e-05"
+        ],
+        "lead_over_record": {
+          "mean": 0.53,
+          "se": 0.74,
+          "undecided": true
+        }
+      },
+      "light": {
+        "scores": {
+          "3e-06": 69.08,
+          "1e-05": 69.92,
+          "3e-05": 69.95,
+          "1e-04": 68.31
+        },
+        "pick": "3e-05",
+        "record": "1e-05",
+        "pick_of_each_drive": [
+          "1e-05",
+          "3e-05",
+          "3e-05",
+          "1e-04",
+          "1e-05"
+        ],
+        "lead_over_record": {
+          "mean": 0.02,
+          "se": 0.04,
+          "undecided": true
+        }
+      }
+    },
+    "DINO-init SimSiam, 9e-5": {
+      "scene": {
+        "scores": {
+          "3e-06": 62.61,
+          "1e-05": 67.34,
+          "3e-05": 67.52,
+          "1e-04": 62.35
+        },
+        "pick": "3e-05",
+        "record": "1e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "1e-05",
+          "3e-05"
+        ],
+        "lead_over_record": {
+          "mean": 0.18,
+          "se": 0.63,
+          "undecided": true
+        }
+      },
+      "light": {
+        "scores": {
+          "3e-06": 67.88,
+          "1e-05": 69.58,
+          "3e-05": 70.19,
+          "1e-04": 67.03
+        },
+        "pick": "3e-05",
+        "record": "1e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "1e-05",
+          "3e-05"
+        ],
+        "lead_over_record": {
+          "mean": 0.61,
+          "se": 0.42,
+          "undecided": true
+        }
+      }
+    },
+    "MAE-init JE": {
+      "scene": {
+        "scores": {
+          "3e-06": 59.4,
+          "1e-05": 64.66,
+          "3e-05": 67.24,
+          "1e-04": 61.94
+        },
+        "pick": "3e-05",
+        "record": "3e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "3e-05"
+        ]
+      },
+      "light": {
+        "scores": {
+          "3e-06": 66.24,
+          "1e-05": 69.29,
+          "3e-05": 70.26,
+          "1e-04": 67.8
+        },
+        "pick": "3e-05",
+        "record": "3e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "1e-05",
+          "3e-05"
+        ]
+      }
+    },
+    "MAE (P1.2.2)": {
+      "scene": {
+        "scores": {
+          "3e-06": 52.49,
+          "1e-05": 65.32,
+          "3e-05": 67.65,
+          "1e-04": 62.48
+        },
+        "pick": "3e-05",
+        "record": "3e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "3e-05",
+          "3e-05"
+        ]
+      },
+      "light": {
+        "scores": {
+          "3e-06": 65.41,
+          "1e-05": 67.78,
+          "3e-05": 70.24,
+          "1e-04": 69.45
+        },
+        "pick": "3e-05",
+        "record": "3e-05",
+        "pick_of_each_drive": [
+          "3e-05",
+          "1e-04",
+          "3e-05",
+          "3e-05",
+          "3e-05"
+        ]
+      }
+    }
   },
   "gains": [
     {
+      "arm": "DINO-init DINO",
       "task": "scene",
       "rung": "ft10",
-      "both at 1e-5": {
+      "rates": {
+        "adapted": "1e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
         "delta": 4.94,
         "lo": 3.47,
         "hi": 6.45,
@@ -34,12 +295,31 @@
         "lo": 4.17,
         "hi": 6.71,
         "p": 0.0002
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": 4.94,
+          "lo": 3.47,
+          "hi": 6.45,
+          "p": 0.0002
+        },
+        "1e-05 / 3e-05": {
+          "delta": 5.43,
+          "lo": 4.17,
+          "hi": 6.71,
+          "p": 0.0002
+        }
       }
     },
     {
+      "arm": "DINO-init DINO",
       "task": "scene",
       "rung": "ft100",
-      "both at 1e-5": {
+      "rates": {
+        "adapted": "1e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
         "delta": 1.43,
         "lo": 0.5,
         "hi": 2.36,
@@ -50,38 +330,746 @@
         "lo": 0.19,
         "hi": 2.12,
         "p": 0.0095
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": 1.43,
+          "lo": 0.5,
+          "hi": 2.36,
+          "p": 0.0022
+        },
+        "1e-05 / 3e-05": {
+          "delta": 1.13,
+          "lo": 0.19,
+          "hi": 2.12,
+          "p": 0.0095
+        }
       }
     },
     {
+      "arm": "DINO-init DINO",
       "task": "presence_cell:traffic light",
       "rung": "ft10",
-      "both at 1e-5": {
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
         "delta": -0.05,
         "lo": -1.04,
         "hi": 0.89,
         "p": 0.5231
       },
       "each at its own rate": {
-        "delta": 0.54,
-        "lo": -0.61,
-        "hi": 2.08,
-        "p": 0.1987
+        "delta": 0.48,
+        "lo": -0.88,
+        "hi": 2.25,
+        "p": 0.2654
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": -0.05,
+          "lo": -1.04,
+          "hi": 0.89,
+          "p": 0.5231
+        },
+        "1e-05 / 3e-05": {
+          "delta": 0.54,
+          "lo": -0.61,
+          "hi": 2.08,
+          "p": 0.1987
+        },
+        "3e-05 / 1e-05": {
+          "delta": -0.1,
+          "lo": -1.14,
+          "hi": 1.05,
+          "p": 0.5866
+        },
+        "3e-05 / 3e-05": {
+          "delta": 0.48,
+          "lo": -0.88,
+          "hi": 2.25,
+          "p": 0.2654
+        }
       }
     },
     {
+      "arm": "DINO-init DINO",
       "task": "presence_cell:traffic light",
       "rung": "ft100",
-      "both at 1e-5": {
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
         "delta": 1.64,
         "lo": 0.34,
         "hi": 2.88,
         "p": 0.0062
       },
       "each at its own rate": {
-        "delta": 0.24,
-        "lo": -0.86,
-        "hi": 1.34,
-        "p": 0.3412
+        "delta": 0.89,
+        "lo": -0.28,
+        "hi": 2.2,
+        "p": 0.0652
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": 1.64,
+          "lo": 0.34,
+          "hi": 2.88,
+          "p": 0.0062
+        },
+        "1e-05 / 3e-05": {
+          "delta": 0.24,
+          "lo": -0.86,
+          "hi": 1.34,
+          "p": 0.3412
+        },
+        "3e-05 / 1e-05": {
+          "delta": 2.29,
+          "lo": 1.16,
+          "hi": 3.41,
+          "p": 0.0005
+        },
+        "3e-05 / 3e-05": {
+          "delta": 0.89,
+          "lo": -0.28,
+          "hi": 2.2,
+          "p": 0.0652
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 3e-5",
+      "task": "scene",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": 2.45,
+        "lo": -0.44,
+        "hi": 4.78,
+        "p": 0.0467
+      },
+      "each at its own rate": {
+        "delta": 2.85,
+        "lo": 0.08,
+        "hi": 5.13,
+        "p": 0.022
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": 2.45,
+          "lo": -0.44,
+          "hi": 4.78,
+          "p": 0.0467
+        },
+        "1e-05 / 3e-05": {
+          "delta": 2.95,
+          "lo": 0.32,
+          "hi": 5.06,
+          "p": 0.0137
+        },
+        "3e-05 / 1e-05": {
+          "delta": 2.36,
+          "lo": -0.65,
+          "hi": 4.86,
+          "p": 0.056
+        },
+        "3e-05 / 3e-05": {
+          "delta": 2.85,
+          "lo": 0.08,
+          "hi": 5.13,
+          "p": 0.022
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 3e-5",
+      "task": "scene",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": -0.0,
+        "lo": -1.09,
+        "hi": 1.05,
+        "p": 0.5059
+      },
+      "each at its own rate": {
+        "delta": -0.05,
+        "lo": -1.47,
+        "hi": 1.29,
+        "p": 0.5074
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": -0.0,
+          "lo": -1.09,
+          "hi": 1.05,
+          "p": 0.5059
+        },
+        "1e-05 / 3e-05": {
+          "delta": -0.3,
+          "lo": -1.41,
+          "hi": 0.75,
+          "p": 0.7178
+        },
+        "3e-05 / 1e-05": {
+          "delta": 0.25,
+          "lo": -1.07,
+          "hi": 1.53,
+          "p": 0.3322
+        },
+        "3e-05 / 3e-05": {
+          "delta": -0.05,
+          "lo": -1.47,
+          "hi": 1.29,
+          "p": 0.5074
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 3e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": -1.13,
+        "lo": -4.77,
+        "hi": 2.09,
+        "p": 0.7293
+      },
+      "each at its own rate": {
+        "delta": 0.02,
+        "lo": -3.19,
+        "hi": 2.91,
+        "p": 0.4664
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": -1.13,
+          "lo": -4.77,
+          "hi": 2.09,
+          "p": 0.7293
+        },
+        "1e-05 / 3e-05": {
+          "delta": -0.55,
+          "lo": -4.0,
+          "hi": 2.54,
+          "p": 0.6126
+        },
+        "3e-05 / 1e-05": {
+          "delta": -0.57,
+          "lo": -3.77,
+          "hi": 1.98,
+          "p": 0.6286
+        },
+        "3e-05 / 3e-05": {
+          "delta": 0.02,
+          "lo": -3.19,
+          "hi": 2.91,
+          "p": 0.4664
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 3e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": 1.28,
+        "lo": -0.15,
+        "hi": 2.6,
+        "p": 0.0375
+      },
+      "each at its own rate": {
+        "delta": 0.0,
+        "lo": -1.35,
+        "hi": 1.37,
+        "p": 0.5034
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": 1.28,
+          "lo": -0.15,
+          "hi": 2.6,
+          "p": 0.0375
+        },
+        "1e-05 / 3e-05": {
+          "delta": -0.12,
+          "lo": -1.89,
+          "hi": 1.51,
+          "p": 0.5506
+        },
+        "3e-05 / 1e-05": {
+          "delta": 1.4,
+          "lo": -0.09,
+          "hi": 2.72,
+          "p": 0.0315
+        },
+        "3e-05 / 3e-05": {
+          "delta": 0.0,
+          "lo": -1.35,
+          "hi": 1.37,
+          "p": 0.5034
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": -2.11,
+        "lo": -5.92,
+        "hi": 1.3,
+        "p": 0.8878
+      },
+      "each at its own rate": {
+        "delta": -1.68,
+        "lo": -4.25,
+        "hi": 0.34,
+        "p": 0.9425
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": -2.11,
+          "lo": -5.92,
+          "hi": 1.3,
+          "p": 0.8878
+        },
+        "1e-05 / 3e-05": {
+          "delta": -1.62,
+          "lo": -5.24,
+          "hi": 1.58,
+          "p": 0.8315
+        },
+        "3e-05 / 1e-05": {
+          "delta": -2.17,
+          "lo": -4.71,
+          "hi": 0.01,
+          "p": 0.974
+        },
+        "3e-05 / 3e-05": {
+          "delta": -1.68,
+          "lo": -4.25,
+          "hi": 0.34,
+          "p": 0.9425
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "scene",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": -2.57,
+        "lo": -4.03,
+        "hi": -1.12,
+        "p": 1.0
+      },
+      "each at its own rate": {
+        "delta": -1.95,
+        "lo": -3.52,
+        "hi": -0.57,
+        "p": 0.9975
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": -2.57,
+          "lo": -4.03,
+          "hi": -1.12,
+          "p": 1.0
+        },
+        "1e-05 / 3e-05": {
+          "delta": -2.87,
+          "lo": -4.24,
+          "hi": -1.54,
+          "p": 1.0
+        },
+        "3e-05 / 1e-05": {
+          "delta": -1.64,
+          "lo": -3.25,
+          "hi": -0.26,
+          "p": 0.9898
+        },
+        "3e-05 / 3e-05": {
+          "delta": -1.95,
+          "lo": -3.52,
+          "hi": -0.57,
+          "p": 0.9975
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": -0.03,
+        "lo": -3.92,
+        "hi": 3.85,
+        "p": 0.5086
+      },
+      "each at its own rate": {
+        "delta": 1.06,
+        "lo": -1.74,
+        "hi": 3.75,
+        "p": 0.2
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": -0.03,
+          "lo": -3.92,
+          "hi": 3.85,
+          "p": 0.5086
+        },
+        "1e-05 / 3e-05": {
+          "delta": 0.55,
+          "lo": -3.37,
+          "hi": 4.05,
+          "p": 0.3654
+        },
+        "3e-05 / 1e-05": {
+          "delta": 0.48,
+          "lo": -2.37,
+          "hi": 3.3,
+          "p": 0.3667
+        },
+        "3e-05 / 3e-05": {
+          "delta": 1.06,
+          "lo": -1.74,
+          "hi": 3.75,
+          "p": 0.2
+        }
+      }
+    },
+    {
+      "arm": "DINO-init SimSiam, 9e-5",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": 1.56,
+        "lo": -0.42,
+        "hi": 3.65,
+        "p": 0.0632
+      },
+      "each at its own rate": {
+        "delta": 0.53,
+        "lo": -1.04,
+        "hi": 2.1,
+        "p": 0.2387
+      },
+      "every pair, adapted / frozen": {
+        "1e-05 / 1e-05": {
+          "delta": 1.56,
+          "lo": -0.42,
+          "hi": 3.65,
+          "p": 0.0632
+        },
+        "1e-05 / 3e-05": {
+          "delta": 0.16,
+          "lo": -2.26,
+          "hi": 2.52,
+          "p": 0.4334
+        },
+        "3e-05 / 1e-05": {
+          "delta": 1.93,
+          "lo": -0.01,
+          "hi": 3.58,
+          "p": 0.0262
+        },
+        "3e-05 / 3e-05": {
+          "delta": 0.53,
+          "lo": -1.04,
+          "hi": 2.1,
+          "p": 0.2387
+        }
+      }
+    },
+    {
+      "arm": "MAE-init JE",
+      "task": "scene",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": -0.56,
+        "lo": -3.1,
+        "hi": 2.74,
+        "p": 0.6691
+      },
+      "each at its own rate": {
+        "delta": -0.56,
+        "lo": -3.1,
+        "hi": 2.74,
+        "p": 0.6691
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": -0.56,
+          "lo": -3.1,
+          "hi": 2.74,
+          "p": 0.6691
+        }
+      }
+    },
+    {
+      "arm": "MAE-init JE",
+      "task": "scene",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": 0.4,
+        "lo": -0.74,
+        "hi": 1.46,
+        "p": 0.2394
+      },
+      "each at its own rate": {
+        "delta": 0.4,
+        "lo": -0.74,
+        "hi": 1.46,
+        "p": 0.2394
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": 0.4,
+          "lo": -0.74,
+          "hi": 1.46,
+          "p": 0.2394
+        }
+      }
+    },
+    {
+      "arm": "MAE-init JE",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "1e-04"
+      },
+      "both at the record's rate": {
+        "delta": 0.28,
+        "lo": -2.47,
+        "hi": 3.47,
+        "p": 0.4166
+      },
+      "each at its own rate": {
+        "delta": -0.07,
+        "lo": -2.53,
+        "hi": 2.74,
+        "p": 0.5229
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": 0.28,
+          "lo": -2.47,
+          "hi": 3.47,
+          "p": 0.4166
+        },
+        "3e-05 / 1e-04": {
+          "delta": -0.07,
+          "lo": -2.53,
+          "hi": 2.74,
+          "p": 0.5229
+        }
+      }
+    },
+    {
+      "arm": "MAE-init JE",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "1e-04"
+      },
+      "both at the record's rate": {
+        "delta": 1.62,
+        "lo": -0.56,
+        "hi": 4.03,
+        "p": 0.089
+      },
+      "each at its own rate": {
+        "delta": 2.01,
+        "lo": -0.42,
+        "hi": 4.4,
+        "p": 0.0535
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": 1.62,
+          "lo": -0.56,
+          "hi": 4.03,
+          "p": 0.089
+        },
+        "3e-05 / 1e-04": {
+          "delta": 2.01,
+          "lo": -0.42,
+          "hi": 4.4,
+          "p": 0.0535
+        }
+      }
+    },
+    {
+      "arm": "MAE (P1.2.2)",
+      "task": "scene",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": -1.25,
+        "lo": -3.71,
+        "hi": 0.76,
+        "p": 0.8578
+      },
+      "each at its own rate": {
+        "delta": -1.25,
+        "lo": -3.71,
+        "hi": 0.76,
+        "p": 0.8578
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": -1.25,
+          "lo": -3.71,
+          "hi": 0.76,
+          "p": 0.8578
+        }
+      }
+    },
+    {
+      "arm": "MAE (P1.2.2)",
+      "task": "scene",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "3e-05"
+      },
+      "both at the record's rate": {
+        "delta": 0.3,
+        "lo": -1.15,
+        "hi": 1.72,
+        "p": 0.3284
+      },
+      "each at its own rate": {
+        "delta": 0.3,
+        "lo": -1.15,
+        "hi": 1.72,
+        "p": 0.3284
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": 0.3,
+          "lo": -1.15,
+          "hi": 1.72,
+          "p": 0.3284
+        }
+      }
+    },
+    {
+      "arm": "MAE (P1.2.2)",
+      "task": "presence_cell:traffic light",
+      "rung": "ft10",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "1e-04"
+      },
+      "both at the record's rate": {
+        "delta": -0.52,
+        "lo": -2.77,
+        "hi": 1.88,
+        "p": 0.6918
+      },
+      "each at its own rate": {
+        "delta": -0.87,
+        "lo": -3.53,
+        "hi": 1.62,
+        "p": 0.7676
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": -0.52,
+          "lo": -2.77,
+          "hi": 1.88,
+          "p": 0.6918
+        },
+        "3e-05 / 1e-04": {
+          "delta": -0.87,
+          "lo": -3.53,
+          "hi": 1.62,
+          "p": 0.7676
+        }
+      }
+    },
+    {
+      "arm": "MAE (P1.2.2)",
+      "task": "presence_cell:traffic light",
+      "rung": "ft100",
+      "rates": {
+        "adapted": "3e-05",
+        "frozen": "1e-04"
+      },
+      "both at the record's rate": {
+        "delta": 0.26,
+        "lo": -1.43,
+        "hi": 2.02,
+        "p": 0.3904
+      },
+      "each at its own rate": {
+        "delta": 0.64,
+        "lo": -1.32,
+        "hi": 2.59,
+        "p": 0.2602
+      },
+      "every pair, adapted / frozen": {
+        "3e-05 / 3e-05": {
+          "delta": 0.26,
+          "lo": -1.43,
+          "hi": 2.02,
+          "p": 0.3904
+        },
+        "3e-05 / 1e-04": {
+          "delta": 0.64,
+          "lo": -1.32,
+          "hi": 2.59,
+          "p": 0.2602
+        }
       }
     }
   ]

@@ -752,18 +752,19 @@ own, firing at least 2 points below the healthy mean.
 - Probabilities saved, for a continuous score. Question 1 gives no reason to: the frozen rungs do not favour one.
 
 - A learning rate for each side. *Settled as a rule of [the standard](P1.3.0.md#how-an-encoder-is-read):* each encoder
-    is read at its own best rate, per task. P1.2 chose it on the frozen start alone, and the adapted encoder took it
-    over. That can make a gain: with a rate chosen for each side, DINO-init DINO's traffic-light 100-shot gain drops
-    from +1.6 to +0.2 points, while its scene gains stand
-    ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). The SimSiam and MAE arms were not checked this
-    way. What is left to settle here:
+    is read at its own best rate, per task. P1.2 chose it on the frozen start alone, on scene, and the adapted encoder
+    took it over. That can make a gain. With a rate chosen for each side, per task, the traffic-light 100-shot gains on
+    DINO's start shrink and are not clear: DINO-init DINO's from +1.6 to +0.9 points, DINO-init SimSiam's from +1.6 to
+    +0.5 at 9e-5 and from +1.3 to 0.0 at 3e-5. DINO-init DINO's scene gains stand
+    ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). What is left to settle here:
 
-    - *The grid.* It is extended at its edges, since B5-DINO's rate sat at the bottom and the supervised ViT-B's at the
-        top.
-    - *One rate per arm, or per encoder.* A rate per encoder follows each drive, but one search is noisy: frozen DINO's
-        two best rates lie 0.5 points apart, about twice the standard error, and moving between them changes the
-        traffic-light gain by 1.4 points. The check on DINO-init DINO pooled its five drives.
-    - *The frames it is chosen on,* and whether 10 and 100 shots share a rate. P1.2 searched at 100 shots, on scene only.
+    - *The grid.* On five arms and two frozen starts, 1e-5 or 3e-5 won, and once 1e-4, from 3e-6 to 1e-4. A win at the
+        edge is followed one step further. The supervised ViT-B's rate sat at the top of its grid.
+    - *One rate per arm, or per encoder.* A rate per encoder follows each drive, but one search is noisy. On DINO-init
+        SimSiam the five drives of an arm do not agree on a rate. Of eight picks that differ from P1.2's rate, one leads
+        it by more than two standard errors, at ten label draws on a frozen start and four per drive on an arm.
+    - *The frames it is chosen on,* and whether 10 and 100 shots share a rate. The searches so far ran at 100 shots. The
+        best rate can differ by task: DINO-init DINO's is 1e-5 on scene and 3e-5 on traffic light.
     - *At which checkpoints.* A search over four rates at four draws takes about five minutes per encoder and task. On two
         tasks that adds about two thirds to a ten-draw read, which takes 15 minutes.
 

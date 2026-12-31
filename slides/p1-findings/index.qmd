@@ -1104,8 +1104,8 @@ Deck.chart("ch-draws", (el) => {
     output, against 2 of 8 unprotected. **P1.2.5's repeat ends with two of the 7**, traffic light's linear probe and 100-shot:
     its conditions, not draw noise
 - **DINO-init SimSiam at 9e-5:** the scene costs hold; the traffic-light gain does not
-- **P1.3 reads fine-tunes with tens of draws**, and a learning rate per side: with one, DINO-init DINO's 100-shot
-    traffic-light gain goes (+1.6 → +0.2, n.s.)
+- **P1.3 reads fine-tunes with tens of draws**, and a learning rate per side and task: with
+    them, DINO-init DINO's 100-shot traffic-light gain is not clear (+1.6 → +0.9, n.s.)
 
 :::
 
@@ -1260,8 +1260,8 @@ Deck.chart("ch-protections", (el) => {
     below the frozen start, and neither passes its gate
 - **With them** linear ends 2.8 and 2.4 pts higher, kNN **10.6** and 4.3, the 100-shot fine-tune 5.9 and 2.7. They mostly
     stop a loss, rather than add a gain
-- **A higher rate spends part of that:** DINO-init SimSiam at 9e-5 ends 5.5 pts down on scene kNN (at the output) and ~3
-    on both scene fine-tunes, for no clear linear gain. Its shuffled control fine-tunes alike, so P1.1.4's label, read on the referee, says **geometry**, not degradation
+- **A higher rate spends part of that:** DINO-init SimSiam at 9e-5 ends 5.5 pts down on scene kNN (at the output) and 2–3
+    on the 100-shot scene fine-tune, for no clear linear gain. Its shuffled control fine-tunes alike, so P1.1.4's label, read on the referee, says **geometry**, not degradation
 - **The rate is open.** 9e-5 was chosen on scene linear alone, and on val it is no better than 3e-5. P1.3 chooses **on
     more than one read**, with more frames and seeds
 
