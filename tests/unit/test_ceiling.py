@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -220,3 +221,34 @@ def test_the_ceiling_mode_runs_without_blocks_and_balances_the_frozen_fit(
     assert set(row["frozen_reads"]["frozen"]) == {"output"}
     assert len(set(row["train_per_class"].values())) > 1  # the training set is skewed ...
     assert len(seen) == 2 and np.unique(seen[1]).size == 1  # ... and the frozen fit is not
+
+
+def test_the_ceiling_mode_checks_its_probe_fits_before_any_training(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Too few probe fits for the rule are refused before a fine-tune runs; the rule's own count is the one used."""
+    reader = _reader()
+    trained: list[int] = []
+    used: list[int] = []
+    real_tune, real_choose = adaptation.fine_tune_keep_best, adaptation.choose_strength
+
+    def tune(*args: object, **kw: object) -> np.ndarray:
+        trained.append(1)
+        return cast(Callable[..., np.ndarray], real_tune)(*args, **kw)
+
+    def choose(
+        features: np.ndarray, labels: np.ndarray, fits: list[np.ndarray], seeds: list[int], rule: StrengthRule
+    ) -> dict[str, Any]:
+        used.append(rule.n_fits)
+        return real_choose(features, labels, fits, seeds, rule)
+
+    monkeypatch.setattr(adaptation, "fine_tune_keep_best", tune)
+    monkeypatch.setattr(adaptation, "choose_strength", choose)
+    options = ["mode=ceiling", "tasks=[scene]", "threads=1", "readout=mean", "probe_per_class=12"]
+    options += ["probe_strength.candidates=[0.01,1.0]", "probe_strength.n_folds=2", "ceiling.lr_grid=[1e-3]"]
+    options += ["ceiling.per_class=16", "ceiling.val_per_class=4", "ceiling.steps=2", "ceiling.eval_every=2"]
+    with pytest.raises(ValueError, match="ceiling.n_fits"):
+        reader.run(_compose([*options, "ceiling.n_fits=2"]), tmp_path)
+    assert not trained
+    reader.run(_compose([*options, "ceiling.n_fits=2", "probe_strength.n_fits=2"]), tmp_path)
+    assert trained and used == [2, 1]  # the referee's label budget, then the single fit at the ceiling's labels

@@ -105,7 +105,7 @@ ceiling: # mode=ceiling (P1.3): room above the best frozen read, on the first en
   val_per_class: 200 # reserved inside the fit pool: they choose the learning rate and the step
   steps: 1900
   eval_every: 190
-  n_fits: 3 # the frozen probe's fits at probe_per_class
+  n_fits: 3 # the frozen probe's fits at probe_per_class; at least probe_strength.n_fits, which choose its C
 
 # The encoders: [{name, kind: pretrained | random | well | checkpoint, path?, fewshot?}], plus encoders_file.
 encoders:
