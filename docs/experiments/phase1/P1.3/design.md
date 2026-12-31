@@ -339,10 +339,11 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     Within each stream, the seed varies which clips are drawn, the augmentations, MAE's masks and the settled heads. The
     masks need `monitor.keep_device_rng=true` ([P1.3.0](P1.3.0.md#on-a-card-maes-seeds-shared-their-masks)).
 
-- *Seed floors.* No choice and no claim rests on one seed. Every claim rests on at least 5 seeds per stream, IID drives
-    and controls included. P1.3.3's discovery drives run at least 3 per stream and recipe. Band calibration uses 10
-    calibration seeds and 5 fresh ones, per arm ([the gate](#the-gate)). A claim on a weather regime needs 10 seeds
-    (P1.1.4, Decision 2). Selection grids run 5 seeds per cell
+- *Seed floors.* No choice and no claim rests on one seed. That includes a task's ceiling: it averages at least 5 seeds
+    before a task is chosen by its room ([Question 2](#question-2--which-tasks-the-referee-reads-per-arm)). Every claim
+    rests on at least 5 seeds per stream, IID drives and controls included. P1.3.3's discovery drives run at least 3 per
+    stream and recipe. Band calibration uses 10 calibration seeds and 5 fresh ones, per arm ([the gate](#the-gate)). A
+    claim on a weather regime needs 10 seeds (P1.1.4, Decision 2). Selection grids run 5 seeds per cell
     ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). The exact tests also set floors: at 3 + 3
     seeds a permutation p cannot fall below 0.10, and at 5 pairs a sign-flip p cannot fall below 1/32.
 
@@ -598,7 +599,10 @@ pass every task.
 **How it is decided.** Per arm, a candidate is scored on three things:
 
 - headroom (for the gain side), against a tuned ceiling: a learning-rate sweep, early stopping on a selection set, and
-    several seeds;
+    at least 5 seeds ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)). The ceilings read so far have one.
+    Weather (3.4 points) and, with equal labels, large vehicle (3.9) sit close enough to the bar of 4 for more seeds to
+    change the choice. The seeds need a setting of their own in `read_adaptation.py`'s ceiling mode: `pool.seed` also
+    draws the test frames;
 - sensitivity over noise on the losses above (for the loss side);
 - overlap with scene and time of day. A task that restates the regime key reads the walk's order, not its content.
 
