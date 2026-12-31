@@ -558,13 +558,14 @@ of them needs passes unseen. And a task that is easy for a backbone may hide a l
     2021), and no self-supervised model's frozen features lead across task types (Ericsson et al. 2021). Both references
     are to be checked before they are cited as support.
 - *Our own headroom numbers depend on our protocol.* P1.2's ceilings were never tuned (one learning rate, one seed, no
-    early stopping), so they are rough, and can miss on either side. Bus shows one: its untuned ceiling reads 63.8 and
-    its tuned one 59.6, on the same test frames. Scene shows the other. P1.2.0's ceiling, read at its final step, sits
-    below a linear probe on the frozen encoder. P1.1.0's, read at the epoch a selection set picks, would leave two to
-    four points ([P1.2.0](../P1.2/P1.2.0.md#the-readout-task-cell-balanced-traffic-light-presence)). Against a tuned
-    ceiling and frozen DINO's best readout, on the all-conditions test, bus has no room at all, and only traffic light
-    and the large vehicle have enough ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). So P1.2's numbers are a
-    guide, not a ranking to inherit.
+    early stopping), so they are rough: tuning can raise a ceiling, and chance can move it either way. Scene's was too
+    low. P1.2.0's ceiling, read at its final step, sits below a linear probe on the frozen encoder. P1.1.0's, read at
+    the epoch a selection set picks, would leave two to four points
+    ([P1.2.0](../P1.2/P1.2.0.md#the-readout-task-cell-balanced-traffic-light-presence)). Against a tuned ceiling and
+    frozen DINO's best readout, on the all-conditions test, only traffic light and the large vehicle have enough room.
+    Bus stays under its bar with either ceiling, the tuned one (59.6) or the untuned one, which trained on more labels
+    (63.8) ([P1.3.1](P1.3.1.md#question-2--which-tasks-have-room)). So P1.2's numbers are a guide, not a ranking to
+    inherit.
 - *At 224 px small objects are below one patch.* The median traffic light is 2.4 px wide, so "traffic light presence"
     reads intersection context. Size-thresholded tasks (P1.2.5's large vehicle) avoid this. Full-frame presence tasks
     without cell balancing restate the scene (overlap 0.65–0.71, [P1.2.0](../P1.2/P1.2.0.md)).
@@ -672,7 +673,7 @@ tasks and the frozen reads. A task enters on a stream if fresh minus old labels 
 where ε is the smallest gain the referee detects there. A gain is worth having at max(2, ε) or more
 ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)). The all-conditions test stays beside it as a "must not
 lose" check. Its room, by the same bar and with tuned ceilings, is enough on traffic light (6.3 points) and large
-vehicle (6.3), and too small on weather (3.4), pedestrian (1.7), scene (1.6) and bus (none).
+vehicle (6.3), and too small on weather (3.4), pedestrian (1.7), scene (1.6) and bus (none clear).
 
 *Open:* whether the canary carries this test live. In the screen the presence tasks are not balanced by scene, so its
 scores are not the referee's.
