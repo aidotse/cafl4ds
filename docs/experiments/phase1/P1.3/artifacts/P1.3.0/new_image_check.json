@@ -5,6 +5,11 @@
     "p_count_once": 0,
     "p_t_test_on_scores": 0
   },
+  "margin_95": {
+    "min": 0.7,
+    "median": 1.8,
+    "max": 5.1
+  },
   "same_sign_on_all_three_seeds": [
     "dino_simsiam|scene|knn",
     "dino_simsiam|presence_cell:traffic light|knn",
@@ -24,6 +29,7 @@
       "task": "scene",
       "rung": "knn",
       "new_minus_old": 2.92,
+      "margin_95": 4.04,
       "p_count_once": 0.123,
       "p_t_test_on_scores": 0.122,
       "seed_by_seed": [
@@ -37,6 +43,7 @@
       "task": "scene",
       "rung": "linear",
       "new_minus_old": 0.13,
+      "margin_95": 2.77,
       "p_count_once": 0.885,
       "p_t_test_on_scores": 0.885,
       "seed_by_seed": [
@@ -50,6 +57,7 @@
       "task": "scene",
       "rung": "ft10",
       "new_minus_old": 1.02,
+      "margin_95": 3.36,
       "p_count_once": 0.488,
       "p_t_test_on_scores": 0.488,
       "seed_by_seed": [
@@ -63,6 +71,7 @@
       "task": "scene",
       "rung": "ft100",
       "new_minus_old": 1.2,
+      "margin_95": 2.53,
       "p_count_once": 0.241,
       "p_t_test_on_scores": 0.241,
       "seed_by_seed": [
@@ -76,6 +85,7 @@
       "task": "presence_cell:traffic light",
       "rung": "knn",
       "new_minus_old": -0.78,
+      "margin_95": 1.63,
       "p_count_once": 0.266,
       "p_t_test_on_scores": 0.261,
       "seed_by_seed": [
@@ -89,6 +99,7 @@
       "task": "presence_cell:traffic light",
       "rung": "linear",
       "new_minus_old": -0.16,
+      "margin_95": 0.73,
       "p_count_once": 0.604,
       "p_t_test_on_scores": 0.604,
       "seed_by_seed": [
@@ -102,6 +113,7 @@
       "task": "presence_cell:traffic light",
       "rung": "ft10",
       "new_minus_old": -1.63,
+      "margin_95": 5.11,
       "p_count_once": 0.36,
       "p_t_test_on_scores": 0.36,
       "seed_by_seed": [
@@ -115,6 +127,7 @@
       "task": "presence_cell:traffic light",
       "rung": "ft100",
       "new_minus_old": -0.16,
+      "margin_95": 1.56,
       "p_count_once": 0.79,
       "p_t_test_on_scores": 0.79,
       "seed_by_seed": [
@@ -128,6 +141,7 @@
       "task": "scene",
       "rung": "knn",
       "new_minus_old": 0.35,
+      "margin_95": 1.12,
       "p_count_once": 0.463,
       "p_t_test_on_scores": 0.463,
       "seed_by_seed": [
@@ -141,6 +155,7 @@
       "task": "scene",
       "rung": "linear",
       "new_minus_old": -0.33,
+      "margin_95": 1.82,
       "p_count_once": 0.534,
       "p_t_test_on_scores": 0.534,
       "seed_by_seed": [
@@ -154,6 +169,7 @@
       "task": "scene",
       "rung": "ft10",
       "new_minus_old": 1.43,
+      "margin_95": 2.51,
       "p_count_once": 0.213,
       "p_t_test_on_scores": 0.213,
       "seed_by_seed": [
@@ -167,6 +183,7 @@
       "task": "scene",
       "rung": "ft100",
       "new_minus_old": -0.12,
+      "margin_95": 1.66,
       "p_count_once": 0.837,
       "p_t_test_on_scores": 0.837,
       "seed_by_seed": [
@@ -180,6 +197,7 @@
       "task": "presence_cell:traffic light",
       "rung": "knn",
       "new_minus_old": 0.51,
+      "margin_95": 1.81,
       "p_count_once": 0.497,
       "p_t_test_on_scores": 0.497,
       "seed_by_seed": [
@@ -193,6 +211,7 @@
       "task": "presence_cell:traffic light",
       "rung": "linear",
       "new_minus_old": 0.57,
+      "margin_95": 1.76,
       "p_count_once": 0.351,
       "p_t_test_on_scores": 0.351,
       "seed_by_seed": [
@@ -206,6 +225,7 @@
       "task": "presence_cell:traffic light",
       "rung": "ft10",
       "new_minus_old": -0.31,
+      "margin_95": 1.52,
       "p_count_once": 0.604,
       "p_t_test_on_scores": 0.604,
       "seed_by_seed": [
@@ -219,6 +239,7 @@
       "task": "presence_cell:traffic light",
       "rung": "ft100",
       "new_minus_old": -0.1,
+      "margin_95": 0.71,
       "p_count_once": 0.734,
       "p_t_test_on_scores": 0.734,
       "seed_by_seed": [
