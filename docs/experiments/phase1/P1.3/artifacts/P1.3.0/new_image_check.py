@@ -47,6 +47,7 @@ for arm, old_folders in OLD.items():
                 {
                     "arm": arm, "task": task, "rung": rung,
                     "new_minus_old": round(100 * test["delta"], 2),
+                    "margin_95": round(50 * (test["hi"] - test["lo"]), 2),
                     "p_count_once": round(test["p"], 3),
                     "p_t_test_on_scores": round(float(stats.ttest_ind(score(new), score(old), equal_var=False).pvalue), 3),
                     "seed_by_seed": np.round(score(new) - score(old)[:3], 3).tolist(),
@@ -57,6 +58,7 @@ out = {
     "about": "points of balanced accuracy, new image (seeds 1-3) minus P1.2.5 (seeds 1-5), the walk's end",
     "reads": len(rows),
     "below_5_percent": {k: sum(r[k] < 0.05 for r in rows) for k in ("p_count_once", "p_t_test_on_scores")},
+    "margin_95": {k: round(float(f([r["margin_95"] for r in rows])), 1) for k, f in (("min", min), ("median", np.median), ("max", max))},
     "same_sign_on_all_three_seeds": [f"{r['arm']}|{r['task']}|{r['rung']}" for r in rows if len({np.sign(d) for d in r["seed_by_seed"]}) == 1],
     "mae_je_knn_seed_by_seed": {"pairs": len(hint), "higher_on_the_new_image": sum(d > 0 for d in hint), "min": min(hint), "max": max(hint)},
     "rows": rows,

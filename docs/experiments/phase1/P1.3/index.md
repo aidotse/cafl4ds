@@ -1,8 +1,8 @@
 # P1.3 — stability and plasticity on longer, more realistic streams
 
-Study-level summary of the P1.3 group. [P1.3.0](P1.3.0-summary.md) builds the testbed, and [P1.3.1](P1.3.1-summary.md)
-sharpens the measurements. Recipes, the horizon, the gate, adaptation and forgetting follow (P1.3.2 to P1.3.6). The plan
-for all of them is in the [design notes](design.md).
+Study-level summary of the P1.3 group. [P1.3.0](P1.3.0-summary.md) builds the testbed and sets the standard the others
+work by, and [P1.3.1](P1.3.1-summary.md) sharpens the measurements. Recipes, the horizon, the gate, adaptation and
+forgetting follow (P1.3.2 to P1.3.6). The plan for all of them is in the [design notes](design.md).
 
 ## The value proposition
 
@@ -27,6 +27,10 @@ something, P1.3 says where, how much, and after how long.
 - **The testbed stands on certified ground.** The new software image reproduces P1.2's findings, and a drive that does
     not learn returns its starting model exactly.
 
+- **There is one way of working.** What a stream and a long drive are, how a model is read, and how a difference is
+    judged are fixed once, for every study that follows. The rules were checked one by one, and are still to be run
+    together.
+
 - **The limits of our instruments are known.** A gain is blurred mostly by the luck of a single test fit, so repeating
     the test sharpens it, without new labels or new drives. Rare conditions still need more labelled images. The cost of
     a correlated stream needs more repeats and more seeds: at P1.2's size, five were too few to see it.
@@ -37,12 +41,11 @@ something, P1.3 says where, how much, and after how long.
 - **The labelled test can be made sharper at no cost in training.** It rests on a small classifier, fitted on a sample
     of labelled images. Averaging over many samples instead of one lets it detect clearly smaller effects.
 
-- **The testbed runs at full length, and one old recipe does not.** On a first long drive, one run per model, one model
-    collapsed with the recipe carried over from P1.2. It had become much worse at learning from labelled examples: real
-    damage, which P1.2's shorter drives had hardly shown. The usual linear test shows it only when tuned for each model.
-    On the same images in shuffled order the model declined too, more slowly. So the recipe carries part of the blame,
-    and the stream's order may add to it: one run in each order gives a lead, not an answer. The recipes are therefore
-    settled before the long drives, with collapse watched from the start.
+- **The testbed runs at full length, and one old recipe does not.** On a first long drive, one model collapsed with the
+    recipe carried over from P1.2, and became much worse at learning from labelled examples. On the same images in
+    shuffled order it declined too, more slowly. One run in each order gives a lead, not an answer. So the recipes are
+    settled before the long drives, with collapse watched from the start
+    ([what we know so far](design.md#what-we-already-know-p132)).
 
 No result on gains or forgetting exists yet: those come with the long drives.
 

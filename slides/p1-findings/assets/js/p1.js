@@ -157,10 +157,12 @@
     const r = window.DeckData.status.find((x) => x.study === study);
     if (!r || r.audit === "none") return { cls: "none", text: "Not yet audited" };
     if (r.audit === "closed") return { cls: "closed", text: "Audit closed · all remediations implemented" };
+    if (r.audit === "partial") return { cls: "closed", text: `Audited so far: ${r.scope}` };
     const done = r.findings - r.pending;
+    const name = r.scope ? `Audit of ${r.scope} open` : "Audit open";
     return { cls: "open", text: done
-      ? `Audit open · ${done} of ${r.findings} remediations implemented`
-      : `Audit open · ${r.findings} findings, remediations proposed` };
+      ? `${name} · ${done} of ${r.findings} remediations implemented`
+      : `${name} · ${r.findings} findings, remediations proposed` };
   };
 
   /* Fill every <span class="audit" data-study="P1.x"> (section badges, footers) from the status table. */

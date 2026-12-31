@@ -82,7 +82,7 @@ Deck.chart("ch-status", (el) => {
     complete: [C.green, "complete"], "runs complete": [C.blue, "runs complete"], designed: [C.yellow, "designed, awaiting runs"],
     "not started": ["#5d6d7e", "not started"], folded: ["#2c3844", "read in a later study"],
   };
-  const A = { closed: [C.green, "closed"], open: [C.orange, "open"], none: ["#5d6d7e", "none"] };
+  const A = { closed: [C.green, "closed"], open: [C.orange, "open"], partial: [C.blue, "in steps"], none: ["#5d6d7e", "none"] };
   const slots = ["1", "2", "3", "4", "5", "6", "", "Audit"];
   const cell = (color, dark) => ({ color: Deck.alpha(color, 0.9), borderColor: "#1d2733", borderWidth: 6, dark });
   const wrap = (t) => (t.length > 420 ? t.slice(0, 420) + "…" : t);
@@ -95,7 +95,7 @@ Deck.chart("ch-status", (el) => {
         label: { show: true, formatter: r.id.slice(1), fontSize: 20, fontWeight: "bold",
           color: r.status === "designed" ? "#1d2733" : r.status === "folded" ? C.muted : "#fff" } });
     });
-    if (g.some((r) => r.status === "complete")) {
+    if (g.some((r) => r.status === "complete") || g[0].audit !== "none") {
       const r = g[0], [color, text] = A[r.audit];
       data.push({ value: [7, name(s), 1], audit: r, itemStyle: cell(color),
         label: { show: true, formatter: text, fontSize: 19, fontWeight: "bold", color: "#fff" } });
@@ -145,7 +145,7 @@ Deck.chart("ch-status", (el) => {
 - P1.2: <span class="audit" data-study="P1.2"></span>; closes complete, with the claim **Weak for strong starts**, by the table
     fixed before the data. One fixed domain. On the linear probe no arm beats the best frozen encoder, and driving data
     is not shown to be needed
-- P1.3: <span class="audit" data-study="P1.3"></span>; its testbed (P1.3.0) is complete, the measurement setup (P1.3.1) is next
+- P1.3: <span class="audit" data-study="P1.3"></span>; its testbed (P1.3.0) stands and closes with this audit; the measurement setup (P1.3.1) is next
 
 :::
 

@@ -38,8 +38,11 @@ PLACES = (  # name, south, north, west, east, time zone; the first box that hold
     ("other_us_west", 24, 50, -114, -102, "America/Denver"), ("other_us_east", 24, 50, -102, -87, "America/Chicago"),
     ("other_us_east", 41, 42, -87, -86.5, "America/Chicago"), ("other_us_east", 24, 50, -87, -66, "America/New_York"),
 )  # fmt: skip
-PATHS = ("fleet_day", "fleet_day_reversed", "fleet_day_uneven", "weather_by_day", "weather_by_weather", "place_nyc_bay")
-TWINS = (("fleet_day", "fleet_day_reversed"), ("weather_by_day", "weather_by_weather"))
+PATHS = (
+    "fleet_day", "fleet_day_reversed", "fleet_day_uneven", "fleet_day_10deg", "fleet_day_10deg_reversed", "fleet_day_10deg_uneven",
+    "weather_by_day", "weather_by_weather", "place_nyc_bay",
+)  # fmt: skip
+TWINS = (("fleet_day", "fleet_day_reversed"), ("fleet_day_10deg", "fleet_day_10deg_reversed"), ("weather_by_day", "weather_by_weather"))
 
 
 def save(part: str, value: dict) -> None:
@@ -277,7 +280,7 @@ def check(job: tuple) -> dict:
 
 
 def streams() -> None:
-    cycles = {"fleet_day_uneven": 537_600, "weather_by_day": 576_000, "weather_by_weather": 576_000}
+    cycles = {"fleet_day_uneven": 537_600, "fleet_day_10deg_uneven": 537_600, "weather_by_day": 576_000, "weather_by_weather": 576_000}
     jobs = [(p, fps, lanes, 384_000 if fps < 5 and "weather" in p else cycles.get(p, 512_000)) for p in PATHS for fps in (5, 2.5) for lanes in (1, 4)]
     with ProcessPoolExecutor(6) as pool:
         got = {job[:3]: r for job, r in zip(jobs, pool.map(check, jobs), strict=True)}

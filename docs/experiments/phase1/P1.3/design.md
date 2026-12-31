@@ -3,13 +3,15 @@
 **What this page is.** The scoping document for the whole of P1.3 (see the [Phase 1 overview](../index.md)). It states
 what P1.3 asks, why its setup must change before it reads anything, the levers that change it, and the plan: which
 substudy settles which lever, and which answers which question. When a substudy starts, it opens its own detail doc, and
-the items listed for it here move there. This page keeps the plan and the reasons for it. To work on one substudy, read
-its section and the levers it names; the rest is context.
+the items listed for it here move there. This page keeps the plan and the reasons for it, and what earlier work already
+knows about each substudy's question. To work on one substudy, read its section and the levers it names; the rest is
+context.
 
-The plan in one line: [P1.3.0](#p130--the-testbed) builds the testbed, [P1.3.1](#p131--the-measurement-setup) settles
-how P1.3 measures, [P1.3.2](#p132--recipes) settles how each arm learns, [P1.3.3](#p133--the-horizon) finds how long a
-drive must run, [P1.3.4](#p134--the-gate-the-healthy-null-and-the-power-read) calibrates and pre-registers, and P1.3.5
-and P1.3.6 do the science on one set of drives: [plasticity](#p135--adaptation-over-the-long-horizon) and
+The plan in one line: [P1.3.0](#p130--the-testbed) builds the testbed and sets the standard,
+[P1.3.1](#p131--the-measurement-setup) settles how P1.3 measures, [P1.3.2](#p132--recipes) settles how each arm learns,
+[P1.3.3](#p133--the-horizon) finds how long a drive must run,
+[P1.3.4](#p134--the-gate-the-healthy-null-and-the-power-read) calibrates and pre-registers, and P1.3.5 and P1.3.6 do the
+science on one set of drives: [plasticity](#p135--adaptation-over-the-long-horizon) and
 [forgetting](#p136--forgetting-and-the-cost-of-correlation).
 
 Phase 1 runs on BDD100K throughout. A larger dataset, such as ZOD, belongs to a later phase.
@@ -153,7 +155,9 @@ P1.1's or P1.2's setup is inherited.
 
 ## The setup levers
 
-Three levers cut across the substudies. Each names the substudy that builds or settles it.
+Three levers cut across the substudies. Each names the substudy that builds or settles it. The rules in force are stated
+once, in [P1.3.0's standard](P1.3.0.md#the-standard). This section holds the reasons behind them, and what is still to
+be chosen.
 
 ### L1 — A set of camera-like streams
 
@@ -253,8 +257,8 @@ What it costs, and how to contain it:
 - *A labelled pool, paid for in clips.* Reserving a clip costs the stream one clip, and often its ride-mates, and yields
     one labelled keyframe. A clip holds many frames, so the stream stays long enough: with 16,250 labelled clips set
     aside, 72% of the clips remain. A pool of several times val is another matter: 41,250 leave 36%, and few dawn/dusk
-    clips ([P1.3.0](P1.3.0.md#what-the-clip-catalogue-holds)). This is still the most direct route to breadth's pools
-    and to the larger selection set, but its size is traded against the frame rate and the rare regimes.
+    clips ([P1.3.1](P1.3.1.md#what-a-labelled-clip-costs-the-stream)). This is still the most direct route to breadth's
+    pools and to the larger selection set, but its size is traded against the frame rate and the rare regimes.
 - *Two IID controls, pre-registered.* With frame-level correlation, "shuffled" has two meanings. A global frame shuffle
     removes all order. A shuffle of whole clips keeps each clip's frames in order and removes only the path. Both
     shuffle within a cycle, not over the whole stream, so that over whole cycles the opening of a long control is itself
@@ -303,9 +307,9 @@ than 3,000 clips. That a longer drive leaves more room to gain is therefore an a
 exactly a drive of length T on the same stream. So one set of long drives answers "how long" at every length, without a
 grid of lengths. It also needs a stream paced by its dwells, not by its total length: a stream lengthens by adding
 cycles of fresh clips, so over whole cycles a prefix holds every regime in its full share
-([P1.3.0](P1.3.0.md#the-streams)). The shuffled controls need whole cycles too: they are shuffled within a cycle, so
-between two whole cycles a control's opening holds other frames than a shorter control. And it needs every schedule to
-be open-ended.
+([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls)). The shuffled controls need whole cycles too: they are shuffled
+within a cycle, so between two whole cycles a control's opening holds other frames than a shorter control. And it needs
+every schedule to be open-ended.
 
 - *Learning rate.* Re-warming manufactures forgetting, independently of the diet
     ([Phase 0 handover](../../phase0/index.md#handover-to-phase-1)). Decay to zero ends plasticity. And a cosine
@@ -335,10 +339,11 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     Within each stream, the seed varies which clips are drawn, the augmentations, MAE's masks and the settled heads. The
     masks need `monitor.keep_device_rng=true` ([P1.3.0](P1.3.0.md#on-a-card-maes-seeds-shared-their-masks)).
 
-- *Seed floors.* No choice and no claim rests on one seed. Every claim rests on at least 5 seeds per stream, IID drives
-    and controls included. P1.3.3's discovery drives run at least 3 per stream and recipe. Band calibration uses 10
-    calibration seeds and 5 fresh ones, per arm ([the gate](#the-gate)). A claim on a weather regime needs 10 seeds
-    (P1.1.4, Decision 2). Selection grids run 5 seeds per cell
+- *Seed floors.* No choice and no claim rests on one seed. That includes a task's ceiling: it averages at least 5 seeds
+    before a task is chosen by its room ([Question 2](#question-2--which-tasks-the-referee-reads-per-arm)). Every claim
+    rests on at least 5 seeds per stream, IID drives and controls included. P1.3.3's discovery drives run at least 3 per
+    stream and recipe. Band calibration uses 10 calibration seeds and 5 fresh ones, per arm ([the gate](#the-gate)). A
+    claim on a weather regime needs 10 seeds (P1.1.4, Decision 2). Selection grids run 5 seeds per cell
     ([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). The exact tests also set floors: at 3 + 3
     seeds a permutation p cannot fall below 0.10, and at 5 pairs a sign-flip p cannot fall below 1/32.
 
@@ -362,7 +367,7 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     ([P1.2.5](../P1.2/P1.2.5.md#the-gain-against-layer-chosen-floors)), the primary read is symmetric: every encoder,
     frozen and adapted, at its best readout, chosen by the same out-of-sample rule. The candidates are its layers and
     its class token. Each linear probe is read at a
-    [regularization of its encoder's own](P1.3.1.md#the-probes-regularization). The standard comparison, both at their
+    [regularization of its encoder's own](P1.3.0.md#the-probes-regularization). The standard comparison, both at their
     outputs, is reported beside it, with the conservative bound (the floor at its in-sample best readout)
     ([Question 6](#question-6--the-readout-layer-the-token-and-the-floors)).
 
@@ -402,11 +407,8 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     different borderline frames right, and a whole drive being better or worse. It adds each one once to get a margin of
     error, and widens the margin because a few drives show their own spread poorly.
 
-    The bootstrap, which decided in P1.2, asks the same question by redrawing the drives and the frames thousands of
-    times. The catch is how that counts. At five drives it counts the borderline frames 2.6 times and only 80% of the
-    whole drives' part, and it makes no allowance for having few drives. So it is too cautious where frames cause the
-    noise (1–3% false alarms at a nominal 5%) and too eager where whole drives do (8–11%). The count-once test stays at
-    3.5–5.6%. [P1.3.0](P1.3.0.md#the-count-once-test) sets the two side by side.
+    The bootstrap, which decided in P1.2, counts some of these sources more than once and others less. So it can be too
+    cautious or too eager. [P1.3.0](P1.3.0.md#the-count-once-test) sets the two side by side.
 
     The bootstrap's interval is reported beside it. The choice matters little on a gain, P1.2's main read, and more on
     walk − IID. P1.2's verdicts keep the bootstrap.
@@ -420,13 +422,29 @@ P1.3.0. A ViT-B's weights take about 0.35 GB in 32-bit floats, and AdamW's two m
     discovery drives are not wasted. Their spreads size the power read, their IID drives can serve as calibration seeds
     if nothing changes after them, and their reads stand as exploratory results.
 
+## The audits
+
+Each step of P1.3 fixes something the next one builds on. So P1.3 is audited in steps, each before later work depends on
+it. Every step asks whether the next one can safely build on the result. A point about a later substudy's arms or
+recipes stands with that substudy, and closes with its audit.
+
+| Audit | Before | Its main question |
+| -- | -- | -- |
+| [P1.3.0](P1.3.0-audit.md) | P1.3.1 closes on it | Can the setup and the standard be trusted? |
+| P1.3.1 | the evaluation is frozen | Is the way encoders are read sound? |
+| P1.3.2 and P1.3.3, together | P1.3.4 calibrates on their recipes and horizon | Are both well chosen, and do they last? |
+| P1.3.4 | the confirmation drives start | Are the claims, the bars and the power sound? After the data it is too late to change them |
+| P1.3.5 and P1.3.6, together | P1.3's conclusions are used elsewhere | Are the conclusions earned? They share their drives |
+| All of P1.3, short | P1.3 closes | Do the parts agree with each other, and do the summaries say what they support? |
+
 ## P1.3.0 — The testbed
 
 `[engineering]` *Needs nothing. Hands everything on.*
 
-The engineering every later substudy runs on. It runs no science, but it certifies that the new stack reproduces the old
-one where they overlap, and it measures what everything costs. Its detail doc, [P1.3.0](P1.3.0.md), holds the work list.
-In outline:
+The engineering every later substudy runs on, and [the standard](P1.3.0.md#the-standard) they all work by: what a stream
+is, what a long drive is, how an encoder is read, and how a difference is judged. It runs no science. What its drives
+showed about a single arm or recipe is kept below, under the substudy that picks it up. Its detail doc is
+[P1.3.0](P1.3.0.md). In outline:
 
 - **The video stream** ([L1](#l1--a-set-of-camera-like-streams)): BDD100K's videos, fetched and extracted ahead into
     shards at 5 frames per second; the candidate streams, the reservations by ride and both IID controls; a network-free
@@ -452,9 +470,15 @@ long-horizon drive support, and VICReg both ways.
 resolution baseline, the cost table, and the reader upgrades tested. Track B's exit: a smoke drive at the target horizon
 runs end to end on a candidate stream, logging everything P1.3.3–P1.3.6 read.
 
+*Exit, for both: the evaluation rehearsed once.* The reading rules settled so far (a regularization per encoder, 25
+probe fits, ten label draws of its own per seed, the count-once test) are built and run together on saved encoders. The
+rehearsal finds damage of known size, stays quiet on identical encoders, and gives the same answer when repeated. It
+also checks ten label draws of its own per seed against 40 shared ones.
+
 ## P1.3.1 — The measurement setup
 
-`[analysis + new runs]` *Needs P1.3.0's reader upgrades and resolution baseline, not its stream. Runs beside P1.3.2.*
+`[analysis + new runs]` *Needs P1.3.0's reader upgrades and resolution baseline, not its stream. Closes before P1.3.2
+chooses a recipe.*
 
 Its aim is to raise the referee's resolution: the smallest loss it can tell from noise, one to two points on its best
 rung today ([P1.1.4](../P1.1/P1.1.4.md), Part 4). It runs no main drives. Its work is pilots on frozen weights and on
@@ -464,18 +488,19 @@ saved checkpoints, plus the smallest new runs a question needs. Questions 1–4 
 
 Pilots that compare instruments on the same checkpoints can use P1.1.4's and P1.2.5's saved checkpoints, since only the
 difference between instruments is read. Questions 4 and 8 run first, or alongside Question 1. The others are read at the
-chosen input resolution and batch, and P1.3.2's tuning needs both. The two are chosen together, since they share one
+chosen input resolution and batch, and P1.3.2's drives need both. The two are chosen together, since they share one
 memory budget.
 
-One check from P1.3.0 runs here too: how much MAE's shared masks narrowed the spread between its earlier seeds
-([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
+What it starts from is on [its own page](P1.3.1.md#what-we-already-know). That includes three things from P1.3.0: how
+much MAE's shared masks narrowed the spread between its earlier seeds, the canary's tasks and layers, and the labelled
+clips to set aside.
 
 **The referee today** is [P1.2.0](../P1.2/P1.2.0.md)'s readout ladder, read on held-out BDD val at every checkpoint,
 sliced by regime (time of day × weather).
 
 |  | Today |
 | -- | -- |
-| Rungs | kNN (k = 20) and a linear probe on frozen features, at a [regularization of each encoder's own](P1.3.1.md#the-probes-regularization), 25 fits averaged; 10- and 100-shot fine-tunes (encoder + linear head on the pooled embedding, 150 steps, 3 label draws, lr chosen per frozen start on {1e-5, 3e-5, 1e-4}) |
+| Rungs | kNN (k = 20) and a linear probe on frozen features, at a [regularization of each encoder's own](P1.3.0.md#the-probes-regularization), 25 fits averaged; 10- and 100-shot fine-tunes (encoder + linear head on the pooled embedding, 150 steps, 3 label draws, lr chosen per frozen start on {1e-5, 3e-5, 1e-4}) |
 | Tasks, all rungs | `scene` (city street / highway / residential) and cell-balanced `traffic light` presence (the gate tasks) |
 | Tasks, frozen rungs only | P1.2.5's breadth panel: `weather` (clear / rainy / snowy), large vehicle, `bus`, `pedestrian` presence; P1.2.5 Part F's 15 exploratory object-size tasks |
 | Scoring | balanced accuracy; per-image correctness saved, no probabilities |
@@ -487,11 +512,11 @@ image. The seed component is real variation between drives, and only more seeds 
 not ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)).
 
 **The baseline every option is judged against** comes from P1.3.0: what today's referee and canary can detect, per rung,
-task and slice ([P1.3.0](P1.3.0.md#the-resolution-baseline)). An option is judged by how far it moves that table, and no
-difference smaller than its entry is read as an effect. At five seeds the two main contrasts have different limits. A
-gain against the floor is limited mostly by the reader's own luck, one probe fit and three label draws, so more fits and
-draws sharpen it, then more labelled frames, and more seeds barely do. Walk against IID is read on shared frames. There
-more fits help most on the linear rung, and label draws and seeds alike on the 100-shot rung
+task and slice ([P1.3.0](P1.3.0.md#what-todays-instruments-can-detect)). An option is judged by how far it moves that
+table, and no difference smaller than its entry is read as an effect. At five seeds the two main contrasts have
+different limits. A gain against the floor is limited mostly by the reader's own luck, one probe fit and three label
+draws, so more fits and draws sharpen it, then more labelled frames, and more seeds barely do. Walk against IID is read
+on shared frames. There more fits help most on the linear rung, and label draws and seeds alike on the 100-shot rung
 ([P1.3.0](P1.3.0.md#what-limits-a-gain-and-what-sharpens-it)).
 
 ### Question 1 — score each image continuously
@@ -555,8 +580,8 @@ it falls on losses of known size, divided by its noise: its resolution per task.
 - injected damage, weight noise at graded doses. P1.1.4's branches on each arm are saved. Cheaper still: noise applied
     directly to each frozen start, read with no drive at all;
 - the long drive's collapse, the largest natural loss on hand. DINO-init SimSiam loses 3 to 20 points on scene there,
-    depending on the rung, and up to 6 on traffic light ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). It is one
-    drive per order, on one arm. And it is a collapse, not the forgetting of a regime left behind.
+    depending on the rung, and up to 6 on traffic light ([the long drive](#what-we-already-know-p132)). It is one drive
+    per order, on one arm. And it is a collapse, not the forgetting of a regime left behind.
 
 A past-regime loss to test the tasks on does not exist: none is established on one-pass drives. *Open:* whether the
 collapse joins the injected damage as a yardstick, or the tasks are chosen on injected damage alone until P1.3's own
@@ -574,7 +599,10 @@ pass every task.
 **How it is decided.** Per arm, a candidate is scored on three things:
 
 - headroom (for the gain side), against a tuned ceiling: a learning-rate sweep, early stopping on a selection set, and
-    several seeds;
+    at least 5 seeds ([L3](#l3--seeds-streams-pairing-and-statistics-as-a-standard)). The ceilings read so far have one.
+    Weather (3.4 points) and, with equal labels, large vehicle (3.9) sit close enough to the bar of 4 for more seeds to
+    change the choice. The reader cannot run several seeds on the same test frames yet
+    ([P1.3.0's audit](P1.3.0-audit.md#points-on-the-standard), D11);
 - sensitivity over noise on the losses above (for the loss side);
 - overlap with scene and time of day. A task that restates the regime key reads the walk's order, not its content.
 
@@ -651,8 +679,8 @@ where ε is the smallest gain the referee detects there. A gain is worth having 
 lose" check. Its room, by the same bar and with tuned ceilings, is enough on traffic light (6.3 points) and large
 vehicle (6.3), and too small on weather (3.4), pedestrian (1.7), scene (1.6) and bus (none clear).
 
-*Open, to settle before P1.3.0's canary changes:* whether the canary carries this test live. In the screen the presence
-tasks are not balanced by scene, so its scores are not the referee's.
+*Open:* whether the canary carries this test live. In the screen the presence tasks are not balanced by scene, so its
+scores are not the referee's.
 
 **The bar for leg (a).** If no arm wins this test over the long horizon on the streams that can carry it, leg (a) fails
 on P1.3's setup, and the project plan's reframe applies.
@@ -714,19 +742,32 @@ own, firing at least 2 points below the healthy mean.
 **Options.**
 
 - More label draws. Settled: ten per seed, each seed its own, which costs about a quarter of 40 shared ones for nearly
-    the same precision on a gain ([P1.3.0](P1.3.0.md#to-p131--the-measurement-setup)).
+    the same precision on a gain ([P1.3.0](P1.3.0.md#each-seed-has-label-draws-of-its-own)).
+
 - The fine-tune's batch size (Question 8).
+
 - A two-stage schedule: a linear probe, then the fine-tune. It avoids a random head's early gradients distorting the
     pretrained features (Kumar et al. 2022, cited in P1.2.0), a plausible noise source in a 150-step few-shot fine-tune.
+
 - Probabilities saved, for a continuous score. Question 1 gives no reason to: the frozen rungs do not favour one.
-- A learning rate for each side. P1.2 chose it on the frozen start alone, and the adapted encoder took it over. That can
-    make a gain: with a rate chosen for each side, per task, the traffic-light 100-shot gains on DINO's start shrink and
-    are not clear: DINO-init DINO's from +1.6 to +0.9 points, DINO-init SimSiam's from +1.6 to +0.5 at 9e-5 and from
-    +1.3 to 0.0 at 3e-5. DINO-init DINO's scene gains stand. The best rate differs by task, and on DINO-init DINO
-    between the frozen and the adapted encoder. On DINO-init SimSiam the five drives of an arm do not agree on it. Most
-    choices are close: only one of the eight changed picks led the old rate by more than two standard errors
-    ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). The grid is extended at its edges, since
-    B5-DINO's rate sat at the bottom and the supervised ViT-B's at the top.
+
+- A learning rate for each side. *Settled as a rule of [the standard](P1.3.0.md#how-an-encoder-is-read):* each encoder
+    is read at its own best rate, per task. P1.2 chose it on the frozen start alone, on scene, and the adapted encoder
+    took it over. That can make a gain. With a rate chosen for each side, per task, the traffic-light 100-shot gains on
+    DINO's start shrink and are not clear: DINO-init DINO's from +1.6 to +0.9 points, DINO-init SimSiam's from +1.6 to
+    +0.5 at 9e-5 and from +1.3 to 0.0 at 3e-5. DINO-init DINO's scene gains stand
+    ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). What is left to settle here:
+
+    - *The grid.* On five arms and two frozen starts, 1e-5 or 3e-5 won, and once 1e-4, from 3e-6 to 1e-4. A win at the
+        edge is followed one step further. The supervised ViT-B's rate sat at the top of its grid.
+    - *One rate per arm, or per encoder.* A rate per encoder follows each drive, but one search is noisy. On DINO-init
+        SimSiam the five drives of an arm do not agree on a rate. Of eight picks that differ from P1.2's rate, one leads
+        it by more than two standard errors, at ten label draws on a frozen start and four per drive on an arm.
+    - *The frames it is chosen on,* and whether 10 and 100 shots share a rate. The searches so far ran at 100 shots. The
+        best rate can differ by task: DINO-init DINO's is 1e-5 on scene and 3e-5 on traffic light.
+    - *At which checkpoints.* A search over four rates at four draws takes about five minutes per encoder and task. On two
+        tasks that adds about two thirds to a ten-draw read, which takes 15 minutes.
+
 - Fine-tunes extended to the tasks Question 2 selects, if compute allows.
 
 **How it is decided.** Size the protocol by its noise per unit of compute. At 40 draws a ladder re-read costs about an
@@ -770,9 +811,10 @@ tasks readable and raise sensitivity.
 
 **How it is decided.** A pilot on frozen weights first: each frozen start at each candidate resolution, on Question 2's
 candidate tasks, measuring headroom and sensitivity to noise injected into the frozen start. Adopt a higher input
-resolution only if it clearly raises the referee's resolution per unit of cost. If one is adopted, it applies to
-training and reading alike, each start is settled at it before any drive, and the P1.2 gain is re-checked on it in
-P1.3.5.
+resolution only if it clearly raises the referee's resolution per unit of cost. The cost depends on the batch and the
+number format too, so the three are [one decision](#question-8--batch-size-in-the-drive-and-in-the-reader). If one is
+adopted, it applies to training and reading alike, each start is settled at it before any drive, and the P1.2 gain is
+re-checked on it in P1.3.5.
 
 **Where a start is settled matters.** Settling on BDD would make the frozen floor partly BDD-adapted. Part of the gain
 P1.2 measures would then move into the floor, and the stream's frames would no longer be new to the model (P1.1.0 ruled
@@ -971,7 +1013,8 @@ the recipe the bands bind to.
 **Why here, not in P1.3.2.** Three of this substudy's own decisions could move with it.
 
 - *Question 4.* Input resolution and batch size share one memory and compute budget. A higher resolution may leave no
-    room for a larger batch on one card. So the two are chosen together, from the feasible pairs in P1.3.0's cost model.
+    room for a larger batch on one card. So the two are chosen together, from the feasible pairs in P1.3.0's cost model,
+    and the number format with them (below).
 - *Question 3.* The fine-tune rung trains at batch 32 too. At 10 shots that is nearly the whole labelled set per step,
     at 100 shots a small fraction of it. So the rung's batch is a lever on its noise per unit of compute, which Question
     3 sizes. The label's `trainability` flag and size floors are also read on drives whose dynamics depend on the batch.
@@ -982,6 +1025,19 @@ the recipe the bands bind to.
 
 Most of the rest is safe. Pilots on frozen weights involve no training batch. And a comparison of two instruments on the
 same checkpoints shifts both alike.
+
+**Input size, batch and number format are one decision.** They share one memory and compute budget. Training in 16-bit
+(bf16) takes about a third less memory on SimSiam and MAE, so it can make a pair of size and batch fit that does not fit
+in 32-bit ([the costs](P1.3.0.md#what-everything-costs)). So the candidates are combinations of the three. The input
+size and the number format then hold for every arm, drive and read; the reader's batch is sized on its own (below).
+Everything so far ran in 32-bit, and 16-bit changes the arithmetic. A combination that uses it is tested before anything
+is built on it:
+
+- the softmax in DINO's loss runs in 32-bit, because in 16-bit that loss is not a number from the first step;
+- a drive at learning rate 0 still returns its start, on every arm;
+- one real drive per objective finishes with valid losses, and its reads agree with 32-bit drives to within
+    [the run-to-run spread](P1.3.0.md#what-changes-when-a-drive-is-repeated);
+- the reference numbers are run again in 16-bit.
 
 **How it is decided.**
 
@@ -1002,16 +1058,437 @@ same checkpoints shifts both alike.
     conclusive. P1.3.2 makes the final choice on the video stream, together with how each batch is composed.
 
 *Exit of P1.3.1.* The instrument half of the setup record: the resolution of the referee and the canary after the
-changes, against P1.3.0's baseline; the input resolution and how each start was settled at it; the referee's score per
-rung, with the targets in its units; the task panel per arm, the composite and the rule that chose them; the fine-tune
-protocol, draws and learning rates; the label, frozen, with the `trainability` flag and the size floors; the canary's
-tasks, score, layers and reservation, and why it disagreed with the referee; the readout rule, layers and class token,
-and the floors per arm; who decides a branch is damaged; the reader's batch, and the batch candidates for the drives,
-with the scout's read.
+changes, against P1.3.0's baseline; the input resolution, with the batch and the number format chosen with it, and how
+each start was settled at it; the referee's score per rung, with the targets in its units; the task panel per arm, the
+composite and the rule that chose them; the fine-tune protocol, draws and learning rates; the label, frozen, with the
+`trainability` flag and the size floors; the canary's tasks, score, layers and reservation, and why it disagreed with
+the referee; the readout rule, layers and class token, and the floors per arm; who decides a branch is damaged; the
+reader's batch, and the batch candidates for the drives, with the scout's read.
+
+**The evaluation is frozen here,** once P1.3.1's [audit](#the-audits) is closed. No recipe is chosen before P1.3.1
+closes, and no reading rule changes after it. P1.2 shows why: its linear probe took a regularization per encoder only
+after the recipes were chosen, and one choice came out differently with it
+([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). If a fault forces a change later, every read
+already made is made again by the new rule before any comparison.
 
 ## P1.3.2 — Recipes
 
-`[new runs]` *Needs P1.3.0's stream and P1.3.1's input resolution. Hands P1.3.3 two recipes per arm.*
+`[new runs]` *Needs P1.3.0's stream and P1.3.1's frozen evaluation. Hands P1.3.3 two recipes per arm.*
+
+### What we already know (P1.3.2)
+
+These findings come from [P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)'s long drives, which were run to test the
+machinery, and from logs P1.2.5 left behind. Their files are in P1.3.0's artifacts. In short:
+
+| Finding | How firm it is | What it leaves open |
+| -- | -- | -- |
+| DINO-init SimSiam collapses on a long drive at the recipe P1.2.5 chose, and the collapse is damage | It happened, and every kind of read shows it on scene. One seed, so how often is unknown | Which recipe lasts |
+| Shuffling the frames slows the collapse, and does not prevent it | That the twin declines too is seen. That the order adds to it is a lead: one drive per order | How much belongs to the stream ([P1.4](../P1.4/design.md)) |
+| The collapse starts with one direction taking over. A variance term alone misses that | A lead: one pair of drives | Whether variance and covariance together prevent it |
+| The top direction's share rises early | A lead, not a reader: one pair of drives | Whether it warns on other drives |
+| DINO's head goes flat while its encoder holds | It happened. One seed, at a ninth of the arm's own rate | What can give its target something to say, and what a flat head costs |
+| MAE-init JE's encoder also loses directions within one pass | On all ten of P1.2.5's drives | Whether it goes on to collapse |
+| More clips per batch: the drives point both ways | No drive isolates it | Everything |
+
+#### The collapse of DINO-init SimSiam
+
+The smoke drive ran 512,000 frames of the fleet day, from 2,767 clips: 16,000 steps at batch 32, five cycles of day,
+dusk and night. One card drove DINO-init SimSiam (lr 9e-5), the other DINO-init DINO (lr 1e-5, momentum ramped over
+1,600 steps), one seed each. Both ran with P1.2.5's fine-tuning protections, which keep the early layers near their
+pretrained state (layer-wise learning-rate decay, no weight decay on norms and biases). VICReg was off. Neither recipe
+is P1.3.2's choice. SimSiam runs at the rate P1.2.5 chose with the linear probe at C = 1. With a C of each encoder's
+own, that search would pick 1e-5, without a clear lead
+([P1.2.5](../P1.2/P1.2.5.md#how-much-the-recipe-choice-can-be-trusted)). DINO runs at a ninth of its own rate (9e-5). So
+this is an engineering check: what it shows about an arm is a warning, not a result, and it does not compare the two
+arms.
+
+**A third drive shows what the order does.** It is the *shuffled twin* of the SimSiam drive (the *walk*): the same
+start, seed, recipe and frames, shuffled within each cycle. So its batches hold 31 clips instead of one, and count as
+9.0 different frames instead of 1.8 (`smoke_twin_check.json`). It was not killed on the way.
+
+**SimSiam's encoder collapses on the walk, and declines more slowly shuffled. DINO's holds.** RankMe is roughly the
+number of directions a set of features uses. It is read on the encoder and on the projector, the head behind it. Past
+the start, each value is the mean of the readings within 100 steps (`smoke_rankme.json`):
+
+| Read on | Drive | Step 0 | 1,000 | 2,000 | 5,000 | 8,000 | 12,000 | End |
+| -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| Encoder | SimSiam, walk | 276 | 132 | 82 | 14 | 6.7 | 3.5 | 2.4 |
+|  | SimSiam, shuffled twin | 276 | 164 | 124 | 48 | 29 | 15 | 12.6 |
+|  | DINO, walk | 276 | 253 | 247 | 239 | 239 | 244 | 249 |
+| Projector | SimSiam, walk | 33 | 9.5 | 7.2 | 4.4 | 5.2 | 3.8 | 4.5 |
+|  | SimSiam, shuffled twin | 34 | 15 | 12 | 9.8 | 8.7 | 8.9 | 6.7 |
+|  | DINO, walk | 53 | 32 | 25 | 17 | 15 | 15 | 16 |
+
+Separate code on 1,500 val frames agrees: 303, 7.3 and 2.5 for the SimSiam walk's encoder at the three read checkpoints,
+and 303, 262 and 273 for DINO's. At the walk's end, two different frames have a mean cosine of 0.998 (0.908 at the
+start).
+
+*On both walks the projector falls first.* By step 200, the projector of SimSiam's walk had lost 45% of its RankMe and
+the encoder 7%. On DINO's walk the projector lost 70% by the end, and the encoder 10%. These are falls from the start,
+not calls: no healthy walk of this length exists to read them against. The [collapse watch](#the-plan-for-the-recipes)
+reads both surfaces.
+
+**The referee's reads, the walk beside its twin.** The table gives the change from their shared start, in points of
+balanced accuracy on val. kNN and linear average 25 probe fits, the linear rung at a C of each encoder's own
+([the rule](P1.3.0.md#the-probes-regularization)). The fine-tunes average three label draws. A fine-tune trains the
+whole encoder on a few labels, so it asks what the encoder can still become, not only what can be read from it. The
+margins are 95% over the test frames, and count no drives, since there is one per order (`smoke_twin.json`).
+
+| Task | Rung | Start, % | Walk, step 7,200 | Walk, end | Twin, step 7,200 | Twin, end |
+| -- | -- | -- | -- | -- | -- | -- |
+| scene | kNN | 64.7 | −15.6 ± 1.5 | −16.4 ± 1.5 | −4.2 ± 1.4 | −9.4 ± 1.5 |
+|  | linear | 71.3 | −3.7 ± 1.0 | **−3.3 ± 1.0** | −1.2 ± 1.0 | −2.0 ± 1.1 |
+|  | kNN, class token | 68.6 | −18.7 ± 1.5 | −20.3 ± 1.6 | −5.8 ± 1.3 | −10.8 ± 1.4 |
+|  | linear, class token | 73.2 | −5.5 ± 1.1 | −6.6 ± 1.2 | −3.2 ± 1.1 | −5.0 ± 1.2 |
+|  | 10-shot | 53.8 | −13.6 ± 1.1 | −12.5 ± 1.2 | −4.6 ± 1.1 | −6.3 ± 1.2 |
+|  | 100-shot | 68.6 | −8.5 ± 1.1 | **−19.6 ± 1.4** | −1.7 ± 1.2 | **−8.3 ± 1.2** |
+| traffic light | kNN | 59.6 | −3.5 ± 1.4 | −3.2 ± 1.5 | +0.9 ± 1.3 | −1.1 ± 1.5 |
+|  | linear | 65.3 | +0.1 ± 1.2 | −0.5 ± 1.2 | +0.5 ± 1.2 | −0.6 ± 1.3 |
+|  | kNN, class token | 62.8 | −5.0 ± 1.4 | −5.7 ± 1.5 | −1.2 ± 1.3 | −2.7 ± 1.4 |
+|  | linear, class token | 67.7 | −2.0 ± 1.2 | −2.4 ± 1.3 | −1.2 ± 1.3 | −2.5 ± 1.3 |
+|  | 10-shot | 52.7 | −0.9 ± 1.1 | −3.3 ± 1.1 | −0.6 ± 1.2 | −5.1 ± 1.4 |
+|  | 100-shot | 63.2 | −2.5 ± 1.3 | −4.8 ± 1.3 | 0.0 ± 1.2 | −1.9 ± 1.3 |
+
+*The collapse is damage, not only a change of geometry.*
+
+- *On scene every rung falls,* the linear one and the fine-tunes included. On traffic light the linear rung does not
+    clearly move. Read on the class token, the frozen start's better readout, it falls on both tasks.
+- *A fixed C hides the fall.* At C = 1 the walk's end reads as a linear gain, +2.9 points on scene and +2.7 on traffic
+    light (`smoke_drive.json`), because that C overfits the frozen start more than the collapsed encoder.
+- *kNN bottoms out by the middle, the 100-shot fine-tune does not.* So an encoder can go on losing value after the
+    nearest-neighbour read has stopped moving.
+- *One pass showed only a trace of it.* There, the same recipe costs scene 2.9 points at 100 labels per class
+    ([P1.2.5](../P1.2/P1.2.5.md#the-protections-ablation-and-every-rung-at-every-checkpoint-g)).
+- *The label stays open.* [P1.1.4](../P1.1/P1.1.4.md)'s label `degradation` is defined against healthy drives of the
+    same length, and none exist.
+
+*Shuffling slows the collapse, and does not prevent it.* How the pair is read was fixed before the twin's first result,
+with three possible outcomes:
+
+- *The twin collapses too* (RankMe below 10 at the end, scene's 100-shot read down by more than 10 points). The recipe
+    would be the main suspect.
+- *The twin stays healthy* (RankMe above 100, that read within 5 points of the start). That would be a strong lead that
+    the walk's order drives the collapse.
+- *In between.* Either both contribute, or the twin is only slower.
+
+The third applies. The twin ends at RankMe 12.6, which the walk had reached by step 5,300, a third of the way. On scene
+it loses less than the walk on every rung, at both checkpoints. Traffic light is mixed: kNN and the 100-shot rung lose
+less on the twin, the linear rung ends level, and the 10-shot rung loses *more* (−5.1 against −3.3). These differences
+are described, not tested, since
+[two single drives differ by chance too](P1.3.0.md#what-changes-when-a-drive-is-repeated). And the pair cannot say which
+part of the order matters: what one batch holds, or the sequence of day, dusk and night.
+
+*DINO's encoder keeps its kNN reads* (+0.7 points on scene and +1.0 on traffic light at the end, ten probe fits). Its
+linear rung has no read at a C of its own.
+
+#### How the collapse starts
+
+**One direction takes over first.** An encoder can lose its spread in two ways: feature by feature, or by one direction
+swamping the rest. VICReg has a term for each. Its *variance* term acts when a feature's spread falls below a threshold,
+its *covariance* term when features move together. Each checkpoint on 192 val keyframes (`smoke_spread.json`):
+
+| Drive | Step | Median spread, against the start | Features below half their start | Covariance term | Top direction's share of the variance |
+| -- | -- | -- | -- | -- | -- |
+| Both | 0 | 1.00 | 0% | 0.5 | 19% |
+| Walk | 800 | 1.65 | 0.1% | 96 | 79% |
+|  | 1,600 | 1.49 | 1.3% | 69 | 83% |
+|  | 7,200 | 0.61 | 41% | 4.2 | 96% |
+|  | End | 0.20 | 94% | 0.03 | 89% |
+| Twin | 800 | 2.80 | 0% | 210 | 43% |
+|  | 1,600 | 3.53 | 0% | 600 | 45.5% |
+|  | 7,200 | 1.76 | 0.7% | 47 | 51% |
+|  | End | 1.34 | 4.8% | 35 | 64% |
+
+- *The variance term alone would not see the collapse start.* The direction that takes over *raises* most features'
+    spread. With its threshold at half the start's spread, as in [the guard rail tried here](#vicreg-as-built), the term
+    is all but silent at step 800, when the canary's kNN has already gone from 0.66 to 0.59. On the twin it stays all
+    but silent to the end.
+- *The covariance term moves at once, and is no gauge alone either.* On the walk it falls below its start once the whole
+    spread has shrunk.
+- *The top direction's share may be an early warning.* By step 800 it has quadrupled on the walk, while the logged
+    RankMe has lost less than half. On DINO's drive it stays at about a fifth (`smoke_drive.json`). This is one lead,
+    not a result. What the direction carries at first is unknown: at step 800 it does not follow a frame's brightness
+    (correlation 0.03), and by step 2,400 it does (0.94).
+
+**The decline starts on still images too.** P1.2.5's drives of the same arm streamed keyframes, not video. Their logs
+already show the encoder losing directions over one pass. Their learning rate was constant, as the long drives' is after
+a warmup of 100 steps, so the rows can be set side by side. RankMe at the same steps, as a mean over seeds
+(`smoke_rankme.json`):
+
+| Drive | Seeds | Step 0 | 425 | 850 | 1,275 | 1,691 |
+| -- | -- | -- | -- | -- | -- | -- |
+| Video walk, lr 9e-5 | 1 | 276 | 221 | 148 | 113 | 94 |
+| Video, shuffled twin, lr 9e-5 | 1 | 276 | 212 | 177 | 150 | 128 |
+| P1.2.5 walk, lr 9e-5 | 5 | 276 | 159 | 92 | 66 | 55 |
+| P1.2.5 shuffled, lr 9e-5 | 5 | 276 | 180 | 122 | 106 | 76 |
+| P1.2.5 walk, lr 3e-5 | 5 | 276 | 240 | 187 | 145 | 126 |
+| P1.2.5 shuffled, lr 3e-5 | 5 | 276 | 242 | 203 | 173 | 152 |
+| P1.2.5 walk, lr 1e-5 | 3 | 276 | 263 | 253 | 235 | 213 |
+| P1.2.5 walk, lr 3e-5, *without* the protections | 5 | 274 | 112 | 69 | 48 | 37 |
+
+- *These drives show the start of a decline, not a collapse.* One pass ends with dozens of directions still in use.
+
+- *The protections slow it, but do not stop it.* At lr 3e-5, one pass ends at 126 with them and at 37 without.
+
+- *A lower learning rate slows it.* Whether it stops there, or only takes longer, one pass cannot show.
+
+- *Shuffling slows it, but does not stop it,* on keyframes as on video.
+
+- *The video walk declines more slowly than the keyframe walks* at the same rate, though its batches vary least. From
+    step 425 on it sits above all five of them. The warmup explains little of that: it is worth about 50 steps. There is
+    one seed on video.
+
+- *More clips per batch is an open lever.* Three drives of 600 steps on video, at the same rate and one seed each, end
+    at RankMe 154 (the walk), 213 (frames shuffled) and 86 (clips shuffled, four to a batch). The last fell fastest, but
+    it also differs in its order and its clips. So no drive here isolates the lever.
+
+- *MAE-init JE's encoder loses directions within one pass too.* It trains with the same objective. On all ten of
+    P1.2.5's drives, walk and shuffled, its RankMe rises from 63 to 73–82 and then falls to 48–63 (`smoke_rankme.json`).
+
+#### What the collapse says, and what it does not
+
+**The protections guard against something else.** They keep the early layers near their pretrained state, which protects
+what the encoder already knows. Collapse is a different failure: the encoder maps every image to nearly the same point.
+Nothing in the protections forbids that. They slow it, most likely because they make the whole encoder move less. Terms
+that keep the features spread out, such as VICReg's, are meant to forbid it. They were off here, and have not been
+tested against it. The variance term alone would have been silent as this collapse began. So the first candidate is
+variance and covariance together, on the encoder's own features.
+
+**Why it was missed.** P1.2.5 chose the learning rate on the linear read at C = 1, after one pass. At that C a
+collapsing encoder reads as an improving one, and one pass ends before the collapse is complete. The signs were there:
+kNN had already dropped, and the logged RankMe was falling. Read at a C of its own, this recipe's scene gain also
+shrinks from the first checkpoint on ([P1.2.5](../P1.2/P1.2.5.md#the-curve-b-time-to-payoff)).
+[P1.1.1](../P1.1/P1.1.1.md) had read a compression of JE's *projector* as benign over 119 steps, and marked that as a
+short-horizon verdict. Here the encoder itself compresses, and over 16,000 steps it does not stop.
+
+**It gives the project something to guard against.** This is damage that arises by itself, with no fault injected, on a
+recipe chosen in good faith. With 100 labels per class, the collapsed encoder learns the scene task 20 points worse than
+its own start. The linear rung falls by 3 points only, so read alone it would understate the damage. A label-free
+signal, RankMe, follows the collapse from the first thousand steps. That is the situation a health monitor is meant for.
+Whether a monitor could have called it early is open: on DINO-init SimSiam and MAE-init JE, a healthy drive also moves
+the label-free signals, and none passed [P1.1.4](../P1.1/P1.1.4.md)'s screen.
+
+**The encoder declines without the stream's order too, and the order may make it worse.** The exit gate asks whether a
+*correlated* stream degrades the backbone, so the damage must exceed what the same frames do shuffled. On scene it does,
+in the one pair read: the 100-shot fine-tune loses 20 points on the walk and 8 shuffled. That is a lead, not proof. One
+drive per order cannot tell the order's effect from chance, and on traffic light's 10-shot rung the shuffled drive loses
+more. One pass gives a mixed answer too. RankMe ends lower on the walk than shuffled at both learning rates (55 against
+76, and 126 against 152). But the fine-tunes lose alike on both (100-shot scene −0.5 ± 1.1 points apart, at 40 label
+draws). At either length the shuffled drives decline as well, so part of the damage belongs to the recipe. How much
+belongs to the stream is P1.4's question.
+
+#### DINO's flat head
+
+The head turns each image into a distribution over 65,536 outputs. The student learns to match the teacher's version of
+it, the *target*: the teacher's output with its running average, the *centre*, taken off. The entropy says how even such
+a distribution is. At 11.09 nats it is the same everywhere, and says nothing about the image. On 32 val keyframes
+(`smoke_dino_head.json`):
+
+| Entropy, nats | Step 0 | 800 | 12,000 | End |
+| -- | -- | -- | -- | -- |
+| Target | 10.94 | 11.02 | 11.05 | 10.98 |
+| Teacher without the centre | 3.93 | 10.54 | 11.03 | 10.93 |
+| Student | 6.24 | 11.07 | 11.08 | 11.06 |
+
+- *The target is nearly even before the first step.* P1.2.5 traced that to BDD's frames, which look alike to the teacher
+    ([its check](../P1.2/P1.2.5.md#the-collapse-control-and-dinos-objective-e)).
+- *Training towards it flattens the pretrained head,* within 800 steps. The projector's RankMe shows it too, from 53 to
+    15 by step 8,000.
+- *The loss alone could not tell.* From step 600 on it is within 0.05 of ln 65,536 = 11.09 on 88% of the steps. It takes
+    that value whenever the student's output is even, whatever the target is.
+
+So DINO's stable encoder is no evidence that its objective withstands the horizon, least of all at the higher rate
+P1.2.5 chose. It may have held because its rate was low, or because there was little to learn. It is one drive.
+
+#### Settings the builds showed
+
+- **Starts for the new stream.** P1.2.5's settled starts were settled on other reservations, so a video drive refuses
+    them unless `resume_check_split=false`. P1.3.2 settles its own.
+- **How varied a batch is.** At batch 32 the walk holds about 1.8 effectively different frames from one clip and 3.6
+    from four; the frame shuffle holds 9.0.
+
+#### VICReg as built
+
+P1.3.0 built VICReg both ways and switched it off ([its checks](P1.3.0.md#vicreg-built-and-switched-off)). The
+covariance term is off unless it is given a weight. A start settled at one constant threshold is refused at another, so
+a cell with a constant of its own settles its own heads. *Strength:* leads, from one run each, on 100 steps.
+
+*The choices P1.3.2 has* (`cafl4ds/ssl/vicreg_terms.py`, `cafl4ds/ssl/vicreg.py`):
+
+- *Where the terms act* (`surface`): in the head or on the encoder's features.
+- *Where the statistics come from* (`source`): the batch, the most recent frames, or a reserved set of keyframes
+    (`stream/reservations=p125_sizes_statistics`). The last two keep images and re-encode them with the live model, so
+    an old embedding cannot hide a collapse. The keyframe set takes clips from the stream, so every arm in a comparison
+    reserves it.
+- *The threshold* (`gamma`, or `gamma_from_start` as a fraction of the start's own spread).
+- *The views* of the whole objective (`views`): two augmentations, two neighbouring frames, or a frozen or slowly
+    averaged copy of the arm as an anchor. Between the arm and its anchor stands nothing, a fixed map, or a trained
+    predictor as in CaSSLe (`anchor_map`). Each step logs the anchor's error with and without the map, which shows a map
+    that absorbs drift.
+
+*What building it showed:*
+
+- *In SimSiam's projector, the variance term cannot see the encoder shrink.* On the settled start, the encoder's spread
+    was scaled down and the spread before the projector's last batch normalisation read off. The mean over five random
+    sets of 64 val keyframes (`bn_spread.json`):
+
+    | Encoder's spread | × 1 | × 0.01 | × 0.001 | × 0.00001 | × 0 |
+    | -- | -- | -- | -- | -- | -- |
+    | Spread the term sees | 0.77 | 0.78 | 0.77 | 0.16 | 0 |
+
+- *The paper's threshold of 1 does not fit our starts.* Their mean spread on 128 keyframes is 0.33 (SimSiam's encoder),
+    0.76 (before its last batch normalisation), 0.09 (MAE) and 0.05 (DINO's bottleneck). At threshold 1, MAE's canary
+    kNN fell from 0.54 to 0.47 in 100 steps, where plain MAE held 0.55. That is one run each.
+
+- *As a guard rail, it is quiet only on keyframes.* At half the start's spread, no dimension fired in 100 steps on the
+    keyframe set. On the batch, the share that fired swung between 0% and 99% from step to step (median 48%), with what
+    the batch happened to hold. On recent frames it began at 77% and settled near 2%.
+
+- *A trained predictor can absorb drift.* Between the first and the last 20 of 100 steps, the anchor's error through the
+    predictor stayed at 0.24, while the error between the features themselves doubled, from 0.09 to 0.18.
+
+- *As the whole objective, it lost rank and kNN with the keyframe set.* In 100 steps RankMe went from 277 to 195 and the
+    canary's kNN from 0.66 to 0.59. With the batch's own statistics it was 277 to 248, and 0.66 to 0.64. That is one run
+    each (`vicreg_trial.json`).
+
+- *On MAE, much of the spread the variance term sees comes from the masks.* So the term could stay quiet on an encoder
+    that no longer tells images apart. One review found this, and its source is not tracked.
+
+*Cost, on a busy host,* in seconds per step at batch 32: SimSiam 0.37 plain, 0.36 with the terms on the batch, 0.42 with
+the keyframe set re-encoded every 4 steps. The whole objective takes 0.27–0.41.
+
+**Not tested:** more than 100 steps, more than one seed, heads settled to a plateau, and the paper's full-size
+projector.
+
+*Tests to add before first use.* These breaks would go unnoticed today: the statistics set drawing from the drive's own
+random generator; DINO's terms acting on the local crops; MAE's terms with the class token; the anchor not taken at the
+start.
+
+#### Files and commands
+
+All in P1.3.0's
+[`artifacts/P1.3.0/`](https://github.com/aidotse/cafl4ds/tree/main/docs/experiments/phase1/P1.3/artifacts/P1.3.0),
+beside [the drives' own launchers and checks](P1.3.0.md#artifacts):
+
+- *The smoke drives, read:*
+
+    - `smoke_twin.py` and `.json`: every rung on the walk and its twin against their start, with the C each encoder got.
+        Their linear and kNN reads come from `run_p130_smoke_tuned.sh`, the walk's fine-tunes from
+        `run_p130_smoke_finetune.sh`.
+    - `smoke_finetune.py` and `.json`: the walk's fine-tunes per label draw.
+    - `smoke_rankme.py` and `.json`: RankMe on the three long drives, on the one-pass drives (MAE-init JE's too) and on
+        the 600-step video drives, each with its recorded learning rate and schedule.
+    - `smoke_spread.py` and `.json`: the features' spread, VICReg's covariance term and the top direction's share, on the
+        walk and its twin.
+    - `smoke_dino_head.py` and `.json`: the entropy of DINO's target, teacher and student.
+
+- *VICReg:* `vicreg_trial.json` (the 25 trial cells: step times, each term per step, the first and last health reading;
+    and the starts' own spreads), and `bn_spread.py` with `bn_spread.json` (what the variance term sees in the projector
+    while the encoder shrinks).
+
+The launchers run from the pinned checkouts [P1.3.0 names](P1.3.0.md#how-to-run). Its shuffled twin on one card, then
+the reads: the fine-tunes of the walk, and the linear rung of both drives at a C of each encoder's own. The analyses
+after them run on CPU, in seconds to a few minutes each:
+
+```bash
+A=docs/experiments/phase1/P1.3/artifacts/P1.3.0
+CARD=0 setsid nohup bash $A/run_p130_smoke_long_iid.sh > /dev/null 2>&1 &
+bash $A/run_p130_smoke_finetune.sh && bash $A/run_p130_smoke_tuned.sh 0  # the card
+export PYTHONPATH=$PWD
+for s in smoke_twin smoke_twin_check smoke_finetune smoke_rankme smoke_spread smoke_dino_head bn_spread; do
+  uv run python $A/$s.py
+done
+```
+
+#### Audit points from P1.3.0 (P1.3.2)
+
+[P1.3.0's audit](P1.3.0-audit.md) found six points on how the arms behaved on its long drives. They bear on the recipes,
+not on the testbed, so they stand here and close with P1.3.2's audit. They keep their letters. "The page" in an *Issue*
+is P1.3.0's detail doc as the audit read it.
+
+- **B2 — VICReg's variance term would not see the collapse begin.**
+
+    - **Issue.** The page hands P1.3.2 a guard: VICReg's variance term on the encoder's own features. That term fires when
+        a single feature loses its spread. SimSiam's collapse starts the other way round. One direction takes over, and
+        that *raises* most features' spread. By step 800 of the long drive the canary's kNN had already dropped, while
+        almost no feature had lost half its spread. The covariance term sees the takeover at once, but it is off by
+        default, and it is no gauge alone either. The design notes made the variance term the first candidate alone, and
+        the page stated as fact that such a term prevents collapse. Nothing in the repo shows that on this arm.
+
+    - **Remediation.** `[analysis]` Read the spread at every checkpoint: done, in
+        [how the collapse starts](#how-the-collapse-starts). `[wording]` Say everywhere that acting on the encoder is
+        necessary, and variance alone is not enough: done. *Left:* `[new runs]` test variance with covariance as the first
+        candidate, past step 2,000.
+
+    - **Conclusion.** *Open.*
+
+- **B3 — DINO's head collapsed to a uniform output; the page reports only that its encoder holds.**
+
+    - **Issue.** The page reads a loss of ln 65,536 as a target spread evenly over all outputs. The loss cannot show that.
+        It takes this value whenever the *student's* output is even, whatever the target is. The checkpoints settle it:
+        the target is nearly even from the start, and training on it flattens the pretrained head within 800 steps. The
+        logged projector RankMe shows it too, and the page did not mention it. One seed.
+
+    - **Remediation.** `[wording]` Say that the head collapsed and the encoder did not, and give the projector's RankMe
+        for both arms: done, in [DINO's flat head](#dinos-flat-head). `[engineering]` Log the target's entropy: done.
+        *Left:* what can give the target something to say.
+
+    - **Conclusion.** *Open.*
+
+- **C1 — "Damage" was claimed without the read that decides it.**
+
+    - **Issue.** The page calls the collapse damage, and offers the recipe to P1.4 on that ground. By P1.1.4's labels, a
+        kNN loss with the linear rung intact is a change of geometry, not damage. It counts as degradation when the linear
+        read or a fine-tune falls too. The fine-tune rungs were switched off, which the page does not say. Read on a card
+        with the referee's own protocol, they fall on scene and on traffic light. The label itself needs healthy drives at
+        this horizon, and none exist. It is one drive, so no margin counts drives.
+
+    - **Remediation.** `[new runs]` The fine-tune rungs on the three saved checkpoints. `[wording]` Rest the word "damage"
+        on that read.
+
+    - **Conclusion.** **Resolved — strengthens the ✅.** The collapse is damage by the fine-tunes too. The rule stays in
+        [the standard](P1.3.0.md#what-counts-as-damage-and-as-collapse), and the evidence is
+        [above](#the-collapse-of-dino-init-simsiam). Whether the stream's correlation causes it stays open
+        ([P1.4, D1](../P1.4/design.md#audit-point-from-p130)).
+
+- **C2 — The page sets aside a fair comparison, on a false premise.**
+
+    - **Issue.** The page says P1.2.5's drives followed a cosine schedule, so their decline cannot be set beside the long
+        drive's. Their recorded settings hold no schedule: the rate was constant. The rows differ in the stream and in a
+        short warmup. Read side by side, the video walk loses directions *more slowly* than the keyframe walks, though its
+        batches vary least. A set of 600-step video drives points the same way. The run with four clips per batch fell
+        fastest (RankMe 86, against 154 for the walk). That run also differs in its order and its clip pool. So "more
+        clips per batch", a lever handed to P1.3.2, has no support yet, and some evidence against it. One seed per video
+        drive.
+
+    - **Remediation.** `[wording]` Correct the sentence and the deck's setup note, state the comparison, and mark the
+        lever as open: done, in [how the collapse starts](#how-the-collapse-starts). *Left:* a comparison that isolates
+        the lever.
+
+    - **Conclusion.** *Open.*
+
+- **E2 — One direction's share of the variance flags the collapse early.**
+
+    - **Issue.** At step 800 one direction holds 79% of the encoder's variance, up from 19%, while the logged RankMe has
+        lost less than half. From step 2,400 on, that direction follows a frame's brightness (correlation 0.95). At step
+        800 it does not (0.04), so what takes over first is unknown. On one drive this is a lead, not a reader.
+
+    - **Remediation.** `[engineering]` *Left:* log the share beside RankMe in the collapse watch, whose first step is the
+        projector.
+
+    - **Conclusion.** *Open.*
+
+- **E3 — MAE-init JE's encoder already loses directions within one pass.**
+
+    - **Issue.** On all ten of P1.2.5's drives, walk and shuffled, RankMe rises from 63 to 73–82 and then falls to 48–63.
+        The page says only that this arm is watched the same way.
+
+    - **Remediation.** `[wording]` One sentence for P1.3.2: done, in [how the collapse starts](#how-the-collapse-starts).
+        *Left:* watch this arm as closely as the other.
+
+    - **Conclusion.** *Open.*
+
+### The plan for the recipes
 
 P1.2 leaves recipe tuning to this substudy. It runs at a short horizon, one to two passes' worth of frames, on the new
 stream: a grid at the full horizon would cost a campaign per cell. The catch: a short horizon favours the recipe that
@@ -1028,13 +1505,9 @@ The carried recipes are the starting points:
 | MAE | the paper's 512-d × 8 decoder plus the protections | [P1.2.2](../P1.2/P1.2.2.md) |
 | DINO-init DINO | the protections at lr 9e-5, chosen on drives with the student drift; chosen again with the fix | [P1.2.5](../P1.2/P1.2.5.md#handover--what-p13-inherits) |
 
-- *Collapse.* At 9e-5, DINO-init SimSiam does not last. On P1.3.0's long drive (512,000 frames, one seed) its encoder's
-    RankMe fell from 276 to 2.4. Every kind of read fell with it on scene: kNN by 16 points, the 100-shot fine-tune by
-    20 and the linear probe by 3. Shuffling the same frames slows the collapse and does not prevent it. The shuffled
-    drive ended at RankMe 12.6, with the 100-shot read 8 points down. So part of it belongs to the recipe. That is one
-    drive per order, a lead; more seeds of both belong to P1.4, whose main candidate this is. P1.2.5's one-pass drives
-    already show the fall, on the walk and shuffled, and more slowly at lower learning rates
-    ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). So a short horizon can pass a recipe that collapses later.
+- *Collapse.* At 9e-5, DINO-init SimSiam does not last ([above](#what-we-already-know-p132)). So a short horizon can
+    pass a recipe that collapses later, and how long a drive must be to show that a recipe lasts is part of the
+    question. More seeds of the walk and its shuffled twin belong to P1.4.
 
 - *The collapse watch.* It follows Phase 1's [three steps](../index.md#methodology), and is logged in every cell.
 
@@ -1043,9 +1516,8 @@ The carried recipes are the starting points:
     1. *The encoder says how far it got,* by its RankMe and by the share of its variance that its top direction holds.
         Both are read beside the projector at every reading. The encoder can follow later, or not at all, so a quiet
         encoder does not cancel the projector's alarm. On one collapse dial its RankMe even fell before the projector's
-        ([P1.1.1](../P1.1/P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob)). On the
-        long drive the top direction's share went from 19% to 79% by step 800, when the encoder's RankMe had lost less
-        than half ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). On one drive this is a lead, not a reader.
+        ([P1.1.1](../P1.1/P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob)). The top
+        direction's share is logged to test it as an early warning ([the lead](#how-the-collapse-starts)).
     1. *The rungs,* on the selection set here and on the referee in the campaign, say what it costs.
 
     A projector also compresses on healthy walks. So it is judged against the arm's own healthy walks at the same learning
@@ -1054,7 +1526,7 @@ The carried recipes are the starting points:
 
 - *The rule.* Quality is judged on the linear and fine-tune rungs, with kNN as a constraint. A rate chosen on the linear
     rung spent the others unseen ([P1.2.5](../P1.2/P1.2.5.md)). Every linear read takes a
-    [regularization of its encoder's own](P1.3.1.md#the-probes-regularization). The choice reads at least two tasks with
+    [regularization of its encoder's own](P1.3.0.md#the-probes-regularization). The choice reads at least two tasks with
     room to gain. On the all-conditions test those are traffic light and the large vehicle, and scene stays beside them
     as a check that nothing is lost ([Question 2](#the-gain-test-labels-from-before-the-change)). Whether a recipe is
     also chosen on labels from before a change is open, and settled with that test's rule. Gaps below the selection
@@ -1079,10 +1551,7 @@ The carried recipes are the starting points:
     frames from one clip, or from several clips at once ([L1](#l1--a-set-of-camera-like-streams)). The learning rate is
     re-tuned for each size, and arms are compared at matched frames seen. The frame rate is fixed at 5 per second (L1),
     so the number of clips in a batch sets how alike its frames are. More clips per batch is an open lever against
-    collapse, with no support yet. The long drive's batches varied least, and its encoder lost directions more slowly
-    than P1.2.5's keyframe walks did. Of three 600-step video drives, the one with four clips per batch lost them
-    fastest. That drive also differs in its order and its clips, and each is one seed
-    ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)).
+    collapse: the drives at hand point both ways ([above](#how-the-collapse-starts)).
 
 **The VICReg ablation.** VICReg (Bardes, Ponce and LeCun 2022, [arXiv 2105.04906](https://arxiv.org/abs/2105.04906))
 trains a joint-embedding model with three terms on a batch of embeddings. *Invariance* pulls two views of an image
@@ -1133,18 +1602,13 @@ view separately.
     (`BatchNorm(affine=False)`), which sets every dimension's spread to 1 on each batch. A variance term on its output
     is therefore satisfied by construction. Acting before that last normalisation helps little: the projector's earlier
     batch normalisations rescale whatever spread the encoder has left. Shrinking the settled start's spread 1,000-fold
-    leaves the spread there unchanged ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). So a term in the projector reacts to
-    a complete collapse, not to an encoder on its way there. To guard the encoder, a term has to act on the encoder's
-    own features.
+    leaves the spread there unchanged ([the trials](#vicreg-as-built)). So a term in the projector reacts to a complete
+    collapse, not to an encoder on its way there. To guard the encoder, a term has to act on the encoder's own features.
 
-- *Variance alone does not see the collapse begin.* Acting on the encoder is necessary, not enough. The variance term
-    fires when single features lose their spread. The long drive's collapse starts the other way round: one direction
-    takes over, and that widens most features. At step 800 their median spread is 1.65 times the start's, and only 0.1%
-    of them sit below half of their own start. The covariance term sees the takeover at once, rising from 0.5 to 96. It
-    is no gauge alone either, because it falls below its start once the whole spread shrinks. On the shuffled twin the
-    variance term would stay all but silent to the end ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). So variance
-    and covariance are tested together, on the encoder's features. Nothing shows yet that the pair prevents the collapse
-    on this arm.
+- *Variance alone does not see the collapse begin.* Acting on the encoder is necessary, not enough, because the collapse
+    starts with one direction taking over, and that widens most features ([the read](#how-the-collapse-starts)). So
+    variance and covariance are tested together, on the encoder's features. Nothing shows yet that the pair prevents the
+    collapse on this arm.
 
 - *Consecutive frames as views.* The paper's views need not be augmentations of one image: it pairs images with
     captions, and raw audio with spectrograms. So neighbouring frames of a clip could serve as the two views, turning
@@ -1170,7 +1634,7 @@ view separately.
     It needs its statistics from the keyframe set: a batch of neighbouring frames spreads less than the start did on
     independent ones, so on the batch it fires on a healthy arm, on a share of dimensions that swings from step to step.
     The paper's fixed γ = 1 is far above what our starts have, so there the term pushes the spread up instead of
-    guarding it ([P1.3.0](P1.3.0.md#vicreg-built-both-ways)). The covariance term has no hinge, and is never quiet.
+    guarding it ([the trials](#vicreg-as-built)). The covariance term has no hinge, and is never quiet.
 
 - *Per objective.* For the SimSiam arms, variance with covariance is the first candidate, for the reason above. In the
     paper the pair cost SimSiam 0.3 points, so the rungs are read for that cost. For DINO, the terms act at the head's
@@ -1223,17 +1687,13 @@ learning rate was chosen on drifting drives, so it is re-chosen. The momentum sc
 ([L2](#l2--a-horizon-long-enough-to-differentiate)). The arm is read against B5-DINO, with the released student as a
 second reference.
 
-*Its first risk is its head.* On BDD's frames DINO's centred target is near-uniform from the start, and a camera-like
-stream makes the frames more alike still. Training on that target flattens the head. On P1.3.0's long drive (lr 1e-5,
-one seed) the student's output was even over all prototypes by step 800, and the projector's RankMe fell from 53 to 15
-by step 8,000. *So the head collapsed, while the encoder held* (RankMe 276 at the start, 249 at the end). An encoder
-that holds under a flat target is no evidence that the objective withstands the horizon. A slower centre has little room
-to help, because at step 0 the centre is already the mean over the whole reserved pool
-([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)). Two questions are open. What can give the target something to say
-about these frames? And does a flat head cost the encoder anything? The first is settled here. The second is P1.4's
+*Its first risk is its head* ([what P1.3.0 saw](#dinos-flat-head)). An encoder that holds under a flat target is no
+evidence that the objective withstands the horizon. A slower centre has little room to help, because at step 0 the
+centre is already the mean over the whole reserved pool. Two questions are open. What can give the target something to
+say about these frames? And does a flat head cost the encoder anything? The first is settled here. The second is P1.4's
 question, read on the referee with the collapse knobs. So this arm runs under the collapse watch above from its first
-drive: on P1.3.0's long drive the encoder's RankMe hardly moved, so a watch on the encoder alone could have missed the
-head's collapse. The entropy of the target and of the student's output is logged with it.
+drive: on the long drive the encoder's RankMe hardly moved, so a watch on the encoder alone could have missed the head's
+collapse. The entropy of the target and of the student's output is logged with it.
 
 **Settling heads.** Every new head is settled on the frozen encoder before adapting: a larger decoder, a combined
 objective, DINO's heads. In P1.1 and P1.2, the plateau took 550–757 steps (SimSiam's heads), 1,430–1,554 (MAE, 64-d
@@ -1262,6 +1722,31 @@ record.
 
 `[new runs]` *Needs P1.3.0–P1.3.2. Hands P1.3.4 the horizon, one recipe per arm, the stream set and the first spreads at
 full length.*
+
+### What we already know (P1.3.3)
+
+From [P1.3.0](P1.3.0.md#the-video-stream-and-its-controls):
+
+- *There is enough video.* At 5 frames per second every path holds the 512,000 frames of the working target. The weather
+    paths run out first, at about 0.8 million frames. The paths' dwells are placeholders until this substudy sets them.
+    *Open:* whether one long sweep serves better than repeated cycles, once P1.3.2 and this substudy have their first
+    numbers.
+
+- *More frames are not more scenes.* The long drive's 512,000 frames came from 2,767 clips, against about 54,000 in
+    P1.2's pass, one keyframe each. So the room to gain is an assumption. It holds if new frames of a scene are enough
+    to gain from, and fails if a gain needs new scenes. Nothing measured so far says which.
+
+- *DINO's gains may need length.* In P1.2.5 the gains of DINO's own objective built until late in the pass. That is one
+    pass of keyframes, not video.
+
+- *Room to forget is there.* The video streams leave several regimes, more than once, at a pace the design sets.
+
+- *A health reading every 25 steps is dear on a long drive* ([the costs](P1.3.0.md#what-everything-costs)).
+
+- *Tests to add before first use.* These breaks would go unnoticed today: a frame's time taken from its place in the
+    clip, not from the clip's own record; the sun's bound at night left out; a reversed day with another dusk dwell.
+
+### The plan for the horizon
 
 How long must a drive run for adaptation to separate from freezing, and for forgetting to show, if they do? Each arm
 runs long walk drives on every candidate stream, beside IID drives, with both of its recipes from P1.3.2, at the seed
@@ -1320,6 +1805,23 @@ This substudy calibrates the readers on P1.3's own recipes, streams and horizon,
 claim before the data. The bands move more with the learning rate than with the start ([P1.1.4](../P1.1/P1.1.4.md)), so
 this runs after the recipes are fixed, never before.
 
+### What we already know (P1.3.4)
+
+From [P1.3.0](P1.3.0.md), all measured on the clips and the drives at hand:
+
+- *Two seeds share footage.* At 512,000 frames it is about 12% of the clips on the fleet day and 40% on the weather
+    paths. In the scarce regimes it is 35% at dusk (48% on the fleet day that hands over at 10°) and 56% in rain at
+    night ([the overlap](P1.3.0.md#the-video-stream-and-its-controls)). So there the spread between seeds is too small a
+    measure of the choice of clips. *Open:* by how much.
+- *Labelled clips set aside shorten the stream* ([the trade](P1.3.1.md#what-a-labelled-clip-costs-the-stream)).
+- *Walk against IID needs more than five seeds,* or a stream that costs more
+    ([the smallest effects](P1.3.0.md#what-todays-instruments-can-detect)). That is read on P1.2.5's one-pass drives.
+- *The readers for loss of plasticity are not built.* These are weight norms and dormant units, which P1.3.5 reads. They
+    can be computed from saved checkpoints, so no drive has to be repeated for them. They are built here, before the
+    claims that use them are pre-registered.
+- *One test to add before the power read:* the noise estimate's lower bound (`Noise.truth` in `cafl4ds/resolution.py`)
+    could be dropped unnoticed.
+
 ### The gate
 
 From [P1.1.4](../P1.1/P1.1.4.md): P1.3 reads degradation on an arm only once both hold.
@@ -1364,10 +1866,8 @@ settled referee: per slice, rung and task (or composite), the minimum detectable
 - *At the full horizon.* The spread comes from P1.3.3's drives at the horizon actually run, not from one-pass corpora. A
     random-walk-like spread grows with the horizon.
 - *Per stream.* Seeds are counted per stream, and the claims say whether they hold per stream or across the set. Two
-    seeds are not two free draws of clips: at 512,000 frames they share about 12% of their clips on the fleet day and
-    40% on the weather paths, and 35% at dusk and 56% in rain at night
-    ([P1.3.0](P1.3.0.md#the-video-stream-and-its-controls)). So on those regimes the spread between seeds is too small a
-    measure of chance, and a claim there says so.
+    seeds are not two free draws of clips ([above](#what-we-already-know-p134)). So in the scarce regimes the spread
+    between seeds is too small a measure of chance, and a claim there says so.
 - *The targets.* P1.1.4 fixed three. With 25 fits at a regularization of each encoder's own, the reads they lean on add
     the linear rung to the second and leave part of the third open ([P1.1.4](../P1.1/P1.1.4.md#handover)).
     - *Decision 1: past-regime losses at 2 points, with what 1 point would take also reported.* Two points is the least
@@ -1501,9 +2001,8 @@ drives join as the discovery half where nothing changed after them. This substud
 - **Pre-registered hypotheses, gain side** ([P1.2.5](../P1.2/P1.2.5.md)): DINO-init SimSiam's 10-shot gain on night at
     9e-5, from continuing and from one refresh; freezing early beating continuing on pooled scene kNN; DINO-init DINO's
     large-vehicle gain at night with labels from the day; and its scene gain read on the class token. The first was
-    found at a rate that collapses on a long drive ([P1.3.0](P1.3.0.md#a-drive-at-the-target-horizon)), so whether it
-    carries to the rate P1.3.2 chooses is open. No linear gain by object size is listed, because none survives a
-    correction.
+    found at a rate that collapses on a long drive ([the long drive](#what-we-already-know-p132)), so whether it carries
+    to the rate P1.3.2 chooses is open. No linear gain by object size is listed, because none survives a correction.
 
 **A conditional ablation: the MAE ceiling test** (from P1.2.3). It runs only if MAE still does not pass its frozen start
 over the long horizon. MAE starts from a shrunk start, P1.5's shrink-and-perturb dial, and is read against its own
@@ -1545,7 +2044,8 @@ The stability side, and the exit gate's leg (b).
     MAE-init JE, the cost shrinks from −1.9 to −0.9 points (−2.2, +0.4) once P1.1.4's ten shuffled drives join P1.2.5's
     five); scene kNN erodes on the regime windows; within a drive kNN gives way most, the fine-tunes next, and scene
     linear by about a point; and SimSiam's objective on DINO's weights loses on large buses, on the linear probe against
-    the frozen start.
+    the frozen start. *Open:* whether DINO-init SimSiam's gain at 3e-5, a lead from P1.2.5, is pre-registered beside
+    them. P1.3.2 chooses the rate again, so 3e-5 itself may not run.
 - **Learning rate as confound and lever.** At lr 1e-4 the walk cost JE twice the canary loss IID did. That is a weak
     lead ([P1.1.1](../P1.1/P1.1.1.md#a-higher-learning-rate-costs-the-walk-more-canary-accuracy)). The walk-specific
     excess rests on 1 of 3 seeds. And it is read at C = 1 only: on the IID control, the higher rate shows no clear loss
@@ -1560,10 +2060,7 @@ P1.3 itself depends on none of P1.4–P1.6. Its drives provide:
 
 - checkpoints at a steady cadence, with per-block features: P1.6's walk-referenced JE reader is built on them;
 - optimizer and RNG state: P1.4's collapse ablation branches from them;
-- the collapse watch's record, and one rule left for P1.4 to fix before it reads a drive: what to call it when the
-    encoder's RankMe falls while the projector's is level. The projector calls a collapse, so by the method as it stands
-    this case goes uncalled. It happens: on P1.1.1's collapse dial the encoder fell first
-    ([P1.1.1](../P1.1/P1.1.1.md#projector-compression-and-forced-collapse-part-on-the-backbone-on-one-knob));
+- the collapse watch's record, and the evidence P1.4 starts from ([its design notes](../P1.4/design.md));
 - the full health vector, projector and backbone surfaces both;
 - the VICReg variant, as P1.4's anti-collapse contrast;
 - a stream set with a stream that can be held out, for P1.6's test on streams nobody ran before
@@ -1575,7 +2072,8 @@ P1.3 itself depends on none of P1.4–P1.6. Its drives provide:
 - for later scaling, the variation between streams against the variation within them
     ([L1](#l1--a-set-of-camera-like-streams));
 - for Phase 2's selection-to-health question, batch diversity logged at every step of drives with no filter: the
-    baseline a filter would steer.
+    baseline a filter would steer. Before a filter runs, a test has to show that it is read on the batch *after* the
+    filter.
 
 ## Beyond P1.3: the filter as a learning controller
 
@@ -1695,7 +2193,7 @@ Every item earlier studies hand P1.3 has a home in this plan.
 | Item | Source | Lands in |
 | -- | -- | -- |
 | Read every encoder at a layer chosen by one out-of-sample rule, the class token among the candidates | P1.2 audit B1; P1.2.5 | Q6 |
-| Read every linear probe at a regularization of its encoder's own | P1.2.5; P1.3.0 audit A2 | [P1.3.1](P1.3.1.md#the-probes-regularization), L3 |
+| Read every linear probe at a regularization of its encoder's own | P1.2.5; P1.3.0 audit A2 | [P1.3.0](P1.3.0.md#the-probes-regularization), L3 |
 | A test on which freezing can fail: labels from before a change | P1.2.5 | Q2, P1.3.5 |
 | Evidence for the selection filter's layer; kNN at output and chosen layers | P1.2 audit B1; P1.2.2 | Q6; Phase 2's coupling test |
 | Tens of label draws per fine-tune rung, draw-aware | P1.2 audit A3 | Q3 |
@@ -1714,8 +2212,8 @@ Every item earlier studies hand P1.3 has a home in this plan.
 | The scale caveat | P1.2.4 | L1 |
 | A selection set that resolves ~1 point | P1.2.5 | P1.3.2 |
 | Gains near one point; breadth on tasks with room | P1.2.5 | P1.3.4 |
-| Variance with covariance, past step 2,000; the top direction's share; more clips per batch | P1.3.0 audit B2, E2, C2 | P1.3.2 |
-| DINO's head collapses while its encoder holds | P1.3.0 audit B3 | P1.3.2 |
+| Variance with covariance, past step 2,000; the top direction's share; more clips per batch | P1.3.0 audit [B2, E2, C2](#audit-points-from-p130-p132) | P1.3.2 |
+| DINO's head collapses while its encoder holds | P1.3.0 audit [B3](#audit-points-from-p130-p132) | P1.3.2 |
 | A camera-like stream; forgetting on more than one regime | P1.2.5 | L1 |
 | Collapse called at the projector, with the backbone read beside it | P1.1.1; P1.1.4 (Decision 5); P1.2.5 | P1.3.2, P1.3.4 |
 | DINO-objective healthy bands at P1.3's rate | P1.2.5 | P1.3.4 |
@@ -1794,6 +2292,12 @@ Each carries a recommendation. Only the work that depends on a decision waits fo
 1. *The gain test, per stream.* Settled ([Question 2](#the-gain-test-labels-from-before-the-change)): the stream's first
     change of light carries the claim, a win is at least max(2, ε) on one of four tasks with no clear loss, and about
     9,000 more labelled clips are set aside for it. Weather and place are described only.
+1. *How P1.3's ideas sit in the project plan.* Six decisions, needed before P1.3.2 starts: whether the learning
+    controller counts under N-E; whether N-E cites test-time adaptation as its closest prior work; how VICReg appears;
+    how strictly the drift rule reads; whether from-scratch stays the primary start; and whether the plan's stale
+    statements are updated in one change. Recommended: yes to the first two; VICReg as recipe work, not a contribution;
+    a drift rule that allows supporting work; from-scratch as one level of P1.5; and one change for the stale
+    statements, once the other five are settled.
 
 ## Artifacts
 

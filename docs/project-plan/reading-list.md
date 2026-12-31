@@ -60,8 +60,8 @@ in full in [novelty.md](novelty.md).*
     replay under task/coarse-domain boundaries; none couple a **live informativeness filter** to the backbone (our N-A)
     on a **single-pass correlated** stream, nor read health **label-free in real time**. Their standing result — MAE
     resists, replay trivially protects — reframes our forgetting demo: the novel lever is **selection**, not
-    replay-vs-none. *Caveat carried:* for MAE, label-free probing can **understate** forgetting (fine-tuning reflects it
-    better).
+    replay-vs-none. *Caveat carried:* a frozen probe can **understate** MAE, whose features are built to be fine-tuned
+    (He et al. 2022), so its forgetting is read with a fine-tune too.
 - **Noise-robust selection (temporal-robustness layer, `[EXT]`):** Co-teaching · DivideMix · FALSE · RSS-MGM —
     *supervised label noise; we transpose to label-free sensor corruption*.
 - **Generative replay (replay codebook, `[EXT]`):** CAN (2025) · diffusion-as-replay — *federated generative replay; we
