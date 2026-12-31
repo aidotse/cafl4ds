@@ -738,15 +738,30 @@ own, firing at least 2 points below the healthy mean.
 
 - More label draws. Settled: ten per seed, each seed its own, which costs about a quarter of 40 shared ones for nearly
     the same precision on a gain ([P1.3.0](P1.3.0.md#each-seed-has-label-draws-of-its-own)).
+
 - The fine-tune's batch size (Question 8).
+
 - A two-stage schedule: a linear probe, then the fine-tune. It avoids a random head's early gradients distorting the
     pretrained features (Kumar et al. 2022, cited in P1.2.0), a plausible noise source in a 150-step few-shot fine-tune.
+
 - Probabilities saved, for a continuous score. Question 1 gives no reason to: the frozen rungs do not favour one.
-- A learning rate for each side. P1.2 chose it on the frozen start alone, and the adapted encoder took it over. That can
-    make a gain: with a rate chosen for each side, DINO-init DINO's traffic-light 100-shot gain drops from +1.6 to +0.2
-    points, while its scene gains stand ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). The SimSiam
-    and MAE arms were not checked this way. The grid is extended at its edges, since B5-DINO's rate sat at the bottom
-    and the supervised ViT-B's at the top.
+
+- A learning rate for each side. *Settled as a rule of [the standard](P1.3.0.md#how-an-encoder-is-read):* each encoder
+    is read at its own best rate, per task. P1.2 chose it on the frozen start alone, and the adapted encoder took it
+    over. That can make a gain: with a rate chosen for each side, DINO-init DINO's traffic-light 100-shot gain drops
+    from +1.6 to +0.2 points, while its scene gains stand
+    ([P1.2.5](../P1.2/P1.2.5.md#part-a--the-dino-init-gates-primary)). The SimSiam and MAE arms were not checked this
+    way. What is left to settle here:
+
+    - *The grid.* It is extended at its edges, since B5-DINO's rate sat at the bottom and the supervised ViT-B's at the
+        top.
+    - *One rate per arm, or per encoder.* A rate per encoder follows each drive, but one search is noisy: frozen DINO's
+        two best rates lie 0.5 points apart, about twice the standard error, and moving between them changes the
+        traffic-light gain by 1.4 points. The check on DINO-init DINO pooled its five drives.
+    - *The frames it is chosen on,* and whether 10 and 100 shots share a rate. P1.2 searched at 100 shots, on scene only.
+    - *At which checkpoints.* A search over four rates at four draws takes about five minutes per encoder and task. On two
+        tasks that adds about two thirds to a ten-draw read, which takes 15 minutes.
+
 - Fine-tunes extended to the tasks Question 2 selects, if compute allows.
 
 **How it is decided.** Size the protocol by its noise per unit of compute. At 40 draws a ladder re-read costs about an
