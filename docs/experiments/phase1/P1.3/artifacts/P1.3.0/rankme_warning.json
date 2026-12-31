@@ -1,0 +1,1015 @@
+{
+  "line": {
+    "encoder": 0.33,
+    "projector": 0.33
+  },
+  "counts": {
+    "encoder": {
+      "all": {
+        "drives": 139,
+        "knn_ended_lower": 66
+      },
+      "under_the_line": {
+        "drives": 33,
+        "knn_ended_lower": 32
+      },
+      "not_under_it": {
+        "drives": 106,
+        "knn_ended_lower": 34
+      },
+      "nearest_to_the_line": {
+        "below": 0.311,
+        "above": 0.389
+      }
+    },
+    "projector": {
+      "all": {
+        "drives": 120,
+        "knn_ended_lower": 49
+      },
+      "under_the_line": {
+        "drives": 48,
+        "knn_ended_lower": 34
+      },
+      "of_these_encoder_not_under": {
+        "drives": 21,
+        "knn_ended_lower": 8
+      }
+    }
+  },
+  "drives": [
+    {
+      "drive": "p121/drive/je_iid",
+      "seed": 0,
+      "encoder_lowest_share": 0.71,
+      "projector_lowest_share": 0.434,
+      "knn_change": 0.064
+    },
+    {
+      "drive": "p121/drive/je_iid",
+      "seed": 1,
+      "encoder_lowest_share": 0.616,
+      "projector_lowest_share": 0.407,
+      "knn_change": 0.041
+    },
+    {
+      "drive": "p121/drive/je_iid",
+      "seed": 2,
+      "encoder_lowest_share": 0.778,
+      "projector_lowest_share": 0.389,
+      "knn_change": 0.049
+    },
+    {
+      "drive": "p121/drive/je_walk",
+      "seed": 0,
+      "encoder_lowest_share": 0.512,
+      "projector_lowest_share": 0.603,
+      "knn_change": 0.019
+    },
+    {
+      "drive": "p121/drive/je_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.577,
+      "projector_lowest_share": 0.664,
+      "knn_change": 0.026
+    },
+    {
+      "drive": "p121/drive/je_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.507,
+      "projector_lowest_share": 0.55,
+      "knn_change": 0.017
+    },
+    {
+      "drive": "p121/drive/je_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.549,
+      "projector_lowest_share": 0.411,
+      "knn_change": -0.009
+    },
+    {
+      "drive": "p121/drive/je_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.641,
+      "projector_lowest_share": 0.523,
+      "knn_change": 0.014
+    },
+    {
+      "drive": "p121/drive/mae_iid",
+      "seed": 0,
+      "encoder_lowest_share": 0.562,
+      "projector_lowest_share": null,
+      "knn_change": -0.046
+    },
+    {
+      "drive": "p121/drive/mae_iid",
+      "seed": 1,
+      "encoder_lowest_share": 0.539,
+      "projector_lowest_share": null,
+      "knn_change": -0.029
+    },
+    {
+      "drive": "p121/drive/mae_iid",
+      "seed": 2,
+      "encoder_lowest_share": 0.547,
+      "projector_lowest_share": null,
+      "knn_change": -0.044
+    },
+    {
+      "drive": "p121/drive/mae_walk",
+      "seed": 0,
+      "encoder_lowest_share": 0.498,
+      "projector_lowest_share": null,
+      "knn_change": -0.024
+    },
+    {
+      "drive": "p121/drive/mae_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.503,
+      "projector_lowest_share": null,
+      "knn_change": -0.024
+    },
+    {
+      "drive": "p121/drive/mae_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.503,
+      "projector_lowest_share": null,
+      "knn_change": -0.033
+    },
+    {
+      "drive": "p121/drive/mae_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.493,
+      "projector_lowest_share": null,
+      "knn_change": -0.028
+    },
+    {
+      "drive": "p121/drive/mae_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.477,
+      "projector_lowest_share": null,
+      "knn_change": -0.043
+    },
+    {
+      "drive": "p122/confirm/drive/mae_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.72,
+      "projector_lowest_share": null,
+      "knn_change": -0.008
+    },
+    {
+      "drive": "p122/confirm/drive/mae_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.72,
+      "projector_lowest_share": null,
+      "knn_change": -0.006
+    },
+    {
+      "drive": "p122/confirm/drive/mae_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.716,
+      "projector_lowest_share": null,
+      "knn_change": -0.01
+    },
+    {
+      "drive": "p122/confirm/drive/mae_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.721,
+      "projector_lowest_share": null,
+      "knn_change": -0.007
+    },
+    {
+      "drive": "p122/confirm/drive/mae_walk",
+      "seed": 5,
+      "encoder_lowest_share": 0.717,
+      "projector_lowest_share": null,
+      "knn_change": -0.006
+    },
+    {
+      "drive": "p122/drive/decoder",
+      "seed": 0,
+      "encoder_lowest_share": 0.702,
+      "projector_lowest_share": null,
+      "knn_change": 0.005
+    },
+    {
+      "drive": "p122/drive/decoder_protect",
+      "seed": 0,
+      "encoder_lowest_share": 0.725,
+      "projector_lowest_share": null,
+      "knn_change": 0.002
+    },
+    {
+      "drive": "p122/drive/lr_third",
+      "seed": 0,
+      "encoder_lowest_share": 0.511,
+      "projector_lowest_share": null,
+      "knn_change": -0.034
+    },
+    {
+      "drive": "p122/drive/lr_x3",
+      "seed": 0,
+      "encoder_lowest_share": 0.608,
+      "projector_lowest_share": null,
+      "knn_change": -0.036
+    },
+    {
+      "drive": "p122/drive/protect",
+      "seed": 0,
+      "encoder_lowest_share": 0.544,
+      "projector_lowest_share": null,
+      "knn_change": -0.024
+    },
+    {
+      "drive": "p122/drive/warmup",
+      "seed": 0,
+      "encoder_lowest_share": 0.536,
+      "projector_lowest_share": null,
+      "knn_change": -0.044
+    },
+    {
+      "drive": "p124/confirm/drive/je_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.825,
+      "projector_lowest_share": 0.532,
+      "knn_change": 0.071
+    },
+    {
+      "drive": "p124/confirm/drive/je_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.833,
+      "projector_lowest_share": 0.504,
+      "knn_change": 0.081
+    },
+    {
+      "drive": "p124/confirm/drive/je_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.852,
+      "projector_lowest_share": 0.453,
+      "knn_change": 0.088
+    },
+    {
+      "drive": "p124/confirm/drive/je_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.795,
+      "projector_lowest_share": 0.48,
+      "knn_change": 0.074
+    },
+    {
+      "drive": "p124/confirm/drive/je_walk",
+      "seed": 5,
+      "encoder_lowest_share": 0.802,
+      "projector_lowest_share": 0.571,
+      "knn_change": 0.081
+    },
+    {
+      "drive": "p124/drive/cosine",
+      "seed": 0,
+      "encoder_lowest_share": 0.803,
+      "projector_lowest_share": 0.59,
+      "knn_change": 0.088
+    },
+    {
+      "drive": "p124/drive/ema",
+      "seed": 0,
+      "encoder_lowest_share": 0.501,
+      "projector_lowest_share": 0.645,
+      "knn_change": 0.024
+    },
+    {
+      "drive": "p124/drive/lr_third",
+      "seed": 0,
+      "encoder_lowest_share": 0.751,
+      "projector_lowest_share": 0.425,
+      "knn_change": 0.066
+    },
+    {
+      "drive": "p124/drive/lr_x3",
+      "seed": 0,
+      "encoder_lowest_share": 0.527,
+      "projector_lowest_share": 0.535,
+      "knn_change": 0.0
+    },
+    {
+      "drive": "p124/drive/protect",
+      "seed": 0,
+      "encoder_lowest_share": 0.787,
+      "projector_lowest_share": 0.632,
+      "knn_change": 0.089
+    },
+    {
+      "drive": "p125/drive/dino_dino_iid",
+      "seed": 1,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.815,
+      "knn_change": 0.033
+    },
+    {
+      "drive": "p125/drive/dino_dino_iid",
+      "seed": 2,
+      "encoder_lowest_share": 0.997,
+      "projector_lowest_share": 0.813,
+      "knn_change": 0.04
+    },
+    {
+      "drive": "p125/drive/dino_dino_iid",
+      "seed": 3,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.828,
+      "knn_change": 0.051
+    },
+    {
+      "drive": "p125/drive/dino_dino_lr1e-5",
+      "seed": 0,
+      "encoder_lowest_share": 0.95,
+      "projector_lowest_share": 0.884,
+      "knn_change": 0.006
+    },
+    {
+      "drive": "p125/drive/dino_dino_lr3e-5",
+      "seed": 0,
+      "encoder_lowest_share": 0.993,
+      "projector_lowest_share": 0.886,
+      "knn_change": 0.026
+    },
+    {
+      "drive": "p125/drive/dino_dino_lr9e-5",
+      "seed": 0,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.717,
+      "knn_change": 0.037
+    },
+    {
+      "drive": "p125/drive/dino_dino_walk",
+      "seed": 1,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.73,
+      "knn_change": 0.046
+    },
+    {
+      "drive": "p125/drive/dino_dino_walk",
+      "seed": 2,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.711,
+      "knn_change": 0.048
+    },
+    {
+      "drive": "p125/drive/dino_dino_walk",
+      "seed": 3,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.746,
+      "knn_change": 0.044
+    },
+    {
+      "drive": "p125/drive/dino_dino_walk",
+      "seed": 4,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.712,
+      "knn_change": 0.044
+    },
+    {
+      "drive": "p125/drive/dino_dino_walk",
+      "seed": 5,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.682,
+      "knn_change": 0.035
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_iid",
+      "seed": 1,
+      "encoder_lowest_share": 0.51,
+      "projector_lowest_share": 0.466,
+      "knn_change": 0.006
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_iid",
+      "seed": 2,
+      "encoder_lowest_share": 0.552,
+      "projector_lowest_share": 0.494,
+      "knn_change": 0.005
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_iid",
+      "seed": 3,
+      "encoder_lowest_share": 0.594,
+      "projector_lowest_share": 0.451,
+      "knn_change": 0.004
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_iid45",
+      "seed": 4,
+      "encoder_lowest_share": 0.556,
+      "projector_lowest_share": 0.482,
+      "knn_change": -0.006
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_iid45",
+      "seed": 5,
+      "encoder_lowest_share": 0.51,
+      "projector_lowest_share": 0.514,
+      "knn_change": 0.016
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_lr1e-5",
+      "seed": 0,
+      "encoder_lowest_share": 0.741,
+      "projector_lowest_share": 0.269,
+      "knn_change": 0.036
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_lr3e-5",
+      "seed": 0,
+      "encoder_lowest_share": 0.487,
+      "projector_lowest_share": 0.303,
+      "knn_change": 0.021
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_lr9e-5",
+      "seed": 0,
+      "encoder_lowest_share": 0.157,
+      "projector_lowest_share": 0.295,
+      "knn_change": -0.023
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.516,
+      "projector_lowest_share": 0.43,
+      "knn_change": 0.039
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.393,
+      "projector_lowest_share": 0.294,
+      "knn_change": 0.006
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.403,
+      "projector_lowest_share": 0.347,
+      "knn_change": 0.012
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.51,
+      "projector_lowest_share": 0.29,
+      "knn_change": 0.006
+    },
+    {
+      "drive": "p125/drive/dino_simsiam_walk",
+      "seed": 5,
+      "encoder_lowest_share": 0.461,
+      "projector_lowest_share": 0.275,
+      "knn_change": 0.017
+    },
+    {
+      "drive": "p125/drive/mae_je_iid",
+      "seed": 1,
+      "encoder_lowest_share": 0.921,
+      "projector_lowest_share": 0.603,
+      "knn_change": 0.063
+    },
+    {
+      "drive": "p125/drive/mae_je_iid",
+      "seed": 2,
+      "encoder_lowest_share": 0.747,
+      "projector_lowest_share": 0.642,
+      "knn_change": 0.018
+    },
+    {
+      "drive": "p125/drive/mae_je_iid",
+      "seed": 3,
+      "encoder_lowest_share": 0.916,
+      "projector_lowest_share": 0.543,
+      "knn_change": 0.065
+    },
+    {
+      "drive": "p125/drive/mae_je_iid",
+      "seed": 4,
+      "encoder_lowest_share": 0.928,
+      "projector_lowest_share": 0.55,
+      "knn_change": 0.06
+    },
+    {
+      "drive": "p125/drive/mae_je_iid",
+      "seed": 5,
+      "encoder_lowest_share": 0.988,
+      "projector_lowest_share": 0.648,
+      "knn_change": 0.048
+    },
+    {
+      "drive": "p125/drive/mae_je_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.758,
+      "projector_lowest_share": 0.474,
+      "knn_change": 0.017
+    },
+    {
+      "drive": "p125/drive/mae_je_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.93,
+      "projector_lowest_share": 0.47,
+      "knn_change": 0.043
+    },
+    {
+      "drive": "p125/drive/mae_je_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.894,
+      "projector_lowest_share": 0.459,
+      "knn_change": 0.047
+    },
+    {
+      "drive": "p125/drive/mae_je_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.82,
+      "projector_lowest_share": 0.452,
+      "knn_change": 0.041
+    },
+    {
+      "drive": "p125/drive/mae_je_walk",
+      "seed": 5,
+      "encoder_lowest_share": 0.769,
+      "projector_lowest_share": 0.508,
+      "knn_change": 0.044
+    },
+    {
+      "drive": "p125/partE/dino",
+      "seed": 0,
+      "encoder_lowest_share": 0.998,
+      "projector_lowest_share": 1.0,
+      "knn_change": 0.008
+    },
+    {
+      "drive": "p125/partE/hi/dino_lr1e-3",
+      "seed": 0,
+      "encoder_lowest_share": 0.025,
+      "projector_lowest_share": 0.02,
+      "knn_change": -0.115
+    },
+    {
+      "drive": "p125/partE/hi/dino_lr3e-4",
+      "seed": 0,
+      "encoder_lowest_share": 0.941,
+      "projector_lowest_share": 0.296,
+      "knn_change": 0.045
+    },
+    {
+      "drive": "p125/partE/hi/nocenter_lr1e-3",
+      "seed": 0,
+      "encoder_lowest_share": 0.431,
+      "projector_lowest_share": 0.034,
+      "knn_change": -0.036
+    },
+    {
+      "drive": "p125/partE/hi/nocenter_lr3e-4",
+      "seed": 0,
+      "encoder_lowest_share": 0.999,
+      "projector_lowest_share": 0.199,
+      "knn_change": 0.035
+    },
+    {
+      "drive": "p125/partE/hi/nosharpen_lr1e-3",
+      "seed": 0,
+      "encoder_lowest_share": 0.036,
+      "projector_lowest_share": 0.02,
+      "knn_change": -0.038
+    },
+    {
+      "drive": "p125/partE/hi/nosharpen_lr3e-4",
+      "seed": 0,
+      "encoder_lowest_share": 0.954,
+      "projector_lowest_share": 0.14,
+      "knn_change": 0.04
+    },
+    {
+      "drive": "p125/partE/nocenter",
+      "seed": 0,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.452,
+      "knn_change": 0.003
+    },
+    {
+      "drive": "p125/partE/nocenter_full",
+      "seed": 0,
+      "encoder_lowest_share": 1.0,
+      "projector_lowest_share": 0.289,
+      "knn_change": 0.048
+    },
+    {
+      "drive": "p125/partE/nosharpen",
+      "seed": 0,
+      "encoder_lowest_share": 0.972,
+      "projector_lowest_share": 0.812,
+      "knn_change": 0.006
+    },
+    {
+      "drive": "p125/partE/nosharpen_full",
+      "seed": 0,
+      "encoder_lowest_share": 0.924,
+      "projector_lowest_share": 0.248,
+      "knn_change": 0.023
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_np_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.085,
+      "projector_lowest_share": 0.421,
+      "knn_change": -0.128
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_np_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.147,
+      "projector_lowest_share": 0.403,
+      "knn_change": -0.1
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_np_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.166,
+      "projector_lowest_share": 0.234,
+      "knn_change": -0.128
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_np_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.114,
+      "projector_lowest_share": 0.261,
+      "knn_change": -0.129
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_np_walk",
+      "seed": 5,
+      "encoder_lowest_share": 0.128,
+      "projector_lowest_share": 0.182,
+      "knn_change": -0.068
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_iid",
+      "seed": 1,
+      "encoder_lowest_share": 0.23,
+      "projector_lowest_share": 0.277,
+      "knn_change": -0.018
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_iid",
+      "seed": 2,
+      "encoder_lowest_share": 0.222,
+      "projector_lowest_share": 0.35,
+      "knn_change": -0.02
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_iid",
+      "seed": 3,
+      "encoder_lowest_share": 0.304,
+      "projector_lowest_share": 0.337,
+      "knn_change": -0.024
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_iid",
+      "seed": 4,
+      "encoder_lowest_share": 0.303,
+      "projector_lowest_share": 0.356,
+      "knn_change": -0.023
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_iid",
+      "seed": 5,
+      "encoder_lowest_share": 0.23,
+      "projector_lowest_share": 0.274,
+      "knn_change": -0.021
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.204,
+      "projector_lowest_share": 0.276,
+      "knn_change": -0.03
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.177,
+      "projector_lowest_share": 0.301,
+      "knn_change": -0.011
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.164,
+      "projector_lowest_share": 0.171,
+      "knn_change": -0.034
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.191,
+      "projector_lowest_share": 0.173,
+      "knn_change": 0.004
+    },
+    {
+      "drive": "p125/partG/drive/dino_simsiam_p9e-5_walk",
+      "seed": 5,
+      "encoder_lowest_share": 0.191,
+      "projector_lowest_share": 0.321,
+      "knn_change": -0.092
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_iid",
+      "seed": 1,
+      "encoder_lowest_share": 0.543,
+      "projector_lowest_share": 0.532,
+      "knn_change": -0.002
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_iid",
+      "seed": 2,
+      "encoder_lowest_share": 0.648,
+      "projector_lowest_share": 0.575,
+      "knn_change": 0.024
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_iid",
+      "seed": 3,
+      "encoder_lowest_share": 0.774,
+      "projector_lowest_share": 0.672,
+      "knn_change": 0.033
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_iid",
+      "seed": 4,
+      "encoder_lowest_share": 0.633,
+      "projector_lowest_share": 0.415,
+      "knn_change": 0.013
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_iid",
+      "seed": 5,
+      "encoder_lowest_share": 0.56,
+      "projector_lowest_share": 0.476,
+      "knn_change": -0.015
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.651,
+      "projector_lowest_share": 0.424,
+      "knn_change": -0.016
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.641,
+      "projector_lowest_share": 0.412,
+      "knn_change": -0.03
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.602,
+      "projector_lowest_share": 0.278,
+      "knn_change": 0.009
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_walk",
+      "seed": 4,
+      "encoder_lowest_share": 0.445,
+      "projector_lowest_share": 0.289,
+      "knn_change": -0.023
+    },
+    {
+      "drive": "p125/partG/drive/mae_je_np_walk",
+      "seed": 5,
+      "encoder_lowest_share": 0.399,
+      "projector_lowest_share": 0.422,
+      "knn_change": 0.013
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr1e-5",
+      "seed": 0,
+      "encoder_lowest_share": 0.153,
+      "projector_lowest_share": 0.266,
+      "knn_change": -0.101
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr1e-5",
+      "seed": 6,
+      "encoder_lowest_share": 0.273,
+      "projector_lowest_share": 0.194,
+      "knn_change": -0.047
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr1e-5",
+      "seed": 7,
+      "encoder_lowest_share": 0.284,
+      "projector_lowest_share": 0.251,
+      "knn_change": -0.038
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr3e-5",
+      "seed": 0,
+      "encoder_lowest_share": 0.156,
+      "projector_lowest_share": 0.218,
+      "knn_change": -0.083
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr3e-5",
+      "seed": 6,
+      "encoder_lowest_share": 0.171,
+      "projector_lowest_share": 0.17,
+      "knn_change": -0.067
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr3e-5",
+      "seed": 7,
+      "encoder_lowest_share": 0.122,
+      "projector_lowest_share": 0.373,
+      "knn_change": -0.077
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr3e-6",
+      "seed": 0,
+      "encoder_lowest_share": 0.429,
+      "projector_lowest_share": 0.265,
+      "knn_change": -0.001
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr3e-6",
+      "seed": 6,
+      "encoder_lowest_share": 0.389,
+      "projector_lowest_share": 0.248,
+      "knn_change": -0.014
+    },
+    {
+      "drive": "p125/partG/sel/noprot_lr3e-6",
+      "seed": 7,
+      "encoder_lowest_share": 0.425,
+      "projector_lowest_share": 0.309,
+      "knn_change": -0.012
+    },
+    {
+      "drive": "p125/partG/sel/prot_lr1e-5",
+      "seed": 6,
+      "encoder_lowest_share": 0.81,
+      "projector_lowest_share": 0.425,
+      "knn_change": 0.054
+    },
+    {
+      "drive": "p125/partG/sel/prot_lr1e-5",
+      "seed": 7,
+      "encoder_lowest_share": 0.759,
+      "projector_lowest_share": 0.307,
+      "knn_change": 0.028
+    },
+    {
+      "drive": "p125/partG/sel/prot_lr3e-5",
+      "seed": 6,
+      "encoder_lowest_share": 0.535,
+      "projector_lowest_share": 0.397,
+      "knn_change": 0.004
+    },
+    {
+      "drive": "p125/partG/sel/prot_lr3e-5",
+      "seed": 7,
+      "encoder_lowest_share": 0.43,
+      "projector_lowest_share": 0.327,
+      "knn_change": 0.018
+    },
+    {
+      "drive": "p125/partG/sel/prot_lr9e-5",
+      "seed": 6,
+      "encoder_lowest_share": 0.2,
+      "projector_lowest_share": 0.222,
+      "knn_change": -0.01
+    },
+    {
+      "drive": "p125/partG/sel/prot_lr9e-5",
+      "seed": 7,
+      "encoder_lowest_share": 0.157,
+      "projector_lowest_share": 0.316,
+      "knn_change": -0.064
+    },
+    {
+      "drive": "p130/cert/drive/dino_simsiam_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.125,
+      "projector_lowest_share": 0.315,
+      "knn_change": -0.016
+    },
+    {
+      "drive": "p130/cert/drive/dino_simsiam_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.212,
+      "projector_lowest_share": 0.312,
+      "knn_change": -0.031
+    },
+    {
+      "drive": "p130/cert/drive/dino_simsiam_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.155,
+      "projector_lowest_share": 0.16,
+      "knn_change": -0.014
+    },
+    {
+      "drive": "p130/cert/drive/dino_simsiam_walk_rep",
+      "seed": 1,
+      "encoder_lowest_share": 0.213,
+      "projector_lowest_share": 0.315,
+      "knn_change": -0.037
+    },
+    {
+      "drive": "p130/cert/drive/mae_je_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.778,
+      "projector_lowest_share": 0.474,
+      "knn_change": 0.034
+    },
+    {
+      "drive": "p130/cert/drive/mae_je_walk",
+      "seed": 2,
+      "encoder_lowest_share": 0.92,
+      "projector_lowest_share": 0.47,
+      "knn_change": 0.06
+    },
+    {
+      "drive": "p130/cert/drive/mae_je_walk",
+      "seed": 3,
+      "encoder_lowest_share": 0.913,
+      "projector_lowest_share": 0.459,
+      "knn_change": 0.043
+    },
+    {
+      "drive": "p130/cert/drive/mae_je_walk_rep",
+      "seed": 1,
+      "encoder_lowest_share": 0.761,
+      "projector_lowest_share": 0.474,
+      "knn_change": 0.046
+    },
+    {
+      "drive": "p130/smoke_long/dino",
+      "seed": 1,
+      "encoder_lowest_share": 0.861,
+      "projector_lowest_share": 0.282,
+      "knn_change": -0.022
+    },
+    {
+      "drive": "p130/smoke_long/simsiam",
+      "seed": 1,
+      "encoder_lowest_share": 0.008,
+      "projector_lowest_share": 0.042,
+      "knn_change": -0.226
+    },
+    {
+      "drive": "p130/smoke_long/trial/dino",
+      "seed": 1,
+      "encoder_lowest_share": 0.98,
+      "projector_lowest_share": 0.999,
+      "knn_change": -0.01
+    },
+    {
+      "drive": "p130/smoke_long/trial/simsiam",
+      "seed": 1,
+      "encoder_lowest_share": 0.849,
+      "projector_lowest_share": 0.3,
+      "knn_change": -0.041
+    },
+    {
+      "drive": "p130/smoke_long_iid/simsiam",
+      "seed": 1,
+      "encoder_lowest_share": 0.038,
+      "projector_lowest_share": 0.131,
+      "knn_change": -0.096
+    },
+    {
+      "drive": "p130/smoke_video/dino_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.93,
+      "projector_lowest_share": 0.664,
+      "knn_change": -0.008
+    },
+    {
+      "drive": "p130/smoke_video/simsiam_iid",
+      "seed": 1,
+      "encoder_lowest_share": 0.743,
+      "projector_lowest_share": 0.398,
+      "knn_change": -0.047
+    },
+    {
+      "drive": "p130/smoke_video/simsiam_iid_clips",
+      "seed": 1,
+      "encoder_lowest_share": 0.311,
+      "projector_lowest_share": 0.176,
+      "knn_change": -0.087
+    },
+    {
+      "drive": "p130/smoke_video/simsiam_walk",
+      "seed": 1,
+      "encoder_lowest_share": 0.557,
+      "projector_lowest_share": 0.233,
+      "knn_change": -0.12
+    }
+  ]
+}

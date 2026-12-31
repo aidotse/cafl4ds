@@ -3,7 +3,9 @@
 Four learning rates over two rounds of runs (1e-5, 3e-5, 1e-4; then 3e-6), the rate and the stopping step picked on reserved frames. Room is the
 ceiling minus the best frozen linear read (output, class token, blocks 4-12) at 500 labels per class; margins count test frames. BDD train frames,
 frozen DINO, one seed. The bar: room of at least twice max(2, e), where e is the smallest gain P1.2.5's five drives detect on val (25 probe fits).
-Reads outputs/p131/ceilings; run from the repo root. Writes ceilings.json beside itself."""
+Where the classes have as many training frames each, room is also
+given against a probe fitted on as many labels as the ceiling. The runs fitted that probe on the ceiling's own frames, so on the other tasks its
+classes are uneven and the two sides do not compare. Reads outputs/p131/ceilings; run from the repo root. Writes ceilings.json beside itself."""
 
 import json
 from pathlib import Path
@@ -34,6 +36,10 @@ for task, e in E.items():
     room = 100 * np.mean([d[y == c].mean() for c in classes])
     margin = 196 * np.sqrt(sum(d[y == c].var(ddof=1) / (y == c).sum() for c in classes)) / len(classes)
     bar = 2 * max(2.0, e)
+    even = len(set(runs[first][task]["train_per_class"].values())) == 1
+    d = best[f"ceiling|{pick[1]}"] - frozen["frozen_full"]
+    room_even = 100 * np.mean([d[y == c].mean() for c in classes])
+    margin_even = 196 * np.sqrt(sum(d[y == c].var(ddof=1) / (y == c).sum() for c in classes)) / len(classes)
     rows[task] = {
         "test_frames": int(y.size),
         "ceiling": round(100 * rates[pick]["query"], 1),
@@ -44,6 +50,7 @@ for task, e in E.items():
         "margin_95": round(float(margin), 1),
         "bar": bar,
         "enters": bool(room >= bar),
+        "at_equal_labels": {"room": round(float(room_even), 1), "margin_95": round(float(margin_even), 1)} if even else None,
         "room_by_time_of_day": {
             g.split(": ")[1]: round(100 * (v["ceiling"] - runs[first][task]["groups"][g]["frozen"]), 1)
             for g, v in runs[pick[0]][task]["groups"].items()

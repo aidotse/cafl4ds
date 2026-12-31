@@ -41,14 +41,13 @@ DEFAULT_TIER_B_THRESHOLDS: dict[str, float] = {
     "min_final_drift": 0.0,  # representation drift must accumulate off zero
     "canary_margin": 0.0,  # the mean canary must clear chance by at least this
     # Warn when the encoder's RankMe falls under this share of its own first reading. RankMe also falls on drives that
-    # learn, so the line sits where Phase 1's drives part. Counted on the corpora under outputs/p121 to
-    # p125 and p130, over drives with at least ten readings, without the off-domain, zero-rate and resume-check ones: of
-    # 139, 33 fell under a third of their start, and the canary's kNN ended lower on 32 of them (its last five readings
-    # averaged, against its first). None had its lowest reading between 0.31 and 0.39 of the start.
+    # learn, so the line sits where Phase 1's drives part. Of 139 drives of P1.2 and P1.3.0, 33 fell under a third of
+    # their start, and the canary's kNN ended lower on 32 of them. None had its lowest reading between 0.32 and 0.38 of
+    # the start. Which drives count, and how: rankme_warning.py in P1.3.0's artifacts.
     "rankme_warn_share": 0.33,
     # The same for the projector, where a collapse is called (P1.1.1, "How collapse is read"). A weaker line: it asks
     # for a look and proves nothing, since a projector compresses on healthy drives too. Of the 120 of those
-    # drives with a projector, 48 fell under a third of their start; the encoder's stayed quiet on 21 of those. Among
+    # with a projector, 48 fell under a third of their start; the encoder's stayed quiet on 21 of those. Among
     # the 21 are P1.2.5's two full-length forced collapses and P1.3.0's long DINO drive, but also DINO-init SimSiam at
     # 1e-5 and 3e-5 with its kNN intact. Bands fitted on the arm's own healthy walks replace this line where they exist.
     "rankme_proj_warn_share": 0.33,
