@@ -810,9 +810,10 @@ tasks readable and raise sensitivity.
 
 **How it is decided.** A pilot on frozen weights first: each frozen start at each candidate resolution, on Question 2's
 candidate tasks, measuring headroom and sensitivity to noise injected into the frozen start. Adopt a higher input
-resolution only if it clearly raises the referee's resolution per unit of cost. If one is adopted, it applies to
-training and reading alike, each start is settled at it before any drive, and the P1.2 gain is re-checked on it in
-P1.3.5.
+resolution only if it clearly raises the referee's resolution per unit of cost. The cost depends on the batch and the
+number format too, so the three are [one decision](#question-8--batch-size-in-the-drive-and-in-the-reader). If one is
+adopted, it applies to training and reading alike, each start is settled at it before any drive, and the P1.2 gain is
+re-checked on it in P1.3.5.
 
 **Where a start is settled matters.** Settling on BDD would make the frozen floor partly BDD-adapted. Part of the gain
 P1.2 measures would then move into the floor, and the stream's frames would no longer be new to the model (P1.1.0 ruled
@@ -1011,7 +1012,8 @@ the recipe the bands bind to.
 **Why here, not in P1.3.2.** Three of this substudy's own decisions could move with it.
 
 - *Question 4.* Input resolution and batch size share one memory and compute budget. A higher resolution may leave no
-    room for a larger batch on one card. So the two are chosen together, from the feasible pairs in P1.3.0's cost model.
+    room for a larger batch on one card. So the two are chosen together, from the feasible pairs in P1.3.0's cost model,
+    and the number format with them (below).
 - *Question 3.* The fine-tune rung trains at batch 32 too. At 10 shots that is nearly the whole labelled set per step,
     at 100 shots a small fraction of it. So the rung's batch is a lever on its noise per unit of compute, which Question
     3 sizes. The label's `trainability` flag and size floors are also read on drives whose dynamics depend on the batch.
@@ -1022,6 +1024,19 @@ the recipe the bands bind to.
 
 Most of the rest is safe. Pilots on frozen weights involve no training batch. And a comparison of two instruments on the
 same checkpoints shifts both alike.
+
+**Input size, batch and number format are one decision.** They share one memory and compute budget. Training in 16-bit
+(bf16) takes about a third less memory on SimSiam and MAE, so it can make a pair of size and batch fit that does not fit
+in 32-bit ([the costs](P1.3.0.md#what-everything-costs)). So the candidates are combinations of the three. The input
+size and the number format then hold for every arm, drive and read; the reader's batch is sized on its own (below).
+Everything so far ran in 32-bit, and 16-bit changes the arithmetic. A combination that uses it is tested before anything
+is built on it:
+
+- the softmax in DINO's loss runs in 32-bit, because in 16-bit that loss is not a number from the first step;
+- a drive at learning rate 0 still returns its start, on every arm;
+- one real drive per objective finishes with valid losses, and its reads agree with 32-bit drives to within
+    [the run-to-run spread](P1.3.0.md#what-changes-when-a-drive-is-repeated);
+- the reference numbers are run again in 16-bit.
 
 **How it is decided.**
 
@@ -1042,12 +1057,12 @@ same checkpoints shifts both alike.
     conclusive. P1.3.2 makes the final choice on the video stream, together with how each batch is composed.
 
 *Exit of P1.3.1.* The instrument half of the setup record: the resolution of the referee and the canary after the
-changes, against P1.3.0's baseline; the input resolution and how each start was settled at it; the referee's score per
-rung, with the targets in its units; the task panel per arm, the composite and the rule that chose them; the fine-tune
-protocol, draws and learning rates; the label, frozen, with the `trainability` flag and the size floors; the canary's
-tasks, score, layers and reservation, and why it disagreed with the referee; the readout rule, layers and class token,
-and the floors per arm; who decides a branch is damaged; the reader's batch, and the batch candidates for the drives,
-with the scout's read.
+changes, against P1.3.0's baseline; the input resolution, with the batch and the number format chosen with it, and how
+each start was settled at it; the referee's score per rung, with the targets in its units; the task panel per arm, the
+composite and the rule that chose them; the fine-tune protocol, draws and learning rates; the label, frozen, with the
+`trainability` flag and the size floors; the canary's tasks, score, layers and reservation, and why it disagreed with
+the referee; the readout rule, layers and class token, and the floors per arm; who decides a branch is damaged; the
+reader's batch, and the batch candidates for the drives, with the scout's read.
 
 **The evaluation is frozen here,** once P1.3.1's [audit](#the-audits) is closed. No recipe is chosen before P1.3.1
 closes, and no reading rule changes after it. P1.2 shows why: its linear probe took a regularization per encoder only
